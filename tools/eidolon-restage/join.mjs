@@ -3,7 +3,7 @@
 // frame and the two after it, by name, the middle of the runs; the longest frame's work from the strike to a second on; and the memory
 // before the call, half way through its film, and some seconds after it: the browser's own processes, the pictures on the graphics card, the
 // films' players alive and the pictures kept of them.
-//   npm run web && node tools/eidolon-restage/join.mjs [--pick askel] [--runs 5] [--cpu 4] [--short] [--style film] [--shots <dir>]
+//   npm run web && node tools/eidolon-restage/join.mjs [--pick askel] [--runs 5] [--cpu 4] [--short] [--style film] [--shots <dir>] [--bare] [--crowd 9]
 //   --end: the strike ends the wave (the page behind it settles too); else its foes outlive it.
 //   --late: a trace of the longest frame from 150 ms after the strike on: how long it was, how long of that the page's thread ran, and what was in it.
 //   ROOT=<another build> for the "before"; ROOT=out/web-plain with --profile names the functions inside the strike's frame and the cut's.
@@ -11,6 +11,10 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { settled } from '../lib/settledSave.mjs';
 import { serve, launch, opt, args, mid } from '../fix-speed/lib.mjs';
 const PICK = opt('--pick', 'askel'), RUNS = Number(opt('--runs', 5)), CPU = Number(opt('--cpu', 4)), SHORT = args.includes('--short'), STYLE = opt('--style', 'film'), LATE = args.includes('--late'), PROFILE = args.includes('--profile') || LATE, SHOTS = opt('--shots', '');
+// (--bare: no memory read and no rubbish collected by force, which also throws compiled code away just before the strike: for a page's first call)
+const BARE = args.includes('--bare');
+// (--crowd: the blow told on this many: those struck again until there are enough, the boss among them, for what a full field costs)
+const CROWD = Number(opt('--crowd', 0));
 const END = args.includes('--end');
 const srv = serve();
 const browser = await launch();
@@ -123,15 +127,27 @@ for (let i = 0; i < RUNS; i++) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   await page.evaluate(() => { const g = window.__game; for (const u of g.b.units) { u.maxHp *= 50; u.hp = window.__end && u.side === 'foe' ? 1 : u.maxHp; } document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))); window.__work.length = 0; });
   await page.waitForTimeout(600);
-  const before = i === 0 || i === RUNS - 1 ? await held() : null;
+  const before = !BARE && (i === 0 || i === RUNS - 1) ? await held() : null;
   await page.evaluate(() => { document.getElementById('bossCard')?.click(); document.querySelector('.ehFight')?.click(); });
   await page.waitForTimeout(700);
   await page.evaluate((id) => document.querySelector(`.hfNode[data-id='${id}']`)?.click(), PICK);
   await page.waitForFunction(() => !!window.__game.eid.p, null, { timeout: 15000 });
   const strike = await page.evaluate(() => window.__game.eid.p.m.STRIKE);
   await page.waitForFunction((at) => !window.__game.eid.p || window.__game.eid.p.t > at, strike * 0.5, { timeout: 30000, polling: 30 });
-  const during = i === 0 || i === RUNS - 1 ? await held() : null;
+  const during = !BARE && (i === 0 || i === RUNS - 1) ? await held() : null;
   await page.waitForFunction((at) => !window.__game.eid.p || window.__game.eid.p.t > at, strike - 350, { timeout: 30000, polling: 16 });
+  if (CROWD) await page.evaluate((n) => {
+    const e = window.__game.eid, b = window.__game.b, f = e.startBlow.bind(e);
+    e.startBlow = (p, v) => {
+      const boss = b.units.find((u) => u.side === 'foe' && (u.def.boss || u.boss)), was = [...new Set([...(boss ? [boss.id] : []), ...p.struck])];
+      const struck = p.struck;
+      p.struck = Array.from({ length: n }, (_, i) => was[i % was.length]);
+      e.startBlow = f;
+      f(p, v);
+      window.__crowd = `${e.blowOn?.s?.foes?.length ?? '?'} drawn, ${e.blowOn?.s?.foes?.filter((x) => x.boss).length ?? '?'} a boss`;
+      p.struck = struck;
+    };
+  }, CROWD);
   const events = [];
   const take = (d) => events.push(...d.value);
   if (PROFILE) { await cdp.send('Profiler.start');
@@ -176,10 +192,12 @@ for (let i = 0; i < RUNS; i++) {
     const landing = f.slice(k).map((x) => x.ms);
     const long = f.slice(Math.max(0, k - 3)).reduce((a, x) => (x.ms > a.ms ? x : a));
     const lateF = f.slice(k).filter((x) => x.clock - at > 150).reduce((a, x) => (!a || x.ms > a.ms ? x : a), null);
-    return { startWorst: Math.round(Math.max(0, ...first)), startOver: Math.round(first.reduce((a, x) => a + Math.max(0, x - 50), 0)), landWorst: Math.round(Math.max(0, ...landing)), landOver: Math.round(landing.reduce((a, x) => a + Math.max(0, x - 50), 0)), late: lateF && say(lateF), cut: say(f[k]), near: near.map(say), join: +near.slice(1, 3).reduce((a, x) => a + x.ms, 0).toFixed(1), long: say(long), other: mid(f.slice(k + 3).map((x) => x.ms)), phase: window.__game.b.phase, whole: Math.round(Math.max(0, ...window.__loaf.filter((x) => x[0] + x[1] > f[k - 1].start - 20 && x[0] < f[k + 1].start).map((x) => x[1]))), over50: Math.round(f.slice(k - 1).reduce((a, x) => a + Math.max(0, x.ms - 50), 0)) };
+    const e = window.__game.eid.p, foes = window.__game.b.units.filter((u) => u.side === 'foe');
+    return { struck: `${e?.struck.length ?? '?'} (${[...new Set(foes.filter((u) => e?.struck.includes(u.id)).map((u) => u.kind))].join(', ')})`, standing: foes.filter((u) => u.alive).length, startWorst: Math.round(Math.max(0, ...first)), startOver: Math.round(first.reduce((a, x) => a + Math.max(0, x - 50), 0)), landWorst: Math.round(Math.max(0, ...landing)), landOver: Math.round(landing.reduce((a, x) => a + Math.max(0, x - 50), 0)), late: lateF && say(lateF), cut: say(f[k]), near: near.map(say), join: +near.slice(1, 3).reduce((a, x) => a + x.ms, 0).toFixed(1), long: say(long), other: mid(f.slice(k + 3).map((x) => x.ms)), phase: window.__game.b.phase, whole: Math.round(Math.max(0, ...window.__loaf.filter((x) => x[0] + x[1] > f[k - 1].start - 20 && x[0] < f[k + 1].start).map((x) => x[1]))), over50: Math.round(f.slice(k - 1).reduce((a, x) => a + Math.max(0, x.ms - 50), 0)) };
     function mid(a) { return +[...a].sort((x, y) => x - y)[Math.floor(a.length / 2)].toFixed(1); }
   }, strike);
   rows.push(w);
+  console.log(`run ${i + 1}: struck ${w.struck}, foes standing ${w.standing}${CROWD ? `; told on ${await page.evaluate(() => window.__crowd)}` : ''}`);
   console.log(`run ${i + 1} ${PICK}: ${JSON.stringify({ startWorst: w.startWorst, startOver: w.startOver, cut: w.join, landWorst: w.landWorst, landOver: w.landOver, ordinary: w.other })}`);
   const sent = await page.evaluate(() => window.__sent.splice(0));
   if (sent.length) console.log(`run ${i + 1}, handed over from the strike on: ${sent.join(' | ')}`);

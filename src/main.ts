@@ -1,6 +1,7 @@
 // (IPHONE-SAVES 2: first of all, before any module reads the storage: a storage that cannot be reached (Safari's Block All Cookies) is
 // put in memory, so the game starts instead of stopping on "Could not start")
 import './storageSafe';
+import './render/pixiMend';
 import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';

@@ -103,3 +103,15 @@ test('the offline worker is handed every file fetched before it took charge', ()
   assert.ok(!/caches\.open/.test(main), 'the page writes nothing into the worker\'s store itself');
   assert.match(read('src/serviceWorker.js'), /if \(\(await hashOf\(buf\)\) !== hash\) return;/);
 });
+
+test('FIX-SPEED 3: the War Room\'s table is laid in steps ahead of its opening, never in the frame that shows it', () => {
+  const src = readFileSync('src/warTableView.ts', 'utf8');
+  const view = src.slice(src.indexOf('export class WarTableView'));
+  assert.doesNotMatch(view, /laySteps\(/, 'the view lays nothing itself: it asks `layTable`');
+  assert.equal((src.match(/laySteps\(canvas/g) ?? []).length, 1);
+  assert.match(src, /for \(const step of laySteps[^\n]*\{\s*await turn\(\);\s*if \(LAYING !== mine\) break;/, 'a turn to a step, and given up once the home screen has closed');
+  // (each picture decoded apart is closed again)
+  assert.match(src, /'close' in p\) p\.close\(\)/);
+  assert.match(src, /pic\?\.close\(\)/);
+  assert.match(readFileSync('src/home.ts', 'utf8'), /!\$\('home'\)\.hidden && warmWarTable\(this\.meta\)/);
+});

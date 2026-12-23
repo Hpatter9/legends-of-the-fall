@@ -14,6 +14,7 @@ import { FrameGate } from './coolRules';
 import { saverOn } from './settings';
 import { loadImage } from './render/loadImage';
 import { canvasOf } from './render/smallRig';
+import { decodeApart } from './render/decodeApart';
 import { BASE_RES, TABLE_PIECES, type TablePiece } from './warTableArtData';
 import { KEEP_ART } from './keepMapArtData';
 import { FLAME } from './warTableFlameData';
@@ -73,21 +74,129 @@ export interface TableHooks {
 /** FIX-SPEED (docs/notes/fix-speed.md): the table's and the map's paintings, kept once fetched, so every opening of the War Room has
  *  them from its first frame and lays the table once. (Each opening used to fetch them afresh and lay the table three times: bare, with
  *  the table, with the map; each a full painting with a soft shadow, most of a second on a mid-range phone.) */
-const BASE_PIC = /\/(table|map)\.webp$/;
 const KEPT = new Map<string, HTMLImageElement>();
 /** The laid table (the paintings, the roads, the fog) of the last state drawn, with that state: let go as the home screen closes
  *  (`dropWarTable`), so a fight never carries its 14 MB. */
-let BASE_KEPT: { key: string; canvas: HTMLCanvasElement } | null = null;
+let BASE_KEPT: { key: string; canvas: HTMLCanvasElement; whole: boolean } | null = null;
 export function dropWarTable(): void {
   BASE_KEPT = null;
+  LAYING = null;
 }
-/** The two paintings fetched ahead, in an idle moment at the camp. */
-export function warmWarTable(): void {
-  for (const name of ['table', 'map']) {
-    const url = `ui/war-table/${name}.webp`;
-    if (!KEPT.has(url)) void loadImage(url).then((im) => void KEPT.set(url, im), () => undefined);
+/** The two paintings fetched ahead at the camp, and the table laid with them in idle moments: opened, it is there. */
+export function warmWarTable(m: Meta): void {
+  void layTable(statesOf(m), false);
+}
+const statesOf = (m: Meta): CampState[] => {
+  const ready = pointedArmy(m);
+  return campStates(ARMIES.map((a) => armyUnlocked(m, a.id)), ARMIES.map((a) => armyCleared(m, a.id)), ready ? ARMIES.indexOf(ready) : -1);
+};
+
+/** The laying under way: for which state, and whether somebody waits for it (then it no longer keeps to idle moments). */
+let LAYING: { key: string; hurry: boolean; done: Promise<void> } | null = null;
+/** FIX-SPEED 3: the table laid for these states, a step to a turn, its paintings decoded off the page's thread: laid in one go on the first frame
+ *  of the War Room it held a mid-range phone for a second. Done once it is in `BASE_KEPT` (or the home screen has closed meanwhile). */
+function layTable(states: readonly CampState[], hurry: boolean): Promise<void> {
+  const key = states.join(',');
+  if (BASE_KEPT?.key === key) return Promise.resolve();
+  if (LAYING?.key === key) {
+    LAYING.hurry ||= hurry;
+    return LAYING.done;
   }
+  const mine = (LAYING = { key, hurry, done: Promise.resolve() });
+  const turn = (): Promise<void> => new Promise((ok) => (!mine.hurry && 'requestIdleCallback' in window ? requestIdleCallback(() => ok(), { timeout: 400 }) : setTimeout(ok, 0)));
+  const painting = async (name: string): Promise<HTMLImageElement | ImageBitmap | null> => {
+    const url = `ui/war-table/${name}.webp`;
+    try {
+      const im = KEPT.get(url) ?? (await loadImage(url));
+      KEPT.set(url, im);
+      return LAYING === mine ? (await decodeApart(im)) ?? im : null;
+    } catch {
+      return null; // (it did not come: the plain colours of `laySteps`, and asked for again at the next opening)
+    }
+  };
+  mine.done = (async () => {
+    const table = await painting('table');
+    const map = await painting('map');
+    if (LAYING === mine) {
+      const canvas = canvasOf(Math.round(TABLE.w * BASE_RES), Math.round(TABLE.h * BASE_RES));
+      for (const step of laySteps(canvas, states, table, map)) {
+        await turn();
+        if (LAYING !== mine) break;
+        step();
+      }
+      if (LAYING === mine) {
+        BASE_KEPT = { key, canvas, whole: !!table && !!map };
+        LAYING = null;
+      }
+    }
+    for (const p of [table, map]) if (p && 'close' in p) p.close();
+  })();
+  return mine.done;
 }
+
+/** The table and the map, painted once a state (which roads are drawn, which lands are under fog), as the steps it is laid in: the owner's oak
+ *  table, the parchment map laid on it with its shadow, the ink roads from the keep to the camps met, and fog over the lands not met. On a
+ *  canvas `BASE_RES` times the world's px, the paintings' own scale (`tools/war-table/pack.py`). */
+function laySteps(c: HTMLCanvasElement, states: readonly CampState[], table: CanvasImageSource | null, map: CanvasImageSource | null): (() => void)[] {
+  const g = c.getContext('2d')!;
+  return [
+    () => {
+      if (table) return g.drawImage(table, 0, 0, c.width, c.height);
+      g.fillStyle = '#2a1a0f';
+      g.fillRect(0, 0, c.width, c.height);
+    },
+    () => {
+      g.setTransform(BASE_RES, 0, 0, BASE_RES, 0, 0);
+      // (the map laid on the table, its shadow under it)
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,.65)';
+      g.shadowBlur = 36;
+      g.shadowOffsetY = 12;
+      if (map) g.drawImage(map, MAP.x, MAP.y, MAP.w, MAP.h);
+      else {
+        g.fillStyle = '#d9c49a';
+        g.fillRect(MAP.x, MAP.y, MAP.w, MAP.h);
+      }
+      g.restore();
+    },
+    () => {
+      // (the roads: a fine ink line from the keep to each camp met, over the painted roads)
+      g.lineCap = 'round';
+      ARMIES.forEach((_, i) => {
+        if (states[i] === 'unmet') return;
+        const road = roadOf(campAt(i), i);
+        g.strokeStyle = 'rgba(60,32,12,.6)';
+        g.lineWidth = 3;
+        g.setLineDash([12, 9]);
+        g.beginPath();
+        g.moveTo(...road.from);
+        g.quadraticCurveTo(...road.via, ...road.to);
+        g.stroke();
+        g.setLineDash([]);
+      });
+      // (fog over the lands not met: a pale, cloudy wash, the same each visit)
+      ARMIES.forEach((_, i) => {
+        if (states[i] !== 'unmet') return;
+        const [cx, cy] = campAt(i);
+        let seed = 300 + i;
+        const r = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+        for (let n = 0; n < 16; n++) {
+          const x = cx + (r() - 0.5) * 360;
+          const y = cy + (r() - 0.5) * 320;
+          const rad = 90 + r() * 100;
+          const fog = g.createRadialGradient(x, y, 0, x, y, rad);
+          fog.addColorStop(0, 'rgba(214,204,184,.42)');
+          fog.addColorStop(1, 'rgba(214,204,184,0)');
+          g.fillStyle = fog;
+          g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+        }
+      });
+    },
+  ];
+}
+
+/** The longest the War Room's first picture waits for a piece (ms). */
+const FIRST_WAIT_MS = 1200;
 
 export class WarTableView {
   readonly root = document.createElement('div');
@@ -113,6 +222,10 @@ export class WarTableView {
   private sheenPad: HTMLCanvasElement | null = null;
   private base: HTMLCanvasElement | null = null;
   private baseKey = '';
+  /** The state the table was last asked to be laid for, the pictures still on their way, and when the first drawing began to wait. */
+  private asked = '';
+  private coming = 0;
+  private since = 0;
   /** The pictures, each copied into a canvas once it has loaded (a canvas is drawn from as it is; a picture may be decoded again). */
   private pics = new Map<string, Pic | null>();
   private cam: Cam | null = null;
@@ -144,14 +257,13 @@ export class WarTableView {
     this.canvas.addEventListener('pointerup', (e) => this.up(e));
     this.canvas.addEventListener('pointercancel', (e) => this.up(e, true));
     this.canvas.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
-    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.fit()).observe(this.root);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.fit(true)).observe(this.root);
   }
 
   /** The meta read afresh: each camp's state, the keep's stage. */
   update(m: Meta): void {
     this.meta = m;
-    const ready = pointedArmy(m);
-    this.states = campStates(ARMIES.map((a) => armyUnlocked(m, a.id)), ARMIES.map((a) => armyCleared(m, a.id)), ready ? ARMIES.indexOf(ready) : -1);
+    this.states = statesOf(m);
     // (WAR-TABLE-RANKS: each met army's base by its stars, and the bases risen since the table last showed them)
     this.ranks = ARMIES.map((a, i) => (this.states[i] === 'unmet' ? null : baseRank(armyStars(m, a).got, armyStars(m, a).max)));
     const now: Record<string, BaseRank> = {};
@@ -238,13 +350,16 @@ export class WarTableView {
     this.draw();
   }
 
-  fit(): void {
+  /** The canvas made the view's size, and drawn; `watched`: only told by the watcher, which speaks once for a size already taken too. */
+  fit(watched = false): void {
     const r = this.root.getBoundingClientRect();
     const vw = Math.round(r.width);
     const vh = Math.round(r.height);
     if (!vw || !vh) return;
     const res = mapRes(window.devicePixelRatio || 1, saverOn());
-    if (vw !== this.vw || vh !== this.vh || res !== this.res) {
+    const same = vw === this.vw && vh === this.vh && res === this.res;
+    if (watched && same && this.cam) return;
+    if (!same) {
       [this.vw, this.vh, this.res] = [vw, vh, res];
       this.canvas.width = Math.round(vw * res);
       this.canvas.height = Math.round(vh * res);
@@ -348,28 +463,22 @@ export class WarTableView {
 
   private pic(url: string): Pic | null {
     if (!this.pics.has(url)) {
-      // (FIX-SPEED: the table and the map already fetched are there at once: `KEPT`)
-      const kept = KEPT.get(url);
-      if (kept) {
-        this.pics.set(url, kept);
-        return kept;
-      }
       this.pics.set(url, null);
-      void loadImage(url).then(
-        (im) => {
-          // (the table and the map are laid once on the base canvas: they stay pictures; every piece is drawn each frame: a canvas)
-          if (BASE_PIC.test(url)) {
-            KEPT.set(url, im);
-            this.pics.set(url, im);
-          } else {
-            const c = canvasOf(im.width, im.height);
-            c.getContext('2d')!.drawImage(im, 0, 0);
-            this.pics.set(url, c);
-          }
+      this.coming++;
+      void loadImage(url)
+        // (every piece is drawn again and again: a canvas, decoded off the page's thread)
+        .then(async (im) => {
+          const pic = await decodeApart(im);
+          const c = canvasOf(im.width, im.height);
+          c.getContext('2d')!.drawImage(pic ?? im, 0, 0);
+          pic?.close();
+          this.pics.set(url, c);
+        })
+        .catch(() => undefined)
+        .then(() => {
+          this.coming--;
           this.drawSoon();
-        },
-        () => undefined,
-      );
+        });
     }
     return this.pics.get(url) ?? null;
   }
@@ -378,63 +487,6 @@ export class WarTableView {
   }
 
   /* ------------------------------------------------------------ drawing */
-
-  /** The table and the map, painted once a state (which roads are drawn, which lands are under fog) and once their paintings are in:
-   *  the owner's oak table, the parchment map laid on it with its shadow, the ink roads from the keep to the camps met, and fog over the
-   *  lands not met. On a canvas `BASE_RES` times the world's px, the paintings' own scale (`tools/war-table/pack.py`). */
-  private paintBase(table: Pic | null, map: Pic | null): void {
-    const c = (this.base ??= canvasOf(Math.round(TABLE.w * BASE_RES), Math.round(TABLE.h * BASE_RES)));
-    const g = c.getContext('2d')!;
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    if (table) g.drawImage(table, 0, 0, c.width, c.height);
-    else {
-      g.fillStyle = '#2a1a0f';
-      g.fillRect(0, 0, c.width, c.height);
-    }
-    g.setTransform(BASE_RES, 0, 0, BASE_RES, 0, 0);
-    // (the map laid on the table, its shadow under it)
-    g.save();
-    g.shadowColor = 'rgba(0,0,0,.65)';
-    g.shadowBlur = 36;
-    g.shadowOffsetY = 12;
-    if (map) g.drawImage(map, MAP.x, MAP.y, MAP.w, MAP.h);
-    else {
-      g.fillStyle = '#d9c49a';
-      g.fillRect(MAP.x, MAP.y, MAP.w, MAP.h);
-    }
-    g.restore();
-    // (the roads: a fine ink line from the keep to each camp met, over the painted roads)
-    g.lineCap = 'round';
-    ARMIES.forEach((_, i) => {
-      if (this.states[i] === 'unmet') return;
-      const road = roadOf(this.camps[i], i);
-      g.strokeStyle = 'rgba(60,32,12,.6)';
-      g.lineWidth = 3;
-      g.setLineDash([12, 9]);
-      g.beginPath();
-      g.moveTo(...road.from);
-      g.quadraticCurveTo(...road.via, ...road.to);
-      g.stroke();
-      g.setLineDash([]);
-    });
-    // (fog over the lands not met: a pale, cloudy wash, the same each visit)
-    ARMIES.forEach((_, i) => {
-      if (this.states[i] !== 'unmet') return;
-      const [cx, cy] = this.camps[i];
-      let seed = 300 + i;
-      const r = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-      for (let n = 0; n < 16; n++) {
-        const x = cx + (r() - 0.5) * 360;
-        const y = cy + (r() - 0.5) * 320;
-        const rad = 90 + r() * 100;
-        const fog = g.createRadialGradient(x, y, 0, x, y, rad);
-        fog.addColorStop(0, 'rgba(214,204,184,.42)');
-        fog.addColorStop(1, 'rgba(214,204,184,0)');
-        g.fillStyle = fog;
-        g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-      }
-    });
-  }
 
   /** A piece drawn standing at a world point, its base `w` world px across (its picture's foot on the point). */
   private stand(im: Pic, x: number, y: number, w: number, p: TablePiece): void {
@@ -455,18 +507,22 @@ export class WarTableView {
     const m = this.meta;
     if (!cam || !this.vw || !m) return;
     this.frames++;
-    const table = this.piece('table');
-    const map = this.piece('map');
-    const key = `${this.states.join(',')}|${table ? 1 : 0}${map ? 1 : 0}`;
+    // (FIX-SPEED 3: the laid table, there already from the camp's idle moments or asked for now; the old one stays until the new is laid)
+    const key = this.states.join(',');
     if (key !== this.baseKey || !this.base) {
-      // (FIX-SPEED: the table as it was last laid, kept while the home screen is open: an opening with nothing changed lays nothing)
-      if (!this.base && BASE_KEPT?.key === key) this.base = BASE_KEPT.canvas;
-      else {
-        this.paintBase(table, map);
-        if (table && map) BASE_KEPT = { key, canvas: this.base! };
-        else if (BASE_KEPT?.canvas === this.base) BASE_KEPT = null;
+      if (BASE_KEPT?.key === key) {
+        [this.base, this.baseKey] = [BASE_KEPT.canvas, key];
+        // (laid without one of its paintings: good for this opening, and laid afresh at the next)
+        if (!BASE_KEPT.whole) BASE_KEPT = null;
       }
-      this.baseKey = key;
+      else if (this.asked !== key) {
+        this.asked = key;
+        void layTable(this.states, true).then(() => {
+          // (given up as the home screen closed: asked for again if this table is ever drawn again)
+          if (BASE_KEPT?.key !== key) this.asked = '';
+          if (this.root.offsetParent) this.drawSoon();
+        });
+      }
     }
     const g = this.g;
     const k = this.res * cam.s;
@@ -474,6 +530,12 @@ export class WarTableView {
     g.fillStyle = '#1a0f08';
     g.fillRect(0, 0, this.canvas.width, this.canvas.height);
     g.setTransform(k, 0, 0, k, this.res * (this.vw / 2 - cam.x * cam.s), this.res * (this.vh / 2 - cam.y * cam.s));
+    // (the first picture waits for the table and its pieces, so they come together; never long for a piece)
+    if (!this.layer && (!this.base || (this.coming > 0 && performance.now() - this.since < FIRST_WAIT_MS))) {
+      this.since ||= performance.now();
+      for (const name of ['keepbase', 'candle', 'weight', 'dagger', ...ARMIES.map((a, i) => (this.states[i] === 'unmet' ? 'mystery' : `army-${a.id}`))]) this.piece(name);
+      return;
+    }
     // (only the part of the table in view is laid down: the canvas is large, and a phone pays for every pixel it is asked to scale)
     const vx0 = Math.max(0, cam.x - this.vw / 2 / cam.s);
     const vy0 = Math.max(0, cam.y - this.vh / 2 / cam.s);
