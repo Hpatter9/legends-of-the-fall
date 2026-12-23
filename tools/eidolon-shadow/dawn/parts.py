@@ -16,10 +16,10 @@ def heal(rgb, own, reach):
     return np.where(own[..., None], rgb, h * (1 - 0.35 * near) + soft * 0.35 * near), d < reach * K
 def light(a): L = a @ np.array([0.30, 0.55, 0.15]); return sat(sat((L - nd.gaussian_filter(L, 13 * K)) * 4.2 + (L - 0.60) * 1.15) * 0.85 + sat((L - nd.gaussian_filter(L, 4 * K)) * 7) * 0.5)
 PARTS = {
-    'leap': dict(core=(770, 300), order=['tail', 'hindFar', 'hindNear', 'foreFar', 'body', 'foreNear', 'neck', 'mane3', 'mane2', 'mane1', 'head', 'headopen', 'eyes', 'jaw', 'brow'], eyes=[(737, 209, 21, 13), (829, 222, 15, 11)], polys=dict(
+    'leap': dict(core=(770, 300), order=['tail', 'hindFar', 'hindNear', 'foreFar', 'body', 'foreNear', 'paw', 'neck', 'mane3', 'mane2', 'mane1', 'head', 'headopen', 'eyes', 'jaw', 'brow'], eyes=[(737, 209, 21, 13), (829, 222, 15, 11)], polys=dict(
         neck=[(694, 420), (800, 420), (812, 500), (790, 612), (686, 612), (664, 500)], tail=[(60, 440), (222, 450), (222, 545), (118, 612), (232, 616), (244, 672), (150, 690), (66, 620)], hindFar=[(330, 712), (452, 716), (430, 800), (366, 818), (350, 896), (268, 890), (274, 818), (316, 762)],
         hindNear=[(250, 560), (340, 610), (344, 720), (270, 808), (256, 950), (150, 950), (164, 860), (198, 760), (212, 640)], foreFar=[(512, 812), (606, 800), (636, 690), (700, 640), (752, 640), (700, 760), (590, 890), (520, 975), (390, 970), (394, 876), (440, 838)],
-        foreNear=[(366, 600), (420, 556), (500, 540), (566, 610), (590, 710), (612, 760), (600, 822), (462, 822), (452, 744), (440, 706), (388, 660)],
+        foreNear=[(412, 556), (432, 546), (455, 542), (472, 546), (490, 556), (505, 570), (512, 585), (520, 602), (532, 622), (544, 635), (555, 652), (557, 672), (566, 692), (576, 703), (582, 718), (594, 730), (600, 748), (599, 768), (593, 784), (580, 788), (570, 800), (555, 808), (540, 807), (528, 812), (508, 810), (490, 804), (474, 795), (464, 778), (460, 760), (464, 746), (468, 738), (468, 705), (458, 690), (455, 665), (453, 645), (430, 632), (405, 615), (396, 600), (400, 580)],
         jaw=[(716, 332), (722, 352), (733, 371), (745, 369), (760, 365), (776, 372), (786, 380), (793, 364), (800, 350), (806, 384), (798, 412), (766, 430), (730, 424), (700, 396), (698, 352)], brow=[(690, 196), (722, 180), (756, 182), (782, 176), (816, 186), (838, 204), (836, 214), (818, 208), (790, 204), (762, 206), (744, 197), (722, 199), (704, 206)])),
     'rest': dict(core=(720, 400), order=['body', 'neck', 'mane3', 'mane2', 'mane1', 'head', 'headopen', 'eyes', 'jaw', 'brow'], eyes=[(683, 312, 30, 18), (814, 323, 22, 16)], polys=dict(
         neck=[(668, 580), (836, 570), (850, 690), (812, 890), (640, 890), (614, 690)], jaw=[(676, 492), (700, 495), (718, 499), (738, 490), (762, 474), (786, 464), (802, 463), (813, 472), (819, 486), (821, 502), (838, 526), (828, 560), (800, 584), (758, 600), (712, 580), (682, 548), (660, 520)],
@@ -32,19 +32,22 @@ for name, s in PARTS.items():
     mm = sat(mane * 1.4) * (1 - masks['jaw']); r1, r2 = 235 * scale, 350 * scale; M = {'mane1': mm * (r + wob * scale < r1), 'mane2': mm * (r + wob * scale >= r1) * (r + wob * scale < r2), 'mane3': mm * (r + wob * scale >= r2)}
     M['neck'] = mm * masks['neck']; M.update({q: M[q] * (1 - masks['neck']) for q in ('mane1', 'mane2', 'mane3')}); eye = np.max([sat(2.2 - 1.7 * np.hypot((xx - ex * K) / (ea * K), (yy - ey * K) / (eb * K))) for ex, ey, ea, eb in s['eyes']], 0); M['eyes'] = eye; M['head'] = sat(facem * 1.6) * (1 - masks['jaw']); M['headopen'] = M['head']; limbs = [k for k in s['polys'] if k not in ('jaw', 'brow', 'neck')]; b = (1 - mm) * (1 - sat(facem * 1.6)) * (1 - sat(masks['jaw'] * 2)); M['body'] = b * np.prod([1 - masks[k] for k in limbs], 0) if limbs else b
     for k in limbs: M[k] = masks[k] * (b if k != 'foreFar' else sat(b * 1.2))
+    if name == 'leap': M['foreNear'] = masks['foreNear']; M['paw'] = M['foreNear']
     for k in ('jaw', 'brow'): M[k] = masks[k]
-    OWN = {}; big = [q for q in s['order'] if q not in ('jaw', 'brow', 'eyes', 'headopen')]
+    OWN = {}; big = [q for q in s['order'] if q not in ('jaw', 'brow', 'eyes', 'headopen', 'paw')]
     for k in s['order']: own = (M[k] > 0.5) & (inside | (mouth > 0.5)); lab, n = nd.label(own); sz = nd.sum(own, lab, range(1, n + 1)); OWN[k] = np.isin(lab, 1 + np.nonzero(sz > 0.06 * sz.max())[0])
     # (an island of paint cut off from its part goes to the part beside it, so that none is lost)
     who = np.zeros((N, N), int)
     for i, k in enumerate(big): who[OWN[k]] = i + 1
     near_ = nd.distance_transform_edt(who == 0, return_distances=False, return_indices=True); lost = inside & (who == 0) & (masks['jaw'] < 0.5); who = np.where(lost, who[near_[0], near_[1]], who)
     for i, k in enumerate(big): OWN[k] = who == i + 1
+    if 'foreNear' in OWN: lab, n = nd.label(OWN['foreNear']); OWN['paw'] = lab == 1 + int(np.argmax(nd.sum(OWN['foreNear'], lab, range(1, n + 1))))      # (the paw alone, with no paint healed round it, for a shot of its own)
     OWN['headopen'] = OWN['head']
     boxes = {}
     for i, k in enumerate(s['order']):
-        own = OWN[k]; reach = {'brow': 5, 'jaw': 3, 'eyes': 2, 'head': 34, 'mane1': 46, 'mane2': 52, 'mane3': 60}.get(k, 44); a, ok = heal(rgb, own & ~((M['eyes'] > 0.1) & (k in ('head', 'headopen'))), reach); behind = np.zeros((N, N), bool)
+        own = OWN[k]; reach = {'brow': 5, 'jaw': 3, 'paw': 1, 'body': 15, 'eyes': 2, 'head': 34, 'mane1': 46, 'mane2': 52, 'mane3': 60}.get(k, 44); a, ok = heal(rgb, own & ~((M['eyes'] > 0.1) & (k in ('head', 'headopen'))), reach); behind = np.zeros((N, N), bool)
         for j in s['order'][i + 1:]: behind |= M[j] > 0.4
+        if k == 'paw': behind[:] = False
         if k == 'headopen': behind &= masks['jaw'] < 0.3
         A = sat(nd.gaussian_filter((own | (ok & behind)).astype(float), 1.6) * 2 - 0.5) * sat(al * 1.2)
         if k == 'eyes': A = sat(eye * 1.3) * al
