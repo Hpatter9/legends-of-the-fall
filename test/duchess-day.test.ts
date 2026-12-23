@@ -4,7 +4,7 @@ import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bareBoard } from './bare';
-import { decodeSave, encodeSave } from '../src/saveCode';
+import { decodeSave, encodeSave, packSave } from '../src/saveCode';
 import { startStage } from '../src/sim/run';
 import { startQuestBattle } from '../src/sim/questRun';
 import { addUnit, startBattle, stepBattle, type Battle } from '../src/sim/battle';
@@ -194,7 +194,7 @@ test('her chain goes out in a save code and comes back as it was: the heroes cou
     const store = new Map<string, string>();
     const s = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
     saveMeta(keep, s);
-    const got = await decodeSave(await encodeSave({ keys: Object.fromEntries(store) } as never));
+    const got = await decodeSave(await encodeSave(packSave(s, [...store.keys()])));
     assert.ok('pack' in got);
     store.clear();
     for (const [k, v] of Object.entries((got as { pack: { keys: Record<string, string> } }).pack.keys)) store.set(k, v);

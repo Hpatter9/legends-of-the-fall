@@ -1,7 +1,7 @@
 // DUCHESS-EIDOLON: her chain played through its joints in the built page, where story.mjs shows each step alone: a deed done in the middle of a run and the run going on; the Old
 // Road left half way, the page loaded again and the walk taken up; the top, the coming in and her place; and the road walked again with her bound and the horn full. It checks
 // that the goat at the page's edge is never there while she is on the field, that the horn cannot call her to her own road, and that nothing faults.
-//   npm run web && OUT=<folder> node tools/duchess-eidolon/played.mjs [393x852]      ONLY=deed,road,again,call
+//   npm run web && OUT=<folder> node tools/duchess-eidolon/played.mjs [393x852]      ONLY=deed,road,again,call,old
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { serve } from '../audit/lib.mjs';
@@ -161,6 +161,25 @@ await Promise.all([
     await page.evaluate(() => document.querySelector('.ehFight')?.click()); await shot(page, '30-fan', 1600);
     const nodes = await page.evaluate(() => [...document.querySelectorAll('.hfOpen .hfNode')].map((n) => ({ id: n.dataset.id, shut: n.classList.contains('off') || n.disabled || n.getAttribute('aria-disabled'), words: n.textContent })));
     console.log('fan', JSON.stringify(nodes)); const hers = nodes.find((n) => n.id === 'duchess'); if (!hers) fault('she is not in the fan'); else if (!hers.shut || hers.shut === 'false') fault('the horn would call her to the road she is walking');
+    await ctx.close();
+  }),
+  // an older version's keep, left in the middle of an army run with the horn full: taken up at its wave, six in the fan, none of her in it, and the light in the stable at the Rookery
+  step('old', async () => {
+    const m = save(SIX); m.eidolons.horn = 1000;
+    const { ctx, page } = await open(m);
+    await page.evaluate(([party]) => {
+      const g = window.__game, r = JSON.parse(JSON.stringify(g.run));
+      Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage: 6, over: false, cleared: false, gold: 40, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 2, paid: 30 })), squad: [], nextId: 200 });
+      document.getElementById('home').hidden = true; g.startRun(r); g.autoArrange(true);
+    }, [party]);
+    await page.waitForTimeout(1200); await clear(page); await page.evaluate(() => window.__game.goHome()); await page.waitForTimeout(800);
+    await page.addInitScript(() => { if (sessionStorage.getItem('aged')) return; sessionStorage.setItem('aged', '1'); const k = JSON.parse(localStorage.getItem('legends.meta')); k.format = 1; for (const x of ['duchessLook', 'costumesTold']) delete k[x]; localStorage.setItem('legends.meta', JSON.stringify(k)); });
+    await page.reload(); await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 }); await page.waitForTimeout(1500); await clear(page);
+    const go2 = await tapWords(page, '^Continue'); await page.waitForTimeout(1800); await clear(page);
+    const s = await state(page); console.log('old', go2, JSON.stringify(s)); if (s.home || s.stage !== 6) fault('the old run was not taken up');
+    await page.evaluate(() => { document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); }); await page.waitForTimeout(700);
+    await page.evaluate(() => document.querySelector('.ehFight')?.click()); await shot(page, '40-old-fan', 1500);
+    const ids = await page.evaluate(() => [...document.querySelectorAll('.hfOpen .hfNode')].map((n) => n.dataset.id)); if (ids.length !== 6 || ids.includes('duchess')) fault('the fan', JSON.stringify(ids));
     await ctx.close();
   }),
   // her call on a whole party, a hurt one, and one nearly dead with a hero down: what each hero is given, against what her card says
