@@ -11,6 +11,26 @@ export function attackMotion(progress: number): { offset: number; stretch: numbe
   return { offset: 6 * k * k, stretch: 0.08 * k * k };
 }
 
+/** PIXEL-MOTION (docs/notes/pixel-motion.md): how long the strike key is held before the follow-through, as a share of the whole swing (what
+ * the old drawing gave it: six tenths of a quarter), and the shortest a made cell is shown, in the fight's ms. */
+export const STRIKE_HOLD = 0.15;
+export const CELL_MS = 33;
+/** Which cell of a fuller swing shows at `progress`, or -1 for the sheet's own strike key. The key comes up at the very moment it always
+ * has (`strike` of the row's `count` poses), the cells before it share the time ahead of it and those after it the time left. A quick
+ * swing skips cells, evenly, and is never made longer. */
+export function swingCell(progress: number, ms: number, count: number, s: { strike: number; before: number; after: number }): number {
+  const p = Math.max(0, Math.min(1, progress));
+  const from = s.strike / count;
+  const to = Math.min(1, from + STRIKE_HOLD);
+  const pick = (k: number, share: number, n: number): number => {
+    const shown = Math.max(1, Math.min(n, Math.floor(share * ms / CELL_MS)));
+    return Math.floor((Math.min(shown - 1, Math.floor(k * shown)) + 0.5) * n / shown);
+  };
+  if (p < from) return s.before ? pick(p / from, from, s.before) : -1;
+  if (p < to || !s.after) return -1;
+  return s.before + pick((p - to) / (1 - to || 1), 1 - to, s.after);
+}
+
 /** Insert a short in-between before the first and last pose changes. Authored poses
  * still start at the same points in the swing, including the strike pose. */
 export function attackTween(progress: number, count: number): number {

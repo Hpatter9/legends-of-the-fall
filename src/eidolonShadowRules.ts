@@ -1,16 +1,16 @@
 // ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): an Eidolon's whole attack told as a shadow play. The horn is blown, the fight is covered by a
 // short full-screen film of the attack in the Eidolon's own stained glass (`src/callFilms/<id>.mp4`, drawn by tools/eidolon-shadow), and
-// the board comes back on the blow, its foes struck and burning. One of the calls the owner is choosing between, so it stands behind
-// `CallStyle` and today's call is the default. Looks only: the film never touches the fight; the call's clock lets the strike through at
-// `STRIKE` as it always has. Pure: no DOM, no Pixi, so the tests read it.
+// the board comes back on the blow, its foes struck and burning. On by the owner's word for each Eidolon with a film here (Askel, Nivra,
+// and Voltara's Lightning Walks); the others keep their old call. Looks only: the film never touches the fight; the call's clock lets the strike
+// through at `STRIKE` as it always has. Pure: no DOM, no Pixi, so the tests read it.
 
 import { blowMs } from './eidolonBlowRules';
 import type { MomentTimes } from './eidolonRules';
 import type { Cue } from './render/soundRules';
 
-/** Which call is played: today's, or the shadow play. */
+/** Which call is played: the old one, or the shadow play (on by the owner's word; an Eidolon with no film here keeps its old call). */
 export type CallStyle = 'now' | 'film';
-export const CALL_STYLE: CallStyle = 'now';
+export const CALL_STYLE: CallStyle = 'film';
 
 /** One cut of an Eidolon's film: its file, how long it runs, and its sounds by the film's own time (the film is silent, so its sounds keep to
  *  the player's sliders, and a phone never refuses to start it). */
@@ -55,6 +55,24 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
     short: {
       file: 'nivra-short', ms: 1550, hush: [0, 330],
       cues: [[0, 'shadowHum'], [5, 'earthRumble', 0.8], [330, 'cineWhoosh', 0.9], [335, 'windGust'], [420, 'frostCrack', 0.8], [720, 'swingHeavy', 0.9], [800, 'frostShatter'], [820, 'earthRumble'], [1080, 'frostShatter'], [1085, 'cineHit'], [1090, 'bossImpact'], [1260, 'frostShatter', 0.8]],
+    },
+  },
+  voltara: {
+    // (the Lightning Walks: she stands in the cloud far off; three steps, each a leg of cloud with a bolt for its bone, each nearer, the third over us; the
+    //  storm drawn up into her hand; the hand shut on it, and nothing; the throw; and every wire of the window burning)
+    full: {
+      file: 'voltara', ms: 9000, hush: [6750, 7450],
+      cues: [
+        [0, 'windGust', 0.7], [300, 'cineWhoosh', 0.5], [850, 'thunder', 0.55], [855, 'earthRumble', 0.6], [1650, 'cineWhoosh', 0.6], [2250, 'thunder', 0.6], [2255, 'slam', 0.45], [2260, 'frostCrack', 0.45], [2270, 'earthRumble', 0.9],
+        [2300, 'crackle', 0.7], [3100, 'cineWhoosh', 0.9], [3720, 'thunder', 0.8], [3722, 'bossImpact', 0.45], [3730, 'frostCrack', 0.6], [3750, 'slam', 0.45], [3790, 'earthRumble', 0.75], [3850, 'wallBreak', 0.45], [3900, 'crackle', 0.7], [4400, 'windGust', 0.8],
+        [5100, 'crackle', 0.6], [5300, 'shadowHum', 0.7], [5500, 'crackle', 0.8], [5900, 'crackle'], [6200, 'shadowHum', 0.9], [6300, 'fuse', 0.8], [6860, 'gateHit', 0.6],
+        [7450, 'swingHeavy'], [7710, 'thunder', 0.8], [7712, 'bossImpact', 0.45], [7714, 'cineHit', 0.45], [7716, 'frostShatter', 0.65], [7760, 'frostCrack', 0.65], [7880, 'crackle', 0.8], [8000, 'thunder', 0.8], [8100, 'earthRumble', 0.9], [8400, 'crackle', 0.8],
+      ],
+    },
+    // (the storm in her hand, the hand shut on it; the throw; and the same window burning)
+    short: {
+      file: 'voltara-short', ms: 1580, hush: [0, 500],
+      cues: [[0, 'crackle'], [5, 'shadowHum', 0.9], [300, 'gateHit', 0.6], [500, 'swingHeavy'], [750, 'thunder', 0.8], [752, 'bossImpact', 0.45], [754, 'cineHit', 0.45], [756, 'frostShatter', 0.65], [800, 'frostCrack', 0.65], [880, 'crackle', 0.8], [1050, 'thunder', 0.55]],
     },
   },
 };
