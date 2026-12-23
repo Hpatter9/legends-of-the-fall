@@ -166,3 +166,6 @@ export default {
     binding: { total: 17.6, draw: binding, words: [[['These are his.', 'We are giving them back.'], 0.8, 3.5], [['“I wrote to you,', 'and I waited.”'], 7.0, 9.4], [['“Do not kneel.”'], 11.0, 12.9], [['BOUND', 'The Dragon King has his answer.'], 13.9, 16.9, { name: true, y: 262 }]] },
   },
 };
+
+// (for his calls in the fight: `vaelcall.js`)
+export { G0, C0, VIO, GOLD, floor, laid, horn, wing, talons, eyes, head, ringOf, wall };
