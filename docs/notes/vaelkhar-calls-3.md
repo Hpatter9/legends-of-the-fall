@@ -67,3 +67,17 @@ the cues itself. `films/vael-king/music.opus` and `films/vael-king-short/music.o
 To see it in a fight under a film not yet chosen: `npm run web`, then
 `node tools/eidolon-restage/film.mjs --pick vaelkhar --film docs/samples/eidolon-calls-3/vaelkhar-king.mp4 --out <file.mp4>`; what it costs on a throttled page:
 `node tools/eidolon-restage/join.mjs --pick vaelkhar --film <the same> --runs 3`.
+
+## The Shadow Hunt (`films/vael-hunt`, 9.5 s, a rough cut)
+
+The owner's choice after these: his call as the game has it today (EIDOLON-EPIC 3 and 4, `docs/notes/eidolon-epic.md`), told as a film. The King of Shadows is kept, off:
+his switch is one commit, made and taken straight back (revert the taking back to switch him on). Beats, in seconds:
+
+- 0 to 1.5: a host with torches; the lights go out from the back to the front, till five men stand in rings of light. The window darkens behind something.
+- 1.55: two eyes open in it. No body is shown: `beast` is drawn unlit, as a hole in the glass, and the eyes are `dragon/eye.js` (a shader of their own).
+- 2.8 to 4.2: hooked chains (`dragon/chain.js`: `shot` is the call's own `chainReach`, faster) spring, bite, hang and snap taut, on one man, on two, and one over the lens.
+- 4.2 to 6: every chain, all to him; they glow from his end; his eyes narrow; from 5.45 nothing moves and nothing sounds.
+- 6 to 7.34: the men go down through starlit tears, one of them seen close; then light, ground and glass (`uPull`, off unless asked for) are drawn in to a point.
+- 7.34 to 9.5: black; the tears close one by one; the eyes come up to us; his name; they shut.
+
+Not done: the landing on the board, the short cut, the silent files for the game. Today's call is untouched.
