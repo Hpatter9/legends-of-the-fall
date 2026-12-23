@@ -119,3 +119,27 @@ body:has(> #cutscene:not([hidden])) #quip { display: none !important; }
 .pcMore[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) { .pcMore { animation: pcMore 1.1s ease-in-out infinite; } }
 @keyframes pcMore { 50% { transform: translateY(3px); opacity: 0.6; } }
+/* ===== SHADOW-SCENES (docs/notes/shadow-scenes.md): the painted player's films as a live shadow play. The picture is one canvas; the words
+   stand in the dark at its foot in the films' own lettering, with no box round them. ===== */
+.shStage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pcRoot.shadow .pcAir { display: none; }
+.pcRoot.shadow .pcStage::after { display: none; }
+.pcRoot.shadow .om.pcBox { background: none; border: 0; border-image: none; box-shadow: none; filter: none; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 16px); top: 74.5%; min-height: 0; padding: 0 0 18px; justify-content: center; align-items: flex-start; }
+.pcRoot.shadow .om.pcBox::before, .pcRoot.shadow .om.pcBox::after { display: none; }
+.pcRoot.shadow .pcWords { align-items: center; gap: 8px; text-align: center; }
+.pcRoot.shadow .pcName { font: 700 15px/1.2 'Cinzel Decorative', var(--display); letter-spacing: 2px; color: #e3b45c; }
+.pcRoot.shadow .pcText { font: 400 21px/1.36 'IM Fell English', var(--body); color: #f6ead0; text-shadow: 0 0 12px rgba(255, 196, 110, 0.28); text-wrap: balance; }
+.pcRoot.shadow .pcBox.narrator .pcText { font-style: normal; color: #f6ead0; }
+.pcRoot.shadow .pcBox[data-tone="shout"] .pcText { font-size: 24px; color: #ffca7c; }
+.pcRoot.shadow .pcBox[data-tone="whisper"] .pcText { font-style: italic; color: #cfc4ae; }
+.pcRoot.shadow .pcEm { color: #ffcf7a; }
+.pcRoot.shadow .pcMore { left: 0; right: 0; bottom: 0; text-align: center; }
+.pcRoot.shadow .pcCap { left: 0; right: 0; top: auto; bottom: 26%; padding: 0 20px; text-align: center; text-transform: none; font: 700 17px/1.4 'Cinzel Decorative', var(--display); letter-spacing: 3px; color: #e3b45c; }
+.pcRoot.shadow .pcTitle { top: auto; bottom: 26.5%; gap: 2px; text-shadow: 0 0 22px rgba(255, 180, 80, 0.45), 0 2px 0 #000, 0 0 10px #000; }
+.pcRoot.shadow .pcTitle b { font: 900 34px/1.1 'Cinzel Decorative', var(--display); color: #f3cf83; letter-spacing: 1px; }
+.pcRoot.shadow .pcTitle small { order: 2; font: 400 17px/1.4 'IM Fell English', var(--body); letter-spacing: 1px; color: #e9dcc0; text-transform: none; }
+.pcRoot.shadow .pcTitle::after { display: none; }
+.pcRoot.shadow .pcYet { visibility: hidden; }
+.pcRoot.shadow.titled .pcCap { bottom: auto; top: calc(env(safe-area-inset-top) + 20px); right: 88px; text-align: left; }
+.pcRoot.shadow .pcTitle.before small { order: 0; }
+.pcRoot.shadow .pcMore .pbIco { margin: 0 auto; }

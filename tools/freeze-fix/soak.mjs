@@ -210,6 +210,13 @@ function inPage([STALL, LONG, HELD, SLOW]) {
       if (gap > wd.longest) wd.longest = gap;
       if (gap > LONG) flag('longFrame', { ms: Math.round(gap) });
     }
+    // (on the real clock a show that is itself moving is no stall: Vaelkhar's call is eleven seconds long, and longer still at this machine's
+    //  frame rate, a frame moving it on by 120 ms at the most. It has HELD, as a show has on the stepped clock)
+    const show = `${Math.round(g?.ultm?.queue?.clock ?? 0)}|${Math.round(g?.eid?.p?.t ?? -1)}`;
+    const moving = !!g?.eid?.p && show !== wd.showSign && b?.t === wd.tick && now - (wd.tickAt ?? now) < HELD;
+    if (b?.t !== wd.tick) wd.tickAt = now;
+    wd.showSign = show;
+    if (moving) wd.moved = now;
     if (wd.stepped || !fighting || wd.hidden || now < wd.quiet || b.t !== wd.tick) {
       wd.tick = b?.t ?? -1;
       wd.moved = now;

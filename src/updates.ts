@@ -27,6 +27,24 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.808.0',
+    date: '2026-12-22',
+    title: 'The Raven Tower',
+    notes: ['The Rookery is a raven tower now: press your seal, and the ravens fly out over the night lands and come home with letters.', 'All 45 of the kings\' newer royal spells are painted, from the Phoenix to the Eclipse.', 'Heroes still to join wait by painted campfires on the Hero Field, a raven beside each.', 'The Iron Stag is one man everywhere, Raiden\'s hands are the right way round, and the Boon pick has a war tent of its own.', 'Smoother fights: the first burn or chill, and a win on an Eidolon\'s blow, no longer make the game pause.'],
+  },
+  {
+    version: '0.807.0',
+    date: '2026-12-22',
+    title: 'Paper and Light',
+    notes: ['Every story scene now plays as a shadow play: paper figures before stained glass, with the camera moving and light through the armour.', 'A slower phone gets calmer scenes by itself. Settings, Gameplay, Painted story scenes brings the old panels back.', 'The game holds far fewer pictures in memory at the camp and in later fights, and gives them back after each run.', 'A first install no longer downloads the kings\' pictures twice.', 'Diagnostics now shows how smoothly the story scenes play on your device.'],
+  },
+  {
+    version: '0.806.0',
+    date: '2026-12-21',
+    title: 'Shadow and Glass',
+    notes: ['The films are made anew as shadow plays before stained glass: warlords, fallen armies, Eidolons, the ending, and a tale for each of five kings.', 'Every quest, letter, scene and hero line is rewritten in a graver voice, and one tale no longer contradicts another.', 'Talents that strengthen a skill now give the full share their cards show, at every skill level.', 'Long fights end: foes\' healing fades as a fight drags on. The Daily\'s foes are stronger for heroes past level 60.', 'The camp points to a new army sooner, bubbles in a fight stay long enough to read, and many small faults on narrow phones are mended.'],
+  },
+  {
     version: '0.805.0',
     date: '2026-12-21',
     title: 'Quicker Gates',

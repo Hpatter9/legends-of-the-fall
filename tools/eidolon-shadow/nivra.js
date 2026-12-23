@@ -9,16 +9,16 @@ let head;
 const HEAD = { jaw: { poly: [[580, 690], [655, 745], [700, 860], [830, 850], [830, 1080], [640, 1080], [566, 850]], pivot: [598, 722], r: 62 } };
 
 /** A smooth run of points through `P`, `n` of them, with their turns. */
-function spline(P, n) { const R = []; const m = P.length - 1; for (let i = 0; i <= n; i++) { const u = i / n * m, k = Math.min(m - 1, Math.floor(u)), f = u - k, p = [P[Math.max(0, k - 1)], P[k], P[k + 1], P[Math.min(m, k + 2)]]; const c = (a) => 0.5 * (2 * p[1][a] + (p[2][a] - p[0][a]) * f + (2 * p[0][a] - 5 * p[1][a] + 4 * p[2][a] - p[3][a]) * f * f + (3 * p[1][a] - p[0][a] - 3 * p[2][a] + p[3][a]) * f * f * f); R.push([c(0), c(1)]); }
+export function spline(P, n) { const R = []; const m = P.length - 1; for (let i = 0; i <= n; i++) { const u = i / n * m, k = Math.min(m - 1, Math.floor(u)), f = u - k, p = [P[Math.max(0, k - 1)], P[k], P[k + 1], P[Math.min(m, k + 2)]]; const c = (a) => 0.5 * (2 * p[1][a] + (p[2][a] - p[0][a]) * f + (2 * p[0][a] - 5 * p[1][a] + 4 * p[2][a] - p[3][a]) * f * f + (3 * p[1][a] - p[0][a] - 3 * p[2][a] + p[3][a]) * f * f * f); R.push([c(0), c(1)]); }
   return R.map((p, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(n, i + 1)], an = Math.atan2(b[1] - a[1], b[0] - a[0]); return [p[0], p[1], an]; }); }
 /** One crystal, root at (x, y), pointing along `a`: a six-sided shard with its lit edge. */
-function shard(c, x, y, a, h, w, k = 1) {
+export function shard(c, x, y, a, h, w, k = 1) {
   const ca = Math.cos(a), sa = Math.sin(a), P = (u, v) => [x + ca * u - sa * v, y + sa * u + ca * v]; const S = [P(-w * 0.5, -w), P(h * 0.62, -w * 0.8), P(h, -w * 0.1), P(h * 0.74, w * 0.72), P(-w * 0.5, w)]; poly(c, S); c.fill(); if (k <= 0) return; block((g) => { poly(g, S); g.fill(); });
   glow.strokeStyle = `rgba(150,235,210,${0.5 * k})`; glow.lineWidth = Math.max(1.2, w * 0.10); glow.beginPath(); glow.moveTo(...P(h * 0.05, -w * 0.62)); glow.lineTo(...P(h * 0.62, -w * 0.62)); glow.lineTo(...P(h * 0.95, -w * 0.08)); glow.stroke(); glow.strokeStyle = `rgba(150,235,210,${0.22 * k})`; glow.beginPath(); glow.moveTo(...P(h * 0.05, w * 0.15)); glow.lineTo(...P(h * 0.66, w * 0.05)); glow.lineTo(...P(h * 0.95, -w * 0.08)); glow.stroke();
 }
 /** Her body along points `P` (head end last): `w(u)` its half width, `side` which side her back is (1 or -1), `lit` her scales' shimmer, `tail` a fan of
  *  crystal at the start. Each scale catches the light in its turn as she moves, which is how something this big is seen to move at all. */
-function wyrm(c, P, t, o) {
+export function wyrm(c, P, t, o) {
   const n = o.n ?? 90, S = spline(P, n), side = o.side ?? 1, w = (u) => o.w(u), L = [], R = []; let len = 0; const D = [0]; for (let i = 1; i <= n; i++) D.push(len += Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]));
   // (the crest first, behind the body's edge)
   const at = (d) => { let i = 1; while (i < n && D[i] < d) i++; const f = (d - D[i - 1]) / Math.max(1e-3, D[i] - D[i - 1]); return [lerp(S[i - 1][0], S[i][0], f), lerp(S[i - 1][1], S[i][1], f), S[i][2], d / len]; }; const unit = o.w(0.6);
@@ -34,7 +34,7 @@ function wyrm(c, P, t, o) {
   g.strokeStyle = `rgba(150,235,210,${0.30 * lit})`; g.lineWidth = Math.max(1.2, unit * 0.02); g.beginPath(); S.forEach(([x, y, a], i) => { const ww = w(i / n) * 0.97, X = x + Math.sin(a) * ww * side, Y = y - Math.cos(a) * ww * side; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke(); return S;
 }
 /** Her head at the end of a neck: `a` the neck's own turn there, `s` its size (its neck is about 190 s to a side), `jaw` how far shut, `look` a turn more, `eye` how open. */
-function face(c, x, y, a, s, o = {}) {
+export function face(c, x, y, a, s, o = {}) {
   const flip = o.flip, v = o.inv ? -1 : 1, rot = flip ? a + PI + 0.42 * v - (o.look ?? 0) : a - 0.42 * v + (o.look ?? 0); const find = drawRig(c, head, { x, y, s, flip, rot, sy: v, foot: [170, 400], lit: o.lit ?? 0.8, parts: { jaw: { rot: -0.72 * (o.jaw ?? 1) } } });
   const [ex, ey] = find('body', [734, 608]), k = o.eye ?? 1; halo(glow, ex, ey, 210 * s * (0.4 + 0.8 * k), EYE, 0.55 * k); ember(glow, ex, ey, 40 * s * k, EYE, k, 1.3); if (o.slit) { glow.save(); glow.globalCompositeOperation = 'destination-out'; glow.translate(ex, ey); glow.beginPath(); glow.ellipse(0, 0, 4.5 * s, 24 * s, 0.2, 0, 7); glow.fill(); glow.restore(); }
   return { eye: [ex, ey], mouth: find('body', [830, 820]), nose: find('body', [985, 740]), find };
@@ -61,8 +61,8 @@ function hill(c, y0, a, sd, x0, x1, bottom) { c.beginPath(); c.moveTo(x0, bottom
 function peaks(c, y, pts) { poly(c, [[-900, y], ...pts, [1700, y]]); c.fill(); }
 function moon(x, y, r, k) { halo(glow, x, y, r * 3.2, PALE, 0.30 * k); const g = glow; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.fillStyle = 'rgba(190,232,212,.42)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.0)'; g.restore(); block((c) => { c.globalAlpha = 0.3; for (const [a, b, q] of [[-0.3, -0.2, 0.3], [0.3, 0.25, 0.22], [-0.1, 0.45, 0.16], [0.35, -0.35, 0.12]]) { c.beginPath(); c.arc(x + a * r, y + b * r, q * r, 0, 7); c.fill(); } }); }
 
-const G0 = { uCell: 74, uLead: 2.1, uTint: [1, 1, 1], uLight: [500, 330], uLightR: 480, uLightI: 1.3, uAmb: 0.34, uLightCol: [0.88, 1.0, 0.94], uCrack: [0, 0, 0, 0], uDeep: [760, 2200, 0, 0], uNet: 0.6, uBubble: 0.8, uFrostAll: 0, uFrostAt: [0, 0, 0], uAwake: 0 };
-const C0 = { uSilt: 0.6, uWind: [0.2, 0.3], uFarTint: [0.012, 0.055, 0.058], uEdge: [0.01, 0.06, 0.055], uDusk: [1.7, 1.15, 1.2], uHaze: 0.6, uShaft: 0.8 };
+export const G0 = { uCell: 74, uLead: 2.1, uTint: [1, 1, 1], uLight: [500, 330], uLightR: 480, uLightI: 1.3, uAmb: 0.34, uLightCol: [0.88, 1.0, 0.94], uCrack: [0, 0, 0, 0], uDeep: [760, 2200, 0, 0], uNet: 0.6, uBubble: 0.8, uFrostAll: 0, uFrostAt: [0, 0, 0], uAwake: 0 };
+export const C0 = { uSilt: 0.6, uWind: [0.2, 0.3], uFarTint: [0.012, 0.055, 0.058], uEdge: [0.01, 0.06, 0.055], uDusk: [1.7, 1.15, 1.2], uHaze: 0.6, uShaft: 0.8 };
 
 // ---- 1. Under the Mere -----------------------------------------------------------------------------------------------------------------------------
 

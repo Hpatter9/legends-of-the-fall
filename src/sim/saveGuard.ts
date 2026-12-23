@@ -42,9 +42,9 @@ export function onceSaved(key: string, fn: () => void): void {
   waiting.set(key, [...(waiting.get(key) ?? []), fn]);
 }
 
-/** FIX-SAVES 3: the keep's key, and the device's own log of stops (Settings, Diagnostics): nobody's progress, so its room goes to a save. */
+/** FIX-SAVES 3: the keep's key, and the device's own logs, of stops and of films (Settings, Diagnostics): nobody's progress, so its room goes to a save. */
 export const KEEP_KEY = 'legends.meta';
-const SPARE_KEYS = ['legends.diag'];
+const SPARE_KEYS = ['legends.diag', 'legends.films'];
 /** The keys whose last write was refused: what they hold in the storage is older than the game. */
 const behind = new Set<string>();
 /** Saves held back until the key they must not get ahead of is written (`saveAfter`), by their own key: the newest only. */

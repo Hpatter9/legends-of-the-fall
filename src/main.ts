@@ -213,7 +213,7 @@ import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
 import { surfaceCorners, type Plateau } from './render/vistaRules';
 import { BoardView, loadBoardArt } from './render/boardView';
-import { keepGroup, keptFight, keptForget, keptNeed, keptState, readyPending, readyStep } from './render/texReady';
+import { keepGroup, keptFight, keptForget, keptNeed, keptState, readyPending, readyStep, restFighters } from './render/texReady';
 import { quiet, stillFrame, stillRun } from './render/handOverRules';
 import { fighterSheets, predictKept } from './render/texReadyRules';
 import { KEPT_NEEDS } from './render/keptNeedsData';
@@ -259,7 +259,9 @@ import { armyFoes } from './sim/armies';
 import { easeTo, EASE_MOVE_MS, EASE_ZOOM_MS, PAUSE_MS, settle, type Spot, type View } from './render/cameraRules';
 import { spellGlance, spellView, ULT_CAM, type Room } from './ultCameraRules';
 import { bfxClip, spellBfx } from './render/blenderFxRules';
-import { bfxMem } from './render/blenderFxArt';
+import { bfxMem, restBfx } from './render/blenderFxArt';
+import { REST_AFTER_MS, restsAtCamp } from './render/campRestRules';
+import { holdWake, lightenArt, restArt, restSources, restState, shutArt, restable, wakeArt, wakeLost } from './render/restArt';
 import { spellTiles } from './render/fxPlace';
 import { coverElements, deployCoverBoxes, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
@@ -467,7 +469,8 @@ class Game {
   private endWaitFor(): number {
     if (this.settled) return this.endWaitOf;
     const waves = waveArmyOf(this.run)?.waves.length ?? Infinity;
-    return (this.endWaitOf = endWaitMs(this.b.phase === 'won' && !this.b.duel, this.run.stage < waves));
+    // (EIDOLON-RESTAGE: a film's blow that ended the wave is seen first: `blowSeenMs`, under two seconds)
+    return (this.endWaitOf = Math.max(this.eid.blowWait, endWaitMs(this.b.phase === 'won' && !this.b.duel, this.run.stage < waves)));
   }
   private endWaitOf = END_WAIT_MS;
   /** The heart-burn after a fall with hearts left: `t` real ms since it began, `swapped` once the fallen heroes rise, `started` once its fight is on (`fightAt`: when). Nothing is settled until it is over; no prompt. */
@@ -1099,6 +1102,8 @@ class Game {
     this.app.canvas.addEventListener('webglcontextlost', () => {
       lostAt ??= performance.now();
       console.warn('the graphics context was lost');
+      // (CAMP-REST 2: the effect atlases' copies in memory, given back while the card had them)
+      wakeLost();
     });
     this.app.canvas.addEventListener('webglcontextrestored', () => {
       lostAt = null;
@@ -1183,6 +1188,7 @@ class Game {
         readyStep(this.app.renderer, false, false, false);
         this.app.ticker.stop();
       }
+      this.restSoon();
     };
     // (UPDATE-READY: a new version's worker that has taken over is offered as a reload, on the home screen only: `updateReady.ts`)
     watchFetching();
@@ -1244,6 +1250,8 @@ class Game {
     toolHook('__kingMoment', (from: number, to: number) => showKingMoment(levelMoment(from, to), settings().ruler));
     // (BLENDER-FX: what the effect atlases hold now, for the memory measure: `tools/blender-fx/memory.mjs`)
     toolHook('__bfxMem', bfxMem);
+    toolHook('__rest', restState);
+    toolHook('__atlases', restSources);
     // (KEEP-LEAN: the recording tool reads which large kept sheets a fight drew, and starts each content clean)
     toolHook('__kept', { state: () => keptState(this.app.renderer), forget: keptForget, predicted: () => [...this.keptPredicted()], heroes: ALL_HEROES, spells: Object.keys(SPELLS) });
     // (RUN-GEAR: bringing a run's finds home, for `tools/run-gear/shots.mjs` to stage a result card's Found row)
@@ -1262,12 +1270,36 @@ class Game {
   private keptAsked = 0;
   /** KEEP-LEAN: the large kept sheets this fight is predicted to draw (`keptNeedsData.ts`): every hero of the run, on the field or the
    *  bench (any can be swapped in), the king's castable spells, the board's foes and the run's army. */
-  private keptPredicted(): Set<string> {
-    const heroes = new Set<string>(this.run?.roster.map((h) => h.kind) ?? []);
+  private keptPredicted(run: Run | undefined = this.run): Set<string> {
+    const heroes = new Set<string>(run?.roster.map((h) => h.kind) ?? []);
     for (const u of this.b?.units ?? []) heroes.add(u.def);
     const spells = featureOpen(this.meta, 'spells') ? kingCastList(this.meta, settings().ruler) : [];
-    const army = this.run?.mode?.kind === 'army' ? this.run.mode.army : undefined;
+    const army = run?.mode?.kind === 'army' ? run.mode.army : undefined;
     return predictKept(KEPT_NEEDS, { heroes: [...heroes], spells, army });
+  }
+
+  private restTimer: ReturnType<typeof setTimeout> | undefined;
+  /** CAMP-REST: the home screen came up or was left. Left, what the next fight needs wakes at once (the War Council or the board is next); up for a
+   *  while with no fight behind it, what the next fight will not use rests (looked at again while it stays up: an atlas may still have
+   *  been loading). `campRestRules.ts`. */
+  private restSoon(): void {
+    clearTimeout(this.restTimer);
+    if (!this.homeUp) return wakeArt(this.keptPredicted());
+    holdWake();
+    this.restTimer = setTimeout(() => {
+      if (this.homeUp && this.b.phase !== 'fight') this.restAtCamp();
+      this.restSoon();
+    }, REST_AFTER_MS);
+  }
+
+  private restAtCamp(): void {
+    // (every run that could be carried on from here: the one Continue takes up, and the other modes' own)
+    const runs = [loadRun(), loadSlot('quest'), loadSlot('muster'), loadSlot('road')].filter((r): r is Run => !!r && !r.over);
+    const needs = new Set(runs.flatMap((r) => [...this.keptPredicted(r)]));
+    lightenArt(restable(), this.app.renderer.uid);
+    restArt(restsAtCamp(restable().filter((id) => !shutArt(id)), needs, runs.length > 0));
+    restFighters(this.app.renderer);
+    if (!runs.length) restBfx();
   }
 
   /** A fresh fight for the run's stage, with the squad back where it stood (or on the first free tiles). */
@@ -2766,7 +2798,8 @@ class Game {
       this.keptAsked = performance.now();
       keptNeed(this.keptPredicted());
     }
-    readyStep(this.app.renderer, b.phase === 'fight', true, quiet(this.stillFrames));
+    // (EIDOLON-JOIN: nor under a show: a wave won on an Eidolon's strike is no fight any more, and its blow is still on the screen)
+    readyStep(this.app.renderer, b.phase === 'fight' || this.eid.playing || !!this.ultm.queue.current, true, quiet(this.stillFrames));
     if (this.auto) this.autoTick(dt);
     // (an ultimate's moment (ULT-CUTIN) moves on in real time, whatever the fight's speed; it stands still while a scene or a sheet is up)
     // (DUEL-SHOW: a duel's show is dropped once the board is another fight's; through its walk-in the fight is held)
@@ -2923,8 +2956,14 @@ class Game {
         if (events.some((e) => e.kind === 'hit' && e.heavy && e.dmg >= 90)) this.goat.react('bigHit');
         if (events.some((e) => e.kind === 'end' && e.won)) this.goat.victory();
         if (events.some((e) => e.kind === 'hit' || e.kind === 'heal')) this.refreshBench();
-        if (b.phase !== 'fight') this.refresh();
+        // (EIDOLON-JOIN: a wave that ends on a film call's strike: the page behind it, its HUD away, is brought up to date a few frames on, not
+        //  on the frame the board comes back on)
+        if (b.phase !== 'fight') {
+          if (this.eid.staged) this.oweRefresh = 4;
+          else this.refresh();
+        }
       }
+      if (this.oweRefresh && !--this.oweRefresh) this.refresh();
       if (b.units.length !== this.sprites.size) this.hud.build(b);
       this.hud.refresh(b);
       // (BATTLE-POLISH: at x1 while an ultimate's full moment plays, and slowed through its slow beat)
@@ -3013,6 +3052,17 @@ class Game {
       this.camFreedAt = performance.now();
     }
     if (b.phase === 'fight' && !this.intro && !this.destinationReveal) this.phaseBoss ? this.pushOnPhase() : (this.follow(), this.leanIn(dt));
+    // (EIDOLON-RESTAGE: a call told as a film has a camera of its own for its blow, laid over the fight's, which stands still under it; its strike's numbers are
+    //  its own too, and the air over the board (the weather) waits out its camera)
+    const staged = this.eid.staged;
+    this.fx.strikeQuiet = staged;
+    this.weather.root.renderable = this.app.stage.scale.x === 1 && this.app.stage.x === 0;
+    if (staged) {
+      this.tx = this.cx;
+      this.ty = this.cy;
+      this.tzoom = this.zoom;
+      this.camFreedAt = performance.now();
+    }
     // (COMBAT-KING: a lost wave: the camera comes down to the king on its knees, framed in the room the loss card leaves above the bench)
     if (b.phase === 'lost' && this.kingField.root.visible) this.kneelShot();
     // (ULT-EPIC: the camera leans in on the hero through an ultimate's opening, and the follow takes it back to the view it held as it fires;
@@ -3068,7 +3118,7 @@ class Game {
       if (f) this.zoom = easeTo(this.zoom, this.tzoom, dt, ease.zoom);
       this.clampCam();
     }
-    this.easeSafe(dt);
+    if (!staged) this.easeSafe(dt);
     this.place();
     this.guard('the lifted hero', () => this.layLift());
     // (MARCH-STUTTER: whether this frame was a still one, for the work that waits for the screen to be at rest: `handOverRules.ts`)
@@ -3772,7 +3822,9 @@ class Game {
 
   /** A world point on the page, in client px (the canvas's own place and the world's scale and position). */
   private toClient(wx: number, wy: number): { x: number; y: number } {
-    const r = this.app.canvas.getBoundingClientRect();
+    // (EIDOLON-JOIN: under a film call the picture stands still in its place: its kept box, not one asked for on the strike's frame, which had
+    //  the whole page laid out there and then. Any other call may be moving the picture on the page as it asks)
+    const r = this.eid?.staged ? this.canvasBox() : this.app.canvas.getBoundingClientRect();
     const k = r.width / this.app.screen.width;
     const w = this.world;
     return { x: r.left + (w.x + wx * w.scale.x) * k, y: r.top + (w.y + wy * w.scale.y) * k };
@@ -4110,6 +4162,19 @@ class Game {
       toss: (id, px) => {
         const sp = this.sprites.get(id);
         if (sp) sp.toss = px;
+      },
+      // (EIDOLON-RESTAGE: the blow after a film, drawn in the board's own picture, and the fighters it throws)
+      pixi: () => ({ stage: this.app.stage, world: this.world }),
+      pose: (id, t) => {
+        const sp = this.sprites.get(id);
+        if (sp) sp.thrown = t;
+      },
+      copy: (id) => {
+        const sp = this.sprites.get(id);
+        if (!sp) return null;
+        const c = new Sprite();
+        sp.mirrorBody(c);
+        return c;
       },
       // (EIDOLON-EPIC: a point of the ground, fractional tiles and off the board too, at the height of the tile nearest it)
       ground: (u, v) => {
@@ -6291,6 +6356,9 @@ class Game {
   /** RUNE-FLOAT: the foes fallen this fight, and where the last of them (or the boss) fell, on the screen. */
   private foesDown = new WeakMap<Battle, Set<number>>();
   private lastFoeAt: { x: number; y: number; boss: boolean; world?: { layer: Container; x: number; y: number } } | null = null;
+  /** Frames until a refresh put off is made (0: none is owed). */
+  private oweRefresh = 0;
+
   private noteFoesDown(b: Battle): void {
     let seen = this.foesDown.get(b);
     if (!seen) {
@@ -6306,7 +6374,8 @@ class Game {
       const boss = isBoss(u.def);
       // (a boss's fall keeps the place: its rune is the boss's)
       if (this.lastFoeAt?.boss && !boss) continue;
-      const box = this.app.canvas.getBoundingClientRect();
+      // (the box kept, not measured afresh: many falling on one frame had the page laid out again on it)
+      const box = this.canvasBox();
       const k = box.width / (this.app.renderer.screen.width || box.width);
       const p = sp.root.toGlobal({ x: 0, y: -28 });
       // (RUNE-FLOAT 2: and where that is in the board's world, so a rune it drops stays over its tile as the camera moves)

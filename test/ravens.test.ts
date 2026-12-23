@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { classOf } from '../src/sim/armyWeakness';
 import { ALL_HEROES } from '../src/sim/units';
 import { AREA_NAMES } from '../src/menuArt';
 import { HERO_LETTERS, LETTER_STAGES, LOST_OVER, letterOf, letterStage, lostRavenLine } from '../src/ravenLetters';
@@ -109,7 +110,7 @@ test('the stages follow the pleas received; a lost raven is a line over a land, 
 });
 
 test('the shared names the stages build on: regions on the map, tokens, open letters, the hand-off', async () => {
-  const { REGION_ON_MAP, regionAt, heroRegion, tokenFile, lettersOpen, ARRIVALS_KEY } = await import('../src/ravenShared');
+  const { REGION_ON_MAP, regionAt, heroRegion, RAVEN_CLASSES, ravenClassAt, lettersOpen, ARRIVALS_KEY } = await import('../src/ravenShared');
   const { MAP } = await import('../src/warTableRules');
   const { ARRIVALS_KEY: FIELD_KEY } = await import('../src/heroHorizonRules');
   // every land has a region, on the map's parchment, and no two share a spot
@@ -124,7 +125,8 @@ test('the shared names the stages build on: regions on the map, tokens, open let
   }
   for (const kind of ALL_HEROES) {
     assert.deepEqual(heroRegion(kind), regionAt(HERO_LETTERS[kind].land));
-    assert.equal(tokenFile(kind), `ravens/tokens/${kind}.webp`);
+    // (its token and its far figure are its class's, by its place in the painted strips)
+    assert.equal(RAVEN_CLASSES[ravenClassAt(kind)], classOf(kind), kind);
   }
   assert.deepEqual(lettersOpen(0, 10, false), ['ignored']);
   assert.deepEqual(lettersOpen(3, 10, false), ['ignored', 'read']);

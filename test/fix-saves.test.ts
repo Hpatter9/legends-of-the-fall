@@ -179,6 +179,7 @@ test('every key the game keeps on the device is either wiped by Start over or ke
     'legends.purchases': 'what was bought is the player’s, whatever the keep',
     'legends.fakeStore': 'the test store’s record of purchases',
     'legends.diag': 'the device’s log of stops, for a report',
+    'legends.films': 'how fast the device draws the shadow plays',
     'legends.probe': 'written and removed at once, to see whether the storage holds',
     'legends.ctxReloaded': 'the session’s mark of a reload after a lost graphics context',
     'legends.assault': 'the withdrawn Assault’s database, dropped on load (`assaultGone.ts`)',

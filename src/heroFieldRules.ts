@@ -308,5 +308,16 @@ export function paintingTiles(w: number, h: number, pw: number, ph: number, hori
   for (let i = -n; i <= n; i++) out.push({ x: x0 + i * f.w, y: f.y, w: f.w, h: f.h, flip: i % 2 !== 0 });
   return out;
 }
+/** RAVENS: where the painted hills lie along the field's far edge (world px): their skyline (a share of their height) on the field's
+ *  (`SKY_SHARE`), a copy as wide as the field is tall, laid from the field's middle outwards, every other one mirrored. */
+export const HILLS_SKYLINE = 0.33;
+export function hillTiles(w: number, h: number, pw: number, ph: number): { x: number; y: number; w: number; h: number; flip: boolean }[] {
+  const tw = h * 1.05;
+  const th = (tw * ph) / pw;
+  const n = Math.max(0, Math.ceil((w / 2 - tw / 2) / tw));
+  return Array.from({ length: 2 * n + 1 }, (_, i) => ({ x: w / 2 - tw / 2 + (i - n) * tw, y: h * SKY_SHARE - HILLS_SKYLINE * th, w: tw, h: th, flip: (i - n) % 2 !== 0 }));
+}
+/** How much of the hills shows down their height (share, alpha): the sky's top edge is painted thin; the near ground thins into the plain. */
+export const HILLS_FADE: readonly (readonly [at: number, alpha: number])[] = [[0, 0], [0.18, 1], [0.6, 1], [0.92, 0], [1, 0]];
 /** The most the plain's canvas may hold (px), so a field of many screens does not cost the phone more memory than two did. */
 export const PLAIN_PX = 2.6e6;

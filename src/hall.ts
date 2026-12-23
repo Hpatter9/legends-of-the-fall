@@ -1,39 +1,28 @@
-// The Rookery's tab: a painted chamber with live ritual light, the send buttons and the corner's small buttons. Artwork and controls only;
-// a draw and its showing are the gacha's (RAVENS 2: the Rookery's flight; the altar's own summoning show, unreached since, is gone).
+// The Rookery's tab: the raven tower's loft (ROOKERY-TOWER, `rookeryTowerView.ts`: the window on the night, the ravens on their perches,
+// the letter desk and its candles), the send buttons and the corner's small buttons. Artwork and controls only; a draw and its showing
+// are the gacha's (RAVENS 2: the Rookery's flight, in this same room).
 
 import { openOdds } from './oddsView';
 import { warmRookery } from './rookeryView';
+import { roomFit } from './rookeryTowerRules';
+import { TowerRoom } from './rookeryTowerView';
 import { ALL_HEROES } from './sim/units';
 import { stoneCost, stonesOf, type Meta } from './sim/meta';
 import { ICONS, icon } from './menuArt';
-import { loadUntilIn } from './render/loadImage';
-import { onSettings, saverOn } from './settings';
-import { hallLayout, MIN_H, ROOM_W, type HallLayout } from './render/hallSpots';
-import { flicker, motionPlan } from './render/ambient';
-import { LifePainter } from './render/ambientPaint';
-import { SCENE_LIFE } from './render/ambientScenes';
-import sanctumUrl from './art/hall/sanctum.png';
 import { summoner } from './summoner';
 import { chainsShown, hallPlaque } from './sim/eidolonChains';
 import { toolHook } from './toolHooks';
-import { FrameGate, loopFps } from './coolRules';
 import { sweepImg } from './sweepIcons';
 import { ravens } from './ravenWords';
 
-const ART: Record<string, string> = { sanctum: sanctumUrl };
-let art: Record<string, HTMLImageElement> | null = null;
-async function loadArt(): Promise<Record<string, HTMLImageElement>> {
-  if (art) return art;
-  const got: Record<string, HTMLImageElement> = {};
-  await Promise.all(Object.entries(ART).map(async ([k, url]) => (got[k] = await loadUntilIn(url))));
-  return (art = got);
-}
-
-
 const CSS = `
 .hm-recruit, .hm-spells { padding: 0; overflow: hidden; }
-.hlWrap { position: absolute; inset: 0; overflow: hidden; background: #140c1c; }
-.hlRoom { position: absolute; top: 0; image-rendering: pixelated; }
+.hlWrap { position: absolute; inset: 0; overflow: hidden; background: #0c0b12; }
+.hlRoom { position: absolute; inset: 0; }
+/* (the room's life rests while another tab is showing) */
+.hlWrap.resting .hlRoom * { animation-play-state: paused !important; }
+/* (the Summoner stands behind the desk's left end, clear of the perches) */
+.hlRoom .summonerActor { left: 3%; top: 49.5%; width: 23%; height: 25%; }
 .hlHead { position: absolute; top: 10px; left: 14px; right: 14px; text-align: center; }
 .hlTitle { position: relative; margin: 0 8px; padding: 9px 3px; font: 900 clamp(16px, 4.5vw, 21px) var(--display); letter-spacing: 1px; color: #ffdf95; text-shadow: 0 2px #080e0d; background: linear-gradient(110deg, #10251e, #204b36 50%, #10251e); border: 2px solid #d3a34d; outline: 2px solid #21190e; box-shadow: inset 0 0 0 2px #614721, 0 4px 12px #000b; }
 .hlTitle::before, .hlTitle::after { content: '◆'; position: absolute; top: 50%; transform: translateY(-50%); color: #ffdb86; font-size: 18px; text-shadow: 0 0 8px #d9a745; }
@@ -62,7 +51,7 @@ const CSS = `
 .hlWrap button:focus-visible { outline: 3px solid #c2ffe0; outline-offset: 3px; }
 @media (max-height: 800px) { .hlHead { top: 7px; } .hlTitle { padding: 6px 2px; } .hlLedger { margin-top: 5px; } .hlLow { gap: 7px; padding-bottom: 8px; } .hlBar button { min-height: 54px; font-size: 15px; } }
 #gacha:not([hidden]) ~ #version { display: none; }
-#gacha { padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 8px); gap: 0; overflow: hidden; background: linear-gradient(#06110db3, #06110deb), url("${sanctumUrl}") center / cover; color: #e8e5d4; }
+#gacha { padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 8px); gap: 0; overflow: hidden; background: linear-gradient(#06110db3, #06110deb), url("ui/rookery-tower/backdrop.webp") center / cover #0c0b12; color: #e8e5d4; }
 #gacha header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 3px 12px; gap: 8px; border-bottom: 1px solid #aa8745; box-shadow: 0 2px 0 #070f0b; }
 #gacha .summonHeading { min-width: 0; }
 #gacha .summonHeading > small { font: 700 10px var(--body); letter-spacing: 2px; color: #bfa978; }
@@ -98,17 +87,6 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   if (text) e.textContent = text;
   return e;
 };
-const rand = (a: number, b: number) => a + Math.random() * (b - a);
-
-interface Spark {
-  x: number;
-  y: number;
-  vy: number;
-  life: number;
-  max: number;
-  col: string;
-}
-
 export interface HallHooks {
   /** A pull button was pressed. */
   onSummon(count: 1 | 10): void;
@@ -123,9 +101,12 @@ export interface HallHooks {
 
 export class SummoningHall {
   readonly root = el('div', 'hlWrap');
-  private canvas = el('canvas', 'hlRoom');
+  /** ROOKERY-TOWER: the loft at rest, every raven at home. */
+  private room = new TowerRoom();
+  private title = el('h2', 'hlTitle', 'The Rookery');
+  private ledger = el('div', 'hlLedger');
+  private low = el('div', 'hlLow');
   private actor = summoner();
-  private ctx = this.canvas.getContext('2d')!;
   private count = el('div', 'hlCount');
   private shop = el('button', 'hlShop');
   /** EIDOLON-CHAINS: the Summoner's plaque over the shards' scroll, and the Pact Gallery beside the chest shop. */
@@ -135,21 +116,7 @@ export class SummoningHall {
   private oddsBtn = el('button', 'hlOddsBtn');
   private pull1 = el('button', '');
   private pull10 = el('button', 'primary');
-  private still: HTMLCanvasElement | null = null;
-  private glow: HTMLCanvasElement | null = null;
-  /** ALIVE: the hall's own life: its candles gutter, its banners stir, the shards float, green light breathes (`ambientPaint.ts`). */
-  private life = new LifePainter(SCENE_LIFE.sanctum, true);
-  private lay: HallLayout = hallLayout(MIN_H);
-  private scale = 2;
   private meta: Meta | null = null;
-  private sparks: Spark[] = [];
-  private raf = 0;
-  private last = 0;
-  private now = 0;
-  private running = false;
-  private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private saver = saverOn();
-  private gate = new FrameGate();
   private watch: ResizeObserver;
 
   constructor(private hooks: HallHooks) {
@@ -160,8 +127,8 @@ export class SummoningHall {
       document.head.append(st);
     }
     const head = el('div', 'hlHead');
-    const title = el('h2', 'hlTitle', 'The Rookery');
-    const ledger = el('div', 'hlLedger');
+    const title = this.title;
+    const ledger = this.ledger;
     const odds = el('button', 'small hlOdds', 'View heroes →');
     ledger.append(this.count, odds);
     // (SANCTUM-TIDY: the chest shop and the Pact Gallery are small buttons in the corner under the ledger, so the room shows)
@@ -171,7 +138,7 @@ export class SummoningHall {
     odds.addEventListener('click', () => this.hooks.onCollection());
     const bar = el('div', 'hlBar');
     bar.append(this.pull1, this.pull10);
-    const low = el('div', 'hlLow');
+    const low = this.low;
     this.shop.addEventListener('click', () => this.hooks.onShop());
     this.oddsBtn.addEventListener('click', () => this.meta && openOdds(this.meta));
     this.oddsBtn.title = this.oddsBtn.ariaLabel = 'Odds: the chance of every raven’s reply';
@@ -184,19 +151,16 @@ export class SummoningHall {
     this.shop.replaceChildren(icon(ICONS.stones, 'hlShopIco'), el('span', '', 'Shop'));
     this.gallery.replaceChildren(el('i'), el('span', '', 'Pacts'));
     low.append(this.chain, bar);
-    this.root.append(this.canvas, this.actor, head, low);
+    this.room.root.classList.add('hlRoom');
+    this.room.behindDesk(this.actor);
+    this.root.append(this.room.root, head, low);
+    this.root.classList.add('resting');
     this.pull1.addEventListener('click', () => this.hooks.onSummon(1));
     this.pull10.addEventListener('click', () => this.hooks.onSummon(10));
-    this.ctx.imageSmoothingEnabled = false;
-    onSettings(() => {
-      this.saver = saverOn();
-    });
-    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => (this.reduced = e.matches));
     // (a test page reaches the hall as `window.__hall`)
     toolHook('__hall', this);
     this.watch = new ResizeObserver(() => this.fit());
     this.watch.observe(this.root);
-    document.addEventListener('visibilitychange', () => (document.hidden ? this.halt() : this.running && this.start()));
   }
 
   /** Redraw the plaques and the buttons for the meta (crowns, odds, heroes recruited). */
@@ -224,190 +188,46 @@ export class SummoningHall {
       this.chain.disabled = busy;
     }
     this.gallery.hidden = !chainsShown(meta);
+    // (the plaque come or gone, the desk's letters are laid again)
+    this.fit();
 
   }
 
-  /** Start drawing (the tab is showing); resolves once the room is drawn and moving. */
+  /** The tab is showing: the room is laid and its life runs. The room's paintings are fetched and decoded as the Rookery opens
+   *  (`warmRookery`), so the tab and the first draw open on pictures that are ready. */
   start(): Promise<void> {
-    this.running = true;
-    // (RAVENS stage 2: the summoning show's sheets are no longer loaded here: a draw is the Rookery's flight, and its pictures (the map,
-    // the keep, the seal) are fetched and decoded as the Rookery opens, so the first draw does not decode the map as it starts)
-    if (this.meta) warmRookery(this.meta);
-    if (this.raf || document.hidden) return Promise.resolve();
-    return loadArt().then(() => {
-      if (!this.running || this.raf) return;
-      this.fit();
-      this.last = performance.now();
-      this.raf = requestAnimationFrame((t) => this.frame(t));
-    });
+    warmRookery();
+    this.fit();
+    this.root.classList.remove('resting');
+    this.room.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.room.live(true);
+    return Promise.resolve();
   }
 
-  /** Paint one still picture without starting the loop (MENU-GLITCH: the page has its picture before it ever slides into view). */
+  /** Lay the room without setting its life going (MENU-GLITCH: the page has its picture before it ever slides into view). */
   paintOnce(): void {
-    if (this.raf || document.hidden) return;
-    void loadArt().then(() => {
-      if (this.raf) return;
-      this.fit();
-      this.draw();
-    });
+    warmRookery();
+    this.fit();
   }
 
-  /** Stop drawing (another tab is showing, or a draw is sent: the Rookery's flight takes the screen). */
+  /** Another tab is showing, or a draw is sent (the Rookery's flight takes the screen): the room's life rests. */
   stop(): void {
-    this.running = false;
-    this.halt();
-  }
-
-  private halt(): void {
-    cancelAnimationFrame(this.raf);
-    this.raf = 0;
+    this.root.classList.add('resting');
+    this.room.live(false);
   }
 
   private fit(): void {
     const w = this.root.clientWidth;
     const h = this.root.clientHeight;
-    if (!w || !h || !art) return;
-    const s = w / ROOM_W;
-    const lay = hallLayout(Math.floor(h / s));
-    // Match the altar platform in the approved chamber artwork.
-    lay.circle = { x: Math.round(ROOM_W * 0.54), y: Math.round(lay.h * 0.545) };
-    if (s === this.scale && this.still && this.canvas.height === Math.floor(lay.h * s) && this.lay.h === lay.h) {
-      this.canvas.style.left = `${Math.round((w - ROOM_W * s) / 2)}px`;
-      return;
-    }
-    this.scale = s;
-    this.lay = lay;
-    this.canvas.width = ROOM_W * s;
-    this.canvas.height = lay.h * s;
-    this.canvas.style.width = `${ROOM_W * s}px`;
-    this.canvas.style.height = `${lay.h * s}px`;
-    this.canvas.style.left = `${Math.round((w - ROOM_W * s) / 2)}px`;
-    this.ctx.imageSmoothingEnabled = false;
-    this.still = this.paintStill(art, s);
-    this.life.layout(this.still, this.still.width, this.still.height, { x: 0, y: 0, w: this.still.width, h: this.still.height });
-    this.glow = this.paintGlow(s);
-  }
-
-  /** The approved chamber, priest and altar, painted once for this viewport. */
-  private paintStill(a: Record<string, HTMLImageElement>, s: number): HTMLCanvasElement {
-    const c = el('canvas');
-    c.width = ROOM_W * s;
-    c.height = this.lay.h * s;
-    const g = c.getContext('2d')!;
-    g.imageSmoothingEnabled = false;
-    g.drawImage(a.sanctum, 0, 0, c.width, c.height);
-
-    return c;
-  }
-
-  /** Soft brazier and crystal light; brightness stays steady at rest. */
-  private paintGlow(s: number, tint?: string): HTMLCanvasElement {
-    const { h, braziers, pillars } = this.lay;
-    const c = el('canvas');
-    c.width = ROOM_W * s;
-    c.height = h * s;
-    const g = c.getContext('2d')!;
-    const lamp = (x: number, y: number, r: number, rgb: string, al: number) => {
-      const rg = g.createRadialGradient(x * s, y * s, 0, x * s, y * s, r * s);
-      rg.addColorStop(0, `rgba(${rgb}, ${al})`);
-      rg.addColorStop(1, `rgba(${rgb}, 0)`);
-      g.fillStyle = rg;
-      g.fillRect(0, 0, c.width, c.height);
-    };
-    for (const b of braziers) lamp(b.x, b.y - 38, tint ? 64 : 46, tint ?? '255, 150, 60', tint ? 0.6 : 0.34);
-    for (const p of pillars) lamp(p.x, p.y - 56, tint ? 44 : 30, tint ?? '65, 205, 139', tint ? 0.45 : 0.22);
-    return c;
-  }
-
-  // ---- drawing ----
-
-  private frame(t: number): void {
-    this.raf = requestAnimationFrame((n) => this.frame(n));
-    // (COOL-RUN: 60 frames a second at the most, never the screen's 120; 30 on the battery saver: `coolRules.ts`)
-    if (!this.gate.pass(t, loopFps(this.saver))) return;
-    const dt = Math.min(100, t - this.last);
-    this.last = t;
-    this.now += dt;
-    this.tick(dt);
-    this.draw();
-  }
-
-  /** The sparks lifting off the circle at rest (none with reduced motion). */
-  private tick(dt: number): void {
-    const cx = this.lay.circle.x;
-    const cy = this.lay.circle.y;
-    if (!this.reduced) {
-      for (let n = 5 * (dt / 1000); n > 0; n--) {
-        if (n < 1 && Math.random() > n) break;
-        const a = rand(0, Math.PI * 2);
-        const r = Math.sqrt(Math.random());
-        const col = Math.random() < 0.5 ? '#ffd86a' : '#8cebb6';
-        this.sparks.push({ x: cx + Math.cos(a) * 34 * r, y: cy + Math.sin(a) * 16 * r, vy: rand(14, 34), life: 0, max: rand(700, 1500), col });
-      }
-    }
-    for (const p of this.sparks) {
-      p.life += dt;
-      p.y -= p.vy * (dt / 1000);
-    }
-    this.sparks = this.sparks.filter((p) => p.life < p.max).slice(-160);
-  }
-
-  /** A filled ellipse made of whole-pixel rows (so it keeps hard pixel edges). */
-  private ellipse(cx: number, cy: number, rx: number, ry: number): void {
-    const g = this.ctx;
-    const s = this.scale;
-    for (let dy = -ry; dy <= ry; dy++) {
-      const half = Math.round(rx * Math.sqrt(1 - (dy / ry) * (dy / ry)));
-      g.fillRect((cx - half) * s, (cy + dy) * s, half * 2 * s, s);
-    }
-  }
-
-  private draw(): void {
-    const g = this.ctx;
-    const s = this.scale;
-    const a = art;
-    if (!a || !this.still) return;
-    const { circle } = this.lay;
-    g.globalAlpha = 1;
-    g.drawImage(this.still, 0, 0);
-    const life = motionPlan({ reduced: this.reduced, saver: this.saver, hidden: false });
-    const lt = this.now / 1000;
-    this.life.regions(g, lt, life);
-
-    // the circle's glow, breathing (ALIVE; steady with reduced motion), and its runes orbiting the rim slowly
-    g.globalCompositeOperation = 'lighter';
-    const breathe = life.run ? 0.5 + 0.5 * Math.sin(lt * 1.4) : 0.5;
-    g.fillStyle = `rgba(65, 205, 139, ${0.1 + 0.08 * breathe})`;
-    this.ellipse(circle.x, circle.y, 30, 14);
-    g.fillStyle = `rgba(255, 220, 130, ${0.06 + 0.04 * breathe})`;
-    this.ellipse(circle.x, circle.y, 14, 6);
-    const spin = this.reduced ? 0 : this.now / 2600;
-    g.fillStyle = 'rgba(255, 224, 140, 0.55)';
-    for (let i = 0; i < 10; i++) {
-      const ang = spin + (i * Math.PI * 2) / 10;
-      g.fillRect((Math.round(circle.x + Math.cos(ang) * 36) - 1) * s, (Math.round(circle.y + Math.sin(ang) * 17) - 1) * s, 2 * s, 2 * s);
-    }
-    g.globalCompositeOperation = 'source-over';
-
-    // the sparks
-    for (const p of this.sparks) {
-      const k = 1 - p.life / p.max;
-      g.globalAlpha = Math.min(1, k * 1.6);
-      g.fillStyle = p.col;
-      g.fillRect(Math.round(p.x) * s, Math.round(p.y) * s, s, s);
-    }
-    g.globalAlpha = 1;
-
-    // the braziers and crystals glow, guttering (ALIVE)
-    if (this.glow) {
-      g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = 0.6 * (life.run ? flicker(lt, 17, 'fire') : 1);
-      g.drawImage(this.glow, 0, 0);
-      g.globalCompositeOperation = 'source-over';
-      g.globalAlpha = 1;
-    }
-    this.life.lights(g, lt, life);
-    g.globalCompositeOperation = 'source-over';
-    g.globalAlpha = 1;
+    if (!w || !h) return;
+    // (the room starts under the title's plate; the ledger lies over its rafters)
+    const top = Math.round(this.title.getBoundingClientRect().bottom - this.root.getBoundingClientRect().top) - 4;
+    this.room.root.style.top = `${Math.max(0, top)}px`;
+    this.room.lay(roomFit(w, h - Math.max(0, top)));
+    // (the waiting letters laid clear of the send buttons and, while it shows, the Summoner's plaque over them)
+    const over = [...this.low.children].filter((e) => !(e as HTMLElement).hidden).map((e) => e.getBoundingClientRect().top);
+    this.room.layNotes(Math.min(...over) - this.room.root.getBoundingClientRect().top);
+    // (the empty cage hung clear of the ledger's plate and its button)
+    this.room.hang(w, this.ledger.getBoundingClientRect().bottom - this.room.root.getBoundingClientRect().top);
   }
 }

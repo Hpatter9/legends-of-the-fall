@@ -22,6 +22,8 @@ import { CAST_MS, KING_CELL, KING_SHEETS, kingFacing, kingPose, RELEASE_AT, REVI
 import { rulerOf, type RulerId } from '../rulerRules';
 import { CAST_LOOKS, DECREE_LOOK, gestureAt, styleOf, type CastLook, type Pt } from '../kingCastRules';
 import { KingCast } from './kingCast';
+import { isRoyal } from './royalPaintRules';
+import { royalReady } from './royalPaint';
 import { keepReady } from './texReady';
 import { spellTiles } from './fxPlace';
 
@@ -154,7 +156,7 @@ export class KingField {
         if (look && b) {
           const west = x < this.px;
           const line = (look.way === 'sweep' || look.way === 'wall') && e.kind === 'spell' ? this.lineOf(b, e.id, e.u, e.v) : [];
-          this.casts.start(look, this.ruler ?? 'iron_stag', this.t, RELEASE_AT * CAST_MS, { x: this.px, y: this.py }, this.targetsOf(look, b, { x, y }), line, west);
+          this.casts.start(look, this.ruler ?? 'iron_stag', this.t, RELEASE_AT * CAST_MS, { x: this.px, y: this.py }, this.targetsOf(look, b, { x, y }), line, west, e.kind === 'spell' && isRoyal(e.id) && royalReady(e.id));
         }
       } else if (e.kind === 'life' && b) {
         if (e.why === 'all') this.rise = { at: b.t, ids: [...e.to] };

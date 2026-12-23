@@ -1,4 +1,5 @@
-"""IAP (docs/notes/iap.md): cuts the round-2 shop art (art-source/round2/, PR #666) into the Shop's pictures in src/art/treasury/.
+"""IAP (docs/notes/iap.md): cuts the round-2 shop art (art-source/round2/, PR #666; the raven packs from
+art-source/owner-list-d/) into the Shop's pictures in src/art/treasury/.
 
     python3 tools/iap/art.py
 
@@ -21,7 +22,10 @@ def load(name):
     return Image.open(SRC + name + '.png').convert('RGBA')
 
 
-for n in ['shop_stones_1', 'shop_stones_2', 'shop_stones_3', 'shop_stones_4', 'shop_crowns_1', 'shop_crowns_2', 'shop_crowns_3']:
+# (ART-22: the four packs are ravens with sealed letters now, the owner's paintings; the files keep the names the Shop knows them by)
+for i in (1, 2, 3, 4):
+    webp(Image.open(f'art-source/owner-list-d/shop_ravens_{i}.png').convert('RGBA'), f'shop_stones_{i}', (192, 192))
+for n in ['shop_crowns_1', 'shop_crowns_2', 'shop_crowns_3']:
     webp(load(n), n, (192, 192))
 for n in ['shop_starter', 'shop_bundle_recruit', 'shop_bundle_warlord']:
     webp(load(n), n, (576, 240))
