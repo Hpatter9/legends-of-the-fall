@@ -171,12 +171,16 @@ for (let i = 0; i < RUNS; i++) {
     // (the strike's frame is the one before the cut's, or the cut's own when both fall in one)
     const near = f.slice(Math.max(0, k - 2), k + 2);
     const say = (x) => ({ clock: Math.round(x.clock), start: x.start, ms: +x.ms.toFixed(1), by: Object.fromEntries(Object.entries(x.by).map(([a, b]) => [a, +b.toFixed(1)]).filter((e) => e[1] >= 1)) });
+    // (the call's start: from the pick to the film's cut in, or the first 700 ms of an older call)
+    const first = f.filter((x) => x.clock <= 700).map((x) => x.ms);
+    const landing = f.slice(k).map((x) => x.ms);
     const long = f.slice(Math.max(0, k - 3)).reduce((a, x) => (x.ms > a.ms ? x : a));
     const lateF = f.slice(k).filter((x) => x.clock - at > 150).reduce((a, x) => (!a || x.ms > a.ms ? x : a), null);
-    return { late: lateF && say(lateF), cut: say(f[k]), near: near.map(say), join: +near.slice(1, 3).reduce((a, x) => a + x.ms, 0).toFixed(1), long: say(long), other: mid(f.slice(k + 3).map((x) => x.ms)), phase: window.__game.b.phase, whole: Math.round(Math.max(0, ...window.__loaf.filter((x) => x[0] + x[1] > f[k - 1].start - 20 && x[0] < f[k + 1].start).map((x) => x[1]))), over50: Math.round(f.slice(k - 1).reduce((a, x) => a + Math.max(0, x.ms - 50), 0)) };
+    return { startWorst: Math.round(Math.max(0, ...first)), startOver: Math.round(first.reduce((a, x) => a + Math.max(0, x - 50), 0)), landWorst: Math.round(Math.max(0, ...landing)), landOver: Math.round(landing.reduce((a, x) => a + Math.max(0, x - 50), 0)), late: lateF && say(lateF), cut: say(f[k]), near: near.map(say), join: +near.slice(1, 3).reduce((a, x) => a + x.ms, 0).toFixed(1), long: say(long), other: mid(f.slice(k + 3).map((x) => x.ms)), phase: window.__game.b.phase, whole: Math.round(Math.max(0, ...window.__loaf.filter((x) => x[0] + x[1] > f[k - 1].start - 20 && x[0] < f[k + 1].start).map((x) => x[1]))), over50: Math.round(f.slice(k - 1).reduce((a, x) => a + Math.max(0, x.ms - 50), 0)) };
     function mid(a) { return +[...a].sort((x, y) => x - y)[Math.floor(a.length / 2)].toFixed(1); }
   }, strike);
   rows.push(w);
+  console.log(`run ${i + 1} ${PICK}: ${JSON.stringify({ startWorst: w.startWorst, startOver: w.startOver, cut: w.join, landWorst: w.landWorst, landOver: w.landOver, ordinary: w.other })}`);
   const sent = await page.evaluate(() => window.__sent.splice(0));
   if (sent.length) console.log(`run ${i + 1}, handed over from the strike on: ${sent.join(' | ')}`);
   console.log(`run ${i + 1}: strike and cut ${w.join} ms, the longest frame's work ${w.long.ms} ms at ${w.long.clock - strike} ms from the strike, an ordinary frame of the blow ${w.other} ms`);
