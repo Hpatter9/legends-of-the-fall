@@ -1,4 +1,4 @@
-// ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): an Eidolon's attack as a film in the fight: off until chosen, its beats in the order every call
+// ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): an Eidolon's attack as a film in the fight: on since 0.809.0, its beats in the order every call
 // keeps, the strike on the cut back to the board, and the film kept to the call's clock.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,8 +8,8 @@ import { SHADOW_HORN, CALL_STYLE, SHADOW_FILMS, filmAt, filmOf, isShadow, shadow
 import { duckOf, FIGHT_DUCKS, HUSH } from '../src/render/audioRules';
 import { callMs, CALL_OVER_MS, skipTarget } from '../src/eidolonRules';
 
-test("today's call is the default, and the film plays only when it is asked for, in hand and wanted", () => {
-  assert.equal(CALL_STYLE, 'now');
+test("the film is the default, and plays only when it is in hand and wanted", () => {
+  assert.equal(CALL_STYLE, 'film');
   assert.equal(isShadow('now', 'askel', true, false), false);
   assert.equal(isShadow('film', 'askel', true, false), true);
   assert.equal(isShadow('film', 'askel', false, false), false, 'a call never waits on a fetch');
