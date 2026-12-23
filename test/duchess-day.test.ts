@@ -2,9 +2,13 @@
 // and what has been hung on her. All of it behind her switch: off, everything is as it was.
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { bareBoard } from './bare';
+import { decodeSave, encodeSave, packSave } from '../src/saveCode';
+import { startStage } from '../src/sim/run';
+import { startQuestBattle } from '../src/sim/questRun';
 import { addUnit, startBattle, stepBattle, type Battle } from '../src/sim/battle';
-import { COSTUMES_ANEW, costumesAnew, DUCHESS_MEND, duchessLook, fallenForGood, goatMend, LOOK_LINES, lookLineDue, lookTold, worstHurt } from '../src/sim/duchessDay';
+import { COSTUMES_ANEW, costumesAnew, DUCHESS_MEND, duchessLook, fallenForGood, goatMend, LOOK_LINES, lookLineDue, lookTold, onTheField, worstHurt } from '../src/sim/duchessDay';
 import { EIDOLON_IDS } from '../src/sim/eidolons';
 import { fightLives } from '../src/sim/lives';
 import { loadMeta, newMeta, saveMeta } from '../src/sim/meta';
@@ -156,4 +160,47 @@ test('one who owns any of her bought costumes is told once that they are being m
   SEVENTH.on = false;
   t.after(() => void (SEVENTH.on = true));
   assert.equal(costumesAnew({}, () => true), undefined);
+});
+
+test('there is one of her: in a fight she is on the field for, the goat at the page’s edge stays away from the moment it is set up', () => {
+  const set = (id: string) => {
+    const m = newMeta(3);
+    m.unlocked = ['knight', 'peasant', 'archer', 'cleric', 'wizard'];
+    m.quests = { active: [], offers: [], done: [], won: [id] };
+    const run = startQuestBattle(m, id, m.unlocked);
+    assert.ok(run, id);
+    return startStage(run!);
+  };
+  // (before the fight begins, when she has not yet joined it)
+  assert.ok(onTheField(set('oldRoad')) && onTheField(set('hayInspection')));
+  assert.ok(!onTheField(set('kennelFires')));
+  const b = startBattle(5, ['knight']);
+  assert.ok(!onTheField(b));
+  assert.ok(onTheField({ ...b, duchess: true } as Battle));
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.match(main, /this\.goat\.newFight\(\);\n[^\n]*\n\s*if \(onTheField\(this\.b\)\) this\.goat\.stayAway\(\);/);
+  assert.match(main, /this\.goat\.out \|\| onTheField\(b\)/);
+});
+
+test('her chain goes out in a save code and comes back as it was: the heroes counted for the crown, the road lost, her bound and chosen', async () => {
+  const m = newMeta(3);
+  for (const id of [...EIDOLON_IDS, 'duchess']) bindEidolon(m, id);
+  m.eidolons!.chosen = 'duchess';
+  m.quests = { active: [], offers: [], done: [], pieces: ['goatRing', 'goatShoe', 'goatLetter', 'goatSword', 'goatCrown'], chains: { duchess: { part: 5, progress: 0, lost: 2, trialWon: true, bound: true } } };
+  const half = newMeta(4);
+  for (const id of EIDOLON_IDS) bindEidolon(half, id);
+  half.quests = { active: [], offers: [], done: [], pieces: ['goatRing', 'goatShoe', 'goatLetter', 'goatSword'], chains: { duchess: { part: 4, progress: 3, roll: ['knight', 'archer', 'cleric'] } } };
+  for (const keep of [m, half]) {
+    const store = new Map<string, string>();
+    const s = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+    saveMeta(keep, s);
+    const got = await decodeSave(await encodeSave(packSave(s, [...store.keys()])));
+    assert.ok('pack' in got);
+    store.clear();
+    for (const [k, v] of Object.entries((got as { pack: { keys: Record<string, string> } }).pack.keys)) store.set(k, v);
+    const back = loadMeta(keep.seed, s);
+    assert.deepEqual(back.eidolons, keep.eidolons);
+    assert.deepEqual(back.quests?.chains, keep.quests?.chains);
+    assert.deepEqual(back.quests?.pieces, keep.quests?.pieces);
+  }
 });

@@ -598,7 +598,7 @@ function devRows(): HTMLElement[] {
     r.append(pair);
     return r;
   });
-  const [r, text] = row('Unlock all Eidolons', 'Binds all six as their pact chains would: each answers the War Horn, and the Rookery and Pact Gallery show them bound');
+  const [r, text] = row('Unlock all Eidolons', 'Binds every one as its chain would: each answers the War Horn, and the Rookery and Pact Gallery show them bound');
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'devEidolons';
