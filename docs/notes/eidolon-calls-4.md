@@ -25,8 +25,8 @@ paw and its strands are kept: the sculpted body is never shown with the painted 
 | The Pride of the Sun | He roars on a crag over our heroes' shoulders; the clouds break, and a pride made of light pours down both sides of us and through the host, he the last and largest. |
 | The Hand of Heaven | Storm over a whole army. Two eyes, then his head as large as the sky, his mane running out into the storm cloud itself. He sets one paw of light down on the army; silence; our heroes stand whole in the print. |
 
-**Rough cuts** of all three are in the samples (`aurelan-rough-1` to `-3`, 8.5 to 9.2 s, 720x1280, rough sound at -23 LUFS, no more than 2 flashes in any second). `dawn/cuts.js` holds them shot by shot
-(`face`: his head anywhere, from rest to roar; `whole`: him bounding, his limbs swung from their joints); `world.js` `mark` draws the ring, the pool of light and the print on the ground; `sound_calls4.py` the
+**Rough cuts** of all three are in the samples (`aurelan-rough-1` to `-3`, 9.2 to 9.4 s, 720x1280, rough sound at -23 LUFS, no more than 2 flashes in any second). `dawn/cuts.js` holds them shot by shot
+(`face`: his head anywhere, from rest to roar; `whole`: him bounding, his limbs swung from their joints); `world.js` `mark` draws the ring and the pool of light on the ground, and `crater` the broken, burning ground his paw leaves (real depths, `craterY`); `sound_calls4.py` the
 sound. To draw one: `node render.mjs --page /dawn/film.html --film firstdawn|pride|hand --out x.mp4`, then `python3 sound.py call4-firstdawn|call4-pride|call4-hand x.mp4 out.mp4`.
 
 Rough still: his legs (shown short, or with light over the feet); his whole figure has only the one pose, so the bound is his limbs swinging in it; the name is not on any of them; nothing is blurred by its speed.
