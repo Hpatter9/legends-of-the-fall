@@ -64,8 +64,9 @@ export interface Box {
 export type Anchor = HTMLElement | (() => Box | null);
 
 /** Whether every bubble is held back, one that is up put away unseen (it comes again after): a coach mark is up, the guided first run is on, or an Eidolon's
- *  call has the screen, from its horn to the end of its landing. */
-export const tipsHeld = (on: { mark: boolean; firstRun: boolean; call: boolean }): boolean => on.mark || on.firstRun || on.call;
+ *  call has the screen, from its horn to the end of its landing; or a boss's cut-in or change of form does (FIX-RUNS: its band crossed the bubble, and neither
+ *  could be read). */
+export const tipsHeld = (on: { mark: boolean; firstRun: boolean; call: boolean; cutIn: boolean }): boolean => on.mark || on.firstRun || on.call || on.cutIn;
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 

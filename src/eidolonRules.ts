@@ -135,6 +135,10 @@ export const momentOf = (firstCall: boolean, fullSetting: boolean, id?: string, 
 /** Whether a tap may skip now. */
 export const canSkip = (ms: number, firstCall: boolean): boolean => !firstCall && ms >= SKIP_AFTER_MS;
 
+/** FIX-RUNS: a finger tapping on through a skip is still on the call for this long after a skip has ended it (ms): the next tap fell through to the board, on
+ *  a hero there, whose stats opened and paused the fight. */
+export const TAP_ON_MS = 450;
+
 /** A tap skips to the strike: the pass is cut, the source flares for a moment and the strike lands (never later than it would have). */
 export const SKIP_BUILD_MS = 250;
 export const skipTarget = (m: MomentTimes, ms: number): number => Math.max(ms, m.EXIT, m.STRIKE - SKIP_BUILD_MS);

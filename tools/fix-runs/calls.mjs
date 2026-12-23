@@ -73,7 +73,7 @@ const begin = async (id, o = {}) => {
   }, [PARTY, id, o]);
   await page.waitForTimeout(900);
   await closeCards();
-  await page.evaluate(async (id) => { const e = window.__game.eid; for (let i = 0; i < 100; i++) { if (!(await Promise.race([e.warmShadow(id), new Promise((ok) => setTimeout(() => ok(false), 100))])) && ['askel', 'nivra', 'voltara', 'gorm', 'duchess'].includes(id)) await new Promise((ok) => setTimeout(ok, 100)); else return; } }, id);
+  await page.evaluate(async (id) => { const e = window.__game.eid; for (let i = 0; i < 100; i++) { if (!(await Promise.race([e.warmShadow(id), new Promise((ok) => setTimeout(() => ok(false), 100))])) && ['askel', 'nivra', 'aurelan', 'voltara', 'gorm', 'vaelkhar', 'duchess'].includes(id)) await new Promise((ok) => setTimeout(ok, 100)); else return; } }, id);
   for (let i = 0; i < 30; i++) {
     const on = await page.evaluate((n) => { const g = window.__game; document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); g.speed = n; return g.b.phase === 'fight'; }, SPEED);
     if (on) break;
@@ -178,10 +178,23 @@ for (const id of IDS) {
   // (a second call in the same run)
   await run(id, 'twice', async () => { await each(() => window.__game.b.units.forEach((u) => u.side === 'foe' && (u.hp = 1))); await after(id, 'twice'); if (!(await toNext(id, 'twice'))) return; await each(() => { window.__game.meta.eidolons.horn = 1000; }); await each((n) => { document.getElementById('fight').click(); }); await page.waitForFunction(() => window.__game.b.phase === 'fight' && window.__game.b.t > 1500, null, { timeout: 60000 }).catch(() => {}); if (!(await blow(id))) return void (faults.push(`${id} twice: no second call`), console.log('FAULT no second call', JSON.stringify(await look()))); await after(id, 'twice-second'); }, { stage: 3, plain: true });
 }
-// (the page loaded again in the middle of a call: the horn was emptied as it was blown, the wave is fought again, and a full horn calls again)
-for (const id of IDS) if (want('reload')) {
-  await run(id, 'reload', async () => {
-    await until(1800);
+// (a tip's bubble up as a boss's cut-in comes: it stands aside, and is back after)
+if (want('tip')) await run(IDS[0], 'tip', async () => {
+  await after(IDS[0], 'tip');
+  const tip = () => each(() => !document.getElementById('tip').hidden);
+  await page.waitForFunction(() => !document.getElementById('tip').hidden, null, { timeout: 30000 }).catch(() => faults.push('tip: no bubble came to try it on'));
+  await each(() => { const g = window.__game, b = g.b.units.find((u) => u.phase || u.def === 'orcWarlord'); g.bossm.note(g.b, [{ kind: 'bossSig', phase: 'warn', by: b.id, name: 'Skullsplitter', el: 'fire', rage: false }]); });
+  await page.waitForTimeout(500);
+  const under = await tip(), band = await each(() => !document.querySelector('.bmLayer').hidden);
+  await page.screenshot({ path: `${OUT}/tip-under-band.png` });
+  await page.waitForFunction(() => document.querySelector('.bmLayer').hidden && !document.getElementById('tip').hidden, null, { timeout: 20000 }).catch(() => faults.push('tip: it never came back'));
+  console.log('  tip', JSON.stringify({ band, tipUnderIt: under, back: await tip() }));
+  if (!band || under) { faults.push('tip: a bubble under the band'); console.log('FAULT tip'); }
+});
+// (the page loaded again under a call: before its strike the horn comes back full, after it it is spent; the wave is fought again, and a full horn calls again)
+for (const id of IDS) for (const when of ['before', 'spent']) if (want('reload')) {
+  await run(id, `reload-${when}`, async () => {
+    await until(when === 'before' ? 1800 : ['STRIKE', 250]);
     const at = await each(() => ({ horn: JSON.parse(localStorage.getItem('legends.meta')).eidolons.horn, stage: window.__game.run.stage, lives: window.__game.b.lives?.left }));
     await load();
     await each(() => [...document.querySelectorAll('button')].find((b) => /^Continue/.test(b.textContent.trim()) && b.getClientRects().length)?.click());
@@ -189,12 +202,13 @@ for (const id of IDS) if (want('reload')) {
     await page.waitForTimeout(2500); await closeCards();
     const l = await each(() => ({ horn: window.__game.meta.eidolons.horn, stage: window.__game.run.stage, lives: window.__game.run.lives, shown: !document.querySelector('.ehFight').hidden, film: document.querySelectorAll('.ecFilm').length }));
     console.log('  reload', JSON.stringify({ at, l }));
-    if (at.horn || l.horn || l.stage !== at.stage || l.film) { faults.push(`${id} reload: ${JSON.stringify({ at, l })}`); console.log('FAULT reload'); }
+    const should = when === 'before' ? 1000 : 0;
+    if (at.horn !== should || l.horn !== should || l.stage !== at.stage || l.film) { faults.push(`${id} reload: ${JSON.stringify({ at, l })}`); console.log('FAULT reload'); }
     await each(() => { const g = window.__game; g.meta.eidolons.horn = 1000; if (!g.b.units.some((u) => u.side === 'hero')) g.autoArrange(true); document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); });
     await page.waitForTimeout(500); await closeCards();
     await page.waitForFunction(() => window.__game.b.phase === 'fight' && window.__game.b.t > 1200, null, { timeout: 60000 }).catch(() => faults.push(`${id} reload: the fight never ran`));
     if (!(await blow(id))) { faults.push(`${id} reload: no call after it`); console.log('FAULT no call after the reload', JSON.stringify(await look())); return; }
-    await after(id, 'reload');
+    await after(id, `reload-${when}`);
   });
 }
 /** On from a won wave to the next deploy, by the card's own buttons. */
