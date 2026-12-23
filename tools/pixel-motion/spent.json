@@ -254,5 +254,357 @@
 {
 "job": "hero_res_paladin/b",
 "cost": 2.0
+},
+{
+"job": "summon_wraith/a",
+"cost": 1.0
+},
+{
+"job": "summon_direwolf/a",
+"cost": 1.0
+},
+{
+"job": "summon_direwolf/b",
+"cost": 1.0
+},
+{
+"job": "summon_wraith/b",
+"cost": 1.0
+},
+{
+"job": "summon_direwolf/c",
+"cost": 2.0
+},
+{
+"job": "summon_wolf/c",
+"cost": 2.0
+},
+{
+"job": "summon_wraith/d",
+"cost": 1.0
+},
+{
+"job": "hero_res_peasant/a",
+"cost": 2.0
+},
+{
+"job": "summon_wolf_white/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_kunoichi/a",
+"cost": 2.0
+},
+{
+"job": "summon_wolf/b",
+"cost": 1.0
+},
+{
+"job": "hero_res_samurai/b",
+"cost": 2.0
+},
+{
+"job": "summon_wolf_white/b",
+"cost": 1.0
+},
+{
+"job": "summon_wolf/a",
+"cost": 1.0
+},
+{
+"job": "summon_wolf_white/a",
+"cost": 1.0
+},
+{
+"job": "hero_res_samurai/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_samurai_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_kunoichi_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_samurai/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_samurai_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_samurai_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_kunoichi/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_kunoichi/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_kunoichi_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_samurai_archer/a",
+"cost": 2.0
+},
+{
+"job": "hero_samurai_archer/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_kunoichi_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_wizard/a",
+"cost": 3.0
+},
+{
+"job": "hero_samurai_archer_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_wizard/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_peasant_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_samurai_archer_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_wizard_back/a",
+"cost": 3.0
+},
+{
+"job": "hero_res_peasant_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_ninja_monk_back/c",
+"cost": 1.0
+},
+{
+"job": "hero_res_ninja_monk/c",
+"cost": 1.0
+},
+{
+"job": "hero_res_peasant/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_wizard_back/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_ninja_monk/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_wanderer/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_wanderer/a",
+"cost": 1.0
+},
+{
+"job": "hero_res_wanderer_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_lightning_mage_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_ninja_monk_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_karasu/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_lightning_mage_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_karasu/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_wanderer_back/a",
+"cost": 1.0
+},
+{
+"job": "hero_res_kitsune_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_karasu_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_lightning_mage/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_yamabushi/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_kitsune/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_karasu_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_lightning_mage/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_yamabushi/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_yamabushi/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_yamabushi_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_karasu_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_kitsune_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf_back/a",
+"cost": 3.0
+},
+{
+"job": "hero_res_yamabushi_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_yamabushi_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_kitsune/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf_brute/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf_brute_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf_brute_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf_back/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_satyr/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf_brute/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf_brute/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_satyr_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_satyr/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_gorgon/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_gorgon/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_samurai_commander/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_gorgon_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_satyr_back/a",
+"cost": 1.0
+},
+{
+"job": "hero_res_samurai_commander/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf_brute_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_samurai_commander/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_samurai_commander_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_samurai_commander_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_samurai_commander_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_gorgon_back/a",
+"cost": 2.0
 }
 ]

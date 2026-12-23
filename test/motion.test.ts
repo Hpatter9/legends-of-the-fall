@@ -49,7 +49,7 @@ describe('fuller swings', () => {
   const layouts = units as unknown as Record<string, { w: number; h: number; counts: Record<string, number> }>;
 
   it('shows the strike key from the very moment it always came up, and past the blow', () => {
-    assert.equal(strips.length, 20);
+    assert.equal(strips.length, 56);
     // (a summon is drawn from `summonArt.ts`'s sheet, not its `UNITS` one, and a thrall in the slain foe's: a strip for a sheet the board never draws is dead weight)
     const drawn = new Set(Object.values(UNITS).filter((u) => u.id !== 'thrall').flatMap((u) => [1, 2, 3].map((grade) => unitSheet(u.id, grade, u.side === 'hero'))));
     for (const s of strips) assert.ok(drawn.has(s.sheet.replace(/_back$/, '')), `${s.sheet} is drawn on the board`);
@@ -61,7 +61,9 @@ describe('fuller swings', () => {
         const at = s.strike / count;
         assert.ok(swingCell(at - 0.001, ms, count, s) >= 0, s.sheet);
         for (const p of [at, at + 0.07, at + 0.149]) assert.equal(swingCell(p, ms, count, s), -1, s.sheet);
-        assert.ok(swingCell(at + 0.151, ms, count, s) >= s.before, s.sheet);
+        // (the wraith's strike is its last key: nothing follows, and the key is held to the end as it always was)
+        if (s.after) assert.ok(swingCell(at + 0.151, ms, count, s) >= s.before, s.sheet);
+        else for (const p of [at + 0.151, 1]) assert.equal(swingCell(p, ms, count, s), -1, s.sheet);
       }
     }
   });

@@ -19,6 +19,42 @@ import HeroResMinotaur from '../art/swings/hero_res_minotaur.png';
 import HeroResMinotaurBack from '../art/swings/hero_res_minotaur_back.png';
 import HeroResBanneret from '../art/swings/hero_res_banneret.png';
 import HeroResBanneretBack from '../art/swings/hero_res_banneret_back.png';
+import SummonWolf from '../art/swings/summon_wolf.png';
+import SummonWolfWhite from '../art/swings/summon_wolf_white.png';
+import SummonDirewolf from '../art/swings/summon_direwolf.png';
+import SummonWraith from '../art/swings/summon_wraith.png';
+import HeroResSamurai from '../art/swings/hero_res_samurai.png';
+import HeroResSamuraiBack from '../art/swings/hero_res_samurai_back.png';
+import HeroResKunoichi from '../art/swings/hero_res_kunoichi.png';
+import HeroResKunoichiBack from '../art/swings/hero_res_kunoichi_back.png';
+import HeroSamuraiArcher from '../art/swings/hero_samurai_archer.png';
+import HeroSamuraiArcherBack from '../art/swings/hero_samurai_archer_back.png';
+import HeroResWizard from '../art/swings/hero_res_wizard.png';
+import HeroResWizardBack from '../art/swings/hero_res_wizard_back.png';
+import HeroResPeasant from '../art/swings/hero_res_peasant.png';
+import HeroResPeasantBack from '../art/swings/hero_res_peasant_back.png';
+import HeroResNinjaMonk from '../art/swings/hero_res_ninja_monk.png';
+import HeroResNinjaMonkBack from '../art/swings/hero_res_ninja_monk_back.png';
+import HeroResWanderer from '../art/swings/hero_res_wanderer.png';
+import HeroResWandererBack from '../art/swings/hero_res_wanderer_back.png';
+import HeroResLightningMage from '../art/swings/hero_res_lightning_mage.png';
+import HeroResLightningMageBack from '../art/swings/hero_res_lightning_mage_back.png';
+import HeroResKitsune from '../art/swings/hero_res_kitsune.png';
+import HeroResKitsuneBack from '../art/swings/hero_res_kitsune_back.png';
+import HeroResKarasu from '../art/swings/hero_res_karasu.png';
+import HeroResKarasuBack from '../art/swings/hero_res_karasu_back.png';
+import HeroResYamabushi from '../art/swings/hero_res_yamabushi.png';
+import HeroResYamabushiBack from '../art/swings/hero_res_yamabushi_back.png';
+import HeroResWerewolf from '../art/swings/hero_res_werewolf.png';
+import HeroResWerewolfBack from '../art/swings/hero_res_werewolf_back.png';
+import HeroResWerewolfBrute from '../art/swings/hero_res_werewolf_brute.png';
+import HeroResWerewolfBruteBack from '../art/swings/hero_res_werewolf_brute_back.png';
+import HeroResSatyr from '../art/swings/hero_res_satyr.png';
+import HeroResSatyrBack from '../art/swings/hero_res_satyr_back.png';
+import HeroResGorgon from '../art/swings/hero_res_gorgon.png';
+import HeroResGorgonBack from '../art/swings/hero_res_gorgon_back.png';
+import HeroResSamuraiCommander from '../art/swings/hero_res_samurai_commander.png';
+import HeroResSamuraiCommanderBack from '../art/swings/hero_res_samurai_commander_back.png';
 
 /** A box in the sheet's cel: where the strip's cells lie on it (they may reach past its edges, as a high axe does). */
 export interface CellBox { url: string; x: number; y: number; w: number; h: number }
@@ -45,4 +81,40 @@ export const SWINGS: Record<string, SwingStrip | undefined> = {
   hero_res_minotaur_back: { url: HeroResMinotaurBack, strike: 2, before: 5, after: 5, x: 3, y: -13, w: 131, h: 128 },
   hero_res_banneret: { url: HeroResBanneret, strike: 2, before: 5, after: 5, x: 17, y: -8, w: 131, h: 116 },
   hero_res_banneret_back: { url: HeroResBanneretBack, strike: 2, before: 5, after: 5, x: 31, y: -9, w: 121, h: 118 },
+  summon_wolf: { url: SummonWolf, strike: 2, before: 7, after: 5, x: -2, y: 26, w: 129, h: 66 },
+  summon_wolf_white: { url: SummonWolfWhite, strike: 2, before: 7, after: 5, x: 0, y: 27, w: 118, h: 65 },
+  summon_direwolf: { url: SummonDirewolf, strike: 2, before: 7, after: 5, x: 2, y: 16, w: 110, h: 76 },
+  summon_wraith: { url: SummonWraith, strike: 4, before: 6, after: 0, x: 3, y: 18, w: 93, h: 95 },
+  hero_res_samurai: { url: HeroResSamurai, strike: 2, before: 8, after: 3, x: 38, y: 3, w: 155, h: 141 },
+  hero_res_samurai_back: { url: HeroResSamuraiBack, strike: 2, before: 8, after: 3, x: 42, y: 10, w: 141, h: 134 },
+  hero_res_kunoichi: { url: HeroResKunoichi, strike: 2, before: 6, after: 5, x: 15, y: -1, w: 116, h: 102 },
+  hero_res_kunoichi_back: { url: HeroResKunoichiBack, strike: 2, before: 7, after: 5, x: 21, y: 2, w: 119, h: 99 },
+  hero_samurai_archer: { url: HeroSamuraiArcher, strike: 2, before: 6, after: 5, x: 31, y: 2, w: 99, h: 102 },
+  hero_samurai_archer_back: { url: HeroSamuraiArcherBack, strike: 2, before: 6, after: 5, x: 39, y: -2, w: 90, h: 106 },
+  hero_res_wizard: { url: HeroResWizard, strike: 2, before: 6, after: 5, x: 38, y: -3, w: 96, h: 130 },
+  hero_res_wizard_back: { url: HeroResWizardBack, strike: 2, before: 6, after: 5, x: 35, y: 1, w: 93, h: 126 },
+  hero_res_peasant: { url: HeroResPeasant, strike: 2, before: 3, after: 2, x: 32, y: 15, w: 106, h: 103 },
+  hero_res_peasant_back: { url: HeroResPeasantBack, strike: 2, before: 3, after: 2, x: 32, y: 16, w: 102, h: 102 },
+  hero_res_ninja_monk: { url: HeroResNinjaMonk, strike: 2, before: 3, after: 4, x: 16, y: -2, w: 97, h: 103 },
+  hero_res_ninja_monk_back: { url: HeroResNinjaMonkBack, strike: 2, before: 3, after: 4, x: 12, y: 1, w: 104, h: 100 },
+  hero_res_wanderer: { url: HeroResWanderer, strike: 2, before: 4, after: 5, x: 3, y: 6, w: 120, h: 96 },
+  hero_res_wanderer_back: { url: HeroResWandererBack, strike: 2, before: 5, after: 5, x: 12, y: -2, w: 115, h: 104 },
+  hero_res_lightning_mage: { url: HeroResLightningMage, strike: 2, before: 3, after: 5, x: 44, y: 21, w: 76, h: 97 },
+  hero_res_lightning_mage_back: { url: HeroResLightningMageBack, strike: 2, before: 5, after: 5, x: 38, y: 8, w: 86, h: 111 },
+  hero_res_kitsune: { url: HeroResKitsune, strike: 2, before: 6, after: 5, x: -1, y: 30, w: 104, h: 90 },
+  hero_res_kitsune_back: { url: HeroResKitsuneBack, strike: 2, before: 6, after: 5, x: 4, y: 31, w: 93, h: 89 },
+  hero_res_karasu: { url: HeroResKarasu, strike: 2, before: 6, after: 1, x: 10, y: -2, w: 142, h: 120 },
+  hero_res_karasu_back: { url: HeroResKarasuBack, strike: 2, before: 6, after: 5, x: 9, y: -2, w: 144, h: 120 },
+  hero_res_yamabushi: { url: HeroResYamabushi, strike: 2, before: 6, after: 2, x: 14, y: -7, w: 138, h: 128 },
+  hero_res_yamabushi_back: { url: HeroResYamabushiBack, strike: 2, before: 5, after: 3, x: 14, y: -5, w: 131, h: 126 },
+  hero_res_werewolf: { url: HeroResWerewolf, strike: 2, before: 8, after: 3, x: 24, y: -5, w: 145, h: 119 },
+  hero_res_werewolf_back: { url: HeroResWerewolfBack, strike: 2, before: 5, after: 2, x: 38, y: 13, w: 115, h: 101 },
+  hero_res_werewolf_brute: { url: HeroResWerewolfBrute, strike: 2, before: 6, after: 5, x: 22, y: -3, w: 140, h: 114 },
+  hero_res_werewolf_brute_back: { url: HeroResWerewolfBruteBack, strike: 2, before: 5, after: 5, x: 33, y: 15, w: 130, h: 96 },
+  hero_res_satyr: { url: HeroResSatyr, strike: 2, before: 6, after: 4, x: 9, y: 6, w: 87, h: 96 },
+  hero_res_satyr_back: { url: HeroResSatyrBack, strike: 2, before: 3, after: 5, x: 15, y: 8, w: 90, h: 94 },
+  hero_res_gorgon: { url: HeroResGorgon, strike: 2, before: 6, after: 5, x: 15, y: -2, w: 94, h: 113 },
+  hero_res_gorgon_back: { url: HeroResGorgonBack, strike: 2, before: 6, after: 5, x: 17, y: -2, w: 90, h: 115 },
+  hero_res_samurai_commander: { url: HeroResSamuraiCommander, strike: 2, before: 6, after: 3, x: 40, y: 1, w: 133, h: 110 },
+  hero_res_samurai_commander_back: { url: HeroResSamuraiCommanderBack, strike: 2, before: 6, after: 3, x: 48, y: 12, w: 140, h: 99 },
 };

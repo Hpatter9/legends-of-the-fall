@@ -1,9 +1,10 @@
 """PIXEL-MOTION: clean the made cells and pack them for the board (docs/notes/pixel-motion.md).
-  python3 tools/pixel-motion/pack.py group1 [group2 ...] [--look contact.png]
+  python3 tools/pixel-motion/pack.py group1 [group2 ...] [--look contact.png] [--check]
 Writes src/art/swings/<sheet>.png (one row of cells) and src/render/swingArt.ts. A cell is cleaned by script: what is not joined to the
 figure goes, a colour far from every colour of the sheet's own cels goes where it lies on the edge (a white swipe), and every other pixel
 takes the nearest of the sheet's own colours, so nothing flickers."""
 import importlib, os, sys
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw
 import run
@@ -54,6 +55,7 @@ def clean(im, pal, peel=False):
     lab, sizes = parts(on); on = lab == int(np.argmax(sizes))
     o = np.zeros_like(a); o[ys, xs, :3] = pal[near]; o[..., 3] = np.where(on, 255, 0); o[~on] = 0
     return Image.fromarray(o)
+PADS = {}   # (each sheet's canvas margin, its group's `PAD`)
 def cells(sheet, names, pal, peel=False):
     d = run.L[sheet]; w, h = d['w'], d['h']; M = 24; out = []   # (a margin round the cel: an axe swung high leaves it)
     for name in names:
@@ -61,7 +63,7 @@ def cells(sheet, names, pal, peel=False):
             out.append(run.cel(sheet, 'attack', int(name[1:]), w + 2*M, h + M + 4).crop((0, 0, w + 2*M, h + M))); continue
         name, _, span = name.partition(':')
         im = Image.open(f'{S}/{name}.png' if '/' in name else f'{S}/raw/{sheet}.{name}.png').convert('RGBA')
-        H = im.height; W = {112: 128, 140: 160}[H] if '/' in name else canvas(sheet)[0]   # (the trial's two canvases, or the maker's)
+        H = im.height; W = {112: 128, 140: 160}[H] if '/' in name else canvas(sheet, PADS.get(sheet, 16))[0]   # (the trial's two canvases, or the maker's)
         n = im.width // W; lo, hi = (int(v) for v in (span.split('-') * 2)[:2]) if span else (1, n - 2)
         for i in range(lo, hi + 1):
             c = Image.new('RGBA', (w + 2*M, h + M)); src = clean(im.crop((i*W, 0, i*W + W, H - 4)), pal, peel)
@@ -81,6 +83,11 @@ def mend(cs, m, M, key):
         grey = (np.array(on) > 0) & (a[..., 3] > 0) & (rgb[..., 2] - rgb[..., 0] < 42) & (l > 55)
         for c in range(3): a[..., c][grey] = np.interp(l[grey], (55, 100, 150, 195, 240), GOLD[:, c])
         cs[i] = Image.fromarray(a)
+    if m.get('tone'):   # (every made cell's light and colour brought to the strike key's: a sheet drawn softer or darker than what came back)
+        ref = np.array(key); ref = ref[..., :3][ref[..., 3] > 0].astype(float)
+        for i in m['tone']:
+            a = np.array(cs[i]); on = a[..., 3] > 0; v = a[..., :3][on].astype(float)
+            a[..., :3][on] = np.clip((v - v.mean(0)) * (ref.std(0) / v.std(0)) + ref.mean(0), 0, 255); cs[i] = Image.fromarray(a)
     k = np.array(key); kr = k[..., :3].astype(float)[k[..., 3] > 200]; kh = red(kr) & (lum(kr) > 40)
     for i in m.get('match', []):
         a = np.array(cs[i]); on = a[..., 3] > 0; rgb = a[..., :3].astype(float); hair = red(rgb) & on
@@ -94,6 +101,21 @@ def mend(cs, m, M, key):
                 rgb[part] = r[(order * (len(r) - 1)).astype(int)]
             else: rgb[part] = (v - v.mean(0)) * (ref.std(0) / v.std(0)) + ref.mean(0)
         a[..., :3] = np.clip(rgb, 0, 255); a[~on] = 0; cs[i] = Image.fromarray(a)
+def suspects(sheet, cs):
+    """What to look at twice: a cell whose colours, size or ground stand apart from every one of the sheet's own attack and idle cels."""
+    d = run.L[sheet]; out = []
+    def of(im):
+        a = np.array(im); on = a[..., 3] > 0; p = a[..., :3][on].astype(int); mx, mn = p.max(1), p.min(1); s = mx - mn; r, g, b = p.T
+        foot = np.nonzero(on.any(1))[0].max()
+        return {'size': len(p) / 1000, 'dark': (mx < 60).mean(), 'white': (mn > 190).mean(), 'grey': ((s < 30) & (mx >= 60) & (mn <= 190)).mean(), 'gold': ((r > 150) & (g > 95) & (b < 90) & (r - b > 90)).mean(),
+            'red': ((r > 110) & (g < 70) & (b < 80)).mean(), 'green': ((g > r + 12) & (g > b + 12)).mean(), 'blue': ((b > r + 25) & (b > g + 10)).mean(), 'foot': on[foot-2:foot+1].sum() / 300}
+    keys = [of(run.cel(sheet, row, i, d['w'], d['h'] + 4)) for row in ('attack', 'idle') for i in range(d['counts'][row])]
+    tol = {'size': .9, 'dark': .10, 'white': .06, 'grey': .09, 'gold': .05, 'red': .06, 'green': .05, 'blue': .06, 'foot': .10}
+    for i, c in enumerate(cs):
+        v = of(c); lo = {k: min(q[k] for q in keys) for k in v}; hi = {k: max(q[k] for q in keys) for k in v}
+        bad = [f'{k} {v[k]:.2f} ({lo[k]:.2f}-{hi[k]:.2f})' for k in v if v[k] < lo[k] - tol[k] or v[k] > hi[k] + tol[k]]
+        if bad: out.append(f'  {sheet} cell {i + 1}: ' + ', '.join(bad))
+    return out
 def pack(sheet, names, file, pal, peel=False, m=None, strike=0):
     cs, M = cells(sheet, names, pal, peel)
     if m: mend(cs, m, M, cells(sheet, ['k%d' % strike], pal)[0][0])
@@ -102,20 +124,23 @@ def pack(sheet, names, file, pal, peel=False, m=None, strike=0):
     for i, c in enumerate(cs): o.paste(c.crop(box), (i * w, 0))
     o.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(f'{OUT}/{file}.png', optimize=True)
     return {'x': box[0] - M, 'y': box[1] - M, 'w': w, 'h': h}, len(cs), cs
+def one(g, sheet):
+    """One sheet cleaned and packed (each in a process of its own: the cleaning is slow)."""
+    G = importlib.import_module(g); c = G.GROUP[sheet]; PADS[sheet] = getattr(G, 'PAD', 16); pal = colours(sheet)
+    count = lambda x: 1 if x[0] == 'k' else len(cells(sheet, [x], pal)[0])
+    box, n, cs = pack(sheet, c['before'] + c['after'], sheet, pal, sheet in getattr(G, 'PEEL', ()), getattr(G, 'MEND', {}).get(sheet), c['strike']); before = sum(count(x) for x in c['before'])
+    return sheet, c, box, n, before, cs[:before] + cells(sheet, ['k%d' % c['strike']], pal)[0] + cs[before:], suspects(sheet, cs)
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); args = sys.argv[1:]; look = None
+    os.makedirs(OUT, exist_ok=True); args = [a for a in sys.argv[1:] if a != '--check']; look = None
     if '--look' in args: i = args.index('--look'); look = args[i+1]; del args[i:i+2]
     imp, sw, shown, kb, mb = [], [], [], 0, 0
-    for g in args:
-        G = importlib.import_module(g)
-        for sheet, c in G.GROUP.items():
-            pal = colours(sheet)
-            count = lambda x: 1 if x[0] == 'k' else len(cells(sheet, [x], pal)[0])
-            box, n, cs = pack(sheet, c['before'] + c['after'], sheet, pal, sheet in G.PEEL, getattr(G, 'MEND', {}).get(sheet), c['strike']); before = sum(count(x) for x in c['before'])
-            shown.append((sheet, cs[:before] + cells(sheet, ['k%d' % c['strike']], pal)[0] + cs[before:]))
-            var = ''.join(p.capitalize() for p in sheet.split('_')); imp.append(f"import {var} from '../art/swings/{sheet}.png';")
-            sw.append(f"  {sheet}: {{ url: {var}, strike: {c['strike']}, before: {before}, after: {n - before}, x: {box['x']}, y: {box['y']}, w: {box['w']}, h: {box['h']} }},")
-            kb += os.path.getsize(f'{OUT}/{sheet}.png') / 1024; mb += box['w'] * box['h'] * n * 4 / 2**20
+    jobs = [(g, sheet) for g in args for sheet in importlib.import_module(g).GROUP]
+    with ProcessPoolExecutor() as ex: done = list(ex.map(one, *zip(*jobs)))
+    for sheet, c, box, n, before, line, notes in done:
+        var = ''.join(p.capitalize() for p in sheet.split('_')); imp.append(f"import {var} from '../art/swings/{sheet}.png';")
+        sw.append(f"  {sheet}: {{ url: {var}, strike: {c['strike']}, before: {before}, after: {n - before}, x: {box['x']}, y: {box['y']}, w: {box['w']}, h: {box['h']} }},")
+        kb += os.path.getsize(f'{OUT}/{sheet}.png') / 1024; mb += box['w'] * box['h'] * n * 4 / 2**20; shown.append((sheet, line))
+        if '--check' in sys.argv: print(*notes, sep='\n', end='\n' if notes else '')
     open(ROOT + '/src/render/swingArt.ts', 'w').write('\n'.join([
         '// PIXEL-MOTION: written by `python3 tools/pixel-motion/pack.py`, never by hand (docs/notes/pixel-motion.md).', *imp, '',
         '/** A box in the sheet\'s cel: where the strip\'s cells lie on it (they may reach past its edges, as a high axe does). */',
