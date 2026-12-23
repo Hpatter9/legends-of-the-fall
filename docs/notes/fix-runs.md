@@ -249,10 +249,12 @@ game's own drawing, front and back, and times each hit's number in real fights, 
 - **The hit's number before the weapon.** The contact pose came up 41 ms after the number on a common swing and up to 100 on a quick one. It comes up with it (`toldAt` in
   `motionRules.ts`, `docs/notes/pixel-motion.md`).
 - After Vaelkhar's and Aurelan's calls the HUD was left on layers of its own, made ready for a slide that never came (`eidSoon`).
+- The horn's ring, left open as another board came, stayed over that board's deploy. Seen only with a tool changing the run under it (`EidolonCall.see`).
 - An Eidolon could be called into a duel. Duels are off with the Nemesis War, so no player could meet it (`EidolonCall.see`).
 
 **Looked for and not found**: a film, its music or its layer left behind; the battle's music left low; the strike missed or struck twice; a hero unseen for a frame (the Juggernaut
-goes underground, by design), off its feet, another size or without its weapon; a stop in the soak. The three recordings that load now (`wallBreak`, `gateHit`, `fuse`) are heard in the films.
+goes underground, by design), off its feet, another size or without its weapon; a stop in the soak (80 fights of whole runs by the horn and on Auto, 40 of bosses'
+waves; with `--boss` it flags `afterResult` where its own tap on Fight! fell in a boss's entrance, on 0.810.0 as now). The three recordings that load now (`wallBreak`, `gateHit`, `fuse`) are heard in the films.
 
 **Left as they are**
 

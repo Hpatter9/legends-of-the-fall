@@ -32,6 +32,9 @@ describe('FIX-RUNS: a call under a pause', () => {
     assert.match(main, /if \(!this\.b\.duel\) this\.eid\.arm\(/);
     assert.match(bodyOf(call, '  see(b: Battle): void {'), /b\.phase === 'fight' && !b\.eidolon && !b\.duel/);
   });
+  it('a new board puts the horn’s ring away, and a pick still waiting', () => {
+    assert.match(bodyOf(call, '  see(b: Battle): void {'), /this\.pickWait = false;\s+if \(this\.fan\.open\) this\.fan\.close\(\);/);
+  });
   it('a call leaves nothing of the HUD’s slide behind it, film or none', () => {
     assert.match(bodyOf(call, '  private end(): void {'), /classList\.remove\('eidSoon'\)/);
   });

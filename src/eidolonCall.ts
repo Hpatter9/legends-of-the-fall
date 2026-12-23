@@ -504,6 +504,10 @@ export class EidolonCall {
     this.dropBlow();
     this.b = b;
     this.closeSheet();
+    // (FIX-RUNS: and the horn's ring, left open over the next board's deploy)
+    this.pickWait = false;
+    if (this.fan.open) this.fan.close();
+    document.body.classList.remove('eidSoon');
     // (EIDOLON-SMOOTH: a new board, its heroes still being placed: the chosen Eidolon's pictures are made ready now; EIDOLON-HORN: and
     //  every other bound one's portrait, cheaply)
     this.warm(chosenOf(this.opts.meta()));
