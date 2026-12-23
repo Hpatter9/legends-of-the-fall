@@ -203,6 +203,7 @@
     { "files": "src/audio/call/gorm-short.opus", "record": "`src/audio/call/gorm-short.opus` from the game's own", "page": "original-music" },
     { "files": "src/audio/call/gorm.opus", "record": "`src/audio/call/gorm.opus` from **Soliloquy** and the game's own music", "page": ["pablo", "original-music"] },
     { "files": "src/audio/call/{voltara,voltara-short}.opus", "record": "`src/audio/call/voltara*.opus` from **Battle March** and storm music of the game's own", "page": ["oga-music", "original-music"] },
+    { "files": "src/audio/call/{vaelkhar,vaelkhar-short}.opus", "record": "`src/audio/call/vaelkhar*.opus` from **Emotional Piano Loop**, **Battle March** and **The game's own music**", "page": ["extenz", "oga-music", "original-music"] },
     { "files": "src/audio/redo/battle.opus", "record": "**You won the battle but not the war** by **Alexandr Zhelanov**", "page": "zhelanov" },
     { "files": "src/audio/redo/villain.opus", "record": "**Confrontation** (its take without voice) by **Alexandr Zhelanov**", "page": "zhelanov" },
     { "files": "src/audio/redo/{triumph,warend}.opus", "record": "**Heroes Theme** by **Alexandr Zhelanov**", "page": "zhelanov-3" },

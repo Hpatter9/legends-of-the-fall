@@ -31,7 +31,7 @@ export interface BlowBeats {
 }
 export interface BlowSpec {
   /** What it is drawn as (`render/blowView.ts`: one file an element). */
-  element: 'fire' | 'ice' | 'dawn' | 'volt' | 'stone' | 'shadow' | 'hunt';
+  element: 'fire' | 'ice' | 'dawn' | 'volt' | 'stone' | 'hunt';
   beats: BlowBeats;
   /** When each of the strike's hits lands (ms): the first on the cut; a strike of two has its second where this blow bursts. */
   hits: readonly number[];
@@ -65,9 +65,6 @@ export const BLOWS: Readonly<Record<string, BlowSpec>> = {
   //  tears under their feet; the living are spat out, and crash down for the second hit)
   vaelkhar: { element: 'hunt', beats: { OPEN: 220, HOLD: 600, HOLD_MS: 110, SPENT: 1580, PASSED: 1600, BACK: 1870, LIGHT: 1890, END: 2300 }, hits: [0, 1560], tall: 0, over: 0.7, out: 0, up: 0, ground: 'tear',
     sounds: [[{ cue: 'shadowHum', gain: 0.8 }, { cue: 'gateHit', gain: 0.9, delay: 400 }, { cue: 'tugSwing', gain: 0.7, delay: 402 }, { cue: 'cineWhoosh', gain: 0.85, delay: 720 }, { cue: 'windGust', gain: 0.8, delay: 730 }, { cue: 'bossImpact', gain: 0.62, delay: 1130 }, { cue: 'slam', gain: 0.45, delay: 1132 }], [{ cue: 'deathThud', gain: 0.65 }, { cue: 'hitHeavy', gain: 0.45 }]] },
-  // (the King of Shadows, kept and played by nothing: the wings part; every foe's own shadow stretches to the middle of them; they get up as his head and wings; a held breath, and he closes; he comes apart, and
-  //  each shadow goes home, but for the shadows of those who fell)
-  vaelkharKing: { element: 'shadow', beats: { OPEN: 340, HOLD: 1150, HOLD_MS: 100, SPENT: 1330, PASSED: 1480, BACK: 1750, LIGHT: 1770, END: 2220 }, hits: [0], tall: 0, over: 0.7, out: 0, up: 0, ground: 'scorch', sounds: [[{ cue: 'shadowHum', gain: 0.9 }, { cue: 'earthRumble', gain: 0.6, delay: 380 }, { cue: 'riseSummon', gain: 0.8, delay: 780 }, { cue: 'swingHeavy', gain: 1, delay: 1230 }, { cue: 'slam', gain: 1, delay: 1320 }, { cue: 'ultImpact', gain: 1.1, delay: 1330 }, { cue: 'shadowHum', gain: 0.5, delay: 1450 }]] },
 };
 /** The Shadow Hunt's landing in the blow's own time (ms): the chains burn from his end, snap taut, drag; it is all drawn in to a point; the living are spat out, and land as the second hit does;
  *  the tears are sealed (`render/blowHunt.ts`). */
@@ -77,32 +74,6 @@ export function huntSunk(t: number, back: boolean): number {
   if (t < HUNT.SPIT || !back) return easeIn(seg(t, HUNT.DRAG + 40, HUNT.BLOW - 20));
   const u = seg(t, HUNT.SPIT, HUNT.LAND);
   return u >= 1 ? 0 : (1 - u) * (1 - u) - 1.15 * Math.sin(Math.PI * u);
-}
-/** The landing of the King of Shadows, in the blow's own time (ms): when the foes' shadows begin to stretch, when they meet and he rises of them, when he comes apart, and
- *  when each has gone home (`render/blowShadow.ts`); and how his sheet is laid out. */
-export const SHADOW = { STRETCH: 240, RISE: 780, APART: 1420, HOME: 1700, SHEET: { N: 16, COLS: 4, FW: 448, FH: 384 } } as const;
-/** Which frame of his rising is shown at `t` (-1: none): he rises (0 to 8), hangs over them (9) through the held breath, and has closed on them (13) as the hit lands. */
-export function riseFrame(b: BlowBeats, t: number): number {
-  if (t < SHADOW.RISE) return -1;
-  const shut = b.HOLD + b.HOLD_MS;
-  if (t < shut) return Math.min(9, Math.floor(((t - SHADOW.RISE) / (b.HOLD - SHADOW.RISE)) * 9));
-  return Math.min(13, 10 + Math.floor(((t - shut) / (b.SPENT - shut)) * 3));
-}
-/** Where the struck foes' shadows meet (the middle of those the camera holds; `on` their places on the screen), and how wide he stands over them (page px):
- *  over all of them, never a small thing over one, never so wide that his wings are lost past the screen's sides. */
-export function meeting(at: readonly P[], on: readonly P[], k: number, W: number, zoom: number): { at: P; wide: number } {
-  if (!at.length) return { at: { x: W / 2, y: 0 }, wide: 200 * k };
-  const seen = at.filter((_, i) => on[i].x > 0 && on[i].x < W);
-  const of = seen.length ? seen : at;
-  const xs = of.map((p) => p.x), ys = of.map((p) => p.y);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  return { at: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, wide: Math.min((W * 1.12) / zoom, Math.max((W * 0.78) / zoom, x1 - x0 + 120 * k)) };
-}
-/** Those of the struck who stand out past his wings (`meeting`'s place and width; `on` their places on the screen): the farthest first, no more than three, and none the
- *  camera does not hold. A thin claw of shadow goes out to each as he closes. */
-export function outliers(at: readonly P[], on: readonly P[], mid: P, wide: number, W: number): number[] {
-  const far = (p: P) => Math.hypot(p.x - mid.x, (p.y - mid.y) * 1.6);
-  return at.map((_, i) => i).filter((i) => on[i].x > 0 && on[i].x < W && far(at[i]) > wide * 0.27).sort((a, b) => far(at[b]) - far(at[a]) || a - b).slice(0, 3);
 }
 /** The short call's blow: the same, this much of the time. */
 export const SHORT_PACE = 0.7;

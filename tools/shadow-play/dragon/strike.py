@@ -8,4 +8,4 @@ sheet = Image.new('RGBA', (FW * 4, FH * 4))
 for i in range(N):
     # (brought down with its colour already multiplied by how much of it there is, so no pale fringe comes in round it)
     im = Image.open(os.path.join(D, 'work/stills/t%.2f.png' % (i / 20))).convert('RGBA').convert('RGBa').resize((FW, FH), Image.LANCZOS).convert('RGBA'); sheet.paste(im, (i % 4 * FW, i // 4 * FH))
-out = os.path.join(KIT, '../../src/art/eidolons/fx/vaelkhar-rise.webp'); sheet.save(out, quality=88, method=6); print(out, os.path.getsize(out))
+out = os.path.join(KIT, 'films/vael-strike/work/vaelkhar-rise.webp'); sheet.save(out, quality=88, method=6); print(out, os.path.getsize(out))
