@@ -18,16 +18,6 @@
   "crystal",
   "graveyard"
  ],
- "borrow": {
-  "skull": "tools/shadow-play/dragon/work/skull.png",
-  "skullL": "tools/shadow-play/dragon/work/skullL.png",
-  "jaw": "tools/shadow-play/dragon/work/jaw.png",
-  "jawL": "tools/shadow-play/dragon/work/jawL.png",
-  "front": "tools/shadow-play/dragon/work/front.png",
-  "frontL": "tools/shadow-play/dragon/work/frontL.png",
-  "neck": "tools/shadow-play/dragon/work/neck.png",
-  "neckL": "tools/shadow-play/dragon/work/neckL.png"
- },
  "music": [
   [
    "villain",

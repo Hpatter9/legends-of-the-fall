@@ -91,3 +91,6 @@ python3 tools/shadow-play/make.py mend  orcs-warlord 3.5 5    # only those secon
 | king-rose_duchess | 6 a maze | grey, and one red | petals | walls shut and open | the red runs through the window |
 | king-storm_corsair | 3 scales | storm teal; moor, snow, fire; morning | rain, snow | a coin turning | the moon is the coin |
 | king-moon_oracle | 5 an astrolabe | lilac, foxfire, black, dawn | motes | rings turning, lines drawn | the stars draw the dream, and are wrong |
+| vael-1 | 0 leaded night | indigo; one lamp | stars, smoke | a coil, a swoop over us, jaws | what lies round the moon is him |
+| vael-2 | 5 a rose window | noon colours, then violet | shards | glass bows, breaks and mends | the window is his eye |
+| vael-3 | 1 tall courses | low sun, red and amber | sparks | shadows run, ropes climb, a bow | he is made of the men's shadows |

@@ -4,16 +4,6 @@
  "fps": 24,
  "kbps": 3000,
  "sample": "docs/samples/eidolon-calls-3/vaelkhar-2.mp4",
- "borrow": {
-  "skull": "tools/shadow-play/dragon/work/skull.png",
-  "skullL": "tools/shadow-play/dragon/work/skullL.png",
-  "jaw": "tools/shadow-play/dragon/work/jaw.png",
-  "jawL": "tools/shadow-play/dragon/work/jawL.png",
-  "neck": "tools/shadow-play/dragon/work/neck.png",
-  "neckL": "tools/shadow-play/dragon/work/neckL.png",
-  "front": "tools/shadow-play/dragon/work/front.png",
-  "frontL": "tools/shadow-play/dragon/work/frontL.png"
- },
  "figures": {
   "keep": [
    "src/art/war-table/keep-1.webp",
