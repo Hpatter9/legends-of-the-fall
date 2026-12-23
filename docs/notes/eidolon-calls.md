@@ -27,3 +27,15 @@ The owner chose `nivra-a`, and asked for every long call to run at least 8 secon
 
 What is weak: in `voltara-a` the soldiers struck by the bolt are few; in
 `voltara-b` the first half second is very dark, and her open hand shows a little behind the fist that holds the spear. None has been watched on a phone.
+
+## Voltara again: three new films (stills so far)
+
+The owner asked for three new ones in place of the two above, "more epic", nearer her element. She is a new figure (`prep_copper.py` cuts it, `voltstorm.js`
+draws it): her painting cut at the shoulders, elbows, wrists and neck, its copper kept as her light; a skirt of copper plates and jointed legs made from pieces of the same
+painting; toothed rings that turn round her whole body; a hand for close shots. Her window is a cold storm, so the copper stands off it.
+
+- `voltstorm-engine`, the Storm Engine: every tick of her rings is a bolt on the field, quicker and quicker to midnight; everything still; all of it at once.
+- `voltstorm-walk`, the Lightning Walks: she steps down out of the cloud, a bolt at each footfall; draws the whole storm into her palm; shuts it; throws it.
+- `voltstorm-loom`, the Loom: lightning strung from cloud to ground; the chord goes through the ranks man by man; the last string, drawn back and let go.
+
+The figure and six key frames of each are in `docs/samples/eidolon-calls-3/`. Before a render: `python3 tools/eidolon-shadow/prep_copper.py` (after `prep.py`).
