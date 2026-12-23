@@ -1,15 +1,43 @@
 # EIDOLON-CALLS 5: Aurelan before his window again
 
-The owner put the painted-lion films of `eidolon-calls-4.md` aside (they stay on the branch, off) and asked to go back to the stained glass, with three new films. These three are in the look of his own quest
-films (`aurelan-prologue`, `-trial`, `-binding`; `eidolon-shadow.md`): black paper before a lit rose window, side on, on a plain lit floor, and he black paper too, with only what burns in his paintings shining
-through. Rough moving cuts, for the owner to choose from; nothing in `src/` changed and the game plays none of them.
+The owner put the painted-lion films of `eidolon-calls-4.md` aside (they stay on the branch, off), asked for the stained glass again and was shown three films. **He chose A, the Rose Window**, and it is Aurelan's
+attack in the game, on. B (the Long Shadow: a hero's shadow that is a lion's) and C (the Lion in the Window: he is leaded into the glass and pulls free) are in the same file as rough cuts, off; the game carries
+nothing of theirs.
 
-| film | what happens |
+## The film (8.58 s; `src/callFilms/aurelan.mp4`)
+
+| s | what happens |
 | --- | --- |
-| a. The Rose Window (9 s) | The host files up a hill by night. The panes open from the middle; the hill is his mane. He stands, and their shadows swing round behind them. Breath held; the roar: the window blazes and the host burns away from the edges in. |
-| b. The Long Shadow (9 s) | One of ours on a hill against the low sun, the host before them. The shadow on the floor is a lion's, and runs from the hero's feet as its tail. It lifts its head, grows up the window, takes on his gold and leaps through the host, and the window behind is all morning. The hero has not moved. |
-| c. The Lion in the Window (9.4 s) | He is leaded into the window in coloured glass. The host breaks in at the doors below. His glass eye turns; he pulls free, leaving a lion-shaped hole of day, lands, gathers himself and springs, and a pride of coloured light runs with him over the floor. One sweep, one roar; he steps back into the lead. |
+| 0 to 1.5 | Night in the rose window, lit enough to read. Five of the dead, spaced, climb a hill. His name, once. |
+| 2.05 | The hill opens its eyes. Room is left for it. |
+| 2.95 | He rises: the hill was his mane. Those on him are thrown off; the panes take light from the middle outwards; their shadows swing round. |
+| to 6.15 | Breath held, his eyes narrowing, the light drawing in. |
+| 6.15 | The roar: the panes blaze outwards from him a ring at a time, and each of the host burns away from the edges in. |
+| 7.05 | He comes towards us and fills the frame. |
+| 7.98 | The light breaks out of his mouth and is the whole picture, a wheel of gold glass, which the landing tears open. |
 
-- `tools/eidolon-shadow/aurelanglass.js`: the films, on his own film's glass (`aurelan.js`) with three things added: the blaze, a picture leaded into the panes, and its place left empty. `prep_rose.py`: his head from
-  rest to the roar, the locks of his mane, him in coloured glass, and the host (the dead, from their battle sheets) walking and burning. `sound_glass.py`: the sound.
-- To draw one: `python3 prep_rose.py`, `node render.mjs --film aurelanglass-a --out x.mp4`, `python3 sound.py aurelanglass-a x.mp4 out.mp4`.
+- **The short one**, for a call under Auto (1.58 s, `aurelan-short.mp4`): he is already up; the roar and the light.
+- **The landing** is `src/render/blowDawn.ts` (`eidolon-restage.md`): shafts of morning on the foes, their shadows thrown long, his window's colours sliding over the tiles, the foes burnt through, the numbers,
+  and his light on each hero he mends. No shake.
+- **The music** is his own, whole and short (`src/audio/call/aurelan*.opus`, 74 and 11 KB), at -18 LUFS like the others'.
+
+## Making it
+
+- `tools/eidolon-shadow/aurelanglass.js`: the films, on his quest films' glass (`aurelan.js`) with the blaze, the lifted night and the wheel added. `prep_rose.py`: his head from rest to the roar, his locks, and the
+  host (from their battle sheets) walking and burning. `sound_glass.py`: the sound.
+- `python3 prep_rose.py`; then `sh call.sh aurelanglass-a ...` and `aurelanglass-short` for the silent films (its head says how), `python3 score.py aurelan` for the music.
+- A length changed is changed in `SHADOW_FILMS` too (a test holds them together).
+
+## Checked
+
+- In real fights with the game's own sound: 393x852 (the undead), 360x780 (the beasts), and the short one: no page errors, the film's last picture and the landing's first meet. Samples in
+  `docs/samples/eidolon-calls-5/`.
+- `clip.mjs --pick aurelan --check`: the whole call, skipped, a wave ended by the strike (the result waits for the blow), reduced motion, no tip over it.
+- Flashes, the worst second: the film 1, the short one 2, the whole call in a fight 2 (three is the limit).
+- Smoothness, on this throttled machine in one sitting, two runs each: a frame 95 and 97 ms on average for Aurelan, 100 and 91 for Voltara; the worst 483 and 467 against 483 and 450. The same, near enough; no real phone was measured.
+
+## Weak
+
+- The sound has been measured and never heard by ear.
+- The host in the film are always the dead, whatever army is fought.
+- In the short one the music and the roar are nearly all there is; the hill is not seen.
