@@ -111,7 +111,7 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
       author: 'PixelLab (pixellab.ai)',
       licence: 'PixelLab terms: the output is ours to use',
       link: 'https://www.pixellab.ai',
-      includes: ['The class heroes, the remade heroes and many foes and bosses', 'The Alpha Werewolf, the Nine-Tailed Fox and the risen skeletons', 'The Boar King’s, the Grove Spearlord’s and five more trophies', 'The Wanted mark, the curse icon and the pause button'],
+      includes: ['The fuller attacks of the wolves, the wraith and ten heroes, made between the game’s own painted poses', 'The class heroes, the remade heroes and many foes and bosses', 'The Alpha Werewolf, the Nine-Tailed Fox and the risen skeletons', 'The Boar King’s, the Grove Spearlord’s and five more trophies', 'The Wanted mark, the curse icon and the pause button'],
     },
   ],
   'Characters and monsters': [

@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { attackMotion, attackTween } from '../src/render/motionRules';
+import { readFileSync } from 'node:fs';
+import units from '../src/art/units/sheets.json';
+import { attackMotion, attackTween, CELL_MS, swingCell } from '../src/render/motionRules';
 
 describe('attack presentation', () => {
   it('starts and ends at rest and clamps outside the swing', () => {
@@ -35,5 +37,43 @@ describe('attack in-between frames', () => {
       for (let i = 0; i <= count; i++) assert.equal(attackTween(i / count, count), -1);
     }
     assert.equal(attackTween(0.9, 1), -1);
+  });
+});
+
+// PIXEL-MOTION (docs/notes/pixel-motion.md)
+describe('fuller swings', () => {
+  const strips = [...readFileSync('src/render/swingArt.ts', 'utf8').matchAll(/^  (\w+): \{ url: \w+, strike: (\d+), before: (\d+), after: (\d+), x: (-?\d+), y: (-?\d+), w: (\d+), h: (\d+) \},$/gm)]
+    .map(([, sheet, ...n]) => { const [strike, before, after, x, y, w, h] = n.map(Number); return { sheet, strike, before, after, x, y, w, h }; });
+  const layouts = units as unknown as Record<string, { w: number; h: number; counts: Record<string, number> }>;
+
+  it('shows the strike key from the very moment it always came up, and past the blow', () => {
+    assert.equal(strips.length, 23);
+    for (const s of strips) {
+      const count = layouts[s.sheet].counts.attack;
+      // (the sim's own swing: the wind-up, then 250 ms, `battle.ts`)
+      for (const windup of [120, 280, 400, 500]) {
+        const ms = windup + 250;
+        const at = s.strike / count;
+        assert.ok(swingCell(at - 0.001, ms, count, s) >= 0, s.sheet);
+        for (const p of [at, at + 0.07, at + 0.149]) assert.equal(swingCell(p, ms, count, s), -1, s.sheet);
+        assert.ok(swingCell(at + 0.151, ms, count, s) >= s.before, s.sheet);
+      }
+    }
+  });
+  it('plays every cell in order when there is time, and skips some, never lengthening, when there is not', () => {
+    const s = { strike: 2, before: 9, after: 5 };
+    const seen = (ms: number): number[] => [...new Set(Array.from({ length: 1000 }, (_, i) => swingCell(i / 1000, ms, 4, s)).filter((c) => c >= 0))];
+    assert.deepEqual(seen(900), Array.from({ length: 14 }, (_, i) => i));
+    const quick = seen(260);
+    assert.ok(quick.length < 14 && quick.length <= 260 / CELL_MS);
+    assert.deepEqual(quick, [...quick].sort((a, b) => a - b));
+    for (const p of [-1, 0, 1, 2]) assert.ok(swingCell(p, 260, 4, s) < 14);
+  });
+  it('every strip on disk is its cells side by side', () => {
+    for (const s of strips) {
+      const b = readFileSync(`src/art/swings/${s.sheet}.png`);
+      assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [s.w * (s.before + s.after), s.h], s.sheet);
+      assert.ok(s.y + s.h <= layouts[s.sheet].h, `${s.sheet}: nothing under the feet's line`);
+    }
   });
 });

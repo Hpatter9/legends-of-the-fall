@@ -16,7 +16,7 @@ import { AwakenAura } from './awakenAura';
 import { auraOf, gradeParts, guardParts, levelParts, markParts, STATUS_NEST, statusParts, type StatusAura } from './auraStyles';
 import { awakenedSheet, battleSheet, combatAuraStep } from './awakenLook';
 import { summonLook, summonMark, summonSheet } from './summonArt';
-import { attackTexture, facesRightOf, framesOf, figureOf, hasSheet, type Anim } from './sheets';
+import { attackTexture, idleLoopTexture, facesRightOf, framesOf, figureOf, hasSheet, type Anim } from './sheets';
 
 /** The scale a borrowed sheet is drawn at: that of a kind whose own sheet (or form) it is, else the fighter's own. */
 const lookScales = new Map<string, number>();
@@ -437,6 +437,7 @@ export class UnitSprite {
     let row: Row | undefined;
     let attackProgress: number | undefined;
     // (CALM-IDLES: a hero's idle at the cast's one tempo, a restless one on its steady frames; the foes keep their own clock)
+    let attackMs = 650;
     let frame = u.side === 'hero'
       ? idleFrameAt(this.sheet, framesOf(this.sheet, 'idle').length, t, u.id, !!this.reduced?.matches)
       : idleFrame(this.sheet, t, u.id, !!this.reduced?.matches);
@@ -462,6 +463,7 @@ export class UnitSprite {
     if (fighting && u.alive && swing && t >= swing.at && t < swing.at + swing.ms) {
       anim = 'attack';
       attackProgress = (t - swing.at) / swing.ms;
+      attackMs = swing.ms;
       frame = Math.floor(attackProgress * framesOf(this.sheet, 'attack').length);
     }
     const cast = u.cast;
@@ -474,6 +476,7 @@ export class UnitSprite {
       // (a sheet with no cast row of its own gathers itself on the first frames, rising a little, and strikes the rest as the skill goes off)
       const pose = own ? p : p < 0.7 ? (p / 0.7) * 0.35 : 0.35 + ((p - 0.7) / 0.3) * 0.65;
       attackProgress = row === 'defend' ? undefined : pose;
+      attackMs = cast.ms;
       frame = Math.floor(pose * rowFrames(this.sheet, row).length);
       lift = own ? 0 : Math.sin(Math.PI * Math.min(1, p / 0.8)) * 3;
     } else if (guarded && anim === 'idle' && hasRow(this.sheet, 'defend')) {
@@ -575,10 +578,11 @@ export class UnitSprite {
     const list = rowFrames(this.sheet, row ?? anim);
     const action = row ?? anim;
     if (attackProgress !== undefined && (action === 'attack' || action === 'attack2') && hasRow(this.sheet, action)) {
-      this.body.texture = attackTexture(list, attackProgress, !!this.reduced?.matches);
+      this.body.texture = attackTexture(list, attackProgress, !!this.reduced?.matches, attackMs);
     } else {
       this.body.texture = row || anim === 'dead' || anim === 'attack' || anim === 'hurt'
-        ? list[Math.min(list.length - 1, Math.max(0, frame))] : list[frame % list.length];
+        ? list[Math.min(list.length - 1, Math.max(0, frame))]
+        : (anim === 'idle' && !this.reduced?.matches ? idleLoopTexture(this.sheet, t, u.id) : undefined) ?? list[frame % list.length];
     }
     // a raised guard stands in hoops of pale gold with a shell of that light behind it (rendered: `guardParts`), held still for
     // reduced motion; a status shows as a small icon over the left shoulder
