@@ -12,6 +12,8 @@
 import { type Area, type Board, type Tile } from '../sim/board';
 import { hash, noise } from './tileNoise';
 import type { Role } from './floorRules';
+import { PLANS, sceneAt } from './landScenes';
+import { trackOut } from './trackRules';
 
 /** A set piece: a standing sprite of the land's hold sheet (`src/art/assault/<hold>/sprites.webp`, by its name in the atlas). */
 export interface RimPiece {
@@ -25,6 +27,8 @@ export interface RimPiece {
   /** It sways (growth), or drifts and breathes (mist, a wisp). */
   sway?: boolean;
   drift?: boolean;
+  /** Mirrored (a fence that runs along the other edge). */
+  flip?: boolean;
 }
 
 /** One column of the rim: where it stands (outside the board), how high, what it is made of, and what stands on it. */
@@ -408,6 +412,14 @@ function piecesFor(area: Area, b: Board, u: number, v: number, ring: number, nea
 /** The names a land's rim can carry (the tests check each against the land's sheet). */
 export const rimNames = (area: Area): string[] => (PICKS[area] ?? []).map((p) => p.name);
 
+/** MAP-SENSE: the level top of a walled land's walls: over the board's highest edge tile by the least the land's wall rises. */
+export function wallTop(b: Board): number {
+  let top = 0;
+  for (let u = 0; u < b.w; u++) top = Math.max(top, b.tiles[u].h);
+  for (let v = 0; v < b.d; v++) top = Math.max(top, b.tiles[v * b.w].h);
+  return top + (RIMS[b.area].rise?.[0] ?? 0);
+}
+
 /** A land's rim for a board: every column outside it, back to front. Empty for a land with none, for an army's road (it has its own
  *  land beside it) and for a field too big to be a battlefield. */
 export function rimOf(b: Board): RimTile[] {
@@ -419,6 +431,35 @@ export function rimOf(b: Board): RimTile[] {
   const edgeH = (u: number, v: number) => b.tiles[Math.max(0, Math.min(d - 1, v)) * w + Math.max(0, Math.min(w - 1, u))].h;
   let pieces = 0;
   let lights = 0;
+  // (MAP-SENSE: a land with its scenes written out stands those, `landScenes.ts`: its ground level by stretches, not choppy, and its track running on)
+  const plan = PLANS[b.area];
+  if (plan) {
+    const track = plan.track ? trackOut(b) : -1;
+    const level = (u: number, v: number) => {
+      // (the board's edge beside it, taken over three tiles each way: the middle one of the seven)
+      const hs: number[] = [];
+      for (let k = -3; k <= 3; k++) hs.push(v < 0 && u >= 0 ? edgeH(u + k, 0) : u < 0 && v >= 0 ? edgeH(0, v + k) : edgeH(k < 0 ? -k : 0, k > 0 ? k : 0));
+      return hs.sort((x, y) => x - y)[3];
+    };
+    const put = (u: number, v: number) => {
+      const ring = Math.max(-1 - u, -1 - v);
+      const cell = sceneAt(b, u, v, track);
+      const role = cell.role ?? plan.floor[ring];
+      const edge = edgeH(u, v);
+      const walled = !!spec.rise && ring > 0;
+      const h = walled ? wallTop(b) + (ring - 1) : Math.max(0, u === track && v < 0 ? edge : Math.min(edge + 2, level(u, v) + plan.rise[ring]));
+      let ps = cell.pieces;
+      if (ps.some((p) => p.light) && lights >= RIM_LIGHTS_MAX) ps = ps.map(({ light, ...p }) => (void light, p));
+      pieces += ps.length;
+      lights += ps.filter((p) => p.light).length;
+      const liquid = role === 'water' || role === 'deep' || role === 'lava';
+      // (the outermost row lies in a little haze, and where nothing stands on it its edge is broken)
+      if (!spec.rise && ring === 2 && !ps.length && role !== 'path' && noise(u + 31, v + 17, 1.7, salt + 77) < 0.42) return;
+      tiles.push({ u, v, h, role, ground: liquid ? (role as Tile['ground']) : undefined, pieces: ps, near: false, ring, alpha: !spec.rise && ring === 2 ? 0.82 : 1 });
+    };
+    for (let v = -3; v < d; v++) for (let u = -3; u < w; u++) if (u < 0 || v < 0) put(u, v);
+    return tiles.sort((x, y) => x.u + x.v - (y.u + y.v) || x.u - y.u);
+  }
   const add = (u: number, v: number, ring: number, nearEdge: boolean) => {
     // (open water thins away: the two outer rings are fainter, and the outermost is broken up, so there is no straight outer edge)
     const rings = nearEdge ? spec.near : spec.far;
@@ -456,6 +497,8 @@ export function rimOf(b: Board): RimTile[] {
   return tiles.sort((x, y) => x.u + x.v - (y.u + y.v) || x.u - y.u);
 }
 
+/** Which row out the wall stands in: beside the board, or (MAP-SENSE) behind the ledge at its foot where the land's things stand. */
+const wallAt = (b: Board): number => (PLANS[b.area] ? -2 : -1);
 /** The torches on a wall's face that looks onto the board: one about every `TORCH_EVERY` columns along each far edge, at two heights
  *  in turn (low, near the floor, to light it; and higher up the rock). Each is where it hangs (the board tile it stands behind, which
  *  edge, and how many steps up the wall from that tile). */
@@ -469,8 +512,8 @@ export function wallTorches(b: Board): { u: number; v: number; edge: 'v' | 'u'; 
   let k = 0;
   // (a wall lower than the high torch takes the low one)
   const up = () => TORCH_UPS[spec.rise![0] >= 6 ? k++ % 2 : 0];
-  for (let u = start; u < b.w; u += TORCH_EVERY) out.push({ u, v: -1, edge: 'v', up: up() });
-  for (let v = (start + 1) % TORCH_EVERY; v < b.d; v += TORCH_EVERY) out.push({ u: -1, v, edge: 'u', up: up() });
+  for (let u = start; u < b.w; u += TORCH_EVERY) out.push({ u, v: wallAt(b), edge: 'v', up: up() });
+  for (let v = (start + 1) % TORCH_EVERY; v < b.d; v += TORCH_EVERY) out.push({ u: wallAt(b), v, edge: 'u', up: up() });
   return out;
 }
 
@@ -483,7 +526,7 @@ export const WALL_STUDS: Partial<Record<Area, { name: string; scale: number; lig
 };
 export function wallStuds(b: Board): { u: number; v: number; edge: 'v' | 'u'; up: number }[] {
   const spec = RIMS[b.area];
-  if (!spec?.rise || !WALL_STUDS[b.area] || b.w * b.d > 400 || b.tiles.some((t) => t.scene)) return [];
+  if (!spec?.rise || !WALL_STUDS[b.area] || PLANS[b.area] || b.w * b.d > 400 || b.tiles.some((t) => t.scene)) return [];
   const salt = (b.seed & 0xffff) + 1213;
   const torch = new Set(wallTorches(b).map((t) => `${t.u},${t.v}`));
   const out: { u: number; v: number; edge: 'v' | 'u'; up: number }[] = [];

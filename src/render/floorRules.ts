@@ -7,10 +7,10 @@
 // on that land. A land's set is: its ground, a second ground laid in patches, its path, the top of its raised ground, the rock that shows
 // through on a height, its shore, its water and its bridge's planks; and the faces under each kind of top.
 
-import { DEPLOY_ROWS, DIRS, LAVA_LANDS, RAMP, canStep, standable, type Area, type Board, type Tile } from '../sim/board';
-import { mixSeed, Rng } from '../sim/rng';
+import { LAVA_LANDS, type Area, type Board, type Tile } from '../sim/board';
 import { hash, noise } from './tileNoise';
 import { wetLow } from './landRimRules';
+import { pathOf } from './trackRules';
 
 /** The painted hold sheets, by their folder under `src/art/assault/`. */
 export const HOLDS = ['orc', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems'] as const;
@@ -113,6 +113,10 @@ export const RAISED = 3;
 export const OASIS_GREEN = 1;
 /** The share of a raised land's tiles (not a land of stone) where rock shows through. */
 export const OUTCROP_SHARE = 0.22;
+/** MAP-SENSE: the lands of bare rock, where it shows through on the heights; a meadow's or a wood's rise is meadow or wood. */
+export const ROCKY: readonly Area[] = ['highlands', 'snow', 'desert', 'volcano'];
+/** How large the second ground's patches are (tiles). */
+export const PATCH_SCALE = 5.5;
 
 const wet = (t: Tile | undefined) => !!t && (t.ground === 'water' || t.ground === 'deep' || t.scene === 'water');
 
@@ -129,56 +133,7 @@ function waterNear(b: Board, u: number, v: number, max: number): number {
   return max + 1;
 }
 
-/** The worn path across a board's middle ground (looks only): the cheapest walk, for a fighter that climbs one level, from the middle of
- *  the heroes' edge to the middle of the foes', wandering a little by a side stream of the seed (`0xf100a`). The tiles' indices; empty on
- *  an army's road (it has its own track, `Tile.trail`) and on a board no such walk crosses. */
-export function pathOf(b: Board): Set<number> {
-  const out = new Set<number>();
-  if (b.tiles.some((t) => t.scene || t.trail || t.paved)) return out;
-  const rng = new Rng(mixSeed(b.seed, 0xf100a));
-  const { w, d } = b;
-  // (each tile's own extra cost, so the path wanders; ground that is not plain earth costs more, so it keeps to dry land)
-  const extra = b.tiles.map((t) => rng.next() * 1.5 + (t.ground ? 3 : 0));
-  const pick = (v: number): number => {
-    const mid = Math.floor(w / 2) + rng.int(-1, 1);
-    for (let k = 0; k < w; k++)
-      for (const u of [mid + k, mid - k]) if (u >= 0 && u < w && standable(b.tiles[v * w + u])) return v * w + u;
-    return -1;
-  };
-  const from = pick(d - 1);
-  const to = pick(0);
-  if (from < 0 || to < 0) return out;
-  const cost = new Float64Array(w * d).fill(Infinity);
-  const prev = new Int32Array(w * d).fill(-1);
-  const done = new Uint8Array(w * d);
-  cost[from] = 0;
-  for (;;) {
-    let i = -1;
-    for (let k = 0; k < w * d; k++) if (!done[k] && cost[k] < Infinity && (i < 0 || cost[k] < cost[i])) i = k;
-    if (i < 0 || i === to) break;
-    done[i] = 1;
-    for (const [du, dv] of DIRS) {
-      const u = (i % w) + du;
-      const v = Math.floor(i / w) + dv;
-      if (u < 0 || v < 0 || u >= w || v >= d) continue;
-      const j = v * w + u;
-      const step = canStep(b.tiles[i], b.tiles[j], RAMP);
-      if (step === null) continue;
-      const c = cost[i] + step + extra[j];
-      if (c < cost[j]) {
-        cost[j] = c;
-        prev[j] = i;
-      }
-    }
-  }
-  if (cost[to] === Infinity) return out;
-  // (the path is the middle ground's: it fades out in the two sides' own rows, where the fighters stand)
-  for (let i = to; i >= 0; i = prev[i]) {
-    const v = Math.floor(i / w);
-    if (v >= DEPLOY_ROWS - 1 && v <= d - DEPLOY_ROWS) out.add(i);
-  }
-  return out;
-}
+export { pathOf } from './trackRules';
 
 /** What every tile's top is made of (`ROLES`' index), for the land's set. `path` is the worn path's tiles (`pathOf(b)` when not given: a
  *  board drawn turned passes its own, walked before the turn). */
@@ -192,7 +147,8 @@ export function floorRoles(b: Board, path: ReadonlySet<number> = pathOf(b)): Uin
     for (let u = 0; u < w; u++) {
       const i = v * w + u;
       const t = b.tiles[i];
-      const n = noise(u, v, 3.1, salt);
+      // (MAP-SENSE: the second ground lies in a few large shapes, not a speckle)
+      const n = noise(u, v, PATCH_SCALE, salt);
       let r: Role;
       if (t.ground === 'deep' || t.scene === 'water') r = LAVA_LANDS.includes(b.area) && t.ground === 'deep' ? 'lava' : 'deep';
       else if (t.scene === 'lava' || t.ground === 'lava') r = 'lava';
@@ -208,7 +164,7 @@ export function floorRoles(b: Board, path: ReadonlySet<number> = pathOf(b)): Uin
       // (LAND-IDENTITY: a wet land's lowest open ground lies sodden: its shore's wet mud, `landRimRules.ts`)
       else if (wetLow(b, i)) r = 'shore';
       else if (t.ground === 'tall') r = 'second';
-      else if (t.h >= RAISED && !t.scene) r = set.stone ? (n < set.share ? 'outcrop' : 'high') : noise(u, v, 2.3, salt + 9) < OUTCROP_SHARE ? 'outcrop' : n < set.share ? 'second' : 'high';
+      else if (t.h >= RAISED && !t.scene) r = set.stone ? (n < set.share ? 'outcrop' : 'high') : ROCKY.includes(b.area) && noise(u, v, 3.4, salt + 9) < OUTCROP_SHARE ? 'outcrop' : n < set.share ? 'second' : 'high';
       else r = n < set.share ? 'second' : 'ground';
       out[i] = R(r);
     }

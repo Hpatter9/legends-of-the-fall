@@ -19,6 +19,7 @@ import { birdOf, fallFrames, FALL_FRAMES, FALL_PAD, flairOf, flowFrames, FLOW_FR
 import { loadLifeArt } from './boardLife';
 import { darkTint, dressingOf, rimOf, torchLight, wallStuds, WALL_STUDS, puddleOn, RIMS, wallTorches, type RimPiece } from './landRimRules';
 import { holdPiece, holdSpritesReady, loadHoldSprites } from './holdSprites';
+import { LOOKS } from './landScenes';
 import { saverOn } from '../settings';
 import { sceneDepth } from '../sim/armyRoad';
 import { mixSeed } from '../sim/rng';
@@ -337,6 +338,7 @@ export class BoardView {
     // (the land's floor sheet is fetched the first time its land is shown; the board is painted again when it lands)
     const hold = FLOORS[b.area].hold;
     if (!floorArt(hold)) void loadFloorArt(hold).then((got) => got && this.board === b && this.repaint());
+    if (!holdSpritesReady(hold)) void loadHoldSprites(hold).then((got) => got && this.board === b && this.repaint());
     // (MARCH-STAYS: the new columns are made FIRST, while the picture on show still stands; only then is the old one taken down, and
     // the new goes up in the same frame (`BUILD_ORDER`, `marchStayRules.ts`). A fault while making leaves the old picture standing:
     // it was taken down first, so a fault here left the field empty for good)
@@ -938,6 +940,23 @@ export class BoardView {
     const strikes = new Map<number, HazardKind>();
     for (const h of b.hazards ?? []) for (const i of h.tiles) if (b.tiles[i]?.risk) strikes.set(i, h.kind);
     const live = noLive();
+    // (MAP-SENSE: a piece of the land's own sheets on a tile, put in when the sheet lands if it is not here yet)
+    const holdOf = FLOORS[b.area].hold;
+    const own = (tile: Container, name: string, x: number, y: number, scale: number, flip = false): Sprite => {
+      const sp = new Sprite(Texture.EMPTY);
+      const dress = () => {
+        const got = !sp.destroyed && holdPiece(holdOf, name);
+        if (!got) return;
+        sp.texture = got.tex;
+        sp.anchor.set(got.ax, got.ay);
+      };
+      dress();
+      sp.scale.set(flip ? -scale : scale, scale);
+      sp.position.set(x, y);
+      tile.addChild(sp);
+      redo.push(dress);
+      return sp;
+    };
     // (an army's road: the land beside it sinks a little and its far edge is left ragged, so a section reads as a road through the land, not a slab)
     const depth = b.tiles.some((t) => t.scene) ? sceneDepth(b) : null;
     const held = new Set((b.pieces ?? []).map((p) => p.v * b.w + p.u));
@@ -1055,6 +1074,30 @@ export class BoardView {
           r.scale.set(Math.min(56 / tex.width, 66 / tex.height));
           r.position.set(x, y);
           tile.addChild(r);
+        } else if (t.wall && LOOKS[b.area]?.wall && art) {
+          // (MAP-SENSE: the land's own wall, a run of it lying the way its neighbours do: a hedge on the farm, iron plate in the foundry)
+          const look = LOOKS[b.area]!.wall!;
+          const wallAt = (du: number, dv: number) => !!tileAt(b, u + du, v + dv)?.wall;
+          const alongU = +wallAt(1, 0) + +wallAt(-1, 0) >= +wallAt(0, 1) + +wallAt(0, -1);
+          const [ax, ay] = project(f, u + (alongU ? 1 : 0), v + (alongU ? 0 : 1), t.h);
+          const downRight = (ax - x) * (ay - y) > 0;
+          const flip = !!look.runs && (look.runs === 'u') !== downRight;
+          own(tile, look.name, x, y + look.dy, look.scale, flip);
+        } else if (t.barrel && LOOKS[b.area]?.barrel && art) {
+          const look = LOOKS[b.area]!.barrel!;
+          barrels.set(v * b.w + u, own(tile, look.name, x, y + 4, look.scale));
+        } else if (t.ground === 'shrine' && LOOKS[b.area]?.shrine && art) {
+          const look = LOOKS[b.area]!.shrine!;
+          own(tile, look.name, x, y + 6, look.scale);
+        } else if (t.ground === 'tall' && LOOKS[b.area]?.tall && set) {
+          // (MAP-SENSE: the land's own growth, thick at the tile's back and thin before it)
+          const look = LOOKS[b.area]!.tall!;
+          for (let k = 0; k < look.n; k++) {
+            const a = ((t.deco >> 2) % 7) * 0.3 + k * 2.1 + 3.6;
+            const s = own(tile, look.names[(t.deco + k) % look.names.length], x + Math.cos(a) * 15, y + 5 + Math.sin(a) * 6, look.scale * (0.9 + ((t.deco >> k) % 3) * 0.1), !!((t.deco >> k) & 1));
+            if (look.tint !== undefined) s.tint = look.tint;
+            live.sway.push({ sp: s, ph: (x * 0.071 + y * 0.113 + k * 0.9) % (Math.PI * 2), amp: 0.05 });
+          }
         } else if (t.wall && art) {
           // (a ruined wall: a piece of ruin, the three kinds by the tile's own number; the land's own once the painted sheet has it, `trapArt.ts`)
           const own = trapTexture(propCell('wall', b.area, t.deco));
@@ -1245,7 +1288,7 @@ export class BoardView {
       if (!got) return;
       const sp = new Sprite(got.tex);
       sp.anchor.set(got.ax, got.ay);
-      sp.scale.set(p.scale);
+      sp.scale.set(p.flip ? -p.scale : p.scale, p.scale);
       sp.position.set(x + p.dx, y + p.dy);
       parent.addChild(sp);
       const ph = (x * 0.071 + y * 0.113) % (Math.PI * 2);
@@ -1414,6 +1457,23 @@ export class BoardView {
     };
     // (the painted sheet's cell, once it has one: it stands on the tile in the stand-in's place, `trapArt.ts`)
     const painted = trapTexture(trapCell(t, area, strike));
+    // (MAP-SENSE: a totem is the land's own standing thing, a cairn on the farm, a cross in the churchyard, with the same light at its foot)
+    const totem = t.trap === 'totem' ? LOOKS[area]?.totem : undefined;
+    const stone = totem && holdPiece(FLOORS[area].hold, totem.name);
+    if (totem && stone) {
+      const sp = put(new Sprite(stone.tex));
+      sp.anchor.set(stone.ax, stone.ay);
+      sp.scale.set(totem.scale);
+      sp.position.set(x, y + 4);
+      const g = put(new Sprite(glow()));
+      g.anchor.set(0.5);
+      g.tint = TRAP_LOOKS.totem.colour;
+      g.blendMode = 'add';
+      g.scale.set(TW / 36, TH / 30);
+      g.position.set(x, y);
+      live.lights.push({ sp: g, ph, base: 0.6, kind: 'magic' });
+      return out;
+    }
     if (painted) {
       const sp = put(new Sprite(painted.tex));
       sp.anchor.set(painted.ax, painted.ay);
