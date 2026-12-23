@@ -32,6 +32,7 @@ await cdp.send('Performance.enable');
 const t0 = Date.now(), rows = [];
 const sample = async (label) => {
   for (let i = 0; i < 2; i++) await cdp.send('HeapProfiler.collectGarbage');
+  await page.evaluate(() => { for (const set of [window.__cv, window.__bm, window.__vd]) for (const r of set) if (!r.deref()) set.delete(r); });
   await page.waitForTimeout(400);
   const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
   const { processInfo } = await sys.send('SystemInfo.getProcessInfo');
@@ -82,7 +83,31 @@ const snap = async () => {
       const m = from.get(to) ?? new Map(); m.set(w, (m.get(w) ?? 0) + 1); from.set(to, m);
     }
   }
-  return { by, from };
+  // (the longest lists and tables by themselves, each with the way it is held)
+  const big = [];
+  for (let i = 0; i < h.nodes.length; i += f) if (/^array/.test(kind(i)) && h.nodes[i + iS] > 150000) big.push(i);
+  const held = new Map();
+  let at = 0;
+  for (let i = 0; i < h.nodes.length; i += f) for (let j = 0; j < h.nodes[i + iC]; j++, at += E) {
+    const t = ET[h.edges[at]];
+    if (t === 'weak') continue;
+    const to = h.edges[at + 2], was = held.get(to);
+    if (!was || (was.hidden && t !== 'internal')) held.set(to, { by: i, hidden: t === 'internal' && kind(i)[0] === '(', name: t === 'element' ? '[]' : String(h.strings[h.edges[at + 1]] ?? h.edges[at + 1]).slice(0, 40) });
+  }
+  const lists = big.sort((x, y) => h.nodes[y + iS] - h.nodes[x + iS]).slice(0, 14).map((i) => {
+    const way = [];
+    for (let x = i, n = 0; n < 7; n++) { const p = held.get(x); if (!p) break; way.push(`${kind(p.by)}.${p.name}`); x = p.by; }
+    return `${(h.nodes[i + iS] / 1024).toFixed(0)} KB  ${way.join('  <  ')}`;
+  });
+  // (and every list, by what holds it)
+  const lots = new Map();
+  for (let i = 0; i < h.nodes.length; i += f) {
+    if (!/^array:\(object elements/.test(kind(i))) continue;
+    const p = held.get(i), q = p && held.get(p.by), r = q && held.get(q.by);
+    const w = [p, q, r].filter(Boolean).map((x) => `${kind(x.by)}.${x.name}`).join(' < '), was = lots.get(w) ?? { n: 0, b: 0 };
+    was.n++; was.b += h.nodes[i + iS]; lots.set(w, was);
+  }
+  return { by, from, lists, lots };
 };
 let snapA = null;
 let calls = 0;
@@ -104,7 +129,7 @@ for (let run = 1; MINUTES ? Date.now() < until : run <= RUNS; run++) {
     await page.evaluate(() => { const g = window.__game; g.autoArrange(true); document.getElementById('bossCard')?.click(); Object.assign(g.meta.eidolons, { horn: 1000, confirmed: true }); });
     await page.waitForTimeout(700);
     await page.evaluate(() => { document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); window.__game.speed = 2; window.__endB = window.__game.b; });
-    const horn = wave % 4 === 2 ? EIDOLONS[(run + (wave >> 2)) % EIDOLONS.length] : null;
+    const horn = wave % 4 === 2 ? EIDOLONS[((SAME ? 1 : run) + (wave >> 2)) % EIDOLONS.length] : null;
     let blown = false;
     for (let i = 0; i < 200; i++) {
       await page.waitForTimeout(400);
@@ -148,6 +173,8 @@ for (let run = 1; MINUTES ? Date.now() < until : run <= RUNS; run++) {
   if (SNAP && run === RUNS) {
     const b = await snap();
     const grew = [...b.by].map(([k, v]) => ({ k, n: v.n - (snapA.by.get(k)?.n ?? 0), b: v.b - (snapA.by.get(k)?.b ?? 0) })).sort((x, y) => y.b - x.b).slice(0, 26);
+    console.log('LONGEST LISTS THEN\n  ' + snapA.lists.join('\n  ') + '\nAND NOW\n  ' + b.lists.join('\n  '));
+    console.log('LISTS GROWN, BY HOLDER\n  ' + [...b.lots].map(([k, v]) => [k, v.b - (snapA.lots.get(k)?.b ?? 0), v.n - (snapA.lots.get(k)?.n ?? 0)]).sort((x, y) => y[1] - x[1]).slice(0, 14).map(([k, v, n]) => `${(v / 1024).toFixed(0)} KB, ${n} x ${k}`).join('\n  '));
     for (const g of grew) {
       const was = snapA.from.get(g.k) ?? new Map();
       const by = [...(b.from.get(g.k) ?? [])].map(([w, n]) => [w, n - (was.get(w) ?? 0)]).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([w, n]) => `${w} +${n}`);
