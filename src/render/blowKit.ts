@@ -40,7 +40,7 @@ precision mediump float; in vec4 vC; out vec4 o; void main(){ o = vC; }`;
 /** The batch: `aP` kind, seed, heat, strength. 0 a flame standing on its foot; 1 an ember; 2 a soft light; 3 smoke; 4 the blow's ring; 5 a stretch of a wall of
  *  fire on its foot. Of ice: 6 a block standing on its foot (heat: how cracked), 7 a chip, 8 a crack along x (heat: how far it has run). 9 a bolt along x (heat: how far
  *  it has leapt). 10 a shaft of light standing on its foot; 11 a shadow lying along x from what throws it. `uCold` is whose light, smoke and embers they are: 0 fire's,
- *  1 ice's, 2 the dawn's, 3 lightning's. */
+ *  1 ice's, 2 the dawn's, 3 lightning's, 4 a shadow's (lightning's, turned to violet). */
 const BITS_V = `
 in vec2 aPosition; in vec2 aUV; in vec4 aP; out vec2 vUV; out vec4 vP;
 uniform mat3 uProjectionMatrix; uniform mat3 uWorldTransformMatrix; uniform mat3 uTransformMatrix;
@@ -48,7 +48,7 @@ void main(){ vUV = aUV; vP = aP; gl_Position = vec4((uProjectionMatrix * uWorldT
 const BITS = `
 precision highp float; in vec2 vUV; in vec4 vP; out vec4 o; uniform float uT, uCold;
 ${NOISE}
-vec3 of(vec3 f, vec3 i, vec3 g, vec3 v){ return uCold < 0.5 ? f : uCold < 1.5 ? i : uCold < 2.5 ? g : v; }
+vec3 of(vec3 f, vec3 i, vec3 g, vec3 v){ return uCold < 0.5 ? f : uCold < 1.5 ? i : uCold < 2.5 ? g : uCold < 3.5 ? v : vec3(v.b*0.56, v.g*0.42, v.b); }
 float cell(vec2 p){ vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g = vec2(x,y); vec2 r = g + vec2(h1(i+g), h1(i+g+17.0)) - f; float d = dot(r,r); if(d < a){ b = a; a = d; } else if(d < b) b = d; } return sqrt(b) - sqrt(a); }
 void main(){
   float k = vP.x, a = 0.0; vec3 c = vec3(0.0); vec2 q = vUV*2.0-1.0; float add = 0.0;
@@ -208,7 +208,12 @@ export class Body {
   private sx: number;
   private sy: number;
   private look: Look;
+  private tex: Texture;
+  /** How far its feet are down its own frame, and how wide the frame is (its own px). */
+  readonly up: number;
+  readonly wide: number;
   constructor(sp: Sprite) {
+    this.tex = sp.texture;
     const t = sp.texture;
     const v = t.uvs;
     const w = t.orig.width, h = t.orig.height;
@@ -216,6 +221,8 @@ export class Body {
     const geo = new MeshGeometry({ positions: new Float32Array([x0, y0, x0 + w, y0, x0 + w, y0 + h, x0, y0 + h]), uvs: new Float32Array([v.x0, v.y0, v.x1, v.y1, v.x2, v.y2, v.x3, v.y3]), indices: new Uint32Array([0, 1, 2, 0, 2, 3]) });
     this.look = makeLook(VERT, BODY, { uPx: vec(2, [((v.x1 - v.x0) / w) * Math.sign(sp.scale.x || 1), (v.y3 - v.y0) / h]), uBox: vec(4, [Math.min(v.x0, v.x1), v.y0, Math.max(v.x0, v.x1), v.y3]), uHot: f(), uIce: f(), uRim: f(), uAlpha: f(1), uGone: f(), uLine: f(), uEdge: vec(4, [1, 0.72, 0.28, 0.4]) }, t);
     this.mesh = mesh(geo, this.look);
+    this.up = Math.max(1, sp.anchor.y * h);
+    this.wide = w;
     this.x = sp.x;
     this.y = sp.y;
     this.sx = sp.scale.x;
@@ -240,6 +247,13 @@ export class Body {
   /** The colour of the light that falls on it, and how much of its own shape shows in it. */
   lit(c: readonly [number, number, number, number]): void {
     (this.look.u.uEdge as Float32Array).set(c);
+  }
+  /** Its frame once more as something else (a shadow on the ground): the same shape and picture under another shader's text, which knows `uPx` and `uBox` as the
+   *  body's does. The caller destroys the mesh and its shader; the shape stays this body's. */
+  again(fragment: string, uniforms: U): { mesh: Mesh<Geometry, Shader>; look: Look } {
+    const u = this.look.u;
+    const look = makeLook(VERT, fragment, { uPx: vec(2, [...(u.uPx as Float32Array)]), uBox: vec(4, [...(u.uBox as Float32Array)]), ...uniforms }, this.tex);
+    return { mesh: mesh(this.mesh.geometry, look), look };
   }
   destroy(): void {
     const g = this.mesh.geometry;

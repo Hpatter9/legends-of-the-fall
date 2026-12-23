@@ -6,8 +6,10 @@
 //   npm run web && node tools/eidolon-restage/join.mjs [--pick askel] [--runs 5] [--cpu 4] [--short] [--style film] [--shots <dir>]
 //   --end: the strike ends the wave (the page behind it settles too); else its foes outlive it.
 //   --late: a trace of the longest frame from 150 ms after the strike on: how long it was, how long of that the page's thread ran, and what was in it.
+//   --film <file.mp4>: an Eidolon's landing under a film not chosen yet, as `film.mjs` has it.
 //   ROOT=<another build> for the "before"; ROOT=out/web-plain with --profile names the functions inside the strike's frame and the cut's.
 import { readFileSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { settled } from '../lib/settledSave.mjs';
 import { serve, launch, opt, args, mid } from '../fix-speed/lib.mjs';
 const PICK = opt('--pick', 'askel'), RUNS = Number(opt('--runs', 5)), CPU = Number(opt('--cpu', 4)), SHORT = args.includes('--short'), STYLE = opt('--style', 'film'), LATE = args.includes('--late'), PROFILE = args.includes('--profile') || LATE, SHOTS = opt('--shots', '');
@@ -63,7 +65,9 @@ await page.addInitScript(([owned, xp, id, short, parts]) => {
 }, [PARTY, xpAt(40), PICK, SHORT, settled({ castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 } })]);
 await page.goto(`http://localhost:${srv.port()}/?nocool`, { timeout: 120000 });
 await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('loading') && (window.__sheets?.().behind ?? 0) === 0, null, { timeout: 120000 });
-await page.evaluate(([s, id]) => { window.__game.eid.style = s; return s === 'film' && window.__game.eid.warmShadow(id); }, [STYLE, PICK]);
+const TRIAL = opt('--film', ''), TRIAL_MS = TRIAL ? Math.floor((Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=duration', '-of', 'csv=p=0', TRIAL])) * 1000) / 50) * 50 : 0;
+if (TRIAL) await page.route('**/trial.mp4', (r) => r.fulfill({ body: readFileSync(TRIAL), contentType: 'video/mp4' }));
+await page.evaluate(([s, id, ms]) => { window.__game.eid.style = s; const f = { file: 'trial', ms, cues: [], hush: [0, 1] }; return s === 'film' && window.__game.eid.warmShadow(id, ms ? { full: f, short: f } : undefined); }, [STYLE, PICK, TRIAL_MS]);
 /** A new fight: the horn answers once in each. */
 const fight = async (seed) => {
 await page.evaluate(([party, seed, stage]) => {

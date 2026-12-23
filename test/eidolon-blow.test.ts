@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BLOWS, blowMs, chainOrder, leaps, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { BLOWS, meeting, riseFrame, SHADOW, blowMs, chainOrder, leaps, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
@@ -102,6 +102,39 @@ test('no number lies on another, and all are on the screen', () => {
         for (let j = 0; j < i; j++) assert.ok(Math.abs(p.x - at[j].x) >= (spots[i].w + spots[j].w) / 2 || Math.abs(p.y - at[j].y) >= h, `${n} on ${W}: ${i} on ${j}`);
       });
     }
+});
+
+test('the shadows meet in the middle of the foes the camera holds, and he stands over all of them, never small and never lost past the sides', () => {
+  for (const [W, H] of PHONES)
+    for (const [name, shares] of Object.entries(FOES)) {
+      const foes: P[] = shares.map(([x, y]) => ({ x: x * W, y: y * H }));
+      const cam = camOn(foes, 1.2, W, H), c = camFrame(cam, W, H);
+      const on = foes.map((p) => ({ x: p.x * c.zoom + c.tx, y: p.y * c.zoom + c.ty }));
+      const m = meeting(foes, on, 1.2, W, cam.zoom);
+      const x = m.at.x * c.zoom + c.tx;
+      assert.ok(x > 0 && x < W, `${name}: ${x}`);
+      assert.ok(m.wide * cam.zoom >= W * 0.77 && m.wide * cam.zoom <= W * 1.13, `${name}: ${m.wide * cam.zoom}`);
+    }
+  assert.ok(Number.isFinite(meeting([], [], 1.2, 393, 1).wide));
+});
+
+test('he rises, hangs over them through the held breath, and has closed as the hit lands; then he comes apart before the camera goes back', () => {
+  const b = BLOWS.vaelkhar.beats;
+  assert.equal(riseFrame(b, SHADOW.RISE - 1), -1);
+  let last = -1;
+  for (let t = 0; t <= b.END; t += 5) {
+    const n = riseFrame(b, heldAt(b, t));
+    assert.ok(n >= last && n < SHADOW.SHEET.N);
+    last = n;
+  }
+  assert.equal(riseFrame(b, b.HOLD), 9);
+  assert.equal(riseFrame(b, b.SPENT), 13);
+  assert.ok(b.OPEN < SHADOW.RISE && SHADOW.STRETCH < SHADOW.RISE && b.SPENT < SHADOW.APART && SHADOW.APART < SHADOW.HOME && SHADOW.HOME <= b.BACK);
+});
+
+test('the King of Shadows waits on the owner: his landing is there, and no film of his is played', () => {
+  assert.ok('vaelkhar' in BLOWS);
+  assert.ok(!('vaelkhar' in SHADOW_FILMS));
 });
 
 test("today's creatures are gone before the result of a fight their strike ended", () => {
