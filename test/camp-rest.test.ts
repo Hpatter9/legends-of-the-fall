@@ -208,7 +208,7 @@ test('the context lost in a fight: every copy given back is made again, whether 
 
 test("a run gives copies back on its still frames only, and an atlas gets its own back before it leaves the card", () => {
   const src = readFileSync('src/render/texReady.ts', 'utf8');
-  const warm = src.slice(src.indexOf('if (mayWarm(fighting, still))'), src.indexOf('mayLetGo(fighting, onBoard, still)'));
+  const warm = src.slice(src.indexOf('const warm = mayWarm(fighting, still);'), src.indexOf('mayLetGo(fighting, onBoard, still)'));
   assert.match(warm, /if \(twice\) return lightenArt\(\[twice\], card\.uid\)/);
   assert.match(src, /if \(shutArt\(id\)\) \{\s+wakeOne\(id\);\s+continue;/);
   assert.match(readFileSync('src/main.ts', 'utf8'), /webglcontextlost'[\s\S]{0,300}wakeLost\(\)/);

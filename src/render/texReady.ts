@@ -1,7 +1,8 @@
 // WAVE-DELAY (docs/notes/wave-delay.md): the sheets kept ready for a fight (`texReadyRules.ts` has the rules). The loaders name their
 // sheets here (`keepReady`); the page calls `readyStep` each frame with its renderer.
 import type { TextureSource } from 'pixi.js';
-import { LET_GO_PER_FRAME, fighterSheetUrl, leanKeep, mayLetGo, mayRelease, mayWarm, nextToWarm, regroup, staleSheet } from './texReadyRules';
+import { decodeApart } from './decodeApart';
+import { DECODE_AHEAD, DECODE_WAIT_MS, HAND_BUDGET_MS, LET_GO_PER_FRAME, QUICK_GAP_MS, warmRank, fighterSheetUrl, leanKeep, mayLetGo, mayRelease, mayWarm, nextToWarm, regroup, staleSheet } from './texReadyRules';
 import { diagMark, diagTimed } from '../diag';
 import { lightenArt, resting, shutArt, wakeArt, wakeOne } from './restArt';
 import { fighterRests } from './campRestRules';
@@ -86,9 +87,67 @@ interface Card {
  *  are held there while the board is up (`onBoard`: a fight, a deploy, a march). A fault here is never the fight's: it is logged once
  *  and the sheet goes up when it is first drawn, as it always did. */
 let faulted = false;
-export function readyStep(renderer: unknown, fighting: boolean, onBoard = true, still = true): void {
+/** SWING-READY: the sheets being decoded apart, or decoded and waiting to go up (`pic`: null, it could not be had). */
+const AHEAD = new Map<string, { source: TextureSource; pic?: ImageBitmap | null; since: number }>();
+let quickAt = 0;
+let handed: ((name: string) => void) | null = null;
+/** Told as a fighter's sheet goes up, while its picture is in hand decoded (`sheets.ts` makes its eased frames from it). */
+export const whenHanded = (f: (name: string) => void): void => void (handed = f);
+const plainPic = (s: TextureSource): HTMLImageElement | null => (typeof HTMLImageElement !== 'undefined' && s.resource instanceof HTMLImageElement ? s.resource : null);
+
+/** The next sheet that can go up now, of those to go (`left`, the most wanted first): one that is no plain picture, or whose bitmap is ready;
+ *  the first few of the others are decoded apart meanwhile. `any`: one waited for too long goes as it is. */
+function nextUp(left: readonly string[], any: boolean): string | null {
+  const t = performance.now();
+  for (const [id, a] of AHEAD) {
+    if (left.includes(id) && KEPT.get(id) === a.source) continue;
+    a.pic?.close();
+    AHEAD.delete(id);
+  }
+  for (const id of left) {
+    const source = KEPT.get(id)!;
+    const img = plainPic(source);
+    const a = AHEAD.get(id);
+    if (!img) return id;
+    if (a) {
+      if (a.pic || (any && (a.pic === null || t - a.since > DECODE_WAIT_MS))) return id;
+    } else if (AHEAD.size < DECODE_AHEAD) {
+      const mine: { source: TextureSource; pic?: ImageBitmap | null; since: number } = { source, since: t };
+      AHEAD.set(id, mine);
+      void decodeApart(img).then((pic) => {
+        if (AHEAD.get(id) === mine) mine.pic = pic;
+        else pic?.close();
+      });
+    }
+  }
+  return null;
+}
+
+/** Whether a sheet goes up without being decoded on the way. */
+const isQuick = (id: string): boolean => !!AHEAD.get(id)?.pic || (typeof ImageBitmap !== 'undefined' && KEPT.get(id)?.resource instanceof ImageBitmap);
+
+/** Hand one sheet over, by its bitmap if it has one: the sheet's own picture stays its picture, and the bitmap is closed. */
+function handOver(card: Card, id: string): void {
+  const source = KEPT.get(id)!;
+  const pic = AHEAD.get(id)?.pic;
+  AHEAD.delete(id);
+  if (!pic) return card.texture.initSource(source);
+  const own = source.resource;
+  source.resource = pic;
+  try {
+    card.texture.initSource(source);
+    if (warmRank(id) < 2) handed?.(id.slice(id.indexOf(':') + 1));
+  } finally {
+    source.resource = own;
+    pic.close();
+  }
+}
+
+/** `quick`: the middle of a fight with no show on, a deploy whose camera still eases, or under a call's film: a sheet the fighters draw from, already decoded, may still go up. */
+export function readyStep(renderer: unknown, fighting: boolean, onBoard = true, still = true, quick = false): void {
   const card = renderer as Card;
   if (onBoard) drawnAt = performance.now();
+  else if (AHEAD.size) nextUp([], false);
   const free = mayRelease(onBoard);
   const { keep, drop } = leanKeep([...KEPT.keys()], PREDICTED, USED, FIGHT);
   if (free !== released) {
@@ -106,16 +165,25 @@ export function readyStep(renderer: unknown, fighting: boolean, onBoard = true, 
   }
   // (a still frame outside a fight hands over one kept sheet not yet on the card; KEEP-LEAN: before any is let go, so the deploy's quiet
   //  frames go first to what the next fight needs)
-  if (mayWarm(fighting, still)) {
+  const warm = mayWarm(fighting, still);
+  if (warm || (onBoard && quick) || (onBoard && !fighting)) {
     try {
       // (CAMP-REST: an atlas still waking has nothing to hand over yet)
-      const live = keep.filter((id) => !resting(id)).map((id) => KEPT.get(id)!).filter((s) => !s.destroyed);
-      const next = nextToWarm(live, (s) => onCardOf(s, card.uid));
-      if (next) {
+      const left = keep.filter((id) => !resting(id) && !KEPT.get(id)!.destroyed && !onCardOf(KEPT.get(id)!, card.uid)).sort((a, b) => warmRank(a) - warmRank(b));
+      // (SWING-READY: decoded apart on any of the board's frames between fights; handed over on a still one, or, what every fight draws, in it)
+      const go = warm ? left : left.filter((x) => plainPic(KEPT.get(x)!) || isQuick(x));
+      const t = performance.now();
+      for (let n = 0; go.length; n++) {
+        const id = nextUp(go, warm);
+        if (!id || (n > 0 && !isQuick(id)) || (!warm && !(quick && isQuick(id) && t - quickAt > QUICK_GAP_MS))) break;
+        quickAt = t;
+        const light = isQuick(id);
         diagMark('a kept sheet handed to the graphics card');
-        diagTimed('a kept sheet handed over', () => card.texture.initSource(next));
-        return;
+        diagTimed('a kept sheet handed over', () => handOver(card, id));
+        go.splice(go.indexOf(id), 1);
+        if (!light || performance.now() - t > HAND_BUDGET_MS) break;
       }
+      if (!warm || left.length) return;
       // (CAMP-REST 2: and with nothing left to hand over, the copy in memory of an atlas the card has is given back, one a frame)
       const twice = onBoard && keep.find((id) => shutArt(id) === false && onCardOf(KEPT.get(id)!, card.uid));
       if (twice) return lightenArt([twice], card.uid);
