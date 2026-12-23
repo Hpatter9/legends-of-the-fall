@@ -15,13 +15,16 @@ export function attackMotion(progress: number): { offset: number; stretch: numbe
  * the old drawing gave it: six tenths of a quarter), and the shortest a made cell is shown, in the fight's ms. */
 export const STRIKE_HOLD = 0.15;
 export const CELL_MS = 33;
-/** Which cell of a fuller swing shows at `progress`, or -1 for the sheet's own strike key. The key comes up at the very moment it always
- * has (`strike` of the row's `count` poses), the cells before it share the time ahead of it and those after it the time left. A quick
+/** Which cell of a fuller swing shows at `progress`, or -1 for the contact pose. It comes up when it always
+ * has (`strike` of the row's `count` poses), sooner for a swing so quick that the blow would land first; the cells before it share the time ahead of it and those after it the time left. A quick
  * swing skips cells, evenly, and is never made longer. */
 export function swingCell(progress: number, ms: number, count: number, s: { strike: number; before: number; after: number }): number {
   const p = Math.max(0, Math.min(1, progress));
-  const from = s.strike / count;
-  const to = Math.min(1, from + STRIKE_HOLD);
+  // (a quick attacker's blow lands before that place in the row: its contact comes up just ahead of the blow, never after it)
+  const blow = (ms - 250) / ms;
+  const from = Math.min(s.strike / count, Math.max(0.3, blow - 0.02));
+  // (held until the blow has landed: a swing is its wind-up and 250 ms more, `battle.ts`)
+  const to = Math.min(1, Math.max(from + STRIKE_HOLD, blow + 0.03));
   const pick = (k: number, share: number, n: number): number => {
     const shown = Math.max(1, Math.min(n, Math.floor(share * ms / CELL_MS)));
     return Math.floor((Math.min(shown - 1, Math.floor(k * shown)) + 0.5) * n / shown);
