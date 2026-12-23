@@ -100,6 +100,8 @@ import { paintedBlink, paintedMirage } from './paintedIllusions';
 import { loadPaintedFields, paintedHazard, paintedWard, paintedWall, paintedRising, rayFlight, rayStar } from './paintedFields';
 import { rayPaths, rayArrival, wallOffset, type RisingSpell } from './paintedFieldRules';
 import { magicArc, magicFrames, magicHit, loadPaintedMagic } from './paintedMagic';
+import { loadRoyalPaint, royalPiece, royalReady, royalRoll, royalWall, type RoyalPlace } from './royalPaint';
+import { isRoyal, LEAD, lineAt, ROYAL_LOOKS, RUN_MS, type Royal } from './royalPaintRules';
 import { chainStep, frostWave, MAGIC_SPELL, orbHit } from './paintedMagicRules';
 import { coolingRock, criticalCut, fallingRock, loadBattlePaint, meteorBurst, skyRock } from './battlePaint';
 /** How far round the Meteor Swarm's landing the show's dim lifts, in widths of its burst. */
@@ -150,7 +152,7 @@ export async function loadFx(): Promise<void> {
   lazyStrips(magic, Object.fromEntries(keys.map((k) => [k, () => ({ frames: k === 'pinkHeart' ? VFX.pinkHeart : paintedStrip(...MAGIC[k]) })])) as Record<MagicKey, () => Strip>);
   await loadVfxArt();
   await loadPackArt();
-  await Promise.all([loadBattlePaint(), loadPaintedMagic(), loadPaintedFields(), loadPaintedCommand(), loadProps(), loadAbilityArt(), loadAuraArt(), loadStatusArt()]);
+  await Promise.all([loadBattlePaint(), loadPaintedMagic(), loadPaintedFields(), loadPaintedCommand(), loadRoyalPaint(), loadProps(), loadAbilityArt(), loadAuraArt(), loadStatusArt()]);
   // (MERGE-FLAIR: the merge reactions' strips, behind the game: they are wanted only when a merge first happens)
   void loadMergeFlairArt();
   // (RPG-SPELLS: the painted spell effects load by URL behind the game; until they have, the placeholders show)
@@ -504,7 +506,8 @@ export class Fx {
       // (the beats of their showcases are not asked for here: each loads the first time it is played, the older parts playing that once,
       // so a fight begins with as little held as it can)
     }
-    let royalSky: 'meteor' | 'starfall' | undefined;
+    let royalSky: 'meteor' | 'starfall' | 'inferno' | 'fallingStar' | undefined;
+    this.royalAt.clear();
     const slashes = slashesOf(events);
     this.healerPaint(events);
     // (the small heals pooled a second ago, or grown big, show now as one quieter number each)
@@ -520,6 +523,7 @@ export class Fx {
     // Count each chain independently. An intervening skill can change the caster's last skill
     // while a storm is still sending its own timed arcs.
     let royalJump = 0, arrival = 0;
+    let royalCast: SpellId | undefined;
     let lastRoyalTarget: number | undefined;
     const jumps = new Map<number, number>();
     for (const [by, name] of this.tickCasts) if (name === 'Chain Lightning') jumps.set(by, 0);
@@ -561,7 +565,8 @@ export class Fx {
         royalJump = 0;
         arrival = 0;
         lastRoyalTarget = undefined;
-        if (e.id === 'meteor' || e.id === 'starfall') royalSky = e.id;
+        if (e.id === 'meteor' || e.id === 'starfall' || e.id === 'inferno' || e.id === 'fallingStar') royalSky = e.id;
+        royalCast = e.id;
         const recipients = new Set(events.filter((touch): touch is Extract<BattleEvent, { kind: 'spellfx' }> => touch.kind === 'spellfx' && touch.id === e.id).map(touch => touch.to));
         this.spell(b, e, recipients);
       }
@@ -578,7 +583,8 @@ export class Fx {
             this.items.push(paintedGale(this.groundOf(row.u, row.v), this.tilePos(b, from.u, from.v), this.tilePos(b, to.u, to.v),
               slide?.ms ?? 0, this.reduced, saverOn(), this.groundOf(to.u, to.v)));
           }
-        } else this.spellFx(b, e, e.id === 'chain' ? royalJump++ : e.id === 'raisedead' || e.id === 'mirage' || isCommand(e.id) ? arrival++ : 0);
+        } else if (isRoyal(e.id) && royalReady(e.id)) this.royalTouch(b, e.id, e.to, royalCast === e.id);
+        else this.spellFx(b, e, e.id === 'chain' ? royalJump++ : e.id === 'raisedead' || e.id === 'mirage' || isCommand(e.id) ? arrival++ : 0);
       }
       else if (e.kind === 'heal') {
         const to = this.sprites.get(e.to);
@@ -590,7 +596,7 @@ export class Fx {
           this.label(`+${e.amount}`, to.x, to.y - to.tall - 10, 0x7dff8a, 13);
           // Drain's blossom opens as the thread reaches the recipient. Other dedicated touches stand alone.
           if (victim || !events.some(t => t.kind === 'spellfx' && t.to === e.to &&
-            (t.id === 'cleanse' || (e.by === undefined && (t.id === 'heal' || t.id === 'resurrect')))))
+            (t.id === 'cleanse' || (e.by === undefined && (t.id === 'heal' || t.id === 'resurrect' || (isRoyal(t.id) && ROYAL_LOOKS[t.id].lay === 'guard'))))))
             magicHit(this.particles, to.x, to.y, { shape: 'leaves', width: Math.min(78, to.tall * 1.25), ms: 610 },
               this.reduced, victim && !this.reduced ? 410 : 0);
           const healer = e.by !== undefined && e.by !== e.to ? this.sprites.get(e.by) : undefined;
@@ -673,8 +679,14 @@ export class Fx {
             const frames = abilityFrames('spell:poison', 'puff');
             if (frames) this.particles.spawn({ frames, art: 'spell:poison', x: to.x, y: to.y - to.tall * 0.45, scale: 0.9, life: 300, alpha: 0.65 });
           }
-          this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, false, false, e.ail);
-          if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+          const shown = (): void => {
+            if (!(e.eidolon && this.strikeQuiet)) this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, false, false, e.ail);
+            if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+          };
+          // (KF-SPELLS: a painted spell's number comes up as its picture strikes, not before)
+          const wait = e.src === 'skill' ? this.royalAt.get(e.to) : undefined;
+          if (wait) this.later(wait, shown);
+          else shown();
           continue;
         }
         if (e.src === 'dot') {
@@ -684,7 +696,7 @@ export class Fx {
           else if (e.ail === 'poison') this.particles.spawn({ frames: PACK['poison-puff'], x: to.x, y: to.y - to.tall * 0.45, scale: 0.7, life: 300, alpha: 0.8 });
           else if (e.ail !== 'shock') this.anim(burn ? fire : impact, to.x, to.y - to.tall * 0.45, burn ? 0.7 : 0.6, 60);
           this.number(e.dmg, to.x, to.y - to.tall - 10, false, target.side === 'hero', false, e.ail);
-          if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+          if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
           continue;
         }
         // (EMIT-POINTS: the weapon's stroke, as the blow lands: with the spark, on the strike frame, where the weapon is)
@@ -746,7 +758,8 @@ export class Fx {
           this.label(ml.text, to.x, to.y - to.tall - (e.glance ? 34 : 22), ml.colour, e.match === 'weak' ? 12 : 10, 700);
         }
         // (a quiet utility skill's tiny blow shows no number, `numberShown`)
-        if (numberShown(castName, e.dmg)) this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, target.side === 'hero', e.high, e.ail, e.glance);
+        // (EIDOLON-RESTAGE: a film's blow shows its strike's numbers itself)
+        if (numberShown(castName, e.dmg) && !(e.eidolon && this.strikeQuiet)) this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, target.side === 'hero', e.high, e.ail, e.glance);
         this.trauma = Math.min(1, this.trauma + traumaFor(e.dmg / target.maxHp, e.killed) * 0.5);
         // (the struck is knocked a little away along the blow, and a crit or a killing blow stops the fight for a moment)
         const share = e.dmg / target.maxHp;
@@ -776,7 +789,7 @@ export class Fx {
         } else if (isCrit) {
           this.microThud(to.x, to.y, 1.0, Math.cos(wayAngle), Math.sin(wayAngle) * 0.6);
         }
-        if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+        if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
         if (e.heavy && e.src === 'blow') {
           // (a crit, or a blow from height: a gold burst; a big one, a third of the target's health or more, also blinks the screen)
           if (!cut) {
@@ -3095,6 +3108,10 @@ export class Fx {
     const walls = b.walls ?? [];
     const tile = walls.find(w => w.i === i && w.kind === kind && w.until > b.t);
     const king = tile?.by === 0 ? KING_WALL[kind] : undefined;
+    if (tile?.by === 0 && kind === 'stone' && this.pikes && royalReady('pikeWall')) {
+      this.items.push(royalWall(x, y, this.groundOf(u, v), () => tile.until > b.t && !!b.walls?.includes(tile), this.reduced, 45 * Math.abs(wallOffset(walls, tile, b.board.w))));
+      return;
+    }
     if (tile?.by === 0 && (kind === 'ice' || kind === 'stone')) {
       const segment = paintedWall(kind === 'ice' ? 'icewall' : 'bonewall', x, y,
         wallOffset(walls, tile, b.board.w), getFrame().rot % 2 !== 0,
@@ -3728,7 +3745,11 @@ export class Fx {
   }
 
   /** A 3x3 of tiles marked as a volley or meteor comes down on it after `ms`. */
-  private area(b: Battle, e: Extract<BattleEvent, { kind: 'area' }>, royalSky?: 'meteor' | 'starfall'): void {
+  private area(b: Battle, e: Extract<BattleEvent, { kind: 'area' }>, royalSky?: 'meteor' | 'starfall' | 'inferno' | 'fallingStar'): void {
+    // (KF-SPELLS: the two of the king's that fall and are not a meteor: known by their cast, or, for a passive's, by the shape they land in)
+    const fall = e.by !== 0 || e.id !== 'meteor' ? undefined : royalSky === 'inferno' || royalSky === 'fallingStar' ? royalSky : royalSky ? undefined : e.reach === 'square5' ? 'inferno' : e.reach === 'cross' ? 'fallingStar' : undefined;
+    if (fall && royalReady(fall)) return this.royalFall(b, e, fall);
+    if (royalSky === 'inferno' || royalSky === 'fallingStar') royalSky = undefined;
     const meteor = e.id === 'meteor';
     const color = meteor ? 0xff5a2a : 0xffe27a;
     // (FX-PLACE: the tiles the sim strikes there, `areaTiles`: a 3x3, wider by its `r`, or a Mythic's diamond round it)
@@ -4001,6 +4022,7 @@ export class Fx {
   private spell(b: Battle, e: Extract<BattleEvent, { kind: 'spell' }>, recipients?: ReadonlySet<number>): void {
     // (a meteor, and the shower of them, are drawn by their own `area` events)
     if (e.id === 'meteor' || e.id === 'starfall') return;
+    if (isRoyal(e.id) && royalReady(e.id)) return this.royalSpell(b, e.id, e.u, e.v, recipients);
     // The individual release leads the spell. The tactical tile fill and small elemental supports stay underneath.
     const [px, py] = this.tilePos(b, e.u, e.v);
     const near = [...this.sprites.values()].filter(s => recipients?.size ? recipients.has(s.unit.id) : s.unit.alive && (SPELLS[e.id].target === 'all' || (Math.abs(s.unit.u - e.u) <= 1 && Math.abs(s.unit.v - e.v) <= 1)));
@@ -4083,6 +4105,164 @@ export class Fx {
     const { u, v } = host.unit;
     const [x, y] = this.tilePos(b, u, v);
     this.items.push(...paintedRising(id, host, this.groundOf(u, v), x, y, index, this.reduced, saverOn()));
+  }
+
+  /** KF-SPELLS: when each fighter struck by a painted spell this tick sees its strike (ms from the cast): its number waits for it. */
+  private royalAt = new Map<number, number>();
+  /** Whether the stone wall being raised is of pikes (both walls are stone to the sim). */
+  private pikes = false;
+
+  /** The one round a fighter: whole behind its body, and over it as `overBody` allows. */
+  private royalOn(id: Royal, s: UnitSprite, o: { delay?: number; size?: number; burst?: boolean } = {}): void {
+    const front = ROYAL_LOOKS[id].front;
+    const at: RoyalPlace = { x: s.x, y: s.y, host: s, over: this.root, under: s.underLayer(), ...(front ? { front } : {}) };
+    this.items.push(royalPiece(id, at, { lead: LEAD[ROYAL_LOOKS[id].hit], still: this.reduced, ...o }));
+  }
+
+  /** One standing on a tile: on its row of the ground, so whoever stands nearer is drawn over it, and over them all for the flash of its strike. */
+  private royalStand(b: Battle, id: Royal, u: number, v: number, o: { lead?: number; delay?: number; size?: number; mirror?: boolean; burst?: boolean } = {}): void {
+    const look = ROYAL_LOOKS[id];
+    const [x, y] = this.tilePos(b, u, v);
+    const lead = o.lead ?? LEAD[look.hit];
+    this.items.push(royalPiece(id, { x, y, under: this.groundRow(depth(u, v)) ?? this.groundOf(u, v), ...(look.lay === 'flat' ? {} : { over: this.root }) }, { still: this.reduced, ...o, lead }));
+    if (look.lay === 'flat' || look.lay === 'line') return;
+    const half = (look.w * TW * (o.size ?? 1)) / 2;
+    this.showThrough([x - half * 0.8, y - half * 1.5, x + half * 0.8, y + 6], look.ms, (o.delay ?? 0) + lead + 150, true);
+  }
+
+  /** KF-SPELLS: a painted spell is cast. What stands on the ground, runs along a line or hangs over them all is laid here; what is laid on each
+   *  fighter comes with its touch (`royalTouch`). */
+  private royalSpell(b: Battle, id: Royal, u: number, v: number, recipients?: ReadonlySet<number>): void {
+    const look = ROYAL_LOOKS[id];
+    const lead = LEAD[look.hit];
+    const units = b.units.filter((x) => recipients?.has(x.id));
+    for (const x of units) this.royalAt.set(x.id, lead);
+    const { color, ms } = SPELL_GLOW[id];
+    const tiles = spellTiles(b.board, id, u, v, rankOf(b, id));
+    // (a fall has its own countdown on its tiles, `royalFall`)
+    if (tiles.length && id !== 'inferno' && id !== 'fallingStar') this.royalPatch(b, tiles, color, SPELL_ELEMENT[id], ms);
+    this.pikes = id === 'pikeWall';
+    switch (look.lay) {
+      case 'ground':
+      case 'flat': {
+        if (id === 'inferno' || id === 'fallingStar') break;
+        // (painted going right: turned round where up the board is to the left)
+        const mirror = look.aimed && this.tilePos(b, u, v - 1)[0] < this.tilePos(b, u, v)[0];
+        for (const [du, dv, size, late] of look.spots ?? [[0, 0, 1, 0]]) {
+          const at = { u: Math.round(u + du), v: Math.round(v + dv) };
+          if (tileAt(b.board, at.u, at.v)) this.royalStand(b, id, at.u, at.v, { size, delay: this.reduced ? 0 : late, ...(mirror ? { mirror } : {}) });
+        }
+        if (id === 'flameLeap') this.trauma = Math.max(this.trauma, 0.35);
+        break;
+      }
+      case 'middle': {
+        // (over the middle of all it reaches, on the ground of the tile nearest it)
+        const n = Math.max(1, units.length);
+        const mid = units.length ? { u: units.reduce((s, x) => s + x.u, 0) / n, v: units.reduce((s, x) => s + x.v, 0) / n } : { u, v };
+        const at = { u: Math.round(mid.u), v: Math.round(mid.v) };
+        if (tileAt(b.board, at.u, at.v)) this.royalStand(b, id, at.u, at.v);
+        break;
+      }
+      case 'line': {
+        const run = tiles.slice().reverse();
+        const line = id === 'boneSpear' ? run : tiles;
+        const on = new Set(units.map((x) => `${x.u}:${x.v}`));
+        line.forEach((t, i) => {
+          const at = this.reduced ? 0 : lineAt(i, line.length);
+          for (const x of units) if (x.u === t.u && x.v === t.v) this.royalAt.set(x.id, at + lead);
+          // (the battery saver leaves out every other tile with nobody on it)
+          if (saverOn() && i % 2 && !on.has(`${t.u}:${t.v}`)) return;
+          this.royalStand(b, id, t.u, t.v, { delay: at, size: on.has(`${t.u}:${t.v}`) ? 1.15 : 0.92 });
+        });
+        break;
+      }
+      case 'roll': {
+        const line = id === 'ballLightning' ? tiles.slice().reverse() : tiles;
+        line.forEach((t, i) => {
+          for (const x of units) if (x.u === t.u && x.v === t.v) this.royalAt.set(x.id, this.reduced ? 0 : lineAt(i, line.length) + 1);
+        });
+        const roll = royalRoll(id, line.map((t) => this.tilePos(b, t.u, t.v)), 0, RUN_MS, this.root, { still: this.reduced, rise: 12, ...(id === 'comet' ? { head: [0.17, 0.76] as const } : {}) });
+        if (roll) this.items.push(roll);
+        break;
+      }
+      case 'throw': {
+        // (from the near end of the column to the first it strikes, and on to the second)
+        const near = this.tilePos(b, u, b.board.d - 1);
+        const struck = units.slice().sort((x, y) => y.v - x.v);
+        const far = struck.at(-1);
+        const to = far ? this.tilePos(b, far.u, far.v) : this.tilePos(b, u, 0);
+        struck.forEach((x, i) => this.royalAt.set(x.id, this.reduced ? 0 : (RUN_MS * 0.75 * (i + 1)) / struck.length));
+        const roll = royalRoll(id, [near, to], 0, RUN_MS * 0.75, this.root, { still: this.reduced, rise: 20, turn: true, head: [0.92, 0.68] });
+        if (roll) this.items.push(roll);
+        break;
+      }
+      case 'bodies': {
+        const fallen = b.units.filter((x) => !x.alive && x.side === 'foe' && Math.max(Math.abs(x.u - u), Math.abs(x.v - v)) <= 1);
+        const seen = new Set<string>();
+        for (const x of fallen) {
+          if (seen.has(`${x.u}:${x.v}`)) continue;
+          seen.add(`${x.u}:${x.v}`);
+          this.royalStand(b, id, x.u, x.v, { size: seen.size > 1 ? 0.85 : 1 });
+        }
+        break;
+      }
+    }
+  }
+
+  /** KF-SPELLS: a painted spell reaches a fighter. `cast`: with its cast this tick; without (a passive's echo of it), one that is laid on the ground
+   *  shows its burst on the fighter alone. */
+  private royalTouch(b: Battle, id: Royal, to: number, cast: boolean): void {
+    const look = ROYAL_LOOKS[id];
+    const s = this.sprites.get(to);
+    const word = SPELL_WORD[id];
+    if (s && word) this.label(word, s.x, s.y - s.tall - 20, SPELL_GLOW[id].color, 12, 900);
+    if (look.lay === 'rise') {
+      const called = s?.unit ?? b.units.find((x) => x.id === to);
+      if (called) this.royalStand(b, id, called.u, called.v);
+      return;
+    }
+    if (!s) return;
+    if (look.lay === 'guard') return this.royalOn(id, s);
+    if (this.bfxTouches++ >= bfxBudget(saverOn()).hits) return;
+    if (look.lay === 'touch') {
+      if (!this.royalAt.has(to)) this.royalAt.set(to, LEAD[look.hit]);
+      return this.royalOn(id, s);
+    }
+    if (look.lay === 'roll' || look.lay === 'throw') return this.royalOn(id, s, { burst: true, delay: (this.royalAt.get(to) ?? 0) - LEAD[look.hit], size: 1 });
+    if (!cast || look.lay === 'wall') this.royalOn(id, s, { burst: true, size: Math.min(1, 1.7 / look.w) });
+  }
+
+  /** KF-SPELLS: Inferno's ground cracking and then erupting, a small star falling: their first stages the whole of the fall, their strike as it lands. */
+  private royalFall(b: Battle, e: Extract<BattleEvent, { kind: 'area' }>, id: 'inferno' | 'fallingStar'): void {
+    const { tiles } = areaTiles(b.board, e);
+    // (when it lands by the fight's own clock: a cast is told of on the tick after it, a little of its fall gone)
+    const fall = b.spells.falls.findLast((f) => f.u === e.u && f.v === e.v);
+    const ms = fall ? Math.max(1, Math.min(e.ms, fall.at - b.t)) : e.ms;
+    this.royalPatch(b, tiles, SPELL_GLOW[id].color, undefined, ms + 260, ms);
+    for (const [du, dv, size, late] of ROYAL_LOOKS[id].spots ?? [[0, 0, 1, 0]]) {
+      const at = { u: Math.round(e.u + du), v: Math.round(e.v + dv) };
+      if (tileAt(b.board, at.u, at.v)) this.royalStand(b, id, at.u, at.v, { size, delay: this.reduced ? 0 : late, lead: ms });
+    }
+    const [x, y] = this.tilePos(b, e.u, e.v);
+    this.later(ms, () => {
+      if (!this.calm()) this.stopLeft = Math.max(this.stopLeft, 28);
+      this.microThud(x, y, id === 'inferno' ? 1.4 : 1, 0, 1);
+      this.trauma = Math.min(1, this.trauma + (id === 'inferno' ? 0.5 : 0.25));
+    });
+  }
+
+  /** The tiles a painted spell touches, lit under it: for `ms`, dying away, or growing surer until `until` where something falls on them. */
+  private royalPatch(b: Battle, tiles: readonly { u: number; v: number }[], colour: number, el: Element | undefined, ms: number, until = 0): void {
+    const glow = this.alivePatch(b, tiles, colour, el);
+    let t = 0;
+    this.items.push({
+      view: glow,
+      step: (dt) => {
+        t += dt;
+        glow.strength = t < until ? (this.calm() ? 0.8 : 0.5 + (0.5 * t) / until) : Math.max(0, 1 - (t - until) / Math.max(1, ms - until));
+        return t < ms;
+      },
+    });
   }
 
   /** A spell touches a fighter: its sheet plays on them (and Haste says so). */
@@ -4529,6 +4709,8 @@ export class Fx {
 
   /** A damage number: white (gold for a heavy blow, red on a hero), or an ailment's colour for its ticks and riders (STATUS-FX), and
    *  bigger and ice-white for a shatter. */
+  /** EIDOLON-RESTAGE: a call told as a film is playing (the page sets it). */
+  strikeQuiet = false;
   private number(n: number, x: number, y: number, heavy: boolean, onHero: boolean, high = false, ail?: AilmentKey | 'shatter', glance = false): void {
     if (!settings().numbers) return;
     // (numbers over the same fighter within half a second step up a row each, and to alternate sides, so they never sit on each other)

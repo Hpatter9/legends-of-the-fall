@@ -62,6 +62,6 @@ test('reduced motion: no flight, every reply in at once, nothing beating or pres
   assert.ok(plan.ravens.every((r) => r.outAt === 0 && r.homeAt === CALM_AT));
   assert.equal(plan.lost?.at, CALM_AT);
   const css = readFileSync('src/summonFlip.css', 'utf8');
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n\s*\.rkMapBox, \.rkLayer \{ transition: none !important; \}\n\s*\.rkRaven \.rkWing \{ animation: none !important; \}\n\s*\.rkSeal \.rkSealWax, \.rkSeal \.rkSealRing, \.rkReport\.fresh \{ animation: none !important; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n\s*\.rkRoomBox, \.rkRoomBox \.rkLayer \{ transition: none !important; \}\n\s*\.rkSeal \.rkSealWax, \.rkSeal \.rkSealRing, \.rkReport\.fresh \{ animation: none !important; \}/);
   assert.match(reveal, /\$\('flipFoot'\)\.hidden = reduced;/);
 });

@@ -31,16 +31,17 @@ async function one(when, restore) {
   const said = [];
   page.on('pageerror', (e) => errs.push(String(e.message)));
   page.on('console', (m) => /graphics context/.test(m.text()) && said.push(m.text()));
-  await page.addInitScript(([owned, xp]) => {
+  await page.addInitScript(([owned, xp, settledParts]) => {
     if (sessionStorage.getItem('ctx-set')) return;
     sessionStorage.setItem('ctx-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts'], ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true } }));
+    localStorage.setItem('legends.meta', JSON.stringify(Object.assign({ seed: 7, crowns: 1200, unlocked: owned, party: owned, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts'], ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true } }, settledParts)));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false }));
-  }, [OWNED, xpAt(32)]);
+  }, [OWNED, xpAt(32), settled({ castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 } })]);
   const boot = async () => {
-    await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
+    // (up, and the game's own pictures in behind it: a board waits for its fighters' since 0.805.0)
+    await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('loading') && (window.__sheets?.().behind ?? 0) === 0, null, { timeout: 240000 });
     await page.waitForTimeout(1500);
   };
   await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
@@ -65,6 +66,9 @@ async function one(when, restore) {
   }
   if (when === 'call') {
     await page.evaluate(() => document.querySelector('.ehFight')?.click());
+    // (the horn asks who answers: the first is chosen)
+    await page.waitForTimeout(900);
+    await page.evaluate(() => document.querySelector('.hfNode:not(:disabled)')?.click());
     await page.waitForFunction(() => !!window.__game.eid.p, null, { timeout: 20000, polling: 100 }).catch(() => {});
     await page.waitForTimeout(600);
   }
@@ -116,6 +120,7 @@ async function one(when, restore) {
 
 import { mkdirSync } from 'node:fs';
 import { chromiumPath } from '../lib/browser.mjs';
+import { settled } from '../lib/settledSave.mjs';
 mkdirSync('out/freeze-fix', { recursive: true });
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '';
 for (const when of ['wave', 'ultimate', 'call'].filter((w) => !ONLY || w === ONLY)) for (const restore of [true, false]) await one(when, restore).catch((e) => { failed++; console.log(`FAIL lost mid-${when}: ${String(e.message).split('\n')[0]}`); });

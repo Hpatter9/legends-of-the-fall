@@ -6,6 +6,7 @@ import { castSpell, MANA_MAX, SPELL_IDS } from '../src/sim/spells';
 import { bareBoard } from './bare';
 import { COMMANDS, commandLife, commandPose, drainLinks, isCommand, lifePoint, lifeThread, orbit, royalFlight } from '../src/render/commandRules';
 import { MAGIC_SPELL } from '../src/render/paintedMagicRules';
+import { isRoyal } from '../src/render/royalPaintRules';
 import { FIELD_ROWS } from '../src/render/paintedFieldRules';
 
 function stage() {
@@ -16,8 +17,8 @@ function stage() {
   return b;
 }
 
-// (PAINTED-MAGIC merge: the PR painted the 35 royal spells of 0.627.0's spellbook. KING-FIRST's 45 since then keep their own looks
-// (`docs/notes/painted-magic-merge.md`), so this holds the 35 to one painted treatment each and names the rest, so neither list drifts.)
+// (PAINTED-MAGIC merge: the PR painted the 35 royal spells of 0.627.0's spellbook. KING-FIRST's 45 since then have
+// sheets of their own (`docs/notes/kf-spells.md`, `test/kf-spells.test.ts`), so this holds the 35 to one painted treatment each.)
 const FIRST_BOOK = ['heal', 'meteor', 'haste', 'shield', 'smite', 'chain', 'poison', 'frost', 'rally', 'quake', 'resurrect', 'cleanse', 'blink',
   'hex', 'lance', 'renewal', 'deepfreeze', 'warcry', 'bulwark', 'wolves', 'starfall', 'firewall', 'icewall', 'shatter', 'gale', 'thunderclap',
   'snare', 'charm', 'foresight', 'sunbeam', 'venom', 'mirage', 'drain', 'bonewall', 'raisedead'];
@@ -25,7 +26,8 @@ test('each royal spell of the first spellbook has one painted treatment, includi
   const ids = [...COMMANDS, ...Object.keys(MAGIC_SPELL), ...FIELD_ROWS.filter(x => x !== 'rays'), 'lance', 'sunbeam', 'meteor', 'starfall'];
   assert.equal(new Set(ids).size, ids.length, 'no spell painted twice');
   assert.deepEqual([...ids].sort(), [...FIRST_BOOK].sort());
-  assert.ok(ids.every((id) => (SPELL_IDS as readonly string[]).includes(id)));
+  assert.deepEqual(SPELL_IDS.filter((id) => !isRoyal(id)).sort(), [...FIRST_BOOK].sort(), 'every spell is painted, one way or the other');
+  assert.ok(ids.every((id) => !isRoyal(id) && (SPELL_IDS as readonly string[]).includes(id)));
 });
 
 test('all 16 command cells have a solid silhouette, transparent padding and cutout corners', async () => {

@@ -34,13 +34,14 @@ import { FrameGate } from './coolRules';
 import { saverOn } from './settings';
 import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
 import {
-  boxOnScreen, chevronAt, clampCam, clumpField, paintingTiles, PLAIN_PX, PLINTH_H, PLINTH_W, plateWidth, fieldFps, fieldOrder, fieldRes, homeCam,
+  boxOnScreen, chevronAt, clampCam, clumpField, hillTiles, HILLS_FADE, paintingTiles, PLAIN_PX, PLINTH_H, PLINTH_W, plateWidth, fieldFps, fieldOrder, fieldRes, homeCam,
   onScreen, SKY_SHARE, statueBox, tapChevron, tapHero, tapStatue, type Cam, type Spot, type StatueSpot,
 } from './heroFieldRules';
 import {
   ARRIVALS_KEY, CLOSE_MS, circling, flicker, horizonOrder, horizonWords, kindHash, revealAt, revealsDue, roadAt, roadBend, roadLength,
   ravenArtToLoad, secretKind, type HorizonWords,
 } from './heroHorizonRules';
+import { RAVEN_CLASSES, ravenClassAt } from './ravenShared';
 import { secretFigure } from './secretView';
 import { lettersBlock } from './heroLettersView';
 import { isMythic } from './sim/mythicRules';
@@ -199,6 +200,8 @@ export class HeroField {
   private ravenPerch: Sized | null = null;
   private ravenFly: Sized | null = null;
   private letterArt: Sized | null = null;
+  private figures: Sized | null = null;
+  private hills: HTMLImageElement | null = null;
   /** The small pictures the horizon is drawn with, made once: a fire's glow, and the stand-in ravens (perched, wings up, wings down) and
    *  letter. */
   private farKit: { glow: Pic; perch: Pic; up: Pic; down: Pic; letter: Pic } | null = null;
@@ -264,9 +267,22 @@ export class HeroField {
       if (typeof createImageBitmap !== 'function') return done(sized(im));
       void createImageBitmap(im).then((b) => done(sized(b)), () => done(sized(im)));
     };
-    void loadImage(fireBaseUrl).then(got((im) => (this.fireBase = im)), () => {});
-    void loadImage(fireFlameUrl).then(got((im) => (this.fireFlame = im)), () => {});
     if (RAVEN_FILES.fire) void loadImage(RAVEN_FILES.fire).then(got((im) => (this.farFire = im)), () => {});
+    else {
+      void loadImage(fireBaseUrl).then(got((im) => (this.fireBase = im)), () => {});
+      void loadImage(fireFlameUrl).then(got((im) => (this.fireFlame = im)), () => {});
+    }
+    // (the painted figures: a far hero waits for them rather than asking for its own sheet)
+    if (RAVEN_FILES.figures) void loadImage(RAVEN_FILES.figures).then(got((im) => {
+      this.figures = im;
+      this.stones.clear();
+    }), () => {});
+    // (the painted hills, laid along the plain's far edge as they load)
+    if (RAVEN_FILES.hills) void loadImage(RAVEN_FILES.hills).then((im) => {
+      this.hills = im;
+      this.plainKey = '';
+      this.kick();
+    }, () => {});
     if (RAVEN_FILES.perch) void loadImage(RAVEN_FILES.perch).then(got((im) => (this.ravenPerch = im)), () => {});
     if (RAVEN_FILES.fly) void loadImage(RAVEN_FILES.fly).then(got((im) => (this.ravenFly = im)), () => {});
     if (RAVEN_FILES.letter) void loadImage(RAVEN_FILES.letter).then(got((im) => (this.letterArt = im)), () => {});
@@ -881,7 +897,7 @@ export class HeroField {
   /** The plain's still picture, drawn once at the field's size: a stand-in in code until the painting lands. */
   private paintPlain(): void {
     const res = this.bgRes();
-    const key = `${this.w}x${this.h}@${res}${this.painting ? ':painted' : ''}`;
+    const key = `${this.w}x${this.h}@${res}${this.painting ? ':painted' : ''}${this.hills ? ':hills' : ''}`;
     if (this.plain && this.plainKey === key) return;
     const c = (this.plain ??= canvasOf(1, 1));
     c.width = Math.round(this.w * res);
@@ -899,8 +915,28 @@ export class HeroField {
           g.setTransform(res, 0, 0, res, 0, 0);
         } else g.drawImage(this.painting, f.x, f.y, f.w, f.h);
       }
+      if (this.hills) this.layHills(g, res);
     } else paintPlain(g, this.w, this.h);
     this.plainKey = key;
+  }
+
+  /** RAVENS: the owner's horizon of dusk hills and far campfires, laid along the plain's far edge (`hillTiles`: its skyline on the
+   *  field's, every other copy mirrored), its near ground thinning into the plain's mist, so the far heroes stand between the two. */
+  private layHills(g: CanvasRenderingContext2D, res: number): void {
+    const im = this.hills!;
+    const c = canvasOf(im.naturalWidth, im.naturalHeight);
+    const cg = c.getContext('2d')!;
+    cg.drawImage(im, 0, 0);
+    cg.globalCompositeOperation = 'destination-in';
+    const fade = cg.createLinearGradient(0, 0, 0, c.height);
+    for (const [at, a] of HILLS_FADE) fade.addColorStop(at, `rgba(0,0,0,${a})`);
+    cg.fillStyle = fade;
+    cg.fillRect(0, 0, c.width, c.height);
+    for (const f of hillTiles(this.w, this.h, c.width, c.height)) {
+      g.setTransform(f.flip ? -res : res, 0, 0, res, res * (f.flip ? f.x + f.w : f.x), 0);
+      g.drawImage(c, 0, f.y, f.w, f.h);
+    }
+    g.setTransform(res, 0, 0, res, 0, 0);
   }
 
   /** Where the painting lies on the field (world px). */
@@ -1151,6 +1187,17 @@ export class HeroField {
    *  where the field turns it to face it). Null while its sheet loads (asked for). Stage 4's horizon painting may later give the far figures a look of their
    *  own; this is the design's stand-in (the hero's own idle sheet darkened). */
   private makeStone(kind: string): { pic: Pic; box: { x: number; y: number; w: number; h: number } } | null {
+    // (its class's painted figure, on its own patch of grass, lit from its fire's side; until the strip is in, none)
+    if (RAVEN_FILES.figures) {
+      const sheet = this.figures;
+      if (!sheet) return null;
+      const box = { x: 4, y: 12, w: sheet.w / RAVEN_CLASSES.length - 8, h: sheet.h * 0.89 - 12 };
+      const c = canvasOf(box.w, box.h);
+      c.getContext('2d')!.drawImage(sheet.pic, ravenClassAt(kind) * (sheet.w / RAVEN_CLASSES.length) + box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+      const out = { pic: c as Pic, box };
+      this.stones.set(kind, out);
+      return out;
+    }
     const sheet = UNITS[kind].sheet;
     const info = sheetInfo(sheet);
     const box = idleBox(sheet);
@@ -1303,6 +1350,8 @@ export class HeroField {
       // (a painted far fire is drawn whole, a frame at a time: nothing of it in the still picture)
       if (part === 'base') return;
       void still;
+      // (its flame is small in its cell, under its thread of smoke)
+      h *= 1.4;
       const im = this.farFire;
       const n = Math.max(1, Math.round(im.w / im.h));
       const fw = im.w / n;
@@ -1329,6 +1378,8 @@ export class HeroField {
     let sw: number;
     let sh: number;
     if (sheet) {
+      // (the bird in the air is painted smaller in its cell than the perched one)
+      if (flying) s *= 1.5;
       const n = Math.max(1, Math.round(sheet.w / sheet.h));
       sw = sheet.w / n;
       sh = sheet.h;

@@ -16,5 +16,11 @@
     [9.4, "windGust-2", 0.6, 0.8], [10.6, "swingSword-2", 0.8], [10.9, "gateBreak-2", 0.8], [11.4, "steps-2", 0.6, 1.4], [12.0, "coin-3", 0.8],
     [12.8, "slam-1", 0.7, 0.6], [13.5, "slam-2", 0.8, 0.6], [14.5, "thunder-1", 0.9], [14.55, "ultImpact-1", 0.8], [15.4, "deathThud-2", 1.0, 0.6], [15.42, "earthRumble-1", 0.8], [16.6, "steps-1", 0.5, 1.4],
     [18.2, "coin-1", 0.9], [19.9, "coinClaim-1", 0.7], [21.0, "windGust-1", 0.3], [22.4, "crowdCheer-1", 0.35]
-  ]
+  ],
+  "pierced": {
+    "l_storm_corsair": ["src/art/cine/ruler-storm_corsair.webp", 1024, 1536, 0, 1, 1, 150],
+    "shaL": ["src/art/cine/foe-shamanKing.webp", 1024, 1536, 0, 1, 1, 150],
+    "ogrL": ["src/art/cine/foe-hornedOgre.webp", 1024, 1536, 0, 1, 1, 150],
+    "claL": ["src/art/cine/foe-clanOgre.webp", 1024, 1536, 0, 1, 1, 150]
+  }
 }

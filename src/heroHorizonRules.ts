@@ -192,8 +192,9 @@ export function circling(t: number, kind: string): { dx: number; dy: number; rig
 /* ------------------------------------------------------------ stage 4's paintings (which the page asks for) */
 
 /** RAVENS stage 4's paintings the Heroes page draws from, by the part each plays, wired in by file name before they exist
- *  (docs/design/ravens.md): a raven sheet is a strip of square frames, side by side. */
-export const RAVEN_ART = { perch: 'raven-perch', fly: 'raven-fly', letter: 'letter-sealed', fire: 'campfire-far' } as const;
+ *  (docs/design/ravens.md): a raven sheet is a strip of square frames, side by side; the figures a strip of thirteen, a class each
+ *  (`RAVEN_CLASSES`); the hills a wide band laid along the field's far edge. */
+export const RAVEN_ART = { perch: 'raven-perch', fly: 'raven-fly', letter: 'letter-sealed', fire: 'campfire-far', figures: 'silhouettes', hills: 'horizon' } as const;
 export type RavenPart = keyof typeof RAVEN_ART;
 
 /** FIX-FIRST-HOUR: the paintings to fetch, of those the build found (`have`: names in `src/art/ravens/`, `__RAVEN_ART__`): each part's

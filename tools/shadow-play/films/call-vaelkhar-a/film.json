@@ -1,0 +1,134 @@
+{
+ "title": "Vaelkhar's call, A: Crown of Night",
+ "length": 4.8,
+ "sample": "docs/samples/eidolon-calls/vaelkhar-a.mp4",
+ "borrow": {
+  "dragon": "tools/eidolon-shadow/work/dragon.png",
+  "dragonL": "tools/eidolon-shadow/work/dragon-light.png"
+ },
+ "figures": {},
+ "fps": 24,
+ "kbps": 2600,
+ "strips": {
+  "knight": [
+   "src/art/units/cls_paladin_1.png",
+   76,
+   69,
+   0,
+   8,
+   4,
+   2.6
+  ],
+  "man": [
+   "src/art/units/hero_res_peasant.png",
+   160,
+   120,
+   1,
+   4,
+   3,
+   2.4
+  ],
+  "grunt": [
+   "src/art/units/hires/hk_orc_grunt.png",
+   144,
+   136,
+   0,
+   5,
+   2,
+   1.6
+  ]
+ },
+ "lands": [
+  "crystal",
+  "graveyard"
+ ],
+ "music": [
+  [
+   "villain",
+   0,
+   0,
+   1.95,
+   0.5,
+   0.1,
+   0.25
+  ]
+ ],
+ "cues": [
+  [
+   0.0,
+   "windGust-1",
+   0.4
+  ],
+  [
+   0.34,
+   "slam-2",
+   0.9,
+   0.55
+  ],
+  [
+   0.36,
+   "earthRumble-1",
+   0.5
+  ],
+  [
+   0.98,
+   "slam-2",
+   1.0,
+   0.5
+  ],
+  [
+   1.62,
+   "slam-2",
+   1.1,
+   0.45
+  ],
+  [
+   1.3,
+   "shadowHum-1",
+   0.7,
+   0.7
+  ],
+  [
+   2.62,
+   "swingHeavy-1",
+   0.6,
+   0.5
+  ],
+  [
+   2.86,
+   "bossImpact-1",
+   1.1,
+   0.6
+  ],
+  [
+   2.88,
+   "earthRumble-2",
+   1.1,
+   0.7
+  ],
+  [
+   2.9,
+   "shadowHum-2",
+   1.0,
+   0.6
+  ],
+  [
+   3.3,
+   "windGust-2",
+   1.2,
+   0.6
+  ],
+  [
+   3.35,
+   "cineWhoosh-1",
+   1.0,
+   0.6
+  ],
+  [
+   4.42,
+   "slam-2",
+   0.9,
+   0.4
+  ]
+ ]
+}

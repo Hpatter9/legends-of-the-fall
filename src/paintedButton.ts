@@ -59,6 +59,13 @@ export function medal(name: PbIcon, cls = 'pbIco'): HTMLImageElement {
   return im;
 }
 
+/** The small mark that says a film's line has more to come: the painted chevron, down. */
+export function moreMark(cls: string): HTMLDivElement {
+  const e = el('div', cls);
+  e.append(medal('g-down'));
+  return e;
+}
+
 /** Swap a painted <img>'s picture (only when it changes, so it never blinks). */
 export function setMedal(im: HTMLImageElement, name: PbIcon): void {
   const url = pbUrl(name);

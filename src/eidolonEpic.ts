@@ -14,7 +14,7 @@ import { tileAt } from './sim/board';
 import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
 import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
-import { CHAIN_SNAP, ICEFLOOR, iceFrame, aurelanEyes, eyeBurn, vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_FALL, HOWL_RISE, INHALE_HOLD, INHALE_TOP, swellOf, HOWL_MOUTH, ASKEL_HOWL, ASKEL_INHALE, INHALE_MOUTH, INHALE_THROAT, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
+import { LEAVE_AFTER_MS, LEAVE_FADE_MS, CHAIN_SNAP, ICEFLOOR, iceFrame, aurelanEyes, eyeBurn, vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_FALL, HOWL_RISE, INHALE_HOLD, INHALE_TOP, swellOf, HOWL_MOUTH, ASKEL_HOWL, ASKEL_INHALE, INHALE_MOUTH, INHALE_THROAT, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
 import { DUCHESS, duchessGeo, duchessHush, duchessPasses, duchessPose, motionsOf, type DuchessGeo } from './eidolonEpicRules';
 import goatWalk from './art/duchess/goat.png';
 import { groundDecal, groundFrames } from './render/groundSheet';
@@ -375,6 +375,16 @@ export class EpicRun {
     return now - this.base;
   }
 
+  /** EIDOLON-RESTAGE: the strike ended the fight: the creature is let be seen through its blow a moment, then fades, gone before the call
+   *  is over (`CALL_OVER_MS`) and the result shown. The first asking counts. */
+  private leftAt: number | null = null;
+  leave(now: number): void {
+    this.leftAt ??= now;
+  }
+  private staying(now: number): number {
+    return this.leftAt === null ? 1 : Math.max(0, Math.min(1, 1 - (now - this.leftAt - LEAVE_AFTER_MS) / LEAVE_FADE_MS));
+  }
+
   /** Begin, at the call's clock `now` (the painting has just gone). */
   start(now: number): void {
     this.base = now;
@@ -624,7 +634,8 @@ export class EpicRun {
       else if (s.loop && o.until !== undefined) col = Math.floor(t / fd) % s.n;
       else col = Math.min(s.n - 1, Math.floor(t / fd));
       const ra = this.e.reduced ? Math.min(1, t / 250) : 1;
-      return { x, y, alpha: max * fade * fadeOut * ra, col, flip: o.flip, ...(o.rot ? { rot: o.rot } : {}), ...(o.sy ? { scale: 1, sx: 1 / o.sy } : {}) };
+      // (and gone with its creature when the strike has ended the fight, a moment after it)
+      return { x, y, alpha: max * fade * fadeOut * ra * this.staying(n - 100), col, flip: o.flip, ...(o.rot ? { rot: o.rot } : {}), ...(o.sy ? { scale: 1, sx: 1 / o.sy } : {}) };
     };
     const pieces = [{ look: look(s, w), pose }];
     if (s.lit) pieces.unshift({ look: look(s, w, true), pose });
@@ -649,7 +660,7 @@ export class EpicRun {
         pose: (n) => {
           const p = poseAt(n);
           if (!p) return waiting(n) ? { x: 0, y: 0, alpha: 0, col: 0 } : null;
-          return { x: p.x, y: p.y + 2, alpha: p.alpha * Math.max(0, 1 - p.lift / (size * 0.9)), col: 0, sx: p.squash };
+          return { x: p.x, y: p.y + 2, alpha: this.staying(n) * p.alpha * Math.max(0, 1 - p.lift / (size * 0.9)), col: 0, sx: p.squash };
         },
       });
     const stripNow = (n: number) => (strips ? motionAt(this.id, this.t(n), e.pace) : null);
@@ -661,7 +672,7 @@ export class EpicRun {
         const m = stripNow(n);
         if (m && painted(m.seg.strip)) return { x: p.x, y: p.y, alpha: 0, col: 0 };
         const flip = facesLeft ? p.face === 1 : p.face === -1;
-        return { x: p.x + p.shake, y: p.y - p.lift, alpha: p.alpha, col: 0, flip, rot: (p.face * p.rot * Math.PI) / 180, sx: p.squash };
+        return { x: p.x + p.shake, y: p.y - p.lift, alpha: p.alpha * this.staying(n), col: 0, flip, rot: (p.face * p.rot * Math.PI) / 180, sx: p.squash };
       },
     });
     // (one piece for each strip, drawn while its segment plays: the strip's frame, mirrored by where the creature goes or the foes stand)
@@ -678,7 +689,7 @@ export class EpicRun {
           const flip = m.seg.face === 'travel' ? p.face === -1 : m.seg.face === 'foes' ? right : false;
           // (a strip that travels in its own frame is drawn still, where the pose stands as it begins or ends)
           const at = m.seg.anchor ? poseOf((m.seg.anchor === 'start' ? m.seg.from : m.seg.to - 1) * e.pace) ?? p : p;
-          const alpha = m.seg.anchor ? Math.min(1, p.alpha + (m.seg.anchor === 'start' ? 1 : 0)) : p.alpha;
+          const alpha = m.seg.anchor ? Math.min(1, p.alpha + (m.seg.anchor === 'start' ? 1 : 0)) * this.staying(n) : p.alpha * this.staying(n);
           // (a held stand-in pose is tipped as the code's pose leans: Askel's head thrown back to howl, about his feet)
           const rot = m.seg.mode === 'hold' ? (p.face * p.rot * Math.PI) / 180 : 0;
           const sy = (p.stretch?.[1] ?? 1) * (1 + (p.swell ?? 0));
@@ -999,7 +1010,7 @@ export class EpicRun {
     const rise = (t: number) => (1 - headOut(t, k)) * hh * 0.35;
     const jolt = (t: number) => (t > V.ROAR * k && t < (V.ROAR + 250) * k && !e.reduced ? 3 * Math.sin(t * 0.4) : 0);
     // (he fades as the day comes back)
-    const fade = (t: number) => 1 - Math.max(0, Math.min(1, (t - V.SINK * k) / (1100 * k)));
+    const fade = (t: number) => this.staying(t + this.base) * (1 - Math.max(0, Math.min(1, (t - V.SINK * k) / (1100 * k))));
     e.cc.add(e.host, {
       look: { src: headSrc, cols: 1, w: hg.w, h: hh, ox: 0.5, oy: 0.5 },
       pose: (n) => {

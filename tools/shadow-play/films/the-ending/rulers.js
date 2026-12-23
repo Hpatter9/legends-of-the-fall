@@ -1,8 +1,9 @@
 // The ten rulers as puppets, shared by the ending and the kings' own films: one arm each, the colours of their glass, and their own light.
 
+// (`field`: a strip of the ruler's field sheet, drawn in place of the puppet: 0 at rest to 3 with the hand up; `lit`: what shines in it, cut through the paper)
 // (each ruler: the arm held up, its shoulder, the colours of their glass, their own light and where they carry it)
 export const RULERS = {
-  iron_stag: { arm: [[690, 250], [830, 50], [1010, 40], [1010, 230], [860, 340], [760, 440], [680, 420]], at: [715, 370], pal: [[0.14, 0.26, 0.66], [0.94, 0.7, 0.26], [0.7, 0.14, 0.16], [0.86, 0.84, 0.76]], sun: [1, 0.84, 0.5] },
+  iron_stag: { arm: [[690, 250], [830, 50], [1010, 40], [1010, 230], [860, 340], [760, 440], [680, 420]], at: [715, 370], pal: [[0.74, 0.12, 0.14], [0.94, 0.7, 0.26], [0.5, 0.08, 0.14], [0.9, 0.86, 0.76]], sun: [1, 0.84, 0.5], field: 'stag', lit: 'stagLit' },
   ash_empress: { arm: [[640, 230], [830, 0], [1016, 0], [1000, 260], [830, 380], [700, 370]], at: [680, 310], pal: [[0.8, 0.16, 0.08], [1, 0.5, 0.12], [0.5, 0.06, 0.12], [1, 0.8, 0.4]], sun: [1, 0.6, 0.26], glow: [[165, 1075, 95, [1, 0.42, 0.06]]] },
   ember_sovereign: { arm: [[690, 210], [840, 50], [1024, 40], [1010, 260], [860, 410], [720, 400]], at: [720, 310], pal: [[1, 0.44, 0.08], [0.76, 0.14, 0.06], [1, 0.78, 0.26], [0.4, 0.08, 0.1]], sun: [1, 0.68, 0.24], glow: Array.from({ length: 13 }, (_, i) => [336 - i, 810 + 38 * i, 27 - i, [1, 0.5, 0.1]]) },
   frost_witch: { arm: [[110, 30], [330, 20], [350, 220], [440, 300], [420, 400], [330, 420], [230, 340]], at: [410, 350], pal: [[0.36, 0.6, 0.95], [0.72, 0.88, 1], [0.24, 0.3, 0.7], [0.72, 0.6, 0.95]], sun: [0.8, 0.93, 1], glow: [[800, 380, 70, [0.4, 0.75, 1]]] },
@@ -16,6 +17,6 @@ export const RULERS = {
 /** A ruler's rig, for a film whose figures hold their painting as `r_<id>` (or `as`). `foot` is the middle of the hem. */
 export function rulerRig(id, as = `r_${id}`) {
   // (black along the seam under the arm, so no light shows as it moves)
-  const { arm, at } = RULERS[id], E3 = arm.slice(-3), SEAM = 'M ' + [...E3.map(([x, y]) => `${x} ${y - 15}`), ...[...E3].reverse().map(([x, y]) => `${x} ${y + 20}`)].join(' L ') + ' Z';
+  const { arm, at } = RULERS[id], far = (p) => Math.hypot(p[0] - at[0], p[1] - at[1]), [p, q] = [...arm].sort((a, b) => far(a) - far(b)), SEAM = 'M ' + [[p[0], p[1] - 14], [at[0], at[1] - 24], [(at[0] + q[0]) / 2, (at[1] + q[1]) / 2 - 12], [(at[0] + q[0]) / 2, (at[1] + q[1]) / 2 + 12], [at[0], at[1] + 24], [p[0], p[1] + 14]].map((v) => v.join(' ')).join(' L ') + ' Z';
   return { img: as, foot: [512, 1515], patch: SEAM, parts: { arm: { poly: arm, pivot: at, r: 84 } } };
 }

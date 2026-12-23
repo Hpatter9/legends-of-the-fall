@@ -335,6 +335,10 @@ const TIMES: Readonly<Record<string, EpicTimes>> = {
 };
 export const epicTimes = (id: string): EpicTimes | undefined => TIMES[id];
 
+/** EIDOLON-RESTAGE: how long a creature whose strike ended the fight is still seen whole, and its fade (ms). */
+export const LEAVE_AFTER_MS = 450;
+export const LEAVE_FADE_MS = 400;
+
 /** The short call (Auto on, or the setting off after the first): the same beats, quicker, with no horn and no letterbox. */
 export const EPIC_SHORT = 0.6;
 /** EIDOLON-EPIC 3: no painted pass (the owner's call): the horn sounds, and the call opens straight on its creature. The pass's stretch is

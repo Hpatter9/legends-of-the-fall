@@ -227,9 +227,11 @@ its first screen. Now a screen waits for its own, and the rest come behind.
   the one it lists (QUICK-UPDATES' `own`). An installed game says "installed" only after that, or its worker, which fetches afresh
   whatever it lacks, would fetch them all a second time. The worker is unchanged.
 - **A new player's film has the line first** (`Game.start`): the title, then the intro, need none of the fight's pictures, so those start
-  once the film is in, at Begin whatever the film does, or after eight seconds, and come while it plays. On a fast line, or offline, they
-  have two seconds to be done before the film starts: all their work on its first moments had the film given up as one that will not
-  start (found by the offline tour).
+  once the film is in, at Begin whatever the film does, or after eight seconds, and come while it plays. The film then
+  waits for them after Begin, as all their work on its first moments had the film given up as one that will not start (found by the
+  offline tour): two seconds at most on a slow line, ten on a fast one or offline (`filmWait` in `src/openingRules.ts`, from how fast
+  the game's code came). It had been two seconds for every line until after 0.805.0, too short for a slow phone on a fast line.
+  `begin.mjs` watches it: the wait after Begin was 1.2 s at most at CPU x4 and 3.0 s at x8, the film played every time.
 
 ## Measured against 0.796.0 (CPU x4, a first visit, taps made the instant they can be; seconds)
 
@@ -272,9 +274,9 @@ The Muster is in no check (the Nemesis War is off).
   the line first, 2.6 s after; the king's pick up at 57 s, then 49. One who taps through at once and skips the film meets the first
   deploy about 2 s later than before (31 s, then 33).
 - `handover.mjs` (new): a first visit against a server that lets files be kept, as the game's host does: nothing fetched before the worker
-  is sent twice but the shell, in a tab or installed. Installed, nine rulers' pictures (15 MB) may still come both ways: the page loads
-  them while the worker is part of the way down a list it made earlier. A look at the store just before each fetch, in the worker's
-  `fill`, would end it. (A private window, which the other tools open, never answers from its cache: this tool keeps a profile.)
+  is sent twice but the shell, in a tab or installed. Installed, nine rulers' pictures (15 MB) came both ways, as the page loads
+  them while the worker is part of the way down a list it made earlier; since 0.805.0 the worker's `fill` looks in the store again just
+  before each fetch, and none does. (A private window, which the other tools open, never answers from its cache: this tool keeps a profile.)
 - `modes.mjs` (new): the Daily, the Long Road walked on into its next stretch, a quest battle with its guest, a duel with a nemesis from
   outside the army (a build with the Nemesis War's switch on: no duel can happen in the game as it is) and the Fox Guise carried to
   another army, each begun at 20 Mbps with 206 sheets still to come: every fighter had its picture throughout.
@@ -297,3 +299,4 @@ Measured with Chromium's own memory dump (393x852 at two device pixels), and by 
 - What the game does hold for good: **182 MB of effect atlases** as decoded bitmaps (the king's spells, the heroes' skills, the Blender
   effects), from the first minute whether or not a fight needs them (a device of 4 GB or less, and every iPhone, already loads the
   spells' at a quarter); and after a run some **130 to 216 MB of pictures on the graphics card**, never let go at the camp.
+  CAMP-REST has since given back the atlases' copies at the camp (`camp-rest.md`).

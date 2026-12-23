@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { KEEP_ART, KEEP_FX } from '../src/keepMapArtData';
 import { RAVEN_FLOCK, ravenFlock } from '../src/keepMapRules';
 import { ALL_HEROES } from '../src/sim/units';
+import { RAVEN_CLASSES } from '../src/ravenShared';
 import { classOf } from '../src/sim/armyWeakness';
 
 const sharp: typeof import('sharp').default = createRequire(__filename)('sharp');
@@ -55,28 +56,55 @@ test('the ravens’ currency icon is a raven at the stone’s file names and siz
   assert.ok(existsSync('tools/ravens/icon/build.py') && existsSync('art-source/ravens/raven-icon.png'), 'its render and its source kept');
 });
 
-test('every painting still to come has its prompt, at the file names stages 2 and 3 load, and a row on the art list', () => {
-  const prompts = readFileSync('docs/notes/ravens-art-prompts.md', 'utf8');
-  const list = readFileSync('docs/art-needed.md', 'utf8');
-  // (the design note's names, and the three this stage adds)
-  for (const f of ['raven-fly.webp', 'raven-perch.webp', 'raven-letter.webp', 'seal-king.webp', 'letter-sealed.webp', 'letter-open.webp',
-    'tokens/<kind>.webp', 'horizon.webp', 'campfire-far.webp', 'seal-press.webp', 'silhouettes/<class>.webp', 'rookery.webp'])
-    assert.ok(prompts.includes(f), `${f} named`);
-  const outs = [...prompts.matchAll(/Output\s+(art-source\/ravens\/[\w-]+\.png)/g)].map((m) => m[1]);
-  // (the tenth, the Rookery's inside, is ROOKERY-TOWER's layered room now: `rookery-tower-art-prompts.md`)
-  assert.equal(outs.length, 9, 'nine paintings');
-  const copied = [...list.matchAll(/Output\s+(art-source\/ravens\/[\w-]+\.png)/g)].map((m) => m[1]);
-  for (const o of outs) assert.ok(copied.includes(o), `${o}'s prompt copied into the art list`);
-  assert.match(list, /\| 1 \| RAVENS: [^\n]+\| `art\/ravens` \|/);
-  // (each prompt one fenced block)
-  assert.equal((prompts.match(/^```$/gm) ?? []).length, 18);
+test('every painting the ravens asked for is in, cut to the size the page draws it at', async () => {
+  const strips: Record<string, [number, number]> = { 'raven-perch': [4, 1], 'raven-lift': [6, 1], 'raven-fly': [8, 1], 'raven-letter': [8, 1], 'campfire-far': [6, 1], 'seal-press': [6, 1], tokens: [13, 1], silhouettes: [13, 1.5] };
+  for (const [name, [n, tall]] of Object.entries(strips)) {
+    const m = await sharp(`src/art/ravens/${name}.webp`).metadata();
+    assert.equal(m.width! / n * tall, m.height, `${name}: ${n} frames`);
+    assert.ok(m.hasAlpha, name);
+  }
+  for (const f of ['letter-sealed', 'letter-fold', 'letter-paper', 'seal-broken', 'horizon']) assert.ok(existsSync(`src/art/ravens/${f}.webp`), f);
+  for (const f of ['raven-fly', 'raven-perch', 'raven-letter', 'seal-press', 'letters', 'tokens', 'horizon', 'campfire-far', 'silhouettes']) assert.ok(existsSync(`art-source/ravens/${f}.png`), f);
+  assert.doesNotMatch(readFileSync('docs/art-needed.md', 'utf8'), /\| 1 \| (RAVENS|ROOKERY-TOWER):/, 'neither is asked for any more');
+});
+
+test('the Rookery’s tab and the send buttons wear a raven, dark against the moon, no crystal', async () => {
+  for (const name of ['tab-recruit', 'tab-recruit-lit', 'pull-1', 'pull-10']) {
+    const { data, info } = await sharp(`src/art/ui/buttons/${name}.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.deepEqual([info.width, info.height], [96, 96], name);
+    let dark = 0;
+    let pale = 0;
+    let all = 0;
+    for (let y = 0; y < 96; y++)
+      for (let x = 0; x < 96; x++) {
+        if (Math.hypot(x - 48, y - 48) > 30) continue;
+        all++;
+        const v = Math.max(...data.subarray((y * 96 + x) * 4, (y * 96 + x) * 4 + 3));
+        if (v < 110) dark++;
+        if (v > 170) pale++;
+      }
+    assert.ok(dark / all > 0.25 && pale / all > 0.2, `${name}: ${(dark / all).toFixed(2)} dark on ${(pale / all).toFixed(2)} pale`);
+  }
+});
+
+test('the paper our own words lie on has no writing left on it: its middle is even paper, no stroke darker than the paper round it', async () => {
+  const { data, info } = await sharp('src/art/ravens/letter-paper.webp').greyscale().raw().toBuffer({ resolveWithObject: true });
+  const at = (x: number, y: number): number => data[(y * info.width + x) * info.channels];
+  let dark = 0;
+  let seen = 0;
+  for (let y = 40; y < info.height - 60; y++)
+    for (let x = 40; x < info.width - 40; x++) {
+      seen++;
+      if ((at(x - 9, y) + at(x + 9, y) + at(x, y - 9) + at(x, y + 9)) / 4 - at(x, y) > 22) dark++;
+    }
+  assert.ok(dark / seen < 0.002, `${dark} of ${seen}`);
 });
 
 test('the cutter gives every hero a token by its class, and its classes are the game’s', () => {
   const cut = readFileSync('tools/ravens/cut.py', 'utf8');
   const block = cut.slice(cut.indexOf('CLASSES = {'), cut.indexOf('}', cut.indexOf('CLASSES = {')));
   const rows = [...block.matchAll(/'(\w+)': '([\w ]+)'/g)].map((m) => [m[1], m[2].split(' ')] as const);
-  assert.equal(rows.length, 13);
+  assert.deepEqual(rows.map((r) => r[0]), RAVEN_CLASSES, 'in the order the page reads the strips');
   const seen = new Set<string>();
   for (const [cls, kinds] of rows)
     for (const k of kinds) {

@@ -62,6 +62,8 @@ interface Live {
   tint: { piece: number; impact: number; edge: number };
   touched: Set<number>;
   shed: number;
+  /** KF-SPELLS: its own painting tells of it on the board, so nothing travels or lands after its strike: only the king's sigil and hand. */
+  bare: boolean;
 }
 /** A piece left to play its own life: a trail's puff, a touch's speck, a sweep's mark. */
 interface Mote {
@@ -104,10 +106,10 @@ export class KingCast {
 
   /** A spell cast: it leaves the king's hand at `release` (ms after now), for each of `to` (or scattered round the one), along `line` for a
    *  sweep or a wall. */
-  start(look: CastLook, ruler: string, now: number, release: number, ground: Pt, to: Pt[], line: Pt[], west: boolean): void {
+  start(look: CastLook, ruler: string, now: number, release: number, ground: Pt, to: Pt[], line: Pt[], west: boolean, bare = false): void {
     load();
     const targets = look.to === 'tile' && look.n > 1 ? scatter(to[0], look.n) : to;
-    this.lives.push({ look, ruler, at: now, release, from: null, ground, to: targets.length ? targets : [ground], line, west, tint: castTints(look, ruler), touched: new Set(), shed: 0 });
+    this.lives.push({ look, ruler, at: now, release, from: null, ground, to: targets.length ? targets : [ground], line, west, tint: castTints(look, ruler), touched: new Set(), shed: 0, bare });
     if (this.lives.length > 4) this.lives.shift();
   }
 
@@ -195,6 +197,11 @@ export class KingCast {
     if (t < 0) return;
     if (!c.from) c.from = { ...hand };
     const look = c.look;
+    if (c.bare) {
+      const k = t / 260;
+      if (k < 1) this.sprite(tex('flare', lifeFrame(k)), hand.x, hand.y, 1.5, c.tint.piece, 1 - k);
+      return;
+    }
     const { go, land } = WAY_MS[look.way];
     const big = look.big ? 1.35 : 1;
     const n = look.way === 'sweep' || look.way === 'wall' ? 1 : look.n;

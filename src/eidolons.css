@@ -415,9 +415,18 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 .ecnHornArt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .ecnHornLit { clip-path: inset(0 calc((1 - var(--fill, 0)) * 100%) 0 0); }
 
+/* EIDOLON-RESTAGE (docs/notes/eidolon-restage.md): a call told as a film has the whole screen, and so has the blow on the board after it: the HUD
+   slides off, and back as the light returns. */
+body.eidScene :is(#top, #panel) { transition: transform 0.34s cubic-bezier(.5,0,.3,1); }
+body.eidAway #top { transform: translateY(-320%); }
+body.eidAway #panel { transform: translateY(115%); }
+body.eidSoon :is(#top, #panel) { will-change: transform; }
+body.eidScene > :is(#twistBanner, #hudSpells, #bossBar, #version, #ultDock, .sfNodes, .sfGhost, #tacticDock, #formBtn, #synCol, #synList, #comboBar, #comboList, .duchess, .fhFx, .toast), body.eidScene #panel > :is(.ehFight, #spellFan) { transition: opacity 0.2s ease; }
+body.eidAway > :is(#twistBanner, #hudSpells, #bossBar, #version, #ultDock, .sfNodes, .sfGhost, #tacticDock, #formBtn, #synCol, #synList, #comboBar, #comboList, .duchess, .fhFx, .toast), body.eidAway #panel > :is(.ehFight, #spellFan) { opacity: 0 !important; }
 /* ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): the attack as a film over the whole page, cut to and from the board */
 .ecLayer > .ecFilm { inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
-.ecLayer.shadow :is(.ecName, .ecSay, .ecBars) { display: none; }
+.ecLayer.shadow :is(.ecName, .ecSay, .ecBars, .ecFlash) { display: none; }
 .ecLayer.shadow:is([data-stage='sprite'], [data-stage='build']) .ecSkip { opacity: 1; }
-.ecLayer.shadow[data-stage='strike'] .ecDim, .ecLayer.shadow[data-stage='strike'] .ecWash { opacity: 0; transition-duration: 0.12s; }
-@keyframes ecFlashFilm { from { opacity: 0.35; } to { opacity: 0; } }
+/* (EIDOLON-RESTAGE: dark from the horn on, straight into the film; the blow after it has a dark of its own) */
+.ecLayer.shadow .ecDim { background: #090403; opacity: 0.9; transition: none; }
+.ecLayer.shadow:is([data-stage='strike'], [data-stage='after'], [data-stage='resume'], [data-stage='out']) .ecDim, .ecLayer.shadow .ecWash { opacity: 0; }

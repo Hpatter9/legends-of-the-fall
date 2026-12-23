@@ -1,12 +1,13 @@
 // RAVENS stage 2 (docs/design/ravens.md, docs/notes/ravens-2.md): the Rookery's draw as a flight of ravens, as data. The king's seal
-// pressed into wax at the keep, a raven a pull flying out over the war table's map to its hero's land (`heroRegion`), and back one
-// after another with the replies, in `drawOrder`'s order (the heroes who answer last, carrying their tokens); now and then an outrider
-// lost on the way, a line and nothing more. The draw is made and saved before any of this; the flight only tells it. Pure: no Pixi, no
-// DOM, no clock of its own (the view asks for a moment by its time since the seal).
+// pressed into wax, a raven a pull flying out to its hero's land (`heroRegion`), and back one after another with the replies, in
+// `drawOrder`'s order (the heroes who answer last, carrying their tokens); now and then an outrider lost on the way, a line and nothing
+// more. The draw is made and saved before any of this; the flight only tells it. ROOKERY-TOWER (docs/notes/rookery-tower.md): the
+// flight is staged in the raven tower's loft, not over the war table's map; where a raven is at a moment is `rookeryTowerRules.ts`'s,
+// and this keeps the times, the order, the lost raven and the reports, all as they were. Pure: no Pixi, no DOM, no clock of its own (the
+// view asks for a moment by its time since the seal).
 
 import type { Pull } from './sim/meta';
-import { KEEP_AT, MAP } from './warTableRules';
-import { heroRegion, regionAt, REGION_ON_MAP } from './ravenShared';
+import { heroRegion, regionAt } from './ravenShared';
 import { HERO_LETTERS, letterOf, letterStage, lostRavenLine, type LetterStage } from './ravenLetters';
 import { drawOrder } from './render/summonRules';
 import type { Area } from './sim/board';
@@ -30,7 +31,7 @@ export const CALM_AT = 300;
 export interface Raven {
   idx: number;
   kind: string;
-  /** Its land's region on the map (world px). */
+  /** Its land's region on the war table's map (world px): the land it flies to. */
   to: [number, number];
   outAt: number;
   /** When it lands home with its reply (Infinity for the lost one). */
@@ -93,77 +94,6 @@ export function flightPlan(got: readonly Pick<Pull, 'kind' | 'isNew'>[], lost: A
 /** The replies landed by `t` (ms since the seal), in the order they landed. */
 export const landedBy = (plan: FlightPlan, t: number): number[] =>
   plan.order.filter((idx) => plan.ravens.find((r) => r.idx === idx)!.homeAt <= t);
-
-/** How far the lost outrider gets before it is gone (a share of its way out). */
-export const LOST_AT = 0.62;
-
-/** Where a raven is at `t` (ms since the seal): on the map (world px), its heading and whether it faces left, how much it shows; null
- *  when it is not in the air (before it leaves, at its land between flights, and home). A raven flies a curved path, out on one side
- *  and home on the other. */
-export function ravenAt(r: Raven, t: number): { x: number; y: number; rot: number; flip: boolean; alpha: number } | null {
-  const keep: [number, number] = [KEEP_AT[0], KEEP_AT[1]];
-  const outEnd = r.outAt + OUT_MS;
-  if (t < r.outAt) return null;
-  if (t < outEnd) {
-    const k = ease((t - r.outAt) / OUT_MS);
-    if (r.idx < 0 && k > LOST_AT) return null;
-    const p = arc(keep, r.to, k, 1);
-    // (the lost one fades out as it nears where it is lost)
-    const alpha = r.idx < 0 ? Math.max(0, 1 - Math.max(0, k - LOST_AT + 0.2) / 0.2) : 1;
-    return { ...p, alpha };
-  }
-  const backAt = r.homeAt - BACK_MS;
-  if (t < backAt || t >= r.homeAt) return null;
-  const k = ease((t - backAt) / BACK_MS);
-  return { ...arc(r.to, keep, k, 1), alpha: 1 };
-}
-
-const ease = (k: number): number => {
-  const c = Math.max(0, Math.min(1, k));
-  return c < 0.5 ? 2 * c * c : 1 - (2 - 2 * c) ** 2 / 2;
-};
-
-/** A point `k` of the way along a curve from `a` to `b` (bowed to the right of the way, a share of its length), with its heading. */
-function arc(a: readonly [number, number], b: readonly [number, number], k: number, side: 1 | -1): { x: number; y: number; rot: number; flip: boolean } {
-  const dx = b[0] - a[0];
-  const dy = b[1] - a[1];
-  const bow = 0.22 * side;
-  const c = [a[0] + dx / 2 - dy * bow, a[1] + dy / 2 + dx * bow];
-  const u = 1 - k;
-  const x = u * u * a[0] + 2 * u * k * c[0] + k * k * b[0];
-  const y = u * u * a[1] + 2 * u * k * c[1] + k * k * b[1];
-  const tx = 2 * u * (c[0] - a[0]) + 2 * k * (b[0] - c[0]);
-  const ty = 2 * u * (c[1] - a[1]) + 2 * k * (b[1] - c[1]);
-  const flip = tx < 0;
-  // (a raven drawn facing right; flying left it is mirrored, and tilted by the heading either way, never upside down)
-  const deg = (Math.atan2(ty, tx) * 180) / Math.PI;
-  const rot = flip ? (deg > 0 ? deg - 180 : deg + 180) : deg;
-  return { x, y, rot: Math.max(-40, Math.min(40, rot)), flip };
-}
-
-/** The map laid in a box `w` x `h` (css px): the scale and the screen place of a point of the map's world. The keep is in the middle,
- *  and every land's region inside the box with a margin, as large as that allows. */
-export function mapFit(w: number, h: number, margin = 22): { s: number; at: (p: readonly [number, number]) => [number, number]; rect: { x: number; y: number; w: number; h: number } } {
-  let dx = 1;
-  let dy = 1;
-  for (const land of Object.keys(REGION_ON_MAP) as Area[]) {
-    const [x, y] = regionAt(land);
-    dx = Math.max(dx, Math.abs(x - KEEP_AT[0]));
-    dy = Math.max(dy, Math.abs(y - KEEP_AT[1]));
-  }
-  const s = Math.max(0.05, Math.min((w / 2 - margin) / dx, (h / 2 - margin) / dy));
-  const at = (p: readonly [number, number]): [number, number] => [w / 2 + (p[0] - KEEP_AT[0]) * s, h / 2 + (p[1] - KEEP_AT[1]) * s];
-  const [x, y] = at([MAP.x, MAP.y]);
-  return { s, at, rect: { x, y, w: MAP.w * s, h: MAP.h * s } };
-}
-
-/** RAVENS 2c: how much larger than its place over the reports the map is drawn through the seal and the flight, in a stage `w` x `h`:
- *  the whole parchment as large as the stage lets it be, every edge in view (`smallS`: the map's scale over the reports, `mapFit`'s).
- *  Never smaller than its place; 1 with motion reduced, where the replies are in at once. */
-export function bigScale(w: number, h: number, smallS: number, reduced = false): number {
-  if (reduced || smallS <= 0) return 1;
-  return Math.max(1, Math.min(w / MAP.w, h / MAP.h) / smallS);
-}
 
 /** A hero's report so far in a draw: its pulls landed, what they gave, and its reply. Several pulls of one hero make one report. */
 export interface Report {

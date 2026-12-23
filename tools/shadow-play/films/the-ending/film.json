@@ -1,7 +1,7 @@
 {
  "title": "The ending",
  "length": 36,
- "kbps": 1190,
+ "kbps": 1090,
  "figures": {
   "keep": [
    "src/art/war-table/keep-5.webp",
@@ -52,11 +52,6 @@
    "src/art/cine/foe-forgeTitan.webp",
    0.3,
    1.2
-  ],
-  "r_iron_stag": [
-   "src/art/cine/ruler-iron_stag.webp",
-   1,
-   2.6
   ],
   "r_ash_empress": [
    "src/art/cine/ruler-ash_empress.webp",
@@ -182,6 +177,15 @@
    5,
    2,
    1.6
+  ],
+  "stag": [
+   "src/art/king-field/iron_stag-revive.webp",
+   192,
+   192,
+   0,
+   5,
+   5,
+   1.8
   ]
  },
  "lands": [
@@ -497,5 +501,97 @@
   "to": 28.7,
   "out": "src/films/ending/the-ending-%s.mp4",
   "kbps": 620
+ },
+ "pierced": {
+  "stagLit": [
+   "src/art/king-field/iron_stag-revive.webp",
+   192,
+   192,
+   0,
+   5,
+   5,
+   114
+  ],
+  "l_ash_empress": [
+   "src/art/cine/ruler-ash_empress.webp",
+   1024,
+   1536,
+   0,
+   1,
+   1,
+   150
+  ],
+  "l_ember_sovereign": [
+   "src/art/cine/ruler-ember_sovereign.webp",
+   1024,
+   1536,
+   0,
+   1,
+   1,
+   150
+  ],
+  "l_frost_witch": [
+   "src/art/cine/ruler-frost_witch.webp",
+   1024,
+   1536,
+   0,
+   1,
+   1,
+   172
+  ],
+  "l_gilded_necromancer": [
+   "src/art/cine/ruler-gilded_necromancer.webp",
+   1024,
+   1536,
+   0,
+   1,
+   1,
+   150
+  ],
+  "l_moon_oracle": [
+   "src/art/cine/ruler-moon_oracle.webp",
+   1024,
+   1536,
+   0,
+   1,
+   1,
+   172
+  ],
+  "l_rose_duchess": [
+   "src/art/cine/ruler-rose_duchess.webp",
+   1024,
+   1536,
+   0,
+   1,
+   1,
+   172
+  ],
+  "l_starlit_empress": [
+   "src/art/cine/ruler-starlit_empress.webp",
+   1024,
+   1536,
+   0,
+   1,
+   1,
+   172
+  ],
+  "l_storm_corsair": [
+   "src/art/cine/ruler-storm_corsair.webp",
+   1024,
+   1536,
+   0,
+   1,
+   1,
+   150
+  ],
+  "l_sun_viper": [
+   "src/art/cine/ruler-sun_viper.webp",
+   1024,
+   1536,
+   0,
+   1,
+   1,
+   150
+  ]
  }
 }

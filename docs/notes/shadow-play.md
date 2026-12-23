@@ -59,8 +59,8 @@ played once, as the last part's paper is claimed, before the Quest complete card
 | Film | The tale | Its look, and its surprise |
 | --- | --- | --- |
 | `king-frost_witch` | The Book of Winter: the wood came for the book; one page was left, and she wrote her own name upon it | cut ice, blue and violet, snow; the picture is the page |
-| `king-gilded_necromancer` | Six hundred men were promised graves; he went down to keep his word | a barrow cut in green and gold bricks; every eye in the dark is one of the six hundred |
-| `king-rose_duchess` | The maze took her court; forty roses, forty people of stone, and one thorn kept | a grey maze whose only red is her roses, until it runs through the whole window |
+| `king-gilded_necromancer` | Six hundred men were promised graves; he went down to keep his word | a barrow cut in green and gold bricks; every light in the dark is a pair of eyes, one of the six hundred; they turn on the captain and take him down themselves, and go gold as they are counted |
+| `king-rose_duchess` | The maze took her court; forty roses, forty people of stone, and one thorn kept | a grey maze whose only red is her roses, until it runs through the whole window; the first to wake is a child, who takes her hand |
 | `king-storm_corsair` | The clans had his crew: the moor, the shaman's snow, the chief's fire; thirty-one | sea scales, rain; the moon is his mate's coin, and each time it turns it is another place |
 | `king-moon_oracle` | Thirty years of one dream; the fox who sent it; the night with no stars | an astrolabe in lilac; the stars draw what she foresees, and the paper beneath them does otherwise |
 
