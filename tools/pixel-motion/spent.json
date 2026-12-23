@@ -618,5 +618,297 @@
 {
 "job": "hero_res_paladin/down",
 "cost": 3.0
+},
+{
+"job": "hero_res_warlock/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_warlock_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_warlock/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_illusionist/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_warlock_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_druid_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_druid/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_druid/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_druid_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_warlock_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_warlock/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_illusionist/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_druid_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_illusionist_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_illusionist_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_druid/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_shambler/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_shambler/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_gunslinger/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_gunslinger/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_shambler_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_gunslinger_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_shambler/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_gunslinger_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_shambler_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_rifle_bot/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_rifle_bot_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_rifle_bot_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_rifle_bot/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_mummy/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_mummy/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_shambler_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_mummy_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_buccaneer/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_mummy_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_buccaneer/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_kraken/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_buccaneer_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_wolf_bard/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_kraken/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_kraken/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_buccaneer_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_kraken_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_kraken_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_kraken_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_wolf_bard/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_lancer/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_reaper/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_reaper/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_reaper_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_lancer_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_reaper_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_reaper_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_lancer/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_wolf_bard_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_reaper/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_lancer_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_time_witch/a",
+"cost": 3.0
+},
+{
+"job": "hero_res_wolf_bard_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_time_witch/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_time_witch_back/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_time_witch_back/a",
+"cost": 3.0
+},
+{
+"job": "hero_res_arc_blade/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_dread_pirate/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_arc_blade/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_arc_blade/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_arc_blade_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_dread_pirate/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_arc_blade_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_dread_pirate/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_dread_pirate_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_dread_pirate_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_arc_blade_back/a",
+"cost": 2.0
 }
 ]

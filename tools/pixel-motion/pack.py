@@ -82,10 +82,14 @@ def cells(sheet, names, pal, peel=False):
 GOLD = np.array([(70, 34, 8), (150, 84, 14), (222, 140, 24), (250, 196, 58), (255, 232, 150)], float)
 def lum(rgb): return rgb @ np.array([.3, .59, .11])
 def red(rgb): return (rgb[..., 0] > 80) & (rgb[..., 0] > 2.1 * rgb[..., 1])
-def mend(cs, m, M, key):
+def mend(cs, m, M, key, sheet=''):
     """A group's mends by hand (`MEND`)."""
     for i, boxes in m.get('wipe', {}).items():
         for a, b, c, d in boxes: cs[i].paste((0, 0, 0, 0), (a + M, b + M, c + M + 1, d + M + 1))
+    # `under`: a piece of a painted cel laid behind the figure (a shield its contact pose was painted without)
+    for i, (row, n, shape, dx, dy) in m.get('under', {}).items():
+        w, h = cs[i].size; cel = run.cel(sheet, row, n, w, h + 4).crop((0, 0, w, h)); on = Image.new('L', (w, h)); ImageDraw.Draw(on).polygon([(x + M, y + M) for x, y in shape], fill=255)
+        piece = Image.new('RGBA', (w, h)); piece.paste(Image.composite(cel, Image.new('RGBA', (w, h)), on), (dx, dy)); piece.alpha_composite(cs[i]); cs[i] = piece
     # `unstring`: boxes where a hair-thin painted line (a string still drawn after the shot) is taken off
     for i, boxes in m.get('unstring', {}).items():
         a = np.array(cs[i]); on = a[..., 3] > 0; near = sum(np.roll(np.roll(on, y, 0), x, 1).astype(int) for y in (-1, 0, 1) for x in (-1, 0, 1)); box = np.zeros(on.shape, bool)
@@ -144,7 +148,7 @@ def suspects(sheet, cs):
     return out
 def pack(sheet, names, file, pal, peel=False, m=None, strike=0):
     cs, M = cells(sheet, names, pal, peel)
-    if m: mend(cs, m, M, cells(sheet, ['k%d' % strike], pal)[0][0])
+    if m: mend(cs, m, M, cells(sheet, ['k%d' % min(3, int(strike))], pal)[0][0], sheet)
     b = [c.getbbox() for c in cs]; box = (min(x[0] for x in b), min(x[1] for x in b), max(x[2] for x in b), max(x[3] for x in b))
     w, h = box[2] - box[0], box[3] - box[1]; o = Image.new('RGBA', (w * len(cs), h))
     for i, c in enumerate(cs): o.paste(c.crop(box), (i * w, 0))
@@ -157,7 +161,7 @@ def one(g, sheet):
     # (`hit`: a contact pose of our own, packed last, where the painted third key does not show the blow landing or the shot leaving)
     names = c['before'] + c['after'] + ([c['hit']] if 'hit' in c else [])
     box, n, cs = pack(sheet, names, sheet, pal, sheet in getattr(G, 'PEEL', ()), getattr(G, 'MEND', {}).get(sheet), c['strike']); before = sum(count(x) for x in c['before'])
-    notes = suspects(sheet, cs); hit = [cs.pop()] if 'hit' in c else cells(sheet, ['k%d' % c.get('key', c['strike'])], pal)[0]
+    notes = suspects(sheet, cs); hit = [cs.pop()] if 'hit' in c else cells(sheet, ['k%d' % c.get('key', int(c['strike']))], pal)[0]
     return sheet, c, box, len(cs), before, cs[:before] + hit + cs[before:], notes
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); args = [a for a in sys.argv[1:] if a != '--check']; look = None
@@ -167,7 +171,7 @@ if __name__ == '__main__':
     with ProcessPoolExecutor() as ex: done = list(ex.map(one, *zip(*jobs)))
     for sheet, c, box, n, before, line, notes in done:
         var = ''.join(p.capitalize() for p in sheet.split('_')); imp.append(f"import {var} from '../art/swings/{sheet}.png';")
-        sw.append(f"  {sheet}: {{ url: {var}, strike: {c['strike']}, key: {-1 if 'hit' in c else c.get('key', c['strike'])}, before: {before}, after: {n - before}, x: {box['x']}, y: {box['y']}, w: {box['w']}, h: {box['h']} }},")
+        sw.append(f"  {sheet}: {{ url: {var}, strike: {c['strike']}, key: {-1 if 'hit' in c else c.get('key', int(c['strike']))}, before: {before}, after: {n - before}, x: {box['x']}, y: {box['y']}, w: {box['w']}, h: {box['h']} }},")
         kb += os.path.getsize(f'{OUT}/{sheet}.png') / 1024; mb += box['w'] * box['h'] * (n + ('hit' in c)) * 4 / 2**20; shown.append((sheet, line))
         if '--check' in sys.argv: print(*notes, sep='\n', end='\n' if notes else '')
     open(ROOT + '/src/render/swingArt.ts', 'w').write('\n'.join([

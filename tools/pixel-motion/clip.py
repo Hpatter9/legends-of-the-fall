@@ -8,7 +8,7 @@ from pack import cells, colours, ROOT
 SHEETS = open(ROOT + '/src/render/swingArt.ts').read()
 UNITS = open(ROOT + '/src/sim/units.ts').read()
 REG = open(ROOT + '/src/render/attackInbetweenArt.ts').read()
-W, H, FPS, SECS, ROWS, K = 180, 150, 60, 4, 4, 2   # (four fighters a page, one under another, each page SECS long; 720 wide)
+W, H, FPS, SECS, ROWS, K = 180, 168, 60, 4, 4, 2   # (four fighters a page, one under another, each page SECS long; 720 wide)
 NAMES = {'hero_soldier': 'Knight', 'hero_samurai_archer': 'Archer', 'summon_wolf': 'Grey wolf (summoned)', 'summon_wolf_white': 'White wolf (summoned)', 'summon_direwolf': 'Dire wolf (summoned)', 'summon_wraith': 'Wraith (summoned)',
     'hero_res_wanderer': 'Wanderer (Alchemist)', 'hero_res_werewolf_brute': 'Werewolf, the brute'}
 def called(sheet):
@@ -16,8 +16,8 @@ def called(sheet):
 def side(im): o = Image.new('RGBA', (W, H)); o.paste(im, ((W - im.width)//2, H - 6 - im.height)); return o
 def load(sheet):
     d = run.L[sheet]; w, h = d['w'], d['h']; own = lambda row, i: side(run.cel(sheet, row, i, w, h + 4).crop((0, 0, w, h)))
-    m = re.search(rf"^  {sheet}: \{{ url: \w+, strike: (\d+), key: (-?\d+), before: (\d+), after: (\d+), x: (-?\d+), y: (-?\d+), w: (\d+), h: (\d+)", SHEETS, re.M)
-    s, key, b, a, x, y, cw, ch = map(int, m.groups()); st = Image.open(f'{ROOT}/src/art/swings/{sheet}.png').convert('RGBA'); new = []
+    m = re.search(rf"^  {sheet}: \{{ url: \w+, strike: ([\d.]+), key: (-?\d+), before: (\d+), after: (\d+), x: (-?\d+), y: (-?\d+), w: (\d+), h: (\d+)", SHEETS, re.M)
+    s, key, b, a, x, y, cw, ch = map(float, m.groups()); key, b, a, x, y, cw, ch = map(int, (key, b, a, x, y, cw, ch)); st = Image.open(f'{ROOT}/src/art/swings/{sheet}.png').convert('RGBA'); new = []
     for i in range(b + a + (key < 0)):
         o = Image.new('RGBA', (W, H)); o.paste(st.crop((i*cw, 0, i*cw + cw, ch)), ((W - w)//2 + x, H - 6 - h + y)); new.append(o)
     n = d['counts']['attack']; tw = {}; r = re.search(rf'^  {sheet}: \{{ attack: (\w+)', REG, re.M)
