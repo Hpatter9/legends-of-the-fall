@@ -79,6 +79,12 @@ export function meeting(at: readonly P[], on: readonly P[], k: number, W: number
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   return { at: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, wide: Math.min((W * 1.12) / zoom, Math.max((W * 0.78) / zoom, x1 - x0 + 120 * k)) };
 }
+/** Those of the struck who stand out past his wings (`meeting`'s place and width; `on` their places on the screen): the farthest first, no more than three, and none the
+ *  camera does not hold. A thin claw of shadow goes out to each as he closes. */
+export function outliers(at: readonly P[], on: readonly P[], mid: P, wide: number, W: number): number[] {
+  const far = (p: P) => Math.hypot(p.x - mid.x, (p.y - mid.y) * 1.6);
+  return at.map((_, i) => i).filter((i) => on[i].x > 0 && on[i].x < W && far(at[i]) > wide * 0.27).sort((a, b) => far(at[b]) - far(at[a]) || a - b).slice(0, 3);
+}
 /** The short call's blow: the same, this much of the time. */
 export const SHORT_PACE = 0.7;
 /** How long the board has for the blow before the fight runs again (ms). */

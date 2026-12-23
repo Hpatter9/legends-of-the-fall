@@ -3,7 +3,7 @@
 // meet they get up as his head and his wings over the foes. A held breath. He closes on them. Then he comes apart into the shadows he was made of, and each
 // goes back to its owner; the shadow of one who fell finds nobody, and sinks into the ground.
 import { Assets, Container, Matrix, Mesh, Rectangle, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
-import { easeIn, easeInOut, easeOut, meeting, riseFrame, seg, SHADOW, type P } from '../eidolonBlowRules';
+import { easeIn, easeInOut, easeOut, meeting, outliers, riseFrame, seg, SHADOW, type P } from '../eidolonBlowRules';
 import { f, kept, makeLook, mesh, NOISE, quad, setTex, vec, VERT, type Look } from './blowKit';
 import { rnd, type BlowElement, type BlowStage, type FoePose, type Moment } from './blowView';
 import { keepReady } from './texReady';
@@ -24,6 +24,23 @@ export const SHADE = `
 precision mediump float; in vec2 vUV; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx; uniform vec4 uBox; uniform float uA, uFar;
 float al(vec2 d){ vec2 p = vUV + d*uPx; if(p.x < uBox.x || p.y < uBox.y || p.x > uBox.z || p.y > uBox.w) return 0.0; return texture(uTex, p).a; }
 void main(){ float a = 0.4*al(vec2(0.0)) + 0.15*(al(vec2(1.0,0.0)) + al(vec2(-1.0,0.0)) + al(vec2(0.0,1.0)) + al(vec2(0.0,-1.0))); float up = (uBox.w - vUV.y)/max(1e-5, uBox.w - uBox.y); a *= uA*(1.0 - uFar*up); o = vec4(vec3(0.020,0.004,0.045)*a, a); }`;
+
+/** An arm of shadow reaching along x from under his wing, and the claw at the end of it: `uK` how far it has come (1: there), `uGrip` its talons shut, `uA` how much of it. Black,
+ *  with a thin violet edge. */
+const CLAW = `
+precision highp float; in vec2 vUV; out vec4 o; uniform float uK, uGrip, uA, uT, uLong;
+${NOISE}
+float seg2(vec2 p, vec2 a, vec2 b, float r0, float r1){ vec2 d = b - a; float h = clamp(dot(p - a, d)/dot(d, d), 0.0, 1.0); return length(p - a - d*h) - mix(r0, r1, h); }
+void main(){
+  // (x in units of the quad's height, so the hand keeps its shape however long the arm)
+  vec2 p = vec2(vUV.x*uLong, vUV.y - 0.5); float at = uK*(uLong - 0.62); float x = p.x/max(0.2, at); float bend = 0.13*sin(clamp(x, 0.0, 1.0)*3.14159) + 0.035*(vn(vec2(p.x*2.6 - uT*3.0, 2.0)) - 0.5);
+  float arm = p.x < at ? abs(p.y + bend) - mix(0.115, 0.050, clamp(x, 0.0, 1.0)) - 0.022*(vn(vec2(p.x*7.0, uT*2.0)) - 0.5) : 9.0; float d = arm;
+  vec2 w = vec2(at, 0.0); d = min(d, seg2(p, w - vec2(0.05, 0.0), w + vec2(0.07, 0.0), 0.055, 0.075));
+  for(int i = 0; i < 4; i++){ float f = float(i) - 1.5; float a = f*mix(0.46, 0.30, uGrip); vec2 k = w + vec2(0.08 + 0.20*cos(a), 0.21*sin(a)*1.5); vec2 e = k + mix(vec2(0.24, f*0.055), vec2(0.13, -f*0.085), uGrip); d = min(d, seg2(p, w + vec2(0.05, f*0.035), k, 0.036, 0.030)); d = min(d, seg2(p, k, e, 0.030, 0.003)); }
+  float a = smoothstep(0.010, -0.010, d)*uA*smoothstep(0.0, 0.18, p.x); float edge = smoothstep(-0.034, -0.004, d); vec3 c = mix(vec3(0.018, 0.004, 0.040), vec3(0.50, 0.24, 0.92), edge*0.62); float glow = 0.26*exp(-max(d, 0.0)*24.0)*uA*(1.0 - a)*smoothstep(0.0, 0.3, p.x);
+  o = vec4(c*a + vec3(0.32, 0.10, 0.72)*glow, a);
+}`;
+const clawUniforms = () => ({ uK: f(), uGrip: f(), uA: f(), uT: f(), uLong: f(3) });
 
 /** His head and wings, sixteen frames, drawn once from the film's own beast (`tools/shadow-play/dragon/strike.py`). Asked for as the fight is armed. */
 let RISE: Texture[] | null = null;
@@ -48,13 +65,15 @@ export class ShadowBlow implements BlowElement {
   private shades: ({ mesh: Mesh<Geometry, Shader>; look: Look; up: number; wide: number } | null)[];
   private box = new Container();
   private him: Sprite | null = null;
+  /** The claws that go out to those his wings do not cover. */
+  private claws: { of: number; mesh: Mesh<Geometry, Shader>; look: Look }[] = [];
   /** The middle of them, and how wide he stands (page px). */
   private mid: P;
   private wide: number;
 
   static warm(): Mesh<Geometry, Shader>[] {
     askRise();
-    return [mesh(quad(0, 0, 4, 4), doorsLook()), mesh(quad(0, 0, 4, 4), kept('shadowshade', () => makeLook(VERT, SHADE, { uPx: vec(2), uBox: vec(4, [0, 0, 1, 1]), uA: f(0.02), uFar: f() }, Texture.WHITE)))];
+    return [mesh(quad(0, 0, 4, 4), doorsLook()), mesh(quad(0, 0, 4, 4), kept('shadowshade', () => makeLook(VERT, SHADE, { uPx: vec(2), uBox: vec(4, [0, 0, 1, 1]), uA: f(0.02), uFar: f() }, Texture.WHITE))), mesh(quad(0, 0, 4, 4), kept('shadowclaw', () => makeLook(VERT, CLAW, clawUniforms())))];
   }
 
   constructor(private s: BlowStage) {
@@ -73,6 +92,13 @@ export class ShadowBlow implements BlowElement {
     this.shades = s.foes.map((_, i) => s.shade(i));
     for (const x of this.shades) if (x) this.box.addChild(x.mesh);
     s.field.addChild(this.box);
+    for (const of of outliers(s.foes.map((x) => x.at), s.on, this.mid, this.wide, s.W)) {
+      const look = makeLook(VERT, CLAW, clawUniforms());
+      const m1 = mesh(quad(0, -0.5, 1, 0.5), look);
+      m1.visible = false;
+      this.claws.push({ of, mesh: m1, look });
+      s.over.addChild(m1);
+    }
     if (RISE) {
       this.him = new Sprite(RISE[0]);
       this.him.anchor.set(0.5, 0.95);
@@ -140,6 +166,27 @@ export class ShadowBlow implements BlowElement {
         this.him.alpha = 1 - easeInOut(gone);
       }
     }
+    // (and to those who stand out past them, a claw each: out from under his wing as it falls, shut on them as the hit lands, and drawn back into him)
+    const from = b.HOLD + b.HOLD_MS - 150;
+    this.claws.forEach((c, n) => {
+      const fo = s.foes[c.of];
+      const side = Math.sign(fo.at.x - mid.x) || 1;
+      const x0 = mid.x + side * this.wide * 0.10, y0 = mid.y - 16 * k;
+      const x1 = fo.at.x, y1 = fo.at.y - s.tall[c.of] * 0.34;
+      const high = Math.max(46 * k, s.tall[c.of] * 0.86);
+      const span = Math.hypot(x1 - x0, y1 - y0) + high * 0.36;
+      const out = easeOut(seg(t, from + 18 * n, b.SPENT - 25)), back = easeIn(seg(t, SHADOW.APART - 30, SHADOW.APART + 190));
+      const u = c.look.u;
+      u.uLong = span / high;
+      u.uK = out * (1 - 0.9 * back);
+      u.uGrip = easeInOut(seg(t, b.SPENT - 60, b.SPENT + 20));
+      u.uA = seg(t, from, from + 50) * (1 - seg(back, 0.6, 1));
+      u.uT = m.T;
+      c.mesh.visible = !m.over && (u.uA as number) > 0.01;
+      c.mesh.position.set(x0, y0);
+      c.mesh.rotation = Math.atan2(y1 - y0, x1 - x0);
+      c.mesh.scale.set(span, high * (side < 0 ? -1 : 1));
+    });
     // (dark smoke where he came out of the ground, and where he comes apart; sparks of his light)
     const boil = seg(t, SHADOW.RISE - 120, SHADOW.RISE + 40) * (1 - seg(t, SHADOW.APART, SHADOW.HOME));
     const parts = s.saver ? 12 : 26;
@@ -187,6 +234,12 @@ export class ShadowBlow implements BlowElement {
     for (const x of this.shades) {
       x?.mesh.destroy();
       x?.look.shader.destroy();
+    }
+    for (const c of this.claws) {
+      const shape = c.mesh.geometry;
+      c.mesh.destroy();
+      shape.destroy(true);
+      c.look.shader.destroy();
     }
     this.him?.destroy();
     this.box.destroy();

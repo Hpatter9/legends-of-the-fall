@@ -1,0 +1,90 @@
+{
+ "title": "Vaelkhar's short call: the King of Shadows",
+ "length": 1.5834,
+ "fps": 24,
+ "kbps": 3000,
+ "sample": "docs/samples/eidolon-calls-3/vaelkhar-king-short.mp4",
+ "figures": {
+  "keep": [
+   "src/art/war-table/keep-1.webp",
+   1,
+   1.4
+  ]
+ },
+ "strips": {
+  "knight": [
+   "src/art/units/cls_paladin_1.png",
+   76,
+   69,
+   0,
+   8,
+   4,
+   2.6
+  ],
+  "man": [
+   "src/art/units/hero_res_peasant.png",
+   160,
+   120,
+   1,
+   4,
+   3,
+   2.4
+  ],
+  "grunt": [
+   "src/art/units/hires/hk_orc_grunt.png",
+   144,
+   136,
+   0,
+   5,
+   2,
+   1.6
+  ]
+ },
+ "lands": [
+  "volcano",
+  "autumn"
+ ],
+ "music": [
+  [
+   "boss",
+   12,
+   1.05,
+   0.53,
+   0.5,
+   0.02,
+   0.2
+  ]
+ ],
+ "cues": [
+  [
+   0,
+   "fireWhoosh-2",
+   0.6
+  ],
+  [
+   0.1,
+   "shadowHum-1",
+   0.9
+  ],
+  [
+   0.34,
+   "wolfHowl-1",
+   0.7
+  ],
+  [
+   0.6,
+   "swingHeavy-1",
+   1.0
+  ],
+  [
+   1.12,
+   "slam-1",
+   1.0
+  ],
+  [
+   1.12,
+   "gateBreak-1",
+   0.8
+  ]
+ ]
+}

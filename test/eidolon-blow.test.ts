@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BLOWS, meeting, riseFrame, SHADOW, blowMs, chainOrder, leaps, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { BLOWS, meeting, outliers, riseFrame, SHADOW, blowMs, chainOrder, leaps, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
@@ -116,6 +116,10 @@ test('the shadows meet in the middle of the foes the camera holds, and he stands
       assert.ok(m.wide * cam.zoom >= W * 0.77 && m.wide * cam.zoom <= W * 1.13, `${name}: ${m.wide * cam.zoom}`);
     }
   assert.ok(Number.isFinite(meeting([], [], 1.2, 393, 1).wide));
+  // (a claw for those past his wings: the farthest first, never more than three, none for one beside him or one the camera has lost)
+  const at = [{ x: 200, y: 300 }, { x: 40, y: 300 }, { x: 370, y: 300 }, { x: 60, y: 250 }, { x: 350, y: 360 }, { x: 600, y: 300 }];
+  assert.deepEqual(outliers(at, at, { x: 200, y: 300 }, 300, 393), [4, 2, 3]);
+  assert.deepEqual(outliers(at.slice(0, 1), at.slice(0, 1), { x: 200, y: 300 }, 300, 393), []);
 });
 
 test('he rises, hangs over them through the held breath, and has closed as the hit lands; then he comes apart before the camera goes back', () => {
