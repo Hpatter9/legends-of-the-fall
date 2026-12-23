@@ -21,7 +21,6 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
 | 1 | TWO-RULERS: the Ember Sovereign and the Starlit Empress, one person each | 2 | below, under TWO-RULERS | `art/two-rulers` | Each was painted as two different people. The owner's word: he is the older, bearded man of the Terrace and the battlefield; her hair is silver everywhere |
-| 1 | VAELKHAR-BIG: the Dragon King from the front, large: his roar, and his whole figure with the wings spread | 2 | below, under VAELKHAR-BIG | `art/vaelkhar-big` | His attack film shows him filling the screen, and the largest painting of his open jaws is 384 pixels wide |
 | 3 | DUCHESS-COSTUMES 2: the Shop's three costumes on the new Duchess | 3 | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) (18 to 20) | `art/duchess-costumes-2` | The Regalia, the Knight and the Lantern, painted on the goat she used to be; until these land she goes without and the Shop does not sell them |
 
 Every other request has landed and is wired in (the last, the 45 newer royal spells, by KF-SPELLS). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
@@ -34,28 +33,6 @@ Every open request's prompts, in full, in the list's order. Each fenced block is
 files it names attached. (The builders' notes keep the same prompts with their reasoning.)
 
 <!-- two-rulers -->
-### VAELKHAR-BIG (`art/vaelkhar-big`, files under `art-source/vaelkhar-big/`)
-
-#### 1. His roar, straight at us (`vaelkhar-front-roar.png`, 2048 x 2048)
-
-```
-Paint Vaelkhar, the Dragon King, roaring straight at us, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/vaelkhar-big), on a 2048 x 2048 square canvas with a TRANSPARENT background. Output art-source/vaelkhar-big/vaelkhar-front-roar.png.
-LOOK AT FIRST and match exactly (the same dragon, the same brush): art-source/eidolons/dreamina-clean/vaelkhar-card.jpg and art-source/eidolons/dreamina-clean/vaelkhar-figure.jpg.
-The head and neck of a colossal black dragon seen from dead front and a little below, as if he has just burst out at us. The jaws are open as wide as they go: long clean ivory fangs above and below, a dark tongue, a deep throat with violet fire kindling at the back of it. Two narrow burning yellow eyes under heavy brows. Two great black horns sweeping out and up, and his small spiked iron crown between them. A thick neck of overlapping black scales with violet light glowing in the seams.
-Big, simple shapes: most of him is near-black, with few highlights. The light is behind him: a thin rim of molten gold along the horns, brows, jaw and neck. No fine white specks on the scales.
-Do NOT paint the ring of fire over his head, breath, smoke, wings or any ground: they are added in the film. The horns whole and inside the canvas with a margin. No text, no logos, no watermark, original work.
-```
-
-#### 2. His whole figure, wings spread (`vaelkhar-front-wings.png`, 3072 x 2048)
-
-```
-The same dragon, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/vaelkhar-big), on a 3072 x 2048 canvas with a TRANSPARENT background. Output art-source/vaelkhar-big/vaelkhar-front-wings.png.
-Match art-source/eidolons/dreamina-clean/vaelkhar-figure.jpg and art-source/vaelkhar-big/vaelkhar-front-roar.png (paint that one first).
-Vaelkhar, the Dragon King, whole, seen from the front and from far below, rearing up over us: head lowered towards us with the jaws shut and the yellow eyes burning, both enormous wings spread to their full width and curving forward, both clawed arms reaching out and down, fingers open, the tail curling behind. The wing skin is dark violet and lets a little light through; the bones and claws are black.
-Big, simple shapes: most of him is near-black, violet light in the seams of his chest, a thin rim of molten gold from a light behind him. No fine white specks.
-Do NOT paint the ring of fire, breath, smoke, a sun or any ground. Every wing tip, horn, claw and the tail whole and inside the canvas with a margin, and clear empty space between the arms, the wings and the body so that they can be cut apart. No text, no logos, no watermark, original work.
-```
-
 ### TWO-RULERS (`art/two-rulers`, files under `art-source/two-rulers/`)
 
 #### 1. The Ember Sovereign, for the story scenes and his badge (`ruler-ember_sovereign.png`, 1024 x 1536)

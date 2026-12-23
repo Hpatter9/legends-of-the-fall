@@ -58,6 +58,7 @@ def cue(f):
 
 def mix(name, out, gain, video=None, alone=False):
     end, music, cues = FILMS[name]
+    tail = 0.2 if 'call' in name or 'gormnew' in name or name.startswith(('voltstorm', 'aurelan3', 'aurelanglass')) else 0.9      # (an attack is cut back to the board on its blow: no long fade)
     cmd, fl, lb, n = ['ffmpeg', '-hide_banner', '-nostats', '-y'] + (['-i', video] if video else ['-f', 'lavfi', '-i', 'anullsrc']), [], [], 1
     for f, src, at, length, vol, fin, fout in music:
         cmd += ['-i', os.path.join(ROOT, 'src/audio', f)]
@@ -66,7 +67,7 @@ def mix(name, out, gain, video=None, alone=False):
         at, f, vol, pitch = (*c, 1.0)[:4]
         cmd += ['-i', cue(f)]
         fl.append(f'[{n}:a]aresample=48000,asetrate={round(48000 * pitch)},aresample=48000,aformat=channel_layouts=stereo,volume={vol},adelay={round(at * 1000)}:all=1[a{n}]'); lb.append(f'[a{n}]'); n += 1
-    fl.append(f"{''.join(lb)}amix=inputs={len(lb)}:normalize=0,apad=whole_dur={end},atrim=0:{end},{''.join(f"volume=enable='between(t,{a},{b})':volume={0 if name.startswith('voltstorm') else 0.012}," for a, b in HUSH.get(name, []))}volume={gain:.4f},afade=t=out:st={end - (0.2 if 'call' in name or 'gormnew' in name or name.startswith('voltstorm') else 0.9)}:d={0.2 if 'call' in name or 'gormnew' in name or name.startswith('voltstorm') else 0.9},alimiter=limit=0.7:level=false{'' if video else ',ebur128'}[a]")
+    fl.append(f"{''.join(lb)}amix=inputs={len(lb)}:normalize=0,apad=whole_dur={end},atrim=0:{end},{''.join(f"volume=enable='between(t,{a},{b})':volume={0 if name.startswith('voltstorm') else 0.012}," for a, b in HUSH.get(name, []))}volume={gain:.4f},afade=t=out:st={end - tail}:d={tail},alimiter=limit=0.7:level=false{'' if video else ',ebur128'}[a]")
     if alone:
         cmd += ['-filter_complex', ';'.join(fl).replace(',ebur128[a]', '[a]'), '-map', '[a]', '-c:a', 'libopus', '-b:a', '96k', '-t', str(end), out]
     else: cmd += ['-filter_complex', ';'.join(fl)] + (['-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '112k', '-ar', '48000', '-movflags', '+faststart', '-t', str(end), out] if video else ['-map', '[a]', '-f', 'null', '-'])

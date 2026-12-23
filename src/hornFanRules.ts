@@ -52,9 +52,9 @@ export interface HornNode {
 
 /** The fan's nodes: every bound Eidolon in the game's order (`eidolons`), one alone still a fan of one. `chosen` is the one chosen at the
  *  camp (the default, lit first); `trialOf` the Eidolon whose own trial this fight is (it cannot answer against itself: greyed). When the
- *  chosen one cannot answer, the first that can is lit. */
-export function fanNodes(bound: readonly string[], chosen?: string, trialOf?: string): HornNode[] {
-  const nodes: HornNode[] = eidolons().filter((e) => bound.includes(e.id)).map((e) => ({ id: e.id, on: false, ...(e.id === trialOf ? { why: 'This is its own trial' } : {}) }));
+ *  chosen one cannot answer, the first that can is lit. `walking`: Duchess is on the field already (her Old Road walked again), so the horn cannot call her. */
+export function fanNodes(bound: readonly string[], chosen?: string, trialOf?: string, walking = false): HornNode[] {
+  const nodes: HornNode[] = eidolons().filter((e) => bound.includes(e.id)).map((e) => ({ id: e.id, on: false, ...(e.id === trialOf ? { why: 'This is its own trial' } : walking && e.id === 'duchess' ? { why: 'She is here already' } : {}) }));
   const lit = nodes.find((n) => n.id === chosen && !n.why) ?? nodes.find((n) => !n.why);
   if (lit) lit.on = true;
   return nodes;
