@@ -2,7 +2,7 @@
  "title": "Vaelkhar's call: The Broken Window",
  "length": 9,
  "fps": 24,
- "kbps": 2700,
+ "kbps": 3000,
  "sample": "docs/samples/eidolon-calls-3/vaelkhar-2.mp4",
  "borrow": {
   "skull": "tools/shadow-play/dragon/work/skull.png",
@@ -104,19 +104,19 @@
    0.7
   ],
   [
-   0.5,
+   0.1,
    "earthRumble-1",
    0.7,
    0.55
   ],
   [
-   0.9,
+   0.3,
    "swingHeavy-1",
    0.6,
    0.35
   ],
   [
-   1.2,
+   0.8,
    "shadowHum-1",
    0.7,
    0.5
@@ -224,13 +224,13 @@
    0.5
   ],
   [
-   5.7,
+   5.62,
    "cineWhoosh-2",
    1.0,
    0.45
   ],
   [
-   6.12,
+   6.1,
    "slam-1",
    1.2,
    0.5

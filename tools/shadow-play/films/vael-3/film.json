@@ -2,7 +2,7 @@
  "title": "Vaelkhar's call: The King of Shadows",
  "length": 9,
  "fps": 24,
- "kbps": 2700,
+ "kbps": 3000,
  "sample": "docs/samples/eidolon-calls-3/vaelkhar-3.mp4",
  "borrow": {
   "skull": "tools/shadow-play/dragon/work/skull.png",
@@ -128,7 +128,7 @@
    0.4
   ],
   [
-   1.8,
+   1.7,
    "shadowHum-1",
    0.7,
    0.5
@@ -152,7 +152,7 @@
    0.45
   ],
   [
-   3.0,
+   2.85,
    "swingHeavy-1",
    0.9,
    0.35
