@@ -8,12 +8,12 @@ nothing of theirs.
 
 | s | what happens |
 | --- | --- |
-| 0 to 1.5 | Night in the rose window, lit enough to read. Five of the dead, spaced, climb a hill. His name, once. |
+| 0 to 1.5 | Night in the rose window, lit enough to read. Five of the dead, spaced, climb a hill with grass on it. His name, once. |
 | 2.05 | The hill opens its eyes. Room is left for it. |
 | 2.95 | He rises: the hill was his mane. Those on him are thrown off; the panes take light from the middle outwards; their shadows swing round. |
 | to 6.15 | Breath held, his eyes narrowing, the light drawing in. |
-| 6.15 | The roar: the panes blaze outwards from him a ring at a time, and each of the host burns away from the edges in. |
-| 7.05 | He comes towards us and fills the frame. |
+| 6.15 | The roar: the gold in his mane flares, the panes blaze outwards from him a ring at a time, and each of the host burns away from the edges in. |
+| 7.05 | He comes towards us till his mouth fills the frame. |
 | 7.98 | The light breaks out of his mouth and is the whole picture, a wheel of gold glass, which the landing tears open. |
 
 - **The short one**, for a call under Auto (1.58 s, `aurelan-short.mp4`): he is already up; the roar and the light.
@@ -23,8 +23,10 @@ nothing of theirs.
 
 ## Making it
 
-- `tools/eidolon-shadow/aurelanglass.js`: the films, on his quest films' glass (`aurelan.js`) with the blaze, the lifted night and the wheel added. `prep_rose.py`: his head from rest to the roar, his locks, and the
-  host (from their battle sheets) walking and burning. `sound_glass.py`: the sound.
+- `tools/eidolon-shadow/aurelanglass.js`: the films, on his quest films' glass (`aurelan.js`) with the blaze, the lifted night and the wheel added. `prep_rose.py`: his head and the
+  host (from their battle sheets) walking and burning. The head is his two paintings (`dreamina-clean/aurelan-card.jpg`, and `aurelan-figure.jpg` roaring), the closed one bent into the roaring one: his own mane,
+  with more of its gold and rose let through than in the quest films; his mouth as it is painted, traced (two long fangs above, two below, the tongue) and lit from inside; and loose locks from the side of the
+  painting laid along his crest. `stirred` in the film bends the mane in the wind a frame at a time, his face held still. `sound_glass.py`: the sound.
 - `python3 prep_rose.py`; then `sh call.sh aurelanglass-a ...` and `aurelanglass-short` for the silent films (its head says how), `python3 score.py aurelan` for the music.
 - A length changed is changed in `SHADOW_FILMS` too (a test holds them together).
 
