@@ -27,10 +27,6 @@ SHORT = (
 )
 
 
-# (films made with tools/shadow-play: their music is in their own film.json)
-KIT = (('vaelkhar', 'vael-hunt', 'vaelkhar-short', 'vael-hunt-short'),)
-
-
 def mix(music, tone, end, hush, gain, out=None):
     cmd, fl = ['ffmpeg', '-hide_banner', '-nostats', '-y'], []
     for n, (f, src, at, length, vol, fin, fout) in enumerate(music):
@@ -69,9 +65,3 @@ if __name__ == '__main__':
         if only and of not in only:
             continue
         write(name, music, tone, end, [], 1, top[of])
-    for whole, film, short, cut in KIT:
-        if only and whole not in only:
-            continue
-        c, d = (json.load(open(os.path.join(ROOT, 'tools/shadow-play/films', f, 'film.json'))) for f in (film, cut))
-        most = write(whole, [(m[0] + '.opus', *m[1:]) for m in c['music']], '', c['length'], [], 0, LOUD)[1]
-        write(short, [(m[0] + '.opus', *m[1:]) for m in d['music']], '', d['length'], [], 1, most)

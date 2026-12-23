@@ -34,7 +34,7 @@ second and run to one place; a claw takes hold; hundreds of shadow men climb ove
 climbs him and leaves him solid (`gate`); the window turns to night pane by pane (`uNight`, off unless asked for); the shadows kneel; the bow, by night, to a man
 with a lamp whose own shadow kneels; the breath, that takes the men and leaves their shadows, and then those; the wings.
 
-### The landing (taken out: see the end of this note)
+### The landing (built, off)
 
 `src/render/blowShadow.ts`, the element `shadow`, with its `BlowSpec` (`vaelkhar`) and its own times (`SHADOW`, `riseFrame`, `meeting`) in `src/eidolonBlowRules.ts`.
 Nothing plays it until `vaelkhar` has an entry in `SHADOW_FILMS` (`src/eidolonShadowRules.ts`), which waits on the owner; a test says so and changes with that yes.
@@ -68,17 +68,17 @@ To see it in a fight under a film not yet chosen: `npm run web`, then
 `node tools/eidolon-restage/film.mjs --pick vaelkhar --film docs/samples/eidolon-calls-3/vaelkhar-king.mp4 --out <file.mp4>`; what it costs on a throttled page:
 `node tools/eidolon-restage/join.mjs --pick vaelkhar --film <the same> --runs 3`.
 
-## The Shadow Hunt (`films/vael-hunt`, 9.8 s)
+## The Shadow Hunt (`films/vael-hunt`, 9.5 s, a rough cut)
 
-The owner's choice after these: his call as the game has it today (EIDOLON-EPIC 3 and 4, `docs/notes/eidolon-epic.md`), told as a film. The King of Shadows is kept as
-a film, and played by nothing. Beats, in seconds:
+The owner's choice after these: his call as the game has it today (EIDOLON-EPIC 3 and 4, `docs/notes/eidolon-epic.md`), told as a film. The King of Shadows is kept, off:
+his switch is one commit, made and taken straight back (revert the taking back to switch him on). Beats, in seconds:
 
 - 0 to 1.5: a host with torches; the lights go out from the back to the front, till five men stand in rings of light. The window darkens behind something.
 - 1.55: two eyes open in it. No body is shown: `beast` is drawn unlit, as a hole in the glass, and the eyes are `dragon/eye.js` (a shader of their own).
 - 2.8 to 4.2: hooked chains (`dragon/chain.js`: `shot` is the call's own `chainReach`, faster) spring, bite, hang and snap taut, on one man, on two, and one over the lens.
 - 4.2 to 6: every chain, all to him; they glow from his end; his eyes narrow; from 5.45 nothing moves and nothing sounds.
-- 6 to 7.4: the men go down through starlit tears, one of them seen close; then light, ground and glass (`uPull`, off unless asked for) are drawn in to a point.
-- 7.66 to 9.8: black; the tears close one by one; the eyes come up to us; his name; they shut.
+- 6 to 7.34: the men go down through starlit tears, one of them seen close; then light, ground and glass (`uPull`, off unless asked for) are drawn in to a point.
+- 7.34 to 9.5: black; the tears close one by one; the eyes come up to us; his name; they shut.
 
 The close shots are a jointed soldier (`dragon/soldier.js`): each plate has its own edge of light, from above and from the pool. The panes come out of their lead and go in with the
 rest (`panes`); the point of light is held a quarter of a second in silence before the ring closes. The short cut, `films/vael-hunt-short` (1.8 s), is the same scenes: his
@@ -91,5 +91,5 @@ the screen, with only a horned dark round them. His chains are in the foes alrea
 snap taut at 400 ms; a held breath at 600; all of it is drawn in, and each foe goes down through a starlit tear under its feet (the present call's own `TEAR`, on the tiles; `sunk` cuts
 the body at the ground); a ring closes on the point at 1020, and the numbers are read; the living are spat out and land at 1560, on the second hit; the tears seal.
 
-The King of Shadows' landing went out of the tree as this was switched on; it is in the history of `claude/witch-shadow` (c5749921: `src/render/blowShadow.ts`,
-`src/art/eidolons/fx/vaelkhar-rise.webp`, `BLOWS.vaelkhar`). His films' sources stay (`films/vael-king`, `vael-king-short`, `vael-strike`).
+The King of Shadows' landing is `BLOWS.vaelkharKing`, played by nothing. If the owner says yes to the Shadow Hunt, `blowShadow.ts` and `src/art/eidolons/fx/vaelkhar-rise.webp` can go
+out of the game with it.

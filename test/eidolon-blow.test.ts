@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BLOWS, HUNT, huntSunk, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { BLOWS, HUNT, huntSunk, meeting, outliers, riseFrame, SHADOW, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
@@ -144,6 +144,38 @@ test('no number lies on another, and all are on the screen', () => {
     }
 });
 
+test('the shadows meet in the middle of the foes the camera holds, and he stands over all of them, never small and never lost past the sides', () => {
+  for (const [W, H] of PHONES)
+    for (const [name, shares] of Object.entries(FOES)) {
+      const foes: P[] = shares.map(([x, y]) => ({ x: x * W, y: y * H }));
+      const cam = camOn(foes, 1.2, W, H), c = camFrame(cam, W, H);
+      const on = foes.map((p) => ({ x: p.x * c.zoom + c.tx, y: p.y * c.zoom + c.ty }));
+      const m = meeting(foes, on, 1.2, W, cam.zoom);
+      const x = m.at.x * c.zoom + c.tx;
+      assert.ok(x > 0 && x < W, `${name}: ${x}`);
+      assert.ok(m.wide * cam.zoom >= W * 0.77 && m.wide * cam.zoom <= W * 1.13, `${name}: ${m.wide * cam.zoom}`);
+    }
+  assert.ok(Number.isFinite(meeting([], [], 1.2, 393, 1).wide));
+  // (a claw for those past his wings: the farthest first, never more than three, none for one beside him or one the camera has lost)
+  const at = [{ x: 200, y: 300 }, { x: 40, y: 300 }, { x: 370, y: 300 }, { x: 60, y: 250 }, { x: 350, y: 360 }, { x: 600, y: 300 }];
+  assert.deepEqual(outliers(at, at, { x: 200, y: 300 }, 300, 393), [4, 2, 3]);
+  assert.deepEqual(outliers(at.slice(0, 1), at.slice(0, 1), { x: 200, y: 300 }, 300, 393), []);
+});
+
+test('he rises, hangs over them through the held breath, and has closed as the hit lands; then he comes apart before the camera goes back', () => {
+  const b = BLOWS.vaelkharKing.beats;
+  assert.equal(riseFrame(b, SHADOW.RISE - 1), -1);
+  let last = -1;
+  for (let t = 0; t <= b.END; t += 5) {
+    const n = riseFrame(b, heldAt(b, t));
+    assert.ok(n >= last && n < SHADOW.SHEET.N);
+    last = n;
+  }
+  assert.equal(riseFrame(b, b.HOLD), 9);
+  assert.equal(riseFrame(b, b.SPENT), 13);
+  assert.ok(b.OPEN < SHADOW.RISE && SHADOW.STRETCH < SHADOW.RISE && b.SPENT < SHADOW.APART && SHADOW.APART < SHADOW.HOME && SHADOW.HOME <= b.BACK);
+});
+
 test('the Shadow Hunt: the chains are taut before he holds his breath, everyone is under the ground as it is all drawn in, and the living are down again as the second hit lands', () => {
   const b = BLOWS.vaelkhar.beats;
   assert.ok(b.OPEN < HUNT.HEAT && HUNT.SNAP < b.HOLD && b.HOLD <= HUNT.DRAG && HUNT.DRAG < HUNT.BLOW && HUNT.BLOW < HUNT.SPIT && HUNT.SEAL < b.BACK);
@@ -156,6 +188,11 @@ test('the Shadow Hunt: the chains are taut before he holds his breath, everyone 
   let top = 0;
   for (let t = HUNT.SPIT; t <= HUNT.LAND; t += 10) top = Math.min(top, huntSunk(t, true));
   assert.ok(top < -0.6, 'thrown well clear of the ground');
+});
+
+test('the King of Shadows waits on the owner: his landing is there, and no film of his is played', () => {
+  assert.ok('vaelkharKing' in BLOWS && 'vaelkhar' in BLOWS);
+  assert.ok(!('vaelkhar' in SHADOW_FILMS));
 });
 
 test("today's creatures are gone before the result of a fight their strike ended", () => {

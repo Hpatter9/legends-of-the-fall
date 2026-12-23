@@ -215,9 +215,12 @@ export class Body {
   private sx: number;
   private sy: number;
   private look: Look;
-  /** How far its feet are down its own frame (its own px). */
-  private up: number;
+  private tex: Texture;
+  /** How far its feet are down its own frame, and how wide the frame is (its own px). */
+  readonly up: number;
+  readonly wide: number;
   constructor(sp: Sprite) {
+    this.tex = sp.texture;
     const t = sp.texture;
     const v = t.uvs;
     const w = t.orig.width, h = t.orig.height;
@@ -226,6 +229,7 @@ export class Body {
     this.look = makeLook(VERT, BODY, { uPx: vec(2, [((v.x1 - v.x0) / w) * Math.sign(sp.scale.x || 1), (v.y3 - v.y0) / h]), uBox: vec(4, [Math.min(v.x0, v.x1), v.y0, Math.max(v.x0, v.x1), v.y3]), uHot: f(), uIce: f(), uRim: f(), uAlpha: f(1), uGone: f(), uLine: f(), uCut: f(9), uEdge: vec(4, [1, 0.72, 0.28, 0.4]) }, t);
     this.mesh = mesh(geo, this.look);
     this.up = Math.max(1, sp.anchor.y * h);
+    this.wide = w;
     this.x = sp.x;
     this.y = sp.y;
     this.sx = sp.scale.x;
@@ -253,6 +257,13 @@ export class Body {
   /** The colour of the light that falls on it, and how much of its own shape shows in it. */
   lit(c: readonly [number, number, number, number]): void {
     (this.look.u.uEdge as Float32Array).set(c);
+  }
+  /** Its frame once more as something else (a shadow on the ground): the same shape and picture under another shader's text, which knows `uPx` and `uBox` as the
+   *  body's does. The caller destroys the mesh and its shader; the shape stays this body's. */
+  again(fragment: string, uniforms: U): { mesh: Mesh<Geometry, Shader>; look: Look } {
+    const u = this.look.u;
+    const look = makeLook(VERT, fragment, { uPx: vec(2, [...(u.uPx as Float32Array)]), uBox: vec(4, [...(u.uBox as Float32Array)]), ...uniforms }, this.tex);
+    return { mesh: mesh(this.mesh.geometry, look), look };
   }
   destroy(): void {
     const g = this.mesh.geometry;
