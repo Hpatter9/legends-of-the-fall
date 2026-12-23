@@ -27,7 +27,7 @@ uniform vec2 uLight, uLight2; uniform float uLightR, uLightI, uAmb, uLight2R, uL
 uniform vec3 uReveal; uniform vec4 uDark; uniform float uCrack, uStars;
 uniform vec4 uGrow, uGrow2; uniform vec3 uGrowCol; uniform float uGrowKind;
 uniform float uAurora; uniform vec3 uAur1, uAur2; uniform float uFlash; uniform vec3 uFlashCol;
-uniform vec4 uBow; uniform vec4 uHole; uniform vec3 uHoleCol; uniform vec4 uDisc; uniform vec3 uDiscCol; uniform vec4 uRipple;
+uniform vec4 uBow, uNight; uniform vec4 uHole; uniform vec3 uHoleCol; uniform vec4 uDisc; uniform vec3 uDiscCol; uniform vec4 uRipple;
 out vec4 o;
 vec3 voro(vec2 x, out vec2 id){
   vec2 n = floor(x), f = fract(x); vec2 mg, mr; float md = 8.0;
@@ -77,6 +77,7 @@ void main(){
   float alive = 1.0 - smoothstep(-30.0, 30.0, length(cw - uReveal.xy) + (r2-0.5)*160.0 - uReveal.z); float dead = smoothstep(0.0, 70.0, dot(cw, uDark.xy) - uDark.z + (r3-0.5)*260.0)*step(r1, uDark.w); float lit = alive*(1.0 - dead);
   float d1 = length(g - uLight)/uLightR, d2 = length(g - uLight2)/uLight2R; vec3 light = vec3(uAmb) + uLightCol*uLightI/(1.0 + d1*d1) + uLight2Col*uLight2I/(1.0 + d2*d2);
   vec3 c = col*tex*light*lit + (uLightCol*uLightI*0.45*exp(-d1*d1*8.5) + uLight2Col*uLight2I*0.45*exp(-d2*d2*8.5))*lit*tex; c += uPal2*ridge*0.10*light;
+  if(uNight.w > 0.0){ float nk = uNight.z - length(cw - uNight.xy) - (r2 - 0.5)*260.0, on = smoothstep(-6.0, 6.0, nk)*uNight.w; vec3 nc = mix(vec3(0.075, 0.022, 0.20), vec3(0.19, 0.045, 0.34), r3)*(0.5 + 0.7*r1)*tex*(0.75 + 0.5/(1.0 + d1*d1)); c = mix(c, nc, on); c += vec3(0.42, 0.14, 0.8)*exp(-abs(nk)/16.0)*uNight.w*0.5*tex; }
   // (a disc in the window, a sun or a moon or a drum's skin, with its own lead round it; a ripple of light running out through the panes)
   float dd = uDisc.z > 0.0 ? uDisc.z - length(g - uDisc.xy) : -99.0; if(dd > -12.0) c = mix(c, uDiscCol*tex*(0.62 + 0.5*r1)*uDisc.w, smoothstep(-1.0, 1.0, dd));
   if(uRipple.w > 0.0){ float q = (length(cw - uRipple.xy) - uRipple.z)/70.0; c *= 1.0 + uRipple.w*exp(-q*q); }
