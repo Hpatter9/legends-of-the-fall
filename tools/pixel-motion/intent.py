@@ -29,5 +29,5 @@ INTENT = {
   'hero_res_werewolf_brute': 'Claws: one great hand lifted, driven out into the foe with the whole body, drawn back.',
   'hero_res_satyr': 'Hooves: the knee comes up, a kick straight into the foe, the hoof down.',
   'hero_res_gorgon': 'Long staff (range, bolt): upright, tipped forward to point at the foe, back upright.',
-  'hero_res_samurai_commander': 'Katana: raised, brought down, thrust level into the foe, back to low guard.',
+  'hero_res_samurai_commander': 'Katana: raised overhead, driven out level through the foe at the chest, back to low guard.',
 }

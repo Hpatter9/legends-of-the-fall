@@ -50,7 +50,7 @@ beats of every view beside it.
 | `hero_res_werewolf_brute` | Claws: one great hand lifted, driven out into the foe with the whole body, drawn back. |
 | `hero_res_satyr` | Hooves: the knee comes up, a kick straight into the foe, the hoof down. |
 | `hero_res_gorgon` | Long staff (range, bolt): upright, tipped forward to point at the foe, back upright. |
-| `hero_res_samurai_commander` | Katana: raised, brought down, thrust level into the foe, back to low guard. |
+| `hero_res_samurai_commander` | Katana: raised overhead, driven out level through the foe at the chest, back to low guard. |
 
 **The rule** (`swingCell` in `motionRules.ts`): the contact pose comes up at half of the swing, as the sheet's third key always did, and is held until
 the blow has landed; for a swing so quick that the blow comes first (the Kunoichi), just ahead of the blow. The made cells share the time before and after.
@@ -59,8 +59,8 @@ Reduced motion, a strip that will not load and every other sheet draw as before.
 
 **Contact poses that are not the painted third key**, where that one was wrong: the Paladin (both views: the mace out at the foe, from his second attack), the
 Knight (front: his thrust, painted fourth and shown after the blow until now; rear: the same key with arm and sword turned level, `k3@37`), the Barbarian
-from behind (the axe down, painted fourth), the wraith (the scythe down, painted fifth), Karasu from the front (his cut, painted second), and the Archer
-and Ranger (arrow gone, string straight: `bow` and `unstring` in `MEND` draw and clear them).
+from behind (the axe down, painted fourth), the wraith (the scythe down, painted fifth), Karasu from the front (his cut, painted second), the Kitsune from behind (the fan out, painted first), and the Archer
+and Ranger (both views: arrow gone, string straight: `bow` and `unstring` in `MEND` draw and clear them).
 
 ## The next group
 
