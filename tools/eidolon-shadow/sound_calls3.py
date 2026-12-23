@@ -1,4 +1,4 @@
-"""EIDOLON-SHADOW: the sound of Aurelan's three new attacks (docs/notes/eidolon-calls-3.md): each is a build, a silence, and one blow."""
+"""EIDOLON-SHADOW: the sound of Aurelan's three new attacks (docs/notes/eidolon-calls-3-aurelan.md): each is a build, a silence, and one blow."""
 def roar(t, v=1.0): return [(t, 'greatHorn-1', 0.8 * v, 0.5), (t, 'bossSkill-1', 1.1 * v, 0.42), (t + 0.02, 'thunder-2', 1.1 * v, 0.5), (t + 0.02, 'earthRumble-1', 1.3 * v, 0.65), (t + 0.05, 'windGust-1', 1.3 * v, 0.65), (t + 0.3, 'fireBoom-1', 0.8 * v, 0.48), (t + 0.5, 'thunder-1', 0.7 * v, 0.45)]
 def paw(t, v=0.8): return [(t, 'bossImpact-1', 0.7 * v, 0.55), (t, 'slam-1', 0.9 * v, 0.5), (t + 0.03, 'earthRumble-2', 0.7 * v, 0.7)]
 def blade(t): return [(t, 'cineWhoosh-1', 0.8, 0.7), (t + 0.05, 'fireWhoosh-1', 0.9, 0.7), (t + 0.18, 'holyChime-1', 0.5, 0.8), (t + 0.25, 'fireBoom-2', 0.8, 0.7)]

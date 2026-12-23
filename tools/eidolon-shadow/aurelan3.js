@@ -1,4 +1,4 @@
-// EIDOLON-SHADOW: Aurelan's attack told three new ways, eight and a half seconds and more each, for the owner to choose between (docs/notes/eidolon-calls-3.md).
+// EIDOLON-SHADOW: Aurelan's attack told three new ways, eight and a half seconds and more each, for the owner to choose between (docs/notes/eidolon-calls-3-aurelan.md).
 //   a  The Mane Is the Sun      the sun comes up behind the hills and opens its eyes; he climbs over the edge of the world; his head turns, and its rays mow the field
 //   b  The Night Hunt           night flees, a cloak with stars in it; he runs it down, every landing a dawn; he brings it down on the army, and morning goes out like a wave
 //   c  The Cathedral of Light   he goes by outside a dark nave and the windows light as he passes; at the rose he roars, and every window bursts

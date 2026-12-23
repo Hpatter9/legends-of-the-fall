@@ -855,7 +855,7 @@ export class EidolonCall {
       return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive }] : [];
     });
     // (the one raised first: its light is the first home)
-    const mended: Mended[] = BLOWS[p.e.id].element !== 'heath' ? [] : [...p.mended].sort((x, y) => Number(y[1]) - Number(x[1]) || x[0] - y[0]).slice(0, 6).flatMap(([id, risen]) => {
+    const mended: Mended[] = BLOWS[p.e.id].element !== 'heath' && BLOWS[p.e.id].element !== 'dawn' ? [] : [...p.mended].sort((x, y) => Number(y[1]) - Number(x[1]) || x[0] - y[0]).slice(0, 6).flatMap(([id, risen]) => {
       const u = byId.get(id);
       const at = u && u.side === 'hero' && u.alive && this.pageOf(u.u, u.v);
       return u && at ? [{ id, at, risen }] : [];

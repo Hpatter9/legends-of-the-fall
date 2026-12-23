@@ -1,4 +1,4 @@
-// EIDOLON-SHADOW: Aurelan as a puppet with every joint a lion has, for his three attacks (docs/notes/eidolon-calls-3.md). Nothing of him is a picture: he is curves,
+// EIDOLON-SHADOW: Aurelan as a puppet with every joint a lion has, for his three attacks (docs/notes/eidolon-calls-3-aurelan.md). Nothing of him is a picture: he is curves,
 // drawn new each frame, so he is as sharp with his paw filling the window as he is small on a hill. The measures are his own walking picture's (one unit is a pixel
 // of `art-source/eidolon-epic/aurelan-turn.png`; he is about 190 long and stands 150 high). He is black paper with his light cut into it: the lie of the muscle, an
 // edge along his back, and a mane of separate locks, each a leaded tongue of gold or rose, that go with the wind.
