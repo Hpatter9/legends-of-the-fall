@@ -1,5 +1,7 @@
 # EIDOLON-CALLS 4: Aurelan made again, in depth
 
+**Put aside by the owner** for a return to the stained glass (`eidolon-calls-5.md`); kept on the branch, off.
+
 The owner did not like the three films of `eidolon-calls-3.md` and asked for three more. Stills first, for the owner to see before anything moved: `docs/samples/eidolon-calls-4/` on the
 branch (his face roaring and at rest, the leap, and one key picture for each film). Nothing in `src/` changed and the game plays none of it.
 

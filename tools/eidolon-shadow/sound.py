@@ -58,7 +58,7 @@ def cue(f):
 
 def mix(name, out, gain, video=None):
     end, music, cues = FILMS[name]
-    tail = 0.2 if 'call' in name or name.startswith('aurelan3') else 0.9      # (an attack is cut back to the board on its blow: no long fade)
+    tail = 0.2 if 'call' in name or name.startswith(('aurelan3', 'aurelanglass')) else 0.9      # (an attack is cut back to the board on its blow: no long fade)
     cmd, fl, lb, n = ['ffmpeg', '-hide_banner', '-nostats', '-y'] + (['-i', video] if video else ['-f', 'lavfi', '-i', 'anullsrc']), [], [], 1
     for f, src, at, length, vol, fin, fout in music:
         cmd += ['-i', os.path.join(ROOT, 'src/audio', f)]
