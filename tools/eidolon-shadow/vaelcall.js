@@ -92,7 +92,7 @@ function nave(c, y) { c.save(); c.beginPath(); c.rect(-2600, -1500, 5200, 1500 +
 function last(t, G, C) {
   const Y = 1000; if (t >= 7.62) return burnt(t, G, C);
   const zoom = io(seg(t, 3.9, 5.0)), cam = [key(t, [[0, -560], [3.0, 360, io], [9.8, 360]]), key(t, [[0, 640], [3.6, 640], [5.0, 470, io], [7.6, 480]]), key(t, [[0, 0.98], [3.4, 0.96], [5.0, 1.16, io], [6.3, 1.22, sm], [7.6, 1.30, inn]]), 0], shake = 5 * seg(t, 6.2, 7.5); cam[0] += shake * Math.sin(t * 71); cam[1] += shake * Math.sin(t * 59); camAll(cam);
-  const night = key(t, [[0.35, 0], [2.6, 0.80, (x) => x], [9, 0.80]]), vio = seg(t, 5.95, 7.0), brk = seg(t, 7.05, 7.6), E = [360, 380], day = 1 - 0.62 * io(seg(t, 3.6, 4.7));
+  const night = key(t, [[0, 0.16], [2.0, 0.72, (x) => x], [2.8, 0.80], [9, 0.80]]), vio = seg(t, 5.95, 7.0), brk = seg(t, 7.05, 7.6), E = [360, 380], day = 1 - 0.62 * io(seg(t, 3.6, 4.7));
   Object.assign(G, { uTexA: tex.temple, uCam: cam, uCell: 84, uLight: [cam[0], 560], uLightR: 820, uLightI: 0.74 * day, uAmb: 0.16 * day, uFrom: [-1130, 500], uNight: night, uRim: 0.1, uEye: [...E, 285, key(t, [[4.35, 0], [4.75, 1, out], [5.2, 1], [5.75, 0.30, io], [5.95, 0.30], [6.1, 0.9, out]])], uEyeSlit: key(t, [[4.6, 0.16], [5.2, 0.075, io], [5.7, 0.030, io]]), uEyeRot: -0.10, uVio: [...E, 980, vio], uBreak: [...E, 900, brk] });
   Object.assign(C, { uLightS: toScreen(cam, vio > 0 ? E : [360, 560]), uShaft: 0.5 * day + 1.2 * vio, uHaze: 0.28 + 0.3 * vio, uFarTint: [0.045, 0.040, 0.060], uEdge: [0.02 + 0.10 * vio, 0.01 + 0.02 * vio, 0.04 + 0.20 * vio] });
   // (a wing goes by outside, and what it passes goes out)

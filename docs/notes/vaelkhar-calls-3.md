@@ -68,6 +68,22 @@ To see it in a fight under a film not yet chosen: `npm run web`, then
 `node tools/eidolon-restage/film.mjs --pick vaelkhar --film docs/samples/eidolon-calls-3/vaelkhar-king.mp4 --out <file.mp4>`; what it costs on a throttled page:
 `node tools/eidolon-restage/join.mjs --pick vaelkhar --film <the same> --runs 3`.
 
+## Three in his own glass (`tools/eidolon-shadow/vaelcall.js`; rough cuts, one to be chosen)
+
+The owner, of all the films above: "I think we've gone too far away from the original eidolon stained glass theme." So the Shadow Hunt below is off again, and these are made from his
+quest films' own code (`vaelkhar.js`: the diamond net, his cut head, his wings, his ring of fire): pale clear quarries, everything before them flat black paper, yellow eyes, and violet for his
+fire alone. The host is the undead's, cut from its battle sheets (`prep_call.py`). `python3 tools/eidolon-shadow/vaelcall.py [hunt|king|last]` renders them, with their sound, into
+`docs/samples/eidolon-calls-3/vaelkhar-glass-*.mp4`; `vaelkhar-glass-keys.jpg` has a still of each beside a frame of `vaelkhar-part`.
+
+- **The Shadow Hunt** (`hunt`, 9.8 s): the panes go out from the top; two eyes behind the net; its leading comes down as hooked chains, into the men's shadows first; the window folds shut
+  on one lit pane, and they with it.
+- **The King of Shadows** (`king`, 9.6 s): a host goes by a row of windows, its shadows over it on the glass; the shadows stop, and the men do not; they get up as him; his jaws shut, and the
+  men drop.
+- **The Last Window** (`last`, 9.8 s): a wing goes by outside and the windows go out behind it; one eye fills the last; violet fire takes it pane by pane, and breaks it in; the host is left
+  as shadows burnt on the far wall.
+
+The glass has a few more settings for these (`GLASSES.vaelcall`, made from his by substitution, so his films are as they were). No landing until one is chosen.
+
 ## The Shadow Hunt (`films/vael-hunt`, 9.5 s, a rough cut)
 
 The owner's choice after these: his call as the game has it today (EIDOLON-EPIC 3 and 4, `docs/notes/eidolon-epic.md`), told as a film. The King of Shadows is kept, off:
