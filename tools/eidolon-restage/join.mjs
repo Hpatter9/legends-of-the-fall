@@ -3,7 +3,7 @@
 // frame and the two after it, by name, the middle of the runs; the longest frame's work from the strike to a second on; and the memory
 // before the call, half way through its film, and some seconds after it: the browser's own processes, the pictures on the graphics card, the
 // films' players alive and the pictures kept of them.
-//   npm run web && node tools/eidolon-restage/join.mjs [--pick askel] [--runs 5] [--cpu 4] [--short] [--style film] [--shots <dir>] [--bare]
+//   npm run web && node tools/eidolon-restage/join.mjs [--pick askel] [--runs 5] [--cpu 4] [--short] [--style film] [--shots <dir>] [--bare] [--crowd 9]
 //   --end: the strike ends the wave (the page behind it settles too); else its foes outlive it.
 //   --late: a trace of the longest frame from 150 ms after the strike on: how long it was, how long of that the page's thread ran, and what was in it.
 //   ROOT=<another build> for the "before"; ROOT=out/web-plain with --profile names the functions inside the strike's frame and the cut's.
@@ -13,6 +13,8 @@ import { serve, launch, opt, args, mid } from '../fix-speed/lib.mjs';
 const PICK = opt('--pick', 'askel'), RUNS = Number(opt('--runs', 5)), CPU = Number(opt('--cpu', 4)), SHORT = args.includes('--short'), STYLE = opt('--style', 'film'), LATE = args.includes('--late'), PROFILE = args.includes('--profile') || LATE, SHOTS = opt('--shots', '');
 // (--bare: no memory read and no rubbish collected by force, which also throws compiled code away just before the strike: for a page's first call)
 const BARE = args.includes('--bare');
+// (--crowd: the blow told on this many: those struck again until there are enough, the boss among them, for what a full field costs)
+const CROWD = Number(opt('--crowd', 0));
 const END = args.includes('--end');
 const srv = serve();
 const browser = await launch();
@@ -134,6 +136,18 @@ for (let i = 0; i < RUNS; i++) {
   await page.waitForFunction((at) => !window.__game.eid.p || window.__game.eid.p.t > at, strike * 0.5, { timeout: 30000, polling: 30 });
   const during = !BARE && (i === 0 || i === RUNS - 1) ? await held() : null;
   await page.waitForFunction((at) => !window.__game.eid.p || window.__game.eid.p.t > at, strike - 350, { timeout: 30000, polling: 16 });
+  if (CROWD) await page.evaluate((n) => {
+    const e = window.__game.eid, b = window.__game.b, f = e.startBlow.bind(e);
+    e.startBlow = (p, v) => {
+      const boss = b.units.find((u) => u.side === 'foe' && (u.def.boss || u.boss)), was = [...new Set([...(boss ? [boss.id] : []), ...p.struck])];
+      const struck = p.struck;
+      p.struck = Array.from({ length: n }, (_, i) => was[i % was.length]);
+      e.startBlow = f;
+      f(p, v);
+      window.__crowd = `${e.blowOn?.s?.foes?.length ?? '?'} drawn, ${e.blowOn?.s?.foes?.filter((x) => x.boss).length ?? '?'} a boss`;
+      p.struck = struck;
+    };
+  }, CROWD);
   const events = [];
   const take = (d) => events.push(...d.value);
   if (PROFILE) { await cdp.send('Profiler.start');
@@ -183,7 +197,7 @@ for (let i = 0; i < RUNS; i++) {
     function mid(a) { return +[...a].sort((x, y) => x - y)[Math.floor(a.length / 2)].toFixed(1); }
   }, strike);
   rows.push(w);
-  console.log(`run ${i + 1}: struck ${w.struck}, foes standing ${w.standing}`);
+  console.log(`run ${i + 1}: struck ${w.struck}, foes standing ${w.standing}${CROWD ? `; told on ${await page.evaluate(() => window.__crowd)}` : ''}`);
   console.log(`run ${i + 1} ${PICK}: ${JSON.stringify({ startWorst: w.startWorst, startOver: w.startOver, cut: w.join, landWorst: w.landWorst, landOver: w.landOver, ordinary: w.other })}`);
   const sent = await page.evaluate(() => window.__sent.splice(0));
   if (sent.length) console.log(`run ${i + 1}, handed over from the strike on: ${sent.join(' | ')}`);
