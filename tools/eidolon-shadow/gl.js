@@ -176,7 +176,9 @@ export function makeGL(canvas, glass) {
   const W = canvas.width, H = canvas.height, t = tex(null, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.HALF_FLOAT, null);
   const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
   const pGlass = prog(COMMON + PANES + GLASSES[glass]), pComp = prog(COMP), layerTex = {}; const quad = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  return { tex, draw(G, C, layers) {
+  return { tex, draw(G, C, layers, under = {}) {
+    // (`under`: planes the glass itself reads, as `uLit`, where a film paints its light)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); for (const [name, cv] of Object.entries(under)) { const x = layerTex[name] || (layerTex[name] = tex(null, true)); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D); G[name] = x; } gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.useProgram(pGlass); set(pGlass, { uRes: [W, H], ...G }); quad();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D);
     const u = { uRes: [W, H], uGlass: t, ...C }; gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
