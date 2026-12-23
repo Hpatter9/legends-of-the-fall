@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.811.0',
+    date: '2026-12-23',
+    title: 'The Rose Window',
+    notes: ['Aurelan\'s call is a stained-glass film: the hill the host marches over wakes, and is a lion.', 'When he strikes, his window falls across the battlefield, and his light comes down on every hero he heals.', 'On Auto he has a short version of his own.', 'On the Old Road and in the Long Barn there is only ever one Duchess.', 'The horn cannot call Duchess to a road she is already walking.'],
+  },
+  {
     version: '0.810.0',
     date: '2026-12-23',
     title: 'What the Goat Carries',
