@@ -100,6 +100,8 @@ def sound(d, c, video, out):
     for at, f, vol, *sp in c['cues']:
         cmd += ['-i', os.path.join(ROOT, 'src/sfx/cues', f + '.opus')]; ms = round(at * 1000); r = f'asetrate={round(48000 * sp[0])},aresample=48000,' if sp else ''
         fl.append(f'[{n}:a]aformat=channel_layouts=stereo:sample_rates=48000,{r}volume={vol},adelay={ms}|{ms}[a{n}]'); lab.append(f'[a{n}]'); n += 1
+    # (the mix starts where its first input does, so a silence from the very start goes in first: music that comes in late must not cut the beginning off)
+    fl.append(f'anullsrc=r=48000:cl=stereo,atrim=0:{L}[z]'); lab.insert(0, '[z]'); n += 1
     fl.append(f"{''.join(lab)}amix=inputs={n}:normalize=0,apad=whole_dur={L},atrim=0:{L},afade=t=out:st={L - 0.6}:d=0.6[a]")
     wav = os.path.join(d, 'work/mix.wav'); subprocess.check_call(cmd + ['-filter_complex', ';'.join(fl), '-map', '[a]', '-c:a', 'pcm_f32le', wav]); g = LUFS - loudness(wav)
     for _ in range(3):   # (the limiter takes a little off; made good)
@@ -107,6 +109,13 @@ def sound(d, c, video, out):
         e = LUFS - loudness(out)
         if abs(e) < 0.25: break
         g += e
+
+
+def stem(d, c):
+    """The film's music alone (`music`, as `sound` lays it, with none of the cues), as loud as it is in the finished film: `music.opus` beside the film, for a page that plays the cues itself."""
+    sound(d, c, os.path.join(d, 'work/small.mp4'), os.path.join(d, 'work/whole.mp4')); wav = os.path.join(d, 'work/mix.wav'); g = LUFS - loudness(wav)
+    sound(d, {**c, 'cues': []}, os.path.join(d, 'work/small.mp4'), os.path.join(d, 'work/music.mp4')); out = os.path.join(d, 'music.opus')
+    subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', f'volume={g:.2f}dB,alimiter=limit=0.7:level=false', '-c:a', 'libopus', '-b:a', '96k', out]); print(out, os.path.getsize(out), 'bytes,', loudness(out), 'LUFS')
 
 
 def finish(d, c, name):
@@ -159,3 +168,4 @@ if __name__ == '__main__':
     if do == 'mend': v = os.path.join(d, 'work/video.mp4'); splice(d, float(sys.argv[3]), float(sys.argv[4]), v + '.new.mp4'); os.replace(v + '.new.mp4', v); finish(d, c, name)
     if do == 'cuts': cuts(d, c, name, sys.argv[3:])
     if do == 'sound': seal(d, c, name, os.path.join(d, 'work/small.mp4'))
+    if do == 'stem': stem(d, c)

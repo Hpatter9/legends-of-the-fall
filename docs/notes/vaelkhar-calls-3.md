@@ -51,6 +51,19 @@ About 2.2 s; times from the strike:
 His head and wings are a strip of sixteen frames drawn once by the film's own beast (`python3 tools/shadow-play/dragon/strike.py` writes
 `src/art/eidolons/fx/vaelkhar-rise.webp`), so the phone draws pictures and no solid. A foe standing in the middle, or alone, has its shadow come towards us.
 
+Foes who stand out past his wings (`outliers`: farther from the meeting than about a quarter of his width, the farthest three, none the camera has lost) each have a
+thin arm of shadow come out from under his wing as it falls, its talons shut as the hit lands, and drawn back into him as he comes apart (`CLAW`).
+
+### The short call's cut (`films/vael-king-short`, 1.6 s)
+
+The crown lights in the dark, the eyes open, the jaws open on the violet fire; then the long film's own wings close (its scenes, faster), so the landing opens from the
+same picture. Its scenes are at the foot of `films/vael-king/film.js`.
+
+### The music by itself
+
+`python3 make.py stem <film>` writes `music.opus` beside a film: its music alone, as loud as it lies in the finished film, with none of the cues, for a page that plays
+the cues itself. `films/vael-king/music.opus` and `films/vael-king-short/music.opus` are made; nothing in the game plays or ships them yet.
+
 To see it in a fight under a film not yet chosen: `npm run web`, then
 `node tools/eidolon-restage/film.mjs --pick vaelkhar --film docs/samples/eidolon-calls-3/vaelkhar-king.mp4 --out <file.mp4>`; what it costs on a throttled page:
 `node tools/eidolon-restage/join.mjs --pick vaelkhar --film <the same> --runs 3`.

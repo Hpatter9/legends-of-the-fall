@@ -34,10 +34,10 @@ float seg2(vec2 p, vec2 a, vec2 b, float r0, float r1){ vec2 d = b - a; float h 
 void main(){
   // (x in units of the quad's height, so the hand keeps its shape however long the arm)
   vec2 p = vec2(vUV.x*uLong, vUV.y - 0.5); float at = uK*(uLong - 0.62); float x = p.x/max(0.2, at); float bend = 0.13*sin(clamp(x, 0.0, 1.0)*3.14159) + 0.035*(vn(vec2(p.x*2.6 - uT*3.0, 2.0)) - 0.5);
-  float arm = p.x < at ? abs(p.y + bend) - mix(0.115, 0.050, clamp(x, 0.0, 1.0)) - 0.022*(vn(vec2(p.x*7.0, uT*2.0)) - 0.5) : 9.0; float d = arm;
+  float arm = p.x < at ? abs(p.y + bend) - mix(0.100, 0.034, clamp(x, 0.0, 1.0)) - 0.022*(vn(vec2(p.x*7.0, uT*2.0)) - 0.5) : 9.0; float d = arm;
   vec2 w = vec2(at, 0.0); d = min(d, seg2(p, w - vec2(0.05, 0.0), w + vec2(0.07, 0.0), 0.055, 0.075));
-  for(int i = 0; i < 4; i++){ float f = float(i) - 1.5; float a = f*mix(0.46, 0.30, uGrip); vec2 k = w + vec2(0.08 + 0.20*cos(a), 0.21*sin(a)*1.5); vec2 e = k + mix(vec2(0.24, f*0.055), vec2(0.13, -f*0.085), uGrip); d = min(d, seg2(p, w + vec2(0.05, f*0.035), k, 0.036, 0.030)); d = min(d, seg2(p, k, e, 0.030, 0.003)); }
-  float a = smoothstep(0.010, -0.010, d)*uA*smoothstep(0.0, 0.18, p.x); float edge = smoothstep(-0.034, -0.004, d); vec3 c = mix(vec3(0.018, 0.004, 0.040), vec3(0.50, 0.24, 0.92), edge*0.62); float glow = 0.26*exp(-max(d, 0.0)*24.0)*uA*(1.0 - a)*smoothstep(0.0, 0.3, p.x);
+  for(int i = 0; i < 4; i++){ float f = float(i) - 1.5; float a = f*mix(0.74, 0.46, uGrip); vec2 k = w + vec2(0.06 + 0.22*cos(a), 0.24*sin(a)*1.25); vec2 e = k + mix(vec2(0.23, f*0.010), vec2(0.12, -f*0.130), uGrip); d = min(d, seg2(p, w + vec2(0.05, f*0.035), k, 0.036, 0.024)); d = min(d, seg2(p, k, e, 0.024, 0.002)); }
+  float a = smoothstep(0.010, -0.010, d)*uA*smoothstep(0.0, 0.18, p.x); float edge = smoothstep(-0.034, -0.004, d); vec3 c = mix(vec3(0.018, 0.004, 0.040), vec3(0.72, 0.42, 1.0), edge*0.85); float glow = 0.40*exp(-max(d, 0.0)*20.0)*uA*(1.0 - a)*smoothstep(0.0, 0.3, p.x);
   o = vec4(c*a + vec3(0.32, 0.10, 0.72)*glow, a);
 }`;
 const clawUniforms = () => ({ uK: f(), uGrip: f(), uA: f(), uT: f(), uLong: f(3) });
@@ -173,7 +173,7 @@ export class ShadowBlow implements BlowElement {
       const side = Math.sign(fo.at.x - mid.x) || 1;
       const x0 = mid.x + side * this.wide * 0.10, y0 = mid.y - 16 * k;
       const x1 = fo.at.x, y1 = fo.at.y - s.tall[c.of] * 0.34;
-      const high = Math.max(46 * k, s.tall[c.of] * 0.86);
+      const high = Math.max(74 * k, s.tall[c.of] * 1.3);
       const span = Math.hypot(x1 - x0, y1 - y0) + high * 0.36;
       const out = easeOut(seg(t, from + 18 * n, b.SPENT - 25)), back = easeIn(seg(t, SHADOW.APART - 30, SHADOW.APART + 190));
       const u = c.look.u;
