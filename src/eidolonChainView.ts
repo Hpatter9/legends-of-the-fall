@@ -58,6 +58,13 @@ export function pieceSigil(piece: PieceDef | null, cls = ''): HTMLElement {
   }
   const n = (gearIndex.items as Record<string, number>)[piece.art];
   const art = el('i', 'ecnSigilArt');
+  // (DUCHESS-EIDOLON: the five things from the hay, the owner's paintings in one strip)
+  const hay = /^hay:(\d)$/.exec(piece.art);
+  if (hay) {
+    art.style.backgroundImage = 'url(eidolons/duchess-pieces.webp)';
+    art.style.backgroundSize = '500% 100%';
+    art.style.backgroundPosition = `${(Number(hay[1]) / 4) * 100}% 0`;
+  }
   if (n !== undefined) {
     const { cols, rows } = gearIndex;
     art.style.backgroundImage = 'url(gear/gear-128.webp)';

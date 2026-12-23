@@ -810,6 +810,10 @@ and resized by `tools/iap/art.py`.
 The Starfall card back and burst: original art made for this game (COSMETICS, from `art-source/round2/`, the owner's PR #666), cut by
 `tools/cosmetics/starfall.py`.
 
+- **DUCHESS-EIDOLON: Duchess painted anew** (`src/art/duchess/look-*.webp`, `board-*.webp`, `face.webp`, `keepsakes.webp`, `src/art/units/duchess_grown.webp`, `duchess_beast.webp`,
+  `src/art/eidolons/duchess-*.webp`, `src/art/eidolons/fx/motion-duchess-*.webp`): original art made for this game with AI image generation from the prompts in
+  `docs/notes/duchess-eidolon-art-prompts.md` (the owner's 17 paintings, `art-source/duchess-eidolon/`), cut and packed by `tools/duchess-eidolon/pack.py`.
+
 ## Duchess's three costumes (`src/art/duchess/duchess_<costume>_walk.png`, `duchess_<costume>.png`)
 
 Her walking strip and battle sheet redrawn whole in each costume: original art made for this game. The Knight (the plumed helm) was

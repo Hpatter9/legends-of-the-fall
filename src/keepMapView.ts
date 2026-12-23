@@ -26,6 +26,8 @@ import { ROWS, shrinkRig, canvasOf, type Small } from './render/smallRig';
 import { UNITS } from './sim/units';
 import { goatSheet } from './duchess';
 import { walkArt } from './duchessDress';
+import { drawDuchess } from './duchessArt';
+import { SEVENTH } from './sim/seventh';
 import { COME_MS, FRAME, drawHaystack, goatFrame, hopLift, nearOf, tapNudgeGoat, type Goat } from './render/duchessRules';
 import { terraceArtUrl } from './crownTerrace';
 import { KEEP_ART, KEEP_ART_RES, KEEP_FX, KEEP_OUTSKIRTS, type KeepFx } from './keepMapArtData';
@@ -1881,6 +1883,7 @@ export class KeepMapView {
     g.beginPath();
     g.ellipse(x, y, 9, 3, 0, 0, Math.PI * 2);
     g.fill();
+    if (SEVENTH.on) return drawDuchess(g, goat, this.now, x, y, FRAME * s, this.reduced);
     const lift = this.reduced ? 0 : hopLift(goat, this.now);
     const frame = goatFrame(goat, this.now);
     g.imageSmoothingEnabled = false;

@@ -37,13 +37,15 @@ import goatHalfUrl from './art/duchess/goat-half.png';
 // (ROUND4-WIRE: the painted Wizard Hat and Archery Quiver register their drawer with `drawDuchessCosmetic`)
 import './duchessHats';
 import { FPS, FrameGate } from './coolRules';
-import { walkArt } from './duchessDress';
+import { drawDuchess, warmDuchess } from './duchessArt';
+import { DUCHESS_CEL } from './duchessArtData';
 import { SEVENTH } from './sim/seventh';
 
 const CSS = `
 .duchess { position: fixed; z-index: 3; width: 48px; height: 48px; touch-action: manipulation; image-rendering: pixelated; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .duchess[hidden] { display: none; }
 .duchess canvas { display: block; width: 48px; height: 48px; image-rendering: pixelated; }
+.duchess.painted, .duchess.painted canvas { image-rendering: auto; }
 `;
 
 let sheet: HTMLImageElement | null = null;
@@ -123,8 +125,7 @@ export class PageGoat {
     this.root.hidden = true;
     this.root.setAttribute('role', 'img');
     this.root.setAttribute('aria-label', 'Duchess the goat');
-    this.canvas.width = FRAME;
-    this.canvas.height = FRAME;
+    this.canvas.width = this.canvas.height = FRAME;
     this.root.append(this.canvas);
     this.g = newGoat(FRAME / 2);
     this.g.face = 1;
@@ -219,6 +220,12 @@ export class PageGoat {
       clearTimeout(this.sleep);
       this.sleep = 0;
       return;
+    }
+    // (her paintings are drawn at three pixels to one of her box, as a phone shows them)
+    if (SEVENTH.on && this.canvas.width !== DUCHESS_CEL) {
+      this.canvas.width = this.canvas.height = DUCHESS_CEL;
+      this.root.classList.add('painted');
+      warmDuchess();
     }
     void goatSheet().then(() => {
       if (!this.raf && !this.root.hidden) this.raf = requestAnimationFrame((t) => this.frame(t));
@@ -324,13 +331,16 @@ export class PageGoat {
 
   /** Out on the field: she stands on the board, and her legs go as she walks it. */
   private paintOut(at: { x: number; y: number; walking: boolean; face: 1 | -1 }, t: number, floor: number): void {
+    const was = this.feet;
     this.feet = { x: at.x, y: at.y };
     // (never over the hero rows, when the camera has the field's near edge under them)
     this.root.style.visibility = at.y <= floor ? 'visible' : 'hidden';
     this.root.style.left = `${Math.round(at.x - 24)}px`;
     this.root.style.top = `${Math.round(at.y - 48)}px`;
     if (this.g.mode !== 'come') this.g.mode = at.walking ? 'walk' : 'graze';
-    if (at.walking) this.g.steps += 0.9;
+    // (her legs go by the ground she covers, and she stands quite still beside the fallen, her head down)
+    if (at.walking) this.g.steps += Math.min(4, Math.hypot(at.x - was.x, at.y - was.y));
+    else if (this.errand?.kind === 'vigil' && this.g.mode !== 'come') this.g.mode = 'nibble';
     this.g.face = at.face;
     // (she stands quite still beside the fallen)
     this.paint(0, t - this.t0);
@@ -339,10 +349,15 @@ export class PageGoat {
 
   private paint(dy: number, now: number): void {
     const ctx = this.canvas.getContext('2d')!;
+    if (SEVENTH.on) {
+      const px = this.canvas.width;
+      ctx.clearRect(0, 0, px, px);
+      return drawDuchess(ctx, this.g, now, px / 2, px, px, this.reduced);
+    }
     ctx.clearRect(0, 0, FRAME, FRAME);
     ctx.imageSmoothingEnabled = false;
     if (sheet) {
-      ctx.drawImage(SEVENTH.on ? walkArt(sheet) : sheet, goatFrame(this.g, now) * FRAME, 0, FRAME, FRAME, 0, dy, FRAME, FRAME);
+      ctx.drawImage(sheet, goatFrame(this.g, now) * FRAME, 0, FRAME, FRAME, 0, dy, FRAME, FRAME);
       drawDuchessCosmetic(ctx, settings().duchessHat, 0, dy, 1, this.g.face, 0);
     }
   }

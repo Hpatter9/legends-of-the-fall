@@ -29,6 +29,8 @@ export interface Goat {
   then: 'graze' | 'nibble' | 'nest';
   /** The walk's step count, for her legs. */
   steps: number;
+  /** DUCHESS-EIDOLON: what she was last seen doing and since when, and what she is getting up from (`goatCel`). */
+  seen?: { act: GoatAct; since: number; from?: GoatAct };
 }
 
 export interface Ground {
@@ -191,6 +193,40 @@ export function goatFrame(g: Goat, now?: number): number {
   return (g.face === 1 ? 3 : 0) + step;
 }
 
+/** DUCHESS-EIDOLON: what she is doing, as her painted sheets have it (a row each): walking, standing, lying down, her head bowed to the ground. */
+export type GoatAct = 'walk' | 'stand' | 'lie' | 'bow';
+const ROW: Record<GoatAct, number> = { walk: 0, stand: 1, lie: 2, bow: 3 };
+/** How far each look goes in one stride (her box is 48 across): the painted hooves' own reach, so none of them slides. */
+export const STRIDE: Readonly<Record<1 | 2 | 3 | 4, number>> = { 1: 14, 2: 17, 3: 19, 4: 21 };
+/** How long each cel is held: down (and up again), breathing as she stands, as she lies, and with her head down. */
+export const HOLD = { down: 170, stand: 330, lie: 800, bow: 620 };
+/** Her cel now. She goes down through the painted cels and gets up through them the other way; standing about, she puts her head to the grass by turns. */
+export function goatCel(g: Goat, now: number, reduced = false, look: 1 | 2 | 3 | 4 = 3): { row: number; col: number } {
+  const coming = stepping(g, now);
+  const act: GoatAct = g.mode === 'walk' || coming ? 'walk' : g.mode === 'nest' ? 'lie' : g.mode === 'nibble' || (g.mode === 'graze' && Math.floor(g.at / 7) % 5 < 2) ? 'bow' : 'stand';
+  if (g.seen?.act !== act) g.seen = { act, since: now, from: g.seen?.act };
+  const t = now - g.seen.since;
+  if (reduced) return { row: ROW[act], col: act === 'lie' ? 4 : act === 'bow' ? 3 : act === 'walk' ? 0 : 0 };
+  if (act === 'walk') {
+    const way = coming ? (g.at + COME_STEP_MS > now ? now - g.at : now - g.at - COME_MS + COME_STEP_MS) * (NEAR_PX / COME_STEP_MS) : g.steps;
+    return { row: 0, col: (((Math.floor((way / STRIDE[look]) * 6) % 6) + 6) % 6) };
+  }
+  // (getting up again: the way down, backwards)
+  const { from } = g.seen;
+  if ((from === 'lie' || from === 'bow') && act === 'stand') {
+    const top = from === 'lie' ? 3 : 2;
+    const i = top - Math.floor(t / HOLD.down);
+    if (i >= 0) return { row: ROW[from], col: i };
+  }
+  if (act === 'stand') return { row: 1, col: Math.floor(t / HOLD.stand) % 6 };
+  const down = act === 'lie' ? 4 : 3;
+  if (t < down * HOLD.down) return { row: ROW[act], col: Math.floor(t / HOLD.down) };
+  const rest = t - down * HOLD.down;
+  return act === 'lie' ? { row: 2, col: 4 + (Math.floor(rest / HOLD.lie) % 2) } : { row: 3, col: [3, 4, 5, 4][Math.floor(rest / HOLD.bow) % 4] };
+}
+/** How far she comes when she is called (scene px, at the camp). */
+const NEAR_PX = 10;
+
 /** A one-pixel chew bob while she grazes or nibbles (on a slow beat); none under reduced motion. */
 export function chewBob(g: Goat, now: number, reduced: boolean): number {
   if (reduced || (g.mode !== 'graze' && g.mode !== 'nibble' && g.mode !== 'nest')) return 0;
@@ -305,13 +341,15 @@ export const DRESSED: Partial<Record<PaidCostume, DressedSheets>> = {
 
 /** The dressed sheet of a kind for a costume, or undefined (her plain sheet then). */
 export function dressedOf(costume: DuchessCosmeticId, kind: 'walk' | 'battle'): string | undefined {
+  // (DUCHESS-EIDOLON: the three were painted on the goat she used to be: until they are painted again on her, she goes without, and the Shop does not sell them)
+  if (SEVENTH.on) return undefined;
   return isPaidCostume(costume) ? DRESSED[costume]?.[kind] : undefined;
 }
 /** Whether a costume has its Crown Terrace poses. */
 export const dressedTerrace = (costume: DuchessCosmeticId): boolean => isPaidCostume(costume) && DRESSED[costume]?.terrace === true;
 /** Whether a costume can be sold: it has her walking strip and her battle sheet (the camp, the tavern, the cutscenes, her card and the fight).
  *  The Crown Terrace's eight painted poses are a set of their own: until a costume has them she stands there plain. */
-export const fullyDressed = (costume: PaidCostume): boolean => !!DRESSED[costume]?.walk && !!DRESSED[costume]?.battle;
+export const fullyDressed = (costume: PaidCostume): boolean => !!dressedOf(costume, 'walk') && !!dressedOf(costume, 'battle');
 
 export interface DuchessCosmeticDef {
   id: DuchessCosmeticId;
@@ -350,22 +388,8 @@ export function wornCostume(chosen: DuchessCosmeticId, meta?: { duchessTaps?: nu
   return c.entitlement && !c.unlocked(meta) ? 'none' : chosen;
 }
 
-/** DUCHESS-EIDOLON: the garland, the mourning ribbon and the iron bell on her neck, a few pixels each until they are painted (`keepsakes.png` in the art prompts). */
-function drawKeepsake(ctx: CanvasRenderingContext2D, id: DuchessCosmeticId, left: number, top: number, s: number, face: 1 | -1): boolean {
-  const dots = KEEPSAKE_DOTS[id];
-  if (!dots) return false;
-  for (const [x, y, w, h, col] of dots) {
-    ctx.fillStyle = col;
-    ctx.fillRect(left + (face === -1 ? x + 2 : FRAME - 2 - x - w) * s, top + (y - 1) * s, w * s, h * s);
-  }
-  return true;
-}
-/** Each thing's pixels on her standing frame facing left: x, y, width, height, colour. */
-const KEEPSAKE_DOTS: Partial<Record<DuchessCosmeticId, readonly (readonly [number, number, number, number, string])[]>> = {
-  crown: [[14, 30, 7, 2, '#3f5d34'], [15, 32, 5, 2, '#567a42'], [14, 30, 1, 1, '#f3efe2'], [17, 31, 1, 1, '#f3efe2'], [20, 30, 1, 1, '#b49ac6'], [16, 33, 1, 1, '#b49ac6'], [19, 32, 1, 1, '#f3efe2']],
-  wizard: [[14, 30, 7, 2, '#15131a'], [15, 32, 2, 6, '#15131a'], [18, 32, 2, 5, '#24212c'], [15, 30, 2, 1, '#3a3644']],
-  quiver: [[14, 30, 7, 1, '#8a6a42'], [15, 31, 5, 1, '#6d5130'], [15, 32, 5, 5, '#3a3d42'], [14, 36, 7, 2, '#2a2c30'], [16, 33, 1, 3, '#6a7078'], [17, 38, 1, 1, '#17181a']],
-};
+/** DUCHESS-EIDOLON: what each of the three earned things is among the painted ones (`art/duchess/keepsakes.webp`): the garland, the mourning ribbon, the iron bell. */
+export const HUNG_AS: Partial<Record<DuchessCosmeticId, 0 | 1 | 2>> = { crown: 0, wizard: 1, quiver: 2 };
 
 /** Draw Duchess's equipped cosmetic accessory onto a 2D canvas, aligned to her frame, facing, and bob. */
 export function drawDuchessCosmetic(
@@ -384,10 +408,6 @@ export function drawDuchessCosmetic(
   const s = scale;
   const fl = Math.round(frameLeft);
   const ft = Math.round(frameTop);
-  if (SEVENTH.on && drawKeepsake(ctx, cosmetic, fl, ft + Math.round(bob * s), s, face)) {
-    ctx.restore();
-    return;
-  }
   // (ROUND4-WIRE: the Wizard Hat is a painted strip laid over her (`duchessHats.ts`), from her standing frame for the way she faces (her
   // steps move it a pixel at most); the pixels below draw it only until the strip loads, and draw the quiver; ART-FINAL: the crown is a painted strip too)
   if (HAT_ART.draw?.(ctx, cosmetic, face === 1 ? 3 : 0, fl, ft + Math.round(bob * s), s)) {

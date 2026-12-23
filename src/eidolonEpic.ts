@@ -15,8 +15,7 @@ import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
 import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS, CHAIN_SNAP, ICEFLOOR, iceFrame, aurelanEyes, eyeBurn, vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_FALL, HOWL_RISE, INHALE_HOLD, INHALE_TOP, swellOf, HOWL_MOUTH, ASKEL_HOWL, ASKEL_INHALE, INHALE_MOUTH, INHALE_THROAT, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
-import { DUCHESS, duchessGeo, duchessHush, duchessPasses, duchessPose, motionsOf, type DuchessGeo } from './eidolonEpicRules';
-import goatWalk from './art/duchess/goat.png';
+import { DUCHESS, DUCHESS_GOAT, duchessGeo, duchessHush, duchessPasses, duchessPose, motionsOf, type DuchessGeo } from './eidolonEpicRules';
 import { groundDecal, groundFrames } from './render/groundSheet';
 import { at as tileTop } from './render/iso';
 import type { Fx } from './render/fx';
@@ -865,19 +864,20 @@ export class EpicRun {
         },
       });
     }
-    // (the goat: her own walking strip, small, as she is at the camp)
+    // (the goat: as she is once the six are bound, small)
     e.cc.add(e.host, {
-      look: { src: goatWalk, cols: 6, w: 48, h: 48, ox: 0.5, oy: 1, crisp: true },
+      look: { src: motionUrl(DUCHESS_GOAT), cols: DUCHESS_GOAT.n, w: DUCHESS_GOAT.fw, h: DUCHESS_GOAT.fh, ox: 0.5, oy: 1 },
       pose: (now) => {
         const t = this.t(now);
         const p = poseOf(t);
         if (!p) return null;
-        // (frames 0 to 2 walk left, 3 to 5 right; the middle one stands. She stands about two thirds of her frame)
-        const step = p.walking && !e.reduced ? [0, 1, 2, 1][Math.floor(t / 150) % 4] : 1;
-        return { x: p.x, y: p.y, alpha: p.goat, col: (g.dir > 0 ? 3 : 0) + step, scale: (p.size * 1.35) / 48 };
+        // (six frames of her stride, by the ground she covers; the seventh stands. She faces right, and stands about four fifths of her frame)
+        const box = p.size * 1.25;
+        const step = p.walking && !e.reduced ? Math.floor((Math.abs(p.x - g.from.x) / (box * 0.42)) * 6) % 6 : 6;
+        return { x: p.x, y: p.y, alpha: p.goat, col: step, flip, scale: box / DUCHESS_GOAT.fw };
       },
     });
-    // (the great beast: her painting until her strips land; both face right)
+    // (the great beast: her strips, her painting where one has not loaded; both face right)
     const strips = motionsOf('duchess');
     const painted = (s: MotionStrip) => holdImage(motionUrl(s)).naturalWidth > 0;
     e.cc.add(e.host, {

@@ -1,7 +1,6 @@
 // The fighters drawn: an animated sprite from the unit's sheet, mirrored to face the way it's going, a shadow under it
 // and a health bar over its head. A step is drawn as a glide between the two tiles with a hop (higher for a climb).
 
-import { SEVENTH } from '../sim/seventh';
 import { AIM_HOW_COLOUR, AIM_HOW_SHAPE, type AimHow } from '../spellAimRules';
 import { flairFrame, type FlairPose } from '../mergeFlairRules';
 import { markFrame, perkMark, perkTint, type PerkMark } from './perkLookRules';
@@ -142,8 +141,6 @@ function markTexturesOf(m: PerkMark): Texture[] | undefined {
 
 /** The dead on the Old Road (DUCHESS-EIDOLON): one cold grey over them all. */
 const ASHEN = 0x93a39c;
-/** DUCHESS-EIDOLON: the great beast on the board, until her own sheet is painted (`fight-beast.png`): the goat's, vast, pale and cold. */
-const BEAST = { scale: 2.1, tint: 0xc2ded2 };
 
 export class UnitSprite {
   readonly root = new Container();
@@ -224,7 +221,6 @@ export class UnitSprite {
   /** How solid its body is drawn (a summon's spirit or mirage is a little see-through). */
   private readonly solid: number;
   private scaleNow = 1;
-  private readonly beast: boolean;
   private sizeNow = 1;
   /** What its root is scaled to when it stands still, and when and how big (0.25 steps) its promotion's pop began. */
   private baseSize = 1;
@@ -265,9 +261,7 @@ export class UnitSprite {
     // (a summon wears its own sheet, at its own scale: summonArt.ts)
     const summon = unit.side === 'hero' ? summonLook(unit.def) : undefined;
     this.sheet = summon ? summonSheet(unit.def, this.grade)! : unit.side === 'hero' ? battleSheet(unit.def, awake, this.grade) : formOf(def, this.grade);
-    // (DUCHESS-EIDOLON: the rare visit is an omen: for that wave she is the great beast. Looks only: her odds, level and blows are as they were)
-    this.beast = unit.def === 'duchess' && SEVENTH.on;
-    this.ownScale = (summon?.scale ?? def.scale) * (this.beast ? BEAST.scale : 1);
+    this.ownScale = summon?.scale ?? def.scale;
     this.solid = summon?.alpha ?? 1;
     // (a summon wears no class aura: its caller's ring under it says whose it is)
     const auraStep = unit.side === 'hero' && !summon ? combatAuraStep(this.grade) : 0;
@@ -676,7 +670,7 @@ export class UnitSprite {
     if (u.hurtAt !== undefined && t - u.hurtAt < 90 && u.alive) this.flash = 1;
     // (its ailments: their parts and chips, and the tint of the latest that has one (burning orange, frozen ice blue...); a flash wins over it)
     this.ail.update(u, this.tall, t, this.reduced?.matches ?? false, saverOn(), this.sizeNow, eyesOf(this.sheet), this.body.y);
-    this.body.tint = this.flash > 0 ? 0xffb0b0 : ailmentTint(this.ail.shown) ?? (u.ashen ? ASHEN : this.beast ? BEAST.tint : 0xffffff);
+    this.body.tint = this.flash > 0 ? 0xffb0b0 : ailmentTint(this.ail.shown) ?? (u.ashen ? ASHEN : 0xffffff);
     // (a foe turned to stone is grey)
     if (u.alive && u.kx?.stone !== undefined && t < u.kx.stone) this.body.tint = 0x9a9a92;
     // (TRAIT-PERKS: what a perk raised shows what it is: a thrall's blood red, an image's or a twin's spirit light, a risen skeleton's
@@ -874,7 +868,7 @@ export class UnitSprite {
     }
     // (a flinch flashes, as a blow does)
     if (row === 'hurt' && st.p < 0.4) this.body.tint = 0xffb0b0;
-    else if (this.unit.alive) this.body.tint = ailmentTint(this.ail.shown) ?? (this.unit.ashen ? ASHEN : this.beast ? BEAST.tint : 0xffffff);
+    else if (this.unit.alive) this.body.tint = ailmentTint(this.ail.shown) ?? (this.unit.ashen ? ASHEN : 0xffffff);
     else this.body.tint = 0xffffff;
     this.root.position.set(st.x, st.y);
     this.root.zIndex = st.z;

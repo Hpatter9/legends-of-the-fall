@@ -306,7 +306,7 @@ import { ULT_FLARE_CUE } from './ultBarRules';
 import type { LuckyBleatEffect } from './render/duchessRules';
 import { bleatCabbage, bleatStartle } from './sim/duchessBleat';
 import { duchessLook, fallenForGood, goatMend, worstHurt } from './sim/duchessDay';
-import { DUCHESS_LOOK } from './duchessDress';
+import { DUCHESS_LOOK } from './duchessArt';
 import heartUrl from './art/ui/combat-heart.png';
 import { COMBAT_ART } from './combatArtAssets';
 import { EidolonCall } from './eidolonCall';
@@ -1721,7 +1721,7 @@ class Game {
   }
 
   /** DUCHESS-EIDOLON: where she stands on the page to be beside a fighter (its feet, a step to the right), or null when it is not on the board. */
-  private besideOf(id: number): { x: number; y: number } | null {
+  private besideOf(id: number, off = 24): { x: number; y: number } | null {
     const s = this.sprites.get(id);
     if (!s) return null;
     const k = this.world.scale.x;
@@ -1729,7 +1729,7 @@ class Game {
     const y = this.world.y + s.y * k + 5;
     // (kept whole on the screen beside one who is on it; off the screen with one the camera has left)
     const seen = feet > 0 && feet < innerWidth;
-    return { x: seen ? Math.max(20, Math.min(innerWidth - 20, feet + 24)) : feet + 24, y };
+    return { x: seen ? Math.max(20, Math.min(innerWidth - 20, feet + off)) : feet + off, y };
   }
 
   /** Tapped in a fight, once: she goes to the hero worst hurt, and a tenth of its health is mended as she reaches it. False when nobody is hurt. */
@@ -1748,7 +1748,7 @@ class Game {
     const b = this.b;
     if (!SEVENTH.on || this.goat.out || b.duchess || b.climb || this.eid.playing) return;
     const down = fallenForGood(b);
-    if (down) this.goat.goTo({ kind: 'vigil', at: () => this.besideOf(down.id), walkMs: 2600, stayMs: Infinity, over: () => down.alive });
+    if (down) this.goat.goTo({ kind: 'vigil', at: () => this.besideOf(down.id, 34), walkMs: 2600, stayMs: Infinity, over: () => down.alive });
   }
 
   /** Tactical Lucky Bleat effect triggered once per battle when Duchess is tapped during combat. */

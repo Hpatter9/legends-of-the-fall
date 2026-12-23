@@ -2,6 +2,8 @@
 // All troop ranks, animation and atmosphere are decorative; they never step the battle.
 
 import { walkArt } from './duchessDress';
+import { drawDuchess } from './duchessArt';
+import { SEVENTH } from './sim/seventh';
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
 import { tok } from './render/tok';
@@ -985,6 +987,8 @@ export class CampScene {
     g.fillStyle = 'rgba(8, 3, 1, 0.4)';
     g.fillRect(x - 10, foot - 1, 20, 2);
     g.fillRect(x - 7, foot - 2, 14, 1);
+    // (DUCHESS-EIDOLON: from her paintings, brought down to the ledge's own pixels as the heroes are)
+    if (SEVENTH.on) return drawDuchess(g, goat, this.now, x, foot, FRAME, this.reduced, FRAME);
     const lift = Math.round(hopLift(goat, this.now));
     const bob = chewBob(goat, this.now, this.reduced);
     const dy = foot - FRAME - lift - bob;

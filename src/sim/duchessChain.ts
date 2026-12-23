@@ -6,12 +6,12 @@ import type { BindingBeat, ChainDef, PieceDef } from './eidolonChainData';
 import { say, tell, wide, type Scene } from './sceneKit';
 
 const piece = (id: string, name: string, one: string, two: string, art: string): PieceDef => ({ id, name, lines: [one, two], art });
-// (`art`: gear icons that stand in until the five things are painted: docs/notes/duchess-eidolon-art-prompts.md, `pieces.png`)
-export const THE_RING = piece('goatRing', 'The Ring', 'A thin gold ring on grey thread. It weighs almost nothing.', 'Hold it for long, and you find that you are thinking of someone.', 'ironRing');
-export const THE_SHOE = piece('goatShoe', 'The Shoe', 'A small brown shoe, scuffed at the toe. He dragged that foot when he was tired.', 'The lace is tied now.', 'bootsOfHaste');
-export const THE_LETTER = piece('goatLetter', 'The Letter', 'Folded small, rained on, and never opened.', 'He is only late.', 'scholarScroll');
-export const THE_SWORD = piece('goatSword', 'The Sword', "A plain soldier's hilt, and a strip of cloth from someone else's cloak.", 'It is very heavy, for so little steel.', 'relicShard');
-export const THE_CROWN = piece('goatCrown', 'The Crown', 'Iron, five points, one of them bent. It was a cooking pot first.', 'The thyme in it is still green.', 'circlet');
+// (`art`: its place in `eidolons/duchess-pieces.webp`, the owner's five paintings: a ring, a shoe, a sword, a letter, a crown)
+export const THE_RING = piece('goatRing', 'The Ring', 'A thin gold ring on grey thread. It weighs almost nothing.', 'Hold it for long, and you find that you are thinking of someone.', 'hay:0');
+export const THE_SHOE = piece('goatShoe', 'The Shoe', 'A small brown shoe, scuffed at the toe. He dragged that foot when he was tired.', 'The lace is tied now.', 'hay:1');
+export const THE_LETTER = piece('goatLetter', 'The Letter', 'Folded small, rained on, and never opened.', 'He is only late.', 'hay:3');
+export const THE_SWORD = piece('goatSword', 'The Sword', "A plain soldier's hilt, and a strip of cloth from someone else's cloak.", 'It is very heavy, for so little steel.', 'hay:2');
+export const THE_CROWN = piece('goatCrown', 'The Crown', 'Iron, five points, one of them bent. It was a cooking pot first.', 'The thyme in it is still green.', 'hay:4');
 
 /** The prologue as a scene, for the scene player; the page shows its card, or its film once there is one. */
 const LIGHT_IN_THE_STABLE: Scene = {

@@ -17,7 +17,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'src', 'render', 'idleBoxData.ts')
 layout = json.load(open(os.path.join(ROOT, 'src', 'art', 'units', 'sheets.json')))
 found = {}
-for path in sorted(glob.glob(os.path.join(ROOT, 'src', 'art', '**', '*.png'), recursive=True)):
+# (DUCHESS-EIDOLON: her two sheets are kept as .webp among the units)
+for path in sorted(glob.glob(os.path.join(ROOT, 'src', 'art', '**', '*.png'), recursive=True)) + sorted(glob.glob(os.path.join(ROOT, 'src', 'art', 'units', '*.webp'))):
     # (the attack in-betweens share their sheets' names but are strips of their own, not sheets)
     if os.sep + 'attack-inbetweens' + os.sep in path:
         continue

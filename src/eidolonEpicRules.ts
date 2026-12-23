@@ -1109,9 +1109,9 @@ const N_ = { slither: strip('nivra', 'slither', 24), turn: strip('nivra', 'turn'
 const COIL_KEYS: readonly (readonly [number, number])[] = [[0, 0], [NIVRA.SPRING - NIVRA.LEAP - 120, 7], [NIVRA.SPRING - NIVRA.LEAP, 9], [NIVRA.GONE - NIVRA.LEAP, 17]];
 const V_ = { stride: strip('voltara', 'stride', 24), plant: strip('voltara', 'plant', 18), lift: strip('voltara', 'lift', 24), key: strip('voltara', 'key-wind', 18), off: strip('voltara', 'walk-off', 18) };
 const G_ = { build: strip('gorm', 'build', 24), step: strip('gorm', 'step', 24), slam: strip('gorm', 'slam', 24), crumble: strip('gorm', 'crumble', 24) };
-/** Duchess's three strips, once painted (docs/notes/duchess-eidolon-art-prompts.md: `motion-gather`, `-lower`, `-charge`): switched on with
- *  their files, as a strip asked for and missing is a fault. */
-export const DUCHESS_STRIPS = { on: false };
+/** Duchess's three strips, the owner's (`motion-gather`, `-lower`, `-charge`, packed by tools/duchess-eidolon/pack.py), and the goat she comes as and goes home as: her fourth
+ *  look's stride (six frames) and standing (the seventh). */
+export const DUCHESS_GOAT: MotionStrip = strip('duchess', 'goat', 7, 144);
 const D_ = { gather: strip('duchess', 'gather', 24, 288), lower: strip('duchess', 'lower', 18, 288), charge: strip('duchess', 'charge', 24, 288) };
 const K_ = { eyes: strip('vaelkhar', 'eyes', 12, 288), emerge: strip('vaelkhar', 'emerge', 18, 288), roar: strip('vaelkhar', 'roar', 18, 288), breath: strip('vaelkhar', 'breath', 24, 288), sink: strip('vaelkhar', 'sink', 18, 288) };
 
@@ -1172,7 +1172,7 @@ export const MOTIONS: Readonly<Record<string, readonly Segment[]>> = {
   ],
 };
 
-/** Duchess's beats by strip (`DUCHESS_STRIPS`): she gathers, her bleat on the strip's (frames 14 to 23), lowers her head, and runs. */
+/** Duchess's beats by strip: she gathers, her bleat on the strip's (frames 14 to 23), lowers her head, and runs. */
 export const DUCHESS_MOTIONS: readonly Segment[] = [
   { from: DUCHESS.CARRY, to: DUCHESS.LOWER, strip: D_.gather, mode: 'keys', keys: [[0, 0], [DUCHESS.BLEAT - DUCHESS.CARRY, 13], [DUCHESS.LOWER - DUCHESS.CARRY, 23]], face: 'travel' },
   { from: DUCHESS.LOWER, to: DUCHESS.RUN, strip: D_.lower, mode: 'once', face: 'travel' },
@@ -1183,6 +1183,8 @@ export const DUCHESS_MOTIONS: readonly Segment[] = [
  *  its feet stand on the line the prompts set (56 px up a 256 px frame; Voltara's 32, Gorm's 20; Nivra's tall leap and dive from their
  *  bottoms). */
 export function stripBox(id: string, s: MotionStrip, size: number): { w: number; h: number; ox: number; oy: number } {
+  // (Duchess's stand on row 339 of the painting's 384, three hundred px from hooves to horns: `size` is that)
+  if (id === 'duchess') return { w: Math.round(size * 1.28), h: Math.round(size * 1.28), ox: 0.5, oy: 0.885 };
   const k = (size * 1.55) / s.fw;
   const oy = s.fh > s.fw ? 0.94 : id === 'voltara' ? 0.875 : id === 'gorm' ? 0.92 : 0.78;
   return { w: Math.round(s.fw * k), h: Math.round(s.fh * k), ox: 0.5, oy };
@@ -1273,7 +1275,7 @@ export function eyeBurn(t0: number, k = 1): number {
 
 /** Every strip a creature's show draws (warmed with it). */
 /** A creature's motions: the table's, and Duchess's once her strips are in. */
-export const motionsOf = (id: string): readonly Segment[] | undefined => (id === 'duchess' ? (DUCHESS_STRIPS.on ? DUCHESS_MOTIONS : undefined) : MOTIONS[id]);
+export const motionsOf = (id: string): readonly Segment[] | undefined => (id === 'duchess' ? DUCHESS_MOTIONS : MOTIONS[id]);
 export const motionStrips = (id: string): MotionStrip[] => [...new Map((motionsOf(id) ?? []).map((s) => [s.strip.name, s.strip])).values()];
 
 /** The strip and frame a creature shows at `t` ms into its show (`k`: the short call's pace), and its segment: the segment playing, or

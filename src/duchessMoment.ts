@@ -2,11 +2,11 @@
 // the small goat before it, and one line; nothing explains it. A tap passes it. Reduced motion: the picture fades in and out, held still. After the last of
 // the six, the light in the stable. It changes nothing in the save.
 
-import goatWalk from './art/duchess/goat.png';
 import { figureUrl } from './eidolonCall';
 import { openScreen } from './screens';
 import { play } from './render/sound';
-import { lookUrl } from './duchessDress';
+import { drawCel, duchessSheet } from './duchessArt';
+import { DUCHESS_CEL } from './duchessArtData';
 import { hideQuip } from './quipView';
 import { BOWS, STABLE_LIGHT } from './sim/duchessChain';
 
@@ -37,8 +37,9 @@ function moment(id: string | null, words: string): Promise<void> {
       const fig = el('img', 'dbFig') as HTMLImageElement;
       fig.src = figureUrl(id);
       fig.alt = '';
-      const goat = el('i', 'dbGoat');
-      goat.style.backgroundImage = `url(${lookUrl() ?? goatWalk})`;
+      const goat = el('canvas', 'dbGoat') as HTMLCanvasElement;
+      goat.width = goat.height = DUCHESS_CEL;
+      walkIn(goat);
       root.append(fig, goat);
     } else root.append(el('i', 'dbLight'));
     root.append(el('p', 'dbWords', words));
@@ -61,6 +62,27 @@ function moment(id: string | null, words: string): Promise<void> {
     const timer = window.setTimeout(end, BOW_MS);
     root.addEventListener('click', () => performance.now() - t0 > TAP_MS && end());
   });
+}
+
+/** She walks in from the side for as long as her coming takes (`dbCome` in the stylesheet), and stands and breathes; still, for reduced motion. */
+const COME_MS = 2200;
+function walkIn(c: HTMLCanvasElement): void {
+  const g = c.getContext('2d')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t0 = performance.now();
+  let was = '';
+  const frame = (): void => {
+    const t = performance.now() - t0;
+    const cel = still ? { row: 1, col: 0 } : t < COME_MS ? { row: 0, col: Math.floor(t / 150) % 6 } : { row: 1, col: Math.floor(t / 330) % 6 };
+    const key = duchessSheet() ? `${cel.row}${cel.col}` : '';
+    if (key && key !== was) {
+      was = key;
+      g.clearRect(0, 0, c.width, c.height);
+      drawCel(g, cel, c.width / 2, c.height, c.width, -1);
+    }
+    if (c.isConnected || t < 200) requestAnimationFrame(frame);
+  };
+  frame();
 }
 
 /* ------------------------------------------------------------------ the lines on the Old Road */
