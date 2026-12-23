@@ -4,7 +4,7 @@
 
 import { FLAIR_MS, FLAIR_SCALE, type MergeFlair } from '../mergeFlairRules';
 import { loadMergeFlairArt, MERGE_FX, mergeFlairStrip } from './mergeFlairArt';
-import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, TextStyle, Texture, type TextStyleOptions } from 'pixi.js';
 import { GroundPaint, GroundSet, patchRims, patchTile, reachOfWidth } from './groundMarks';
 import { AREA_REACH, areaSkill, areaTiles, auraTiles, spellTiles, tilesWithin } from './fxPlace';
 import { ALIVE, stripFrame, tileLook, tilePhase } from './fxAlive';
@@ -190,6 +190,24 @@ const MARK_WORDS: Record<string, string> = {
   // (the Eidolons' riders on the heroes: Askel's warmth, Gorm's stone skin, Vaelkhar's drain)
   eidolonWarm: 'Kindled', eidolonSkin: 'Stone skin', eidolonDrain: 'Life drain',
 };
+
+const MARK_ON_FOE = 0xffb070, MARK_ON_HERO = 0xa8e0ff, MARK_SIZE = 12;
+/** FIX-SPEED 3: the styles the fight writes in, one of each kept. The renderer draws a text once for every text alike in words and in style, but by
+ *  the style itself, not what it says: with a new one for every number and word, each was drawn afresh and left its name in the renderer's list
+ *  for good. Never changed once made. */
+const styles = new Map<string, TextStyle>();
+function styleOf(o: TextStyleOptions & { fontFamily: string; fontWeight: 'normal' | 'bold'; fontSize: number; fill: number }): TextStyle {
+  const key = `${o.fontFamily}|${o.fontWeight}|${o.fontSize}|${o.fill}`;
+  let s = styles.get(key);
+  if (!s) styles.set(key, (s = new TextStyle({ ...o, stroke: { color: 0x1a1008, width: 3 } })));
+  return s;
+}
+const labelText = (text: string, fill: number, size: number, plain: boolean): Text => new Text({ text, style: styleOf({ fontFamily: "'Alegreya Sans', 'Trebuchet MS', sans-serif", fontWeight: plain ? 'normal' : 'bold', fontSize: plain ? size : size + 2, fill }), resolution: 3 });
+/** The word an Eidolon's strike shows over the heroes, by the Eidolon. */
+const RIDER_WORDS: Record<string, string> = { askel: 'eidolonWarm', gorm: 'eidolonSkin', vaelkhar: 'eidolonDrain' };
+/** FIX-SPEED 3: that word drawn before the strike asks for it. The renderer keeps one picture for every text alike in words and style (`styleOf`)
+ *  for as long as one of them lives, so this one, kept until the strike has drawn its own, spares the strike's frame the drawing. */
+export const riderWord = (id: string): Text | null => (RIDER_WORDS[id] ? labelText(MARK_WORDS[RIDER_WORDS[id]], MARK_ON_HERO, MARK_SIZE, true) : null);
 
 /** A small random offset (the renderer's own, not the sim's). */
 /** ULT-SHOW: the beats a showcase plays (`ultShowRules.ts`). */
@@ -2124,7 +2142,7 @@ export class Fx {
   /** A line of text that rises and fades. */
   private label(text: string, x: number, y: number, fill: number, size: number, life = 900, plain = false): { txt: Text; cut: () => void } {
     // (a `plain` label is the new banners': the exact size given, a multiple of 12, in the regular weight)
-    const txt = new Text({ text, style: { fontFamily: "'Alegreya Sans', 'Trebuchet MS', sans-serif", fontWeight: plain ? 'normal' : 'bold', fontSize: plain ? size : size + 2, fill, stroke: { color: 0x1a1008, width: 3 } }, resolution: 3 });
+    const txt = labelText(text, fill, size, plain);
     txt.anchor.set(0.5, 1);
     // (lifted above every label still showing, the fading ones too, so two never overprint)
     this.shownLabels = this.shownLabels.filter((o) => !o.destroyed);
@@ -4490,7 +4508,7 @@ export class Fx {
     const dice = e.what.startsWith('dice ') ? e.what.slice(5).split(' ').map(Number) : null;
     const word = dice ? `Dice ${dice[0]} + ${dice[1]}` : MARK_WORDS[e.what] ?? e.what;
     const foe = to.unit.side === 'foe';
-    this.label(word, to.x, to.y - to.tall - 8, foe ? 0xffb070 : 0xa8e0ff, 12, 1000, true);
+    this.label(word, to.x, to.y - to.tall - 8, foe ? MARK_ON_FOE : MARK_ON_HERO, MARK_SIZE, 1000, true);
     const sheet: MagicKey = foe ? 'darkCircle' : e.what === 'angel' || e.what === 'vow' ? 'lightCircle' : 'whiteBurst';
     this.anim(magic[sheet], to.x, to.y - to.tall * 0.4, 0.8, 70);
   }
@@ -4722,7 +4740,7 @@ export class Fx {
     if (this.stacks.size > 64) for (const [s, v] of this.stacks) if (now - v.at > 1000) this.stacks.delete(s);
     const txt = new Text({
       text: String(n),
-      style: { fontFamily: "'Press Start 2P', monospace", fontWeight: 'normal', fontSize: ail === 'shatter' ? 13 : glance ? 8 : heavy ? 12 : 9, fill: numberColour(ail) ?? (glance ? 0xa8a8a8 : onHero ? 0xff7a6a : heavy ? 0xffd34a : 0xffffff), stroke: { color: 0x1a1008, width: 3 } },
+      style: styleOf({ fontFamily: "'Press Start 2P', monospace", fontWeight: 'normal', fontSize: ail === 'shatter' ? 13 : glance ? 8 : heavy ? 12 : 9, fill: numberColour(ail) ?? (glance ? 0xa8a8a8 : onHero ? 0xff7a6a : heavy ? 0xffd34a : 0xffffff) }),
       resolution: 3,
     });
     txt.anchor.set(0.5, 1);

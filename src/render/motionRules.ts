@@ -15,14 +15,18 @@ export function attackMotion(progress: number): { offset: number; stretch: numbe
  * the old drawing gave it: six tenths of a quarter), and the shortest a made cell is shown, in the fight's ms. */
 export const STRIKE_HOLD = 0.15;
 export const CELL_MS = 33;
+/** FIX-RUNS: when a swing's hit is told, by the swing's own drawn clock (ms). The fight acts on the tick and the board is drawn a tick behind it, so the
+ * number, the sound and a shot come up a tick before the tick the blow falls on. A swing is its wind-up and 250 ms more (`swing` in `battle.ts`). */
+export const TICK = 100;
+export const toldAt = (ms: number): number => (Math.ceil((ms - 250) / TICK) - 1) * TICK;
 /** Which cell of a fuller swing shows at `progress`, or -1 for the contact pose. It comes up when it always
- * has (`strike` of the row's `count` poses), sooner for a swing so quick that the blow would land first; the cells before it share the time ahead of it and those after it the time left. A quick
+ * has (`strike` of the row's `count` poses), sooner for a swing whose hit is told first; the cells before it share the time ahead of it and those after it the time left. A quick
  * swing skips cells, evenly, and is never made longer. */
 export function swingCell(progress: number, ms: number, count: number, s: { strike: number; before: number; after: number }): number {
   const p = Math.max(0, Math.min(1, progress));
-  // (a quick attacker's blow lands before that place in the row: its contact comes up just ahead of the blow, never after it)
   const blow = (ms - 250) / ms;
-  const from = Math.min(s.strike / count, Math.max(0.3, blow - 0.02));
+  // (up with the hit's number and never after it, however quick the swing: it used to wait for the blow's own ms, up to 100 ms behind the number)
+  const from = Math.min(s.strike / count, Math.max(0.2, toldAt(ms) / ms));
   // (held until the blow has landed: a swing is its wind-up and 250 ms more, `battle.ts`)
   const to = Math.min(1, Math.max(from + STRIKE_HOLD, blow + 0.03));
   const pick = (k: number, share: number, n: number): number => {
@@ -43,3 +47,6 @@ export function attackTween(progress: number, count: number): number {
   return (frame === 0 || frame === lastChange) && frame < count - 1 && position - frame >= 0.6
     ? frame : -1;
 }
+
+/** The frames an attack of `count` poses is eased out of (`attackTween`): its first and its last change of pose. */
+export const easedFrames = (count: number): number[] => [...new Set([0, count - 2])].filter((f) => f >= 0 && f < count - 1);

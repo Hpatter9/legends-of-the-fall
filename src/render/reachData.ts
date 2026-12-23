@@ -132,7 +132,7 @@ export const REACH: Readonly<Record<string, { front: readonly [number, number]; 
   hero_res_samurai: { front: [76, 31], back: [70, 40] },
   hero_res_samurai_commander: { front: [79, 41], back: [91, 63] },
   hero_res_satyr: { front: [42, 53], back: [50, 33] },
-  hero_res_sea_reaver: { front: [71, 68], back: [71, 66] },
+  hero_res_sea_reaver: { front: [63, 39], back: [72, 34] },
   hero_res_seraph: { front: [67, 53], back: [61, 58] },
   hero_res_shambler: { front: [60, 55], back: [63, 51] },
   hero_res_siege_bot: { front: [73, 56], back: [75, 76] },

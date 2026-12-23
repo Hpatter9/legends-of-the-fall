@@ -22,11 +22,12 @@ const SCREENS = {
   hall: () => window.__game.home.openHall(),
   king: () => window.__game.home.show('spells'),
   codex: () => window.__game.home.openCodex(),
+  gallery: () => window.__game.home.openGallery(),
   settings: () => document.getElementById('hmGear').click(),
 };
 const srv = serve();
 const browser = await launch();
-const { context, page, cdp, errors } = await phone(browser);
+const { context, page, cdp, errors } = await phone(browser, { extra: { eidolons: { horn: 1000, bound: ['askel', 'nivra', 'gorm', 'voltara', 'aurelan', 'vaelkhar', 'duchess'], chosen: 'askel', confirmed: true } } });
 await page.addInitScript(() => {
   // (every animation-frame callback run on the page, counted)
   window.__raf = 0;

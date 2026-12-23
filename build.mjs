@@ -3,6 +3,7 @@
 //
 //   npm run web     build once
 //   npm run dev     build, then serve out/web and rebuild on every change (http://localhost:8000)
+import { ships } from './tools/unshipped.mjs';
 import * as esbuild from 'esbuild';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
@@ -188,9 +189,11 @@ mkdirSync(`${out}/fonts`, { recursive: true });
 for (const [pkgName, f] of FONTS) copyFileSync(`node_modules/@fontsource/${pkgName}/files/${f}`, `${out}/fonts/${f}`);
 // (the pixel UI's frames, as files the CSS 9-slices by URL: ui/<name>.png; the tab icons are bundled into game.js instead)
 const UI_FILES = [];
+// (FIX-SPEED 3: paintings kept in the repository that nothing in the game asks for any more are not shipped (`tools/unshipped.mjs`): every first
+//  visit and every installed game carried them)
 // Crown Terrace: eight ruler environments and independent landmark stages, all available offline.
 mkdirSync(`${out}/ui/crown-terrace`, { recursive: true });
-for (const f of readdirSync('src/art/crown-terrace').filter((f) => f.endsWith('.webp'))) {
+for (const f of readdirSync('src/art/crown-terrace').filter((f) => f.endsWith('.webp') && ships(`crown-terrace/${f}`))) {
   copyFileSync(`src/art/crown-terrace/${f}`, `${out}/ui/crown-terrace/${f}`);
   UI_FILES.push(`ui/crown-terrace/${f}`);
 }
@@ -202,7 +205,7 @@ for (const f of readdirSync('src/art/shadow').filter((f) => f.endsWith('.webp'))
 }
 mkdirSync(`${out}/ui`, { recursive: true });
 // (ART-WIRE-SMALL: and the few painted pieces kept as .webp there, the tutorial's pointing hand: ui/coach-hand.webp)
-for (const f of readdirSync('src/art/ui').filter((f) => /\.(png|webp)$/.test(f) && !f.startsWith('tab-'))) {
+for (const f of readdirSync('src/art/ui').filter((f) => /\.(png|webp)$/.test(f) && !f.startsWith('tab-') && ships(`ui/${f}`))) {
   copyFileSync(`src/art/ui/${f}`, `${out}/ui/${f}`);
   UI_FILES.push(`ui/${f}`);
 }
@@ -459,7 +462,7 @@ if (existsSync('src/art/foe-faces')) for (const f of readdirSync('src/art/foe-fa
 // stays small; the service worker keeps them for offline play)
 const EIDOLON_ART_FILES = [];
 mkdirSync(`${out}/eidolons`, { recursive: true });
-for (const f of readdirSync('src/art/eidolons').filter((f) => f.endsWith('.webp'))) {
+for (const f of readdirSync('src/art/eidolons').filter((f) => f.endsWith('.webp') && ships(`eidolons/${f}`))) {
   copyFileSync(`src/art/eidolons/${f}`, `${out}/eidolons/${f}`);
   EIDOLON_ART_FILES.push(`eidolons/${f}`);
 }
@@ -479,7 +482,7 @@ for (const f of readdirSync('src/art/gear').filter((f) => f.endsWith('.webp'))) 
 }
 // (SHOP-BOOKS-GEAR: Hester's Stall and the skill books' paintings (tools/shop/import-shop-art.py), by URL and kept for offline play)
 mkdirSync(`${out}/shop`, { recursive: true });
-for (const f of readdirSync('src/art/shop').filter((f) => f.endsWith('.webp'))) {
+for (const f of readdirSync('src/art/shop').filter((f) => f.endsWith('.webp') && ships(`shop/${f}`))) {
   copyFileSync(`src/art/shop/${f}`, `${out}/shop/${f}`);
   GEAR_ART_FILES.push(`shop/${f}`);
 }

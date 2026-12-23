@@ -657,6 +657,8 @@ export interface PlannedCue {
   cue: Cue;
   gain?: number;
   delay?: number;
+  /** A film's own speed for it (`CueBank.play`). */
+  rate?: number;
 }
 
 /** The sound of a twist's reveal: a dark tone for a curse, a bright one for a blessing, and a mixed twist both, softly. */

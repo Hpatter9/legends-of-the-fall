@@ -230,7 +230,7 @@ test('a daily theme\'s idea is what the day does', () => {
   assert.match(tierAt('arcane', 3)!.text, /Ultimates start 30% fuller/);
   // (two of the trait and the day's one more: the second tier)
   assert.match(tierAt('marksman', 2)!.name, /Pinning Shot/);
-  assert.match(tierAt('pirate', 2)!.text, /walks water/);
+  assert.match(tierAt('pirate', 2)!.text, /walks on water/);
   assert.match(tierAt('trickster', 2)!.name, /Decoy Log/);
   assert.match(tierAt('guardian', 2)!.text, /Aegis covers each hero once a wave/);
   assert.match(tierAt('assassin', 2)!.text, /finish foes below 10%/);

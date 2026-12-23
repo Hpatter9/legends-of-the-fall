@@ -252,11 +252,9 @@ export class PageGoat {
     goatSays('tap', { x: r.left + r.width / 2, y: r.top + 12 });
   }
 
-  /** Something happened (a big hit, a boss, a wipe): she looks up, and now and then says so. */
-  react(kind: GoatKind): void {
-    if (this.root.hidden || !this.present()) return;
-    // (EIDOLON-JOIN: where she stands is asked for once this frame is drawn: on a great blow's own frame, the page just changed, it had the whole
-    //  page laid out there and then)
+  /** Her word, where she stands. (EIDOLON-JOIN: where that is is asked for once this frame is drawn: on a great blow's own frame, the page just
+   *  changed, it had the whole page laid out there and then.) */
+  private saysSoon(kind: Parameters<typeof goatSays>[0]): void {
     setTimeout(() => {
       if (this.root.hidden) return;
       const r = this.root.getBoundingClientRect();
@@ -264,12 +262,17 @@ export class PageGoat {
     }, 0);
   }
 
+  /** Something happened (a big hit, a boss, a wipe): she looks up, and now and then says so. */
+  react(kind: GoatKind): void {
+    if (this.root.hidden || !this.present()) return;
+    this.saysSoon(kind);
+  }
+
   /** Victory fanfare plays: she hops onto a rock / takes a celebratory hop with a quip. */
   victory(): void {
     if (this.root.hidden || !this.present()) return;
     if (!SEVENTH.on) tapGoat(this.g, performance.now() - this.t0);
-    const r = this.root.getBoundingClientRect();
-    goatSays('won', { x: r.left + r.width / 2, y: r.top + 12 });
+    this.saysSoon('won');
   }
 
   private frame(t: number): void {

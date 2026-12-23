@@ -101,7 +101,8 @@ beats of every view beside it.
 | `mythic_nyxara` | Moon scythe (range 3, curse): gathered in, swept forward, the curse bursting from the blade, drawn in. |
 
 **The rule** (`swingCell` in `motionRules.ts`): the contact pose comes up at half of the swing, as the sheet's third key always did, and is held until
-the blow has landed; for a swing so quick that the blow comes first (the Kunoichi), just ahead of the blow. The made cells share the time before and after.
+the blow has landed; sooner where the hit is told first (`toldAt`, FIX-RUNS): the board is drawn a tick behind the fight, so a number, a sound or a shot comes up a tick before
+the tick its blow falls on, and the pose used to be 41 ms behind it on a common swing and up to 100 ms on a quick one. Now it is up with it. The made cells share the time before and after.
 A cell shows for 33 ms of the fight or more, so a quick swing skips some and none is longer. The sim, `sheets.json`, sizes and feet are untouched.
 Reduced motion, a strip that will not load and every other sheet draw as before.
 

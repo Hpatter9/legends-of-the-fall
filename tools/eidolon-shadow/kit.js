@@ -16,9 +16,10 @@ export function key(t, ks, ease = io) {
 }
 
 const layer = () => { const c = new OffscreenCanvas(W, H).getContext('2d'); c.imageSmoothingQuality = 'high'; return c; };
-export const far = layer(), mid = layer(), near = layer(), glow = layer(), wordsUp = layer();
+export const far = layer(), mid = layer(), near = layer(), glow = layer(), wordsUp = layer(), lit = layer();
 export const img = {}, tex = {}; let glx;
 const wipe = (cs) => { for (const c of cs) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.strokeStyle = '#000'; c.filter = 'none'; c.lineCap = 'round'; c.lineJoin = 'round'; } glow.globalCompositeOperation = 'lighter'; };
+/** `lit`: where a film with `under` set paints its light: a pane opens as the light painted at its middle grows (red: how open; green: how bright). */
 /** The camera: [x, y, zoom, turn], what it looks at in the middle of the frame; `par` how far a plane follows it. */
 export const camSet = (c, cam, par = 1) => { const z = cam[2]; c.setTransform(1, 0, 0, 1, 0, 0); c.translate(W / 2, H / 2); c.rotate(cam[3] ?? 0); c.scale(z, z); c.translate(-(360 + (cam[0] - 360) * par), -(640 + (cam[1] - 640) * par)); };
 export const camAll = (cam, farPar = 1) => { camSet(far, cam, farPar); for (const c of [mid, near, glow]) camSet(c, cam); };
@@ -96,7 +97,7 @@ export function words(str, x, y, px, k, o = {}) {
 function legend(t, L, col) {
   for (const [lines, t0, t1, o = {}] of L) { const a = 1 - seg(t, t1, t1 + 0.5); if (t < t0 || a <= 0) continue; const total = lines.join('').length, d = Math.min(1.4, 0.045 * total); let done = 0;
     lines.forEach((s, i) => { const k = seg(t, t0 + d * done / total, t0 + d * (done + s.length) / total); done += s.length; if (k <= 0) return;
-      if (o.name) i === 0 ? words(s, 360, o.y ?? 1096, o.px ?? 88, k, { font: 'Cinzel Decorative', weight: 900, space: 5, alpha: a, col }) : words(s, 360, (o.y ?? 1096) + 56, 36, k, { alpha: a, col });
+      if (o.name) i === 0 ? words(s, 360, o.y ?? 1096, o.px ?? 88, k, { font: 'Cinzel Decorative', weight: 900, space: 5, alpha: a, col }) : words(s, 360, (o.y ?? 1096) + 56 * (o.px ?? 88) / 88, 36, k, { alpha: a, col });
       else if (o.title) words(s, 360, (o.y ?? 250) + i * 62, 50, k, { font: 'Cinzel Decorative', weight: 700, space: 2.5, alpha: a, col });
       else words(s, 360, (lines.length > 1 ? 1130 : 1156) + i * 54, 44, k, { alpha: a, col }); }); }
 }
@@ -108,8 +109,8 @@ export async function run(E, part) {
   for (const l of E.lands) tex[l] = glx.tex(await get(`land-${l}.jpg`), true);
   await Promise.all(["40px 'IM Fell English'", "900 40px 'Cinzel Decorative'", "700 40px 'Cinzel Decorative'"].map((f) => document.fonts.load(f)));
   E.ready?.(); const film = E.films[part];
-  const frame = (t) => { wipe([far, mid, near, glow, wordsUp]); const G = { uTime: t, uCam: [360, 640, 1, 0], uRect: [-90, -150, 900, 1580], uLight2: [0, 0], uLight2R: 100, uLight2I: 0, uLight2Col: [1, 1, 1], ...E.G0 };
-    const C = { uTime: t, uLightS: [360, 560], uWind: [0, 1], uHaze: 0.5, uShaft: 0.7, uSnow: 0, uEmber: 0, uSilt: 0, uWarp: 0, uSeed: Math.round(t * FPS) % 251, uFarTint: [0.05, 0.02, 0.02], uEdge: [0, 0, 0], uDusk: [1, 1, 1], uFlash: 0, uFlashCol: [1, 1, 1], uFade: Math.max(film.fadeIn === 0 ? 0 : 1 - seg(t, 0, film.fadeIn ?? 0.5), film.fadeOut === 0 ? 0 : seg(t, film.total - (film.fadeOut ?? 0.6), film.total - 0.05)), ...E.C0 };
-    film.draw(t, G, C); legend(t, film.words, E.ink); glx.draw(G, C, { uFar: far.canvas, uMid: mid.canvas, uNear: near.canvas, uGlow: glow.canvas, uWords: wordsUp.canvas }); return document.getElementById('film').toDataURL('image/png'); };
+  const frame = (t) => { wipe([far, mid, near, glow, wordsUp, lit]); const G = { uTime: t, uCam: [360, 640, 1, 0], uRect: [-90, -150, 900, 1580], uLight2: [0, 0], uLight2R: 100, uLight2I: 0, uLight2Col: [1, 1, 1], ...E.G0 };
+    const C = { uTime: t, uLightS: [360, 560], uWind: [0, 1], uHaze: 0.5, uShaft: 0.7, uSnow: 0, uEmber: 0, uSilt: 0, uWarp: 0, uKeep: 0, uSeed: Math.round(t * FPS) % 251, uFarTint: [0.05, 0.02, 0.02], uEdge: [0, 0, 0], uDusk: [1, 1, 1], uFlash: 0, uFlashCol: [1, 1, 1], uFade: Math.max(film.fadeIn === 0 ? 0 : 1 - seg(t, 0, film.fadeIn ?? 0.5), film.fadeOut === 0 ? 0 : seg(t, film.total - (film.fadeOut ?? 0.6), film.total - 0.05)), ...E.C0 };
+    film.draw(t, G, C); legend(t, film.words, E.ink); glx.draw(G, C, { uFar: far.canvas, uMid: mid.canvas, uNear: near.canvas, uGlow: glow.canvas, uWords: wordsUp.canvas }, E.under ? { uLit: lit.canvas } : {}); return document.getElementById('film').toDataURL('image/png'); };
   window.FILM = { fps: FPS, total: film.total, frame }; window.ready = true;
 }

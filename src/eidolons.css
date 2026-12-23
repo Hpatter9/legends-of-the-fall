@@ -81,7 +81,7 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
    are placed by `eidolonCall.ts` each frame; here, their looks. The pack strips (`.ecSp`) are six frames of 32 px played by steps. */
 .ecLayer { position: fixed; inset: 0; z-index: 55; overflow: hidden; pointer-events: auto; --glow: #ffd66e; --deep: #120c04; --dim: 0.8; }
 .ecLayer[hidden] { display: none; }
-.ecLayer[data-stage='out'] { pointer-events: none; }
+.ecLayer[data-stage='out']:not(.tapOn) { pointer-events: none; }
 .ecLayer > * { position: absolute; pointer-events: none; }
 .ecDim { inset: 0; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--deep) 60%, transparent), var(--deep)); opacity: 0; transition: opacity 0.35s ease; }
 .ecLayer[data-stage='horn'] .ecDim { opacity: var(--dim); }

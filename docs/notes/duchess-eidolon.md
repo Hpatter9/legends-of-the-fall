@@ -125,7 +125,8 @@ All behind the same switch; with it off she hops, kicks her cabbage and wears he
 - **The vigil**: a hero no life will raise is stood beside until the fight ends (`fallenForGood`, `PageGoat.goTo`). Looks only. Not on the Old Road, nor in a fight she is in.
 - **What is hung on her**: the tin crown, the wizard's hat and the quiver are a garland of thyme, a mourning ribbon and an iron bell (`hung` in `duchessRules.ts`): the same ids, earned the
   same ways, so nothing is lost, and the three achievements say so too.
-- **The rare visit**: for that one wave she is the great beast (`BEAST` in `unitView.ts`): her size and colour only. Her odds, level and strength are untouched.
+- **Her great form on the board** (`GREAT` in `seventh.ts`, the owner's yes to it): the rare visit, the Long Barn and Under the Courtyard draw her small until she has come in, in her own story, so
+  nothing gives her away; after it she is the great beast there. Her size and colour only. Her odds, level and strength are untouched.
 - `node tools/duchess-eidolon/day.mjs 393x852` (`REDUCED=1`) checks and photographs each; `test/duchess-day.test.ts` holds the rules.
 
 The Shop's three costumes are painted on the goat she used to be: once the switch is on she goes without them and they are not sold (`dressedOf`, `iapRules.ts`), until they are painted on her.
@@ -136,6 +137,17 @@ The Shop's three costumes are painted on the goat she used to be: once the switc
 wave's count held to a second reading of the deed. Seeds 1 to 3: every deed counted as it was done, and she came in. The Ring took 1 run, the Letter 1, the Sword 1, the Crown 12 to 18 short
 ones, the Old Road 1 to 4 tries. **The Shoe asks the most: 5 or 6 runs** (5 to 9 when it asked for 3 lives or fewer). The strongest five clear Elite with 8 to 10 lives left and fall on Legendary, so sending them alone never did it in 40 runs;
 the way to it is to go short-handed, as its paper says. The Old Road lost is counted (`ChainState.lost`), and told in other words after the first time.
+
+`node tools/duchess-eidolon/played.mjs [size]` plays the joints between the steps `story.mjs` shows alone: a deed done in the middle of a run and the run going on, the Old Road left half way, the page
+loaded again and the walk taken up, the page closed between the top and her coming in, the road walked again with the horn full, and what her call gives a whole party, a hurt one and one nearly dead.
+Found by it in 0.810.0 and mended:
+
+- **Two of her.** On the Old Road and in the Long Barn she is on the field as a guest, which only joins as the fight begins, and the goat at the page's edge asked only after her rare visit: one fight in
+  four or five she walked in at the edge as well. `onTheField` (`duchessDay.ts`) asks of both, from the moment the fight is set up.
+- **The horn on her own road.** Walked again with her bound, the Old Road let the horn call her to where she was walking. Her node is shut there: "She is here already".
+
+- **A piece found under an auto-replay** (any Eidolon's chain) had no card at all. It is owed now (`oweFound` in `noticeRules.ts`), kept on the device, and its cards come at the camp once the replay is over and
+  no other card is up.
 
 ## Her art
 

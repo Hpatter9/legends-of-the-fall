@@ -92,15 +92,18 @@ def loudness(f):
 
 
 def sound(d, c, video, out):
-    """music: [file, from in the file, at, length, volume, fade in, fade out]; cues: [at, cue, volume, speed?]. Mixed, then set to the films' one loudness."""
+    """music: [file, from in the file, at, length, volume, fade in, fade out]; cues: [at, cue, volume, speed?] (a speed below nought: played backwards). Mixed, then set to the films' one loudness.
+    `hush`: [from, to], nothing at all is heard there; `fade`: how long the end takes to go (0.6 s)."""
     L, cmd, fl, lab, n = c['length'], ['ffmpeg', '-v', 'error', '-y'], [], [], 0
     for f, src, at, ln, vol, fi, fo in c['music']:
         cmd += ['-i', os.path.join(ROOT, 'src/audio', f + '.opus')]; ms = round(at * 1000)
         fl.append(f'[{n}:a]aformat=channel_layouts=stereo:sample_rates=48000,atrim={src}:{src + ln},asetpts=PTS-STARTPTS,volume={vol},afade=t=in:d={fi},afade=t=out:st={ln - fo}:d={fo},adelay={ms}|{ms}[a{n}]'); lab.append(f'[a{n}]'); n += 1
     for at, f, vol, *sp in c['cues']:
-        cmd += ['-i', os.path.join(ROOT, 'src/sfx/cues', f + '.opus')]; ms = round(at * 1000); r = f'asetrate={round(48000 * sp[0])},aresample=48000,' if sp else ''
+        cmd += ['-i', os.path.join(ROOT, 'src/sfx/cues', f + '.opus')]; ms = round(at * 1000); r = f"{'areverse,' if sp[0] < 0 else ''}asetrate={round(48000 * abs(sp[0]))},aresample=48000," if sp else ''
         fl.append(f'[{n}:a]aformat=channel_layouts=stereo:sample_rates=48000,{r}volume={vol},adelay={ms}|{ms}[a{n}]'); lab.append(f'[a{n}]'); n += 1
-    fl.append(f"{''.join(lab)}amix=inputs={n}:normalize=0,apad=whole_dur={L},atrim=0:{L},afade=t=out:st={L - 0.6}:d=0.6[a]")
+    # (the mix starts where its first input does, so a silence from the very start goes in first: music that comes in late must not cut the beginning off)
+    fl.append(f'anullsrc=r=48000:cl=stereo,atrim=0:{L}[z]'); lab.insert(0, '[z]'); n += 1; h, fade = c.get('hush'), c.get('fade', 0.6); hush = f"volume=0:enable='between(t,{h[0]},{h[1]})'," if h else ''
+    fl.append(f"{''.join(lab)}amix=inputs={n}:normalize=0,apad=whole_dur={L},atrim=0:{L},{hush}afade=t=out:st={L - fade}:d={fade}[a]")
     wav = os.path.join(d, 'work/mix.wav'); subprocess.check_call(cmd + ['-filter_complex', ';'.join(fl), '-map', '[a]', '-c:a', 'pcm_f32le', wav]); g = LUFS - loudness(wav)
     for _ in range(3):   # (the limiter takes a little off; made good)
         subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', wav, '-map', '0:v', '-map', '1:a', '-af', f'volume={g:.2f}dB,alimiter=limit=0.7:level=false', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '112k', '-ar', '48000', '-movflags', '+faststart', '-shortest', out])

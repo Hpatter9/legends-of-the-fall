@@ -3,10 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BLOWS, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { hasHands, healedAt, blowOf, chainsAt, handsAt, sunkAt, BLOWS, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
+import { FOES as FOE_LIST } from '../src/sim/foes';
 
 const PHONES: [number, number][] = [[360, 780], [393, 852], [412, 915]];
 const FOES: Record<string, [number, number][]> = {
@@ -21,7 +22,9 @@ test('every Eidolon with a film has its blow, about 2.2 seconds of it, its numbe
   for (const id of Object.keys(BLOWS)) {
     const b = BLOWS[id].beats;
     assert.ok(b.END >= 1600 && b.END <= 2300);
-    assert.equal(blowMs(id, true), b.END);
+    assert.equal(blowMs(id, true), blowOf(id, true).beats.END);
+    // (the owner's: Vaelkhar's whole call has 0.8 s more, his chains and the hauling down to be seen; no other's)
+    assert.equal(blowOf(id, true).beats.END - b.END, id === 'vaelkhar' ? 800 : 0);
     assert.equal(BLOWS[id].sounds.length, BLOWS[id].hits.length);
     assert.ok(BLOWS[id].hits.every((h) => h <= b.SPENT));
     const run = [0, b.OPEN, b.SPENT, b.PASSED, b.BACK, b.LIGHT, b.END];
@@ -144,6 +147,35 @@ test('no number lies on another, and all are on the screen', () => {
     }
 });
 
+test("the Black Sun, whole and short: his chains come up under one, three, then all, are tight before he hauls; who falls is known by then; each is hauled down, its hands last, and the tear closed before the numbers", () => {
+  const mid = { x: 200, y: 300 };
+  for (const full of [true, false]) {
+    const spec = blowOf('vaelkhar', full), b = spec.beats, e = spec.eclipse!;
+    for (const n of [1, 2, 4, 9]) {
+      const at = chainsAt(Array.from({ length: n }, (_, i) => ({ x: 200 + 37 * ((i * 5) % 7) - 90, y: 300 + 20 * (i % 4) })), mid, e);
+      assert.equal(at.filter((t) => t === e.CHAINS[0]).length, 1);
+      assert.equal(at.filter((t) => t === e.CHAINS[1]).length, Math.min(3, n - 1));
+      assert.ok(at.every((t) => t + 120 <= e.TIGHT));
+    }
+    assert.deepEqual(chainsAt([], mid, e), []);
+    assert.ok(spec.hits[1] < e.DRAG && e.TIGHT < b.HOLD && b.HOLD + b.HOLD_MS <= e.DRAG && e.GONE < e.SEAL && e.SEAL <= e.BLOW && e.BLOW === b.SPENT && e.DAY < b.PASSED);
+    assert.equal(spec.sounds.length, spec.hits.length);
+    const run = [0, b.OPEN, b.SPENT, b.PASSED, b.BACK, b.LIGHT, b.END];
+    for (let i = 1; i < run.length; i++) assert.ok(run[i] > run[i - 1]);
+    let was = 0;
+    for (let t = e.DRAG; t <= e.GONE; t += 5) {
+      const d = sunkAt(t, e);
+      assert.ok(d >= was && d <= 1);
+      was = d;
+    }
+    assert.equal(sunkAt(e.DRAG, e), 0);
+    assert.ok(sunkAt(e.DRAG + 0.85 * (e.GONE - e.DRAG), e) === 1 && handsAt(e.DRAG + 0.85 * (e.GONE - e.DRAG), e) < 0.2 && handsAt(e.GONE, e) === 1);
+  }
+  // (whole, each catch is a beat that can be counted, and the hauling is more than half a second)
+  const w = blowOf('vaelkhar', true).eclipse!;
+  assert.ok(w.CHAINS[1] - w.CHAINS[0] >= 200 && w.CHAINS[2] - w.CHAINS[1] >= 200 && w.GONE - w.DRAG >= 600);
+});
+
 test("today's creatures are gone before the result of a fight their strike ended", () => {
   assert.ok(LEAVE_AFTER_MS + LEAVE_FADE_MS < CALL_OVER_MS);
 });
@@ -174,4 +206,19 @@ test("no foe's number is due before the numbers are laid", () => {
 test('no large sheet goes to the graphics card under the blow: the ailments\' is ready before the fight, and none goes up while a show is on', () => {
   assert.match(readFileSync('src/render/statusArt.ts', 'utf8'), /keepReady\('status-atlas', base\.source\)/);
   assert.match(readFileSync('src/main.ts', 'utf8'), /readyStep\(this\.app\.renderer, b\.phase === 'fight' \|\| this\.eid\.playing \|\| !!this\.ultm\.queue\.current, true/);
+});
+
+test("Aurelan's light comes down on each hero he has mended once the camera is on its way back to them, and all of it soon after the fight goes on", () => {
+  const b = BLOWS.aurelan.beats;
+  for (const of of [1, 3, 5, 6]) {
+    const at = Array.from({ length: of }, (_, i) => healedAt(i, of, b));
+    for (let i = 1; i < of; i++) assert.ok(at[i] > at[i - 1], 'one after another');
+    assert.ok(at[0] >= b.BACK && at[of - 1] <= b.END + 60, `${at}`);
+  }
+});
+
+test('only a foe with hands reaches up out of the tear: no werewolf, golem or great beast', () => {
+  for (const def of ['wolfBlack', 'packWhite', 'alphaWolf', 'stoneGolem', 'sapphireColossus', 'forgeTitan', 'nineTails', 'boarKing', 'vaelkharKing']) assert.equal(hasHands(def), false, def);
+  for (const def of ['orcGrunt', 'boneVolley', 'imp', 'minotaur1', 'yokaiMonk', 'lichKing', 'voltaraGoddess']) assert.equal(hasHands(def), true, def);
+  for (const def of ['wolfBlack', 'sapphireColossus', 'orcGrunt', 'voltaraGoddess']) assert.ok(FOE_LIST[def], `${def} is a foe of the game`);
 });

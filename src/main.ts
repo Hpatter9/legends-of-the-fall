@@ -1,6 +1,7 @@
 // (IPHONE-SAVES 2: first of all, before any module reads the storage: a storage that cannot be reached (Safari's Block All Cookies) is
 // put in memory, so the game starts instead of stopping on "Could not start")
 import './storageSafe';
+import './render/pixiMend';
 import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
@@ -56,7 +57,7 @@ import { risenLine } from './sim/wounds';
 import { trialShardsLine } from './sim/mythicEcho';
 import { assaultGoneLine } from './sim/assaultGone';
 import { toolHook, toolsOn } from './toolHooks';
-import { SEVENTH } from './sim/seventh';
+import { GREAT, SEVENTH } from './sim/seventh';
 import { roadLost, ROAD_WORDS } from './sim/duchessChain';
 import { roadLine } from './duchessMoment';
 import type { ClimbBeat } from './sim/climb';
@@ -128,7 +129,7 @@ import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
 import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
-import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweRoad, oweSpells, oweWaystone, spellsOfMine, stillNews, builtLine, tiersOf } from './noticeRules';
+import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweFound, oweRoad, oweSpells, oweWaystone, spellsOfMine, stillNews, builtLine, tiersOf } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
 import { offerFilm, playStory, warmIntro } from './storyFilm';
@@ -253,7 +254,7 @@ import { TIRE_WORDS } from './sim/foesTire';
 import { lostToTime, reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
 import { lookSheet } from './render/awakenLook';
-import { allSheets, sheetMisses, behindLeft, behindPace, boardSources, framesOf, hasSheet, loadBehind, needSheets, portrait, redressDuchess, sheetInfo, sheetsIn, warmPortraits, wholeFigure } from './render/sheets';
+import { allSheets, sheetMisses, behindLeft, behindPace, boardSources, easeNext, easesLeft, framesOf, hasSheet, loadBehind, needSheets, portrait, redressDuchess, sheetInfo, sheetsIn, warmPortraits, wholeFigure } from './render/sheets';
 import { fightSheets, heroSheets } from './render/fightSheetRules';
 import { loadRuler } from './render/rulerArt';
 import { RULERS } from './rulerRules';
@@ -307,7 +308,7 @@ import { ULT_FLARE_CUE } from './ultBarRules';
 import type { LuckyBleatEffect } from './render/duchessRules';
 import { bleatCabbage, bleatStartle } from './sim/duchessBleat';
 import { entitledHere } from './iapRules';
-import { costumesAnew, duchessLook, fallenForGood, goatMend, worstHurt } from './sim/duchessDay';
+import { costumesAnew, duchessLook, fallenForGood, goatMend, onTheField, worstHurt } from './sim/duchessDay';
 import { DUCHESS_LOOK } from './duchessArt';
 import heartUrl from './art/ui/combat-heart.png';
 import { COMBAT_ART } from './combatArtAssets';
@@ -656,6 +657,7 @@ class Game {
     watchSaves();
     let unreadable: string | null = null;
     this.meta = loadMeta((Date.now() % 100000) + 1, localStorage, (raw) => (unreadable = raw));
+    this.herForm();
     // (FIX-SAVES: from here this page holds the keep: if another tab of the game writes a save, this one stops saving and says so,
     // rather than write its older keep back over it: `otherTab.ts`)
     watchOtherTab();
@@ -689,7 +691,7 @@ class Game {
     settleKeepFilm(this.meta, keepStage(castleRank(this.meta), castleTopRank()));
     tips.covered = () => (coachOn(this.meta.firstSteps) ? COVERED_TIPS : []);
     tips.cover(tips.covered());
-    tips.quiet = () => tipsHeld({ mark: coach.showing, firstRun: runPartOn(this.meta.firstSteps), call: this.eid.playing });
+    tips.quiet = () => tipsHeld({ mark: coach.showing, firstRun: runPartOn(this.meta.firstSteps), call: this.eid.playing, cutIn: this.bossm.showing || !!this.phaseBoss });
     saveMeta(this.meta);
     initQuips(this.meta.seed);
     // (a new save, or one after Start over, picks its first three heroes before anything else; an address with a seed is a test page and takes the first pack)
@@ -1206,6 +1208,7 @@ class Game {
         readyStep(this.app.renderer, false, false, false);
         this.app.ticker.stop();
       }
+      if (this.homeUp && this.b.phase !== 'fight') easeNext([]);
       this.restSoon();
     };
     // (UPDATE-READY: a new version's worker that has taken over is offered as a reload, on the home screen only: `updateReady.ts`)
@@ -1269,6 +1272,7 @@ class Game {
     // (BLENDER-FX: what the effect atlases hold now, for the memory measure: `tools/blender-fx/memory.mjs`)
     toolHook('__bfxMem', bfxMem);
     toolHook('__rest', restState);
+    toolHook('__eases', () => easesLeft(this.swingers));
     toolHook('__atlases', restSources);
     // (KEEP-LEAN: the recording tool reads which large kept sheets a fight drew, and starts each content clean)
     toolHook('__kept', { state: () => keptState(this.app.renderer), forget: keptForget, predicted: () => [...this.keptPredicted()], heroes: ALL_HEROES, spells: Object.keys(SPELLS) });
@@ -1287,6 +1291,8 @@ class Game {
 
   /* -------------------------------------------------------------- the fight */
 
+  /** SWING-READY: the sheets of the fighters on the board, with their views from behind. */
+  private swingers: string[] = [];
   private keptAsked = 0;
   /** KEEP-LEAN: the large kept sheets this fight is predicted to draw (`keptNeedsData.ts`): every hero of the run, on the field or the
    *  bench (any can be swapped in), the king's castable spells, the board's foes and the run's army. */
@@ -1313,6 +1319,8 @@ class Game {
   }
 
   private restAtCamp(): void {
+    // (SWING-READY: a picture that came decoded after the board was left)
+    easeNext([]);
     // (every run that could be carried on from here: the one Continue takes up, and the other modes' own)
     const runs = [loadRun(), loadSlot('quest'), loadSlot('muster'), loadSlot('road')].filter((r): r is Run => !!r && !r.over);
     const needs = new Set(runs.flatMap((r) => [...this.keptPredicted(r)]));
@@ -1427,7 +1435,13 @@ class Game {
   /** A new board for the run. FIX-SPEED 2: no fighter is made before every sheet the run can draw is in. They nearly always are (the
    *  rest of the game's sheets come in behind the menus); if not, the loading card says "Readying the battlefield…" until they are, and
    *  the board is built then. A set that cannot come offers Try again or Back, to the camp. */
+  /** Which of her forms the board draws: the small one until she has come in, in her own story (`GREAT`). */
+  private herForm(): void {
+    GREAT.shown = !!this.meta && boundOf(this.meta).includes('duchess');
+  }
+
   private newBattle(): void {
+    this.herForm();
     const run = this.run;
     if (!this.booted || sheetsIn(this.runSheets(run))) {
       this.readying = null;
@@ -1486,7 +1500,7 @@ class Game {
     this.buildSpells();
     this.goat.newFight();
     // (a fight she fights in: she is on the board, not at the page's edge)
-    if (this.b.duchess) this.goat.stayAway();
+    if (onTheField(this.b)) this.goat.stayAway();
     // (the speed picked stays on from wave to wave)
     this.setSpeed(this.speed);
     this.fx.clear();
@@ -1761,7 +1775,7 @@ class Game {
   /** A hero has fallen for good: she walks out and stands beside it until the fight ends. Looks only; not where she is on the field herself. */
   private goatVigil(): void {
     const b = this.b;
-    if (!SEVENTH.on || this.goat.out || b.duchess || b.climb || this.eid.playing) return;
+    if (!SEVENTH.on || this.goat.out || onTheField(b) || this.eid.playing) return;
     const down = fallenForGood(b);
     if (down) this.goat.goTo({ kind: 'vigil', at: () => this.besideOf(down.id, 34), walkMs: 2600, stayMs: Infinity, over: () => down.alive });
   }
@@ -2401,7 +2415,7 @@ class Game {
     // in its own trial as a great being, EIDOLON-TRIAL)
     const qbNow = questBattleOfRun(this.run);
     // (phase 4: a duel has no War Horn and no Decree: the king stays out of it)
-    if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), (qbNow && trialOfBattle(qbNow.id)?.chain) || false);
+    if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), (qbNow && trialOfBattle(qbNow.id)?.chain) || false, onTheField(this.b));
     // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
     if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)
@@ -2503,6 +2517,8 @@ class Game {
       return news?.kind === 'spells' ? spellsOfMine(news, this.kingSpells()) : news;
     },
     show: (n, done) => {
+      // (a bubble from the camp under it goes: a card is up)
+      hideQuip();
       if (n.kind === 'spells') {
         // (FIX-FIRST-HOUR: only the spells this save's kings can learn; a tier that taught none of theirs has no card)
         const mine = spellsOfMine(n, this.kingSpells());
@@ -2512,6 +2528,11 @@ class Game {
       // (LONG-ROAD: the road has opened; "See the road" opens its page)
       // (LIVES-KEPT: a run ended with its page closed)
       if (n.kind === 'fallen') return void showFallen(n.label, done);
+      // (a piece of a chain found under an auto-replay)
+      if (n.kind === 'found') {
+        const piece = eidolonChainOf(n.chain)?.parts[n.part]?.piece;
+        return piece ? this.showPartDone({ chain: n.chain, part: n.part, piece }, done) : done();
+      }
       if (n.kind === 'road') return void showRoadOpen(() => this.openRoad(), done);
       // (LONG-ROAD 3: a relic given as the camp opened (a Unique's feat, Gravesong's for an old save): its reveal, in its turn)
       if (n.kind === 'relics') return void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.home.refresh()), () => undefined).finally(done);
@@ -2856,7 +2877,10 @@ class Game {
       keptNeed(this.keptPredicted());
     }
     // (EIDOLON-JOIN: nor under a show: a wave won on an Eidolon's strike is no fight any more, and its blow is still on the screen)
-    readyStep(this.app.renderer, b.phase === 'fight' || this.eid.playing || !!this.ultm.queue.current, true, quiet(this.stillFrames));
+    readyStep(this.app.renderer, b.phase === 'fight' || this.eid.playing || !!this.ultm.queue.current, true, quiet(this.stillFrames), this.eid.covered || ((b.phase === 'fight' || (b.phase === 'deploy' && !this.chain.active)) && !this.eid.playing && !this.ultm.queue.current));
+    // (SWING-READY: the eased frames of the first swings, a sheet at a time and never under a march or a show, but for a call's film,
+    //  which covers the board)
+    if (this.eid.covered || (!this.chain.active && !this.eid.playing && !this.ultm.queue.current)) easeNext(this.swingers);
     if (this.auto) this.autoTick(dt);
     // (an ultimate's moment (ULT-CUTIN) moves on in real time, whatever the fight's speed; it stands still while a scene or a sheet is up)
     // (DUEL-SHOW: a duel's show is dropped once the board is another fight's; through its walk-in the fight is held)
@@ -3362,7 +3386,8 @@ class Game {
     }
     // (EIDOLON-SMOOTH: the fighters' sheets, and their views from behind, are kept ready for the fight (`texReady.ts`): a fighter turning
     //  its back for the first time used to have that sheet handed to the graphics card in the middle of the fight)
-    keepGroup('fighter', boardSources(fighterSheets([...this.sprites.values()].map((s) => s.own), rearView, hasSheet)));
+    this.swingers = fighterSheets([...this.sprites.values()].map((s) => s.own), rearView, hasSheet);
+    keepGroup('fighter', boardSources(this.swingers));
     // (MARCH-STUTTER 2: the next wave's foes' sheets kept ahead of it (`startWalk`) are the fighters' own now)
     if (all) keepGroup('next', new Map());
   }
@@ -4441,6 +4466,7 @@ class Game {
     if (this.b.phase !== 'fight' || this.homeUp) return;
     if (this.paused) return;
     this.paused = why;
+    this.eid.hold();
     // (FIX-FINGERS, the director's call: under Settings the music plays on, so its slider can be set by ear, as at the camp: the fight, held,
     //  makes no sound of its own, and an ultimate's build-up still ringing fades)
     if (why === 'settings') hushMoment();
@@ -6910,6 +6936,8 @@ class Game {
       // (a quest battle's piece waits for its beat after: the card shows over the quest log, `questEnd`)
       if (pieces.length && quest) this.pendingPiece = pieces[0];
       else if (pieces.length && !this.auto) setTimeout(() => this.showPartDone(pieces[0]), 900);
+      // (a replay stops for no card: they are owed, and come at the camp once it is over, `noticeRules.ts`)
+      else if (pieces.length) this.notices.owe((q) => oweFound(q, pieces));
     }
     document.body.dataset.phase = b.phase;
     document.body.dataset.roster = run.roster.length ? 'some' : 'none';
