@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BLOWS, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { healedAt, BLOWS, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
@@ -174,4 +174,13 @@ test("no foe's number is due before the numbers are laid", () => {
 test('no large sheet goes to the graphics card under the blow: the ailments\' is ready before the fight, and none goes up while a show is on', () => {
   assert.match(readFileSync('src/render/statusArt.ts', 'utf8'), /keepReady\('status-atlas', base\.source\)/);
   assert.match(readFileSync('src/main.ts', 'utf8'), /readyStep\(this\.app\.renderer, b\.phase === 'fight' \|\| this\.eid\.playing \|\| !!this\.ultm\.queue\.current, true/);
+});
+
+test("Aurelan's light comes down on each hero he has mended once the camera is on its way back to them, and all of it soon after the fight goes on", () => {
+  const b = BLOWS.aurelan.beats;
+  for (const of of [1, 3, 5, 6]) {
+    const at = Array.from({ length: of }, (_, i) => healedAt(i, of, b));
+    for (let i = 1; i < of; i++) assert.ok(at[i] > at[i - 1], 'one after another');
+    assert.ok(at[0] >= b.BACK && at[of - 1] <= b.END + 60, `${at}`);
+  }
 });

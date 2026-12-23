@@ -137,6 +137,14 @@ wave's count held to a second reading of the deed. Seeds 1 to 3: every deed coun
 ones, the Old Road 1 to 4 tries. **The Shoe asks the most: 5 or 6 runs** (5 to 9 when it asked for 3 lives or fewer). The strongest five clear Elite with 8 to 10 lives left and fall on Legendary, so sending them alone never did it in 40 runs;
 the way to it is to go short-handed, as its paper says. The Old Road lost is counted (`ChainState.lost`), and told in other words after the first time.
 
+`node tools/duchess-eidolon/played.mjs [size]` plays the joints between the steps `story.mjs` shows alone: a deed done in the middle of a run and the run going on, the Old Road left half way, the page
+loaded again and the walk taken up, the page closed between the top and her coming in, the road walked again with the horn full, and what her call gives a whole party, a hurt one and one nearly dead.
+Found by it in 0.810.0 and mended:
+
+- **Two of her.** On the Old Road and in the Long Barn she is on the field as a guest, which only joins as the fight begins, and the goat at the page's edge asked only after her rare visit: one fight in
+  four or five she walked in at the edge as well. `onTheField` (`duchessDay.ts`) asks of both, from the moment the fight is set up.
+- **The horn on her own road.** Walked again with her bound, the Old Road let the horn call her to where she was walking. Her node is shut there: "She is here already".
+
 ## Her art
 
 The owner's seventeen paintings (`art-source/duchess-eidolon/`), cut and packed by `python3 tools/duchess-eidolon/pack.py` (numpy, scipy, Pillow). Every stand-in is gone.
