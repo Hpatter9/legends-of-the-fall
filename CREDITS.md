@@ -981,6 +981,8 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   of its own (`tools/eidolon-shadow/score.py`): `src/audio/call/askel*.opus` and `duchess*.opus` are cut from **The game's own music**, `src/audio/call/nivra*.opus` from **Soliloquy** and **Battle March**
   (thinned and given an echo), `src/audio/call/gorm.opus` from **Soliloquy** and the game's own music and
   `src/audio/call/gorm-short.opus` from the game's own (slower and lower), and `src/audio/call/voltara*.opus` from **Battle March** and storm music of the game's own (`tools/eidolon-shadow/stems.mjs`).
+  Vaelkhar's attack, the Black Sun (`src/callFilms/vaelkhar*.mp4`), is made as they are, of his own two paintings; its music is two more files,
+  `src/audio/call/vaelkhar.opus` from **Emotional Piano Loop** and the game's own music and `src/audio/call/vaelkhar-short.opus` from the game's own.
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
 - **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`

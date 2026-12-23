@@ -73,13 +73,14 @@ import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pilla
 import { play, playAll, duck, scoreAt, scoreOff, warmScore } from './render/sound';
 import { HUSH } from './render/audioRules';
 import { EpicRun, warmFigure } from './eidolonEpic';
-import { EPIC_GROUND, iceFrame, ringTiles, EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
+import { EPIC_GROUND, iceFrame, tearFrame, ringTiles, EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
 import { CALL_STYLE, FILM_DRIFT, filmAt, filmOf, isShadow, SHADOW_FILMS, shadowMoment, shadowUrl, type CallStyle } from './eidolonShadowRules';
 import { coneGround, foeMiddle, keptAim, SHAPE, strikeShape, type EidolonAim } from './sim/eidolonShapes';
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
-import { BLOWS, quakeAt, type LaneOnPage } from './eidolonBlowRules';
+import { isBoss } from './sim/foes';
+import { BLOWS, ECLIPSE, quakeAt, type LaneOnPage } from './eidolonBlowRules';
 import { hideDuchessCard } from './duchessFightView';
 import { hideQuip } from './quipView';
 import { BlowScene, loadBlowArt, Rehearsal, REHEARSE_MS, warmBlow, type Mended, type Thrown, type TileEdge } from './render/blowView';
@@ -817,7 +818,7 @@ export class EidolonCall {
   private blowId = 'askel';
   /** The ground its fire scorched, under every fighter: laid a few tiles a frame, cooling well into the fight. */
   private burnt: { sp: GroundSprite; at: number; phase: number }[] = [];
-  private toBurn: { u: number; v: number; late: number }[] = [];
+  private toBurn: { u: number; v: number; late: number; of?: number }[] = [];
 
   /** The HUD away or back (the body's classes: `eidolons.css`). */
   private hud(away: boolean): void {
@@ -855,7 +856,7 @@ export class EidolonCall {
     const foes = p.struck.flatMap((id) => {
       const u = byId.get(id);
       const at = u && this.pageOf(u.u, u.v);
-      return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive }] : [];
+      return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive, boss: isBoss(u.def) }] : [];
     });
     // (the one raised first: its light is the first home)
     const mended: Mended[] = BLOWS[p.e.id].element !== 'heath' ? [] : [...p.mended].sort((x, y) => Number(y[1]) - Number(x[1]) || x[0] - y[0]).slice(0, 6).flatMap(([id, risen]) => {
@@ -876,7 +877,8 @@ export class EidolonCall {
     const shape = strikeShape(b, p.e.id, this.aim);
     // (what its element leaves on the ground: the cone's, scorched; or the ring's, iced over from its middle out)
     const c = shape.centre ?? shape.mid;
-    this.toBurn = BLOWS[p.e.id].ground === 'none' ? [] : BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
+    // (the Black Sun's tears: under every one struck, and only where one has fallen is it laid: `stepBurnt`)
+    this.toBurn = BLOWS[p.e.id].ground === 'none' ? [] : BLOWS[p.e.id].ground === 'tear' ? foes.map((f) => byId.get(f.id)!).map((u) => ({ u: Math.round(u.u), v: Math.round(u.v), late: (ECLIPSE.DRAG - 80) * this.blowPace, of: u.id })) : BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
       : BLOWS[p.e.id].ground === 'broken' ? ringTiles(b.board, Math.round(shape.mid.u), Math.round(shape.mid.v), 2).map((t) => ({ u: t.u, v: t.v, late: (BLOWS[p.e.id].beats.HOLD + BLOWS[p.e.id].beats.HOLD_MS + quakeAt(t.d)) * this.blowPace }))
       : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 }))
         : foes.map((f) => byId.get(f.id)!).map((u) => ({ u: Math.round(u.u), v: Math.round(u.v), late: BLOWS[p.e.id].beats.SPENT * this.blowPace }));
@@ -920,22 +922,25 @@ export class EidolonCall {
   }
   private stepBurnt(ms: number): void {
     const b = this.b;
-    const ice = BLOWS[this.blowId].ground === 'ice';
+    const ice = BLOWS[this.blowId].ground === 'ice', tear = BLOWS[this.blowId].ground === 'tear';
     const decal = EPIC_GROUND[this.blowId];
     const frames = decal && groundFrames(decal);
     if (!b || !frames) return;
+    // (who has fallen is known by the strike's second hit)
+    if (tear && ms < (ECLIPSE.DRAG - 80) * this.blowPace) return;
     for (const t of this.toBurn.splice(0, ice ? 12 : 6)) {
+      if (tear && b.units.find((u) => u.id === t.of)?.alive) continue;
       const tile = tileAt(b.board, t.u, t.v);
       const layer = this.opts.fx?.groundAt(t.u, t.v);
       if (!tile || !layer) continue;
       const sp = groundDecal(decal, frames, layer, ...tileTop(t.u, t.v, tile.h), (t.u * 7 + t.v * 13) % 2 === 1);
-      this.burnt.push({ sp, at: ms + t.late, phase: (t.u + t.v) * 90 });
+      this.burnt.push({ sp, at: tear ? ms : ms + t.late, phase: (t.u + t.v) * 90 });
     }
     const end = BLOWS[this.blowId].beats.END * this.blowPace;
     for (const c of this.burnt) {
       if (c.sp.destroyed) continue;
       // (scorched, it glows through the blow and cools as the light comes back and after; iced, it lies until the fight runs again, and melts)
-      const i = ice ? iceFrame(ms, c.at, end + 1100 + c.phase * 0.6, c.phase) : scorchFrame({ scorch: decal } as StagedLook, (ms - c.at) * 0.4, false);
+      const i = tear ? tearFrame(ms, c.at, (ECLIPSE.DAY + 60) * this.blowPace, this.blowPace) : ice ? iceFrame(ms, c.at, end + 1100 + c.phase * 0.6, c.phase) : scorchFrame({ scorch: decal } as StagedLook, (ms - c.at) * 0.4, false);
       if (i === -1 && ms > c.at) c.sp.destroy();
       else {
         c.sp.visible = i >= 0;
@@ -1185,9 +1190,9 @@ export class EidolonCall {
     if (v.style.visibility === 'visible') scoreAt(file, at);
     this.hush(p, at * 1000 >= hush[0] && at * 1000 < hush[1]);
     while (p.filmCues < cues.length && cues[p.filmCues][0] <= at * 1000) {
-      const [when, cue, gain] = cues[p.filmCues++];
+      const [when, cue, gain, rate] = cues[p.filmCues++];
       // (a short call starts part-way: what is long past is not sounded)
-      if (at * 1000 - when < 200) playAll([{ cue, gain }]);
+      if (at * 1000 - when < 200) playAll([{ cue, gain, rate }]);
     }
   }
   private hush(p: Playing, on: boolean): void {

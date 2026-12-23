@@ -13,6 +13,7 @@ test('only the films the game plays are shipped: each file in callFilms belongs 
   assert.deepEqual(readdirSync('src/callFilms').sort(), played);
   // (told by their films by the owner's word)
   for (const id of ['askel', 'nivra', 'voltara', 'gorm']) assert.ok(id in SHADOW_FILMS, id);
+  assert.ok('vaelkhar' in SHADOW_FILMS, "the Black Sun");
 });
 
 test("the film is the default, and plays only when it is in hand and wanted", () => {

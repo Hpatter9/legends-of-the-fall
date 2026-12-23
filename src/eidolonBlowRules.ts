@@ -31,7 +31,7 @@ export interface BlowBeats {
 }
 export interface BlowSpec {
   /** What it is drawn as (`render/blowView.ts`: one file an element). */
-  element: 'fire' | 'ice' | 'dawn' | 'volt' | 'stone' | 'heath';
+  element: 'fire' | 'ice' | 'dawn' | 'volt' | 'stone' | 'heath' | 'eclipse';
   beats: BlowBeats;
   /** When each of the strike's hits lands (ms): the first on the cut; a strike of two has its second where this blow bursts. */
   hits: readonly number[];
@@ -42,8 +42,8 @@ export interface BlowSpec {
   out: number;
   up: number;
   /** What lies on the ground after: which tiles are the strike's own shape (`eidolonCall.ts`); of a strike with no shape on the ground, those the struck stood on; 'broken': a ring round
-   *  their middle. */
-  ground: 'scorch' | 'ice' | 'broken' | 'none';
+   *  their middle; 'tear': a rip with stars in it under each of the fallen, sealed before the light comes back. */
+  ground: 'scorch' | 'ice' | 'broken' | 'none' | 'tear';
   /** The sounds of each hit, and how loud: as the film ends its own roar has died to half, so the first is what is heard (nothing passes full: measured). */
   sounds: readonly (readonly { cue: Cue; gain: number; delay?: number }[])[];
 }
@@ -62,7 +62,24 @@ export const BLOWS: Readonly<Record<string, BlowSpec>> = {
   // (DUCHESS-EIDOLON: the hearth's light is blown away down her lane, and she comes behind it: a wall of dust and torn heather, the struck knocked aside; and what she carries goes back
   //  in pale lights to the heroes she mended. Her second hit is dealt just before the wall is on the nearest of them, so that who falls is known)
   duchess: { element: 'heath', beats: { OPEN: 440, HOLD: 2200, HOLD_MS: 0, SPENT: 900, PASSED: 1000, BACK: 1300, LIGHT: 1800, END: 2260 }, hits: [0, 200], tall: 0, over: 0.7, out: 58, up: 52, ground: 'none', sounds: [[{ cue: 'windGust', gain: 0.9 }, { cue: 'earthRumble', gain: 0.8 }], [{ cue: 'slam', gain: 1, delay: 90 }, { cue: 'hitHeavy', gain: 1, delay: 140 }, { cue: 'ultImpact', gain: 0.9, delay: 260 }, { cue: 'rustle', gain: 0.8, delay: 500 }, { cue: 'holyChime', gain: 0.7, delay: 1330 }, { cue: 'heal', gain: 0.9, delay: 1420 }]] },
+  // (the Black Sun: the light in his claw burns open on the board, dark under his sun; chains out of the ground, one, three, then all; they pull tight, and a held breath; all the light
+  //  goes into one point, and the fallen down through the tiles with it; the day comes back from the middle. The second hit is dealt just before, so that who falls is known)
+  vaelkhar: { element: 'eclipse', beats: { OPEN: 300, HOLD: 690, HOLD_MS: 110, SPENT: 1160, PASSED: 1480, BACK: 1800, LIGHT: 1820, END: 2300 }, hits: [0, 640], tall: 0, over: 0.7, out: 0, up: 0, ground: 'tear',
+    sounds: [[{ cue: 'shadowHum', gain: 0.58 }, { cue: 'gateHit', gain: 0.43, delay: 240 }, { cue: 'tugSwing', gain: 0.43, delay: 242 }, { cue: 'gateHit', gain: 0.54, delay: 380 }, { cue: 'tugSwing', gain: 0.5, delay: 382 }, { cue: 'gateHit', gain: 0.68, delay: 520 }, { cue: 'earthRumble', gain: 0.5, delay: 522 }],
+      [{ cue: 'tugSwing', gain: 0.65 }, { cue: 'cineWhoosh', gain: 0.65, delay: 190 }, { cue: 'windGust', gain: 0.58, delay: 200 }, { cue: 'bossImpact', gain: 0.5, delay: 505 }, { cue: 'slam', gain: 0.32, delay: 507 }]] },
 };
+/** The Black Sun's landing in the blow's own time (ms): his chains come up under the first, the next three and all the rest; they pull tight; they drag, and the light goes; it is one point,
+ *  and the numbers land; the day begins to come back (`render/blowEclipse.ts`). */
+export const ECLIPSE = { CHAINS: [230, 370, 510], TIGHT: 640, DRAG: 800, BLOW: 1160, DAY: 1270 } as const;
+/** When the chains come up under each of the struck: under the one nearest the middle; the next three; then all. */
+export function chainsAt(at: readonly P[], mid: P): number[] {
+  const far = (p: P) => Math.hypot(p.x - mid.x, (p.y - mid.y) * 1.6);
+  const out = at.map(() => ECLIPSE.CHAINS[2] as number);
+  at.map((_, i) => i).sort((a, b) => far(at[a]) - far(at[b]) || a - b).forEach((i, n) => (out[i] = ECLIPSE.CHAINS[n < 1 ? 0 : n < 4 ? 1 : 2]));
+  return out;
+}
+/** How much of one that has fallen is under the ground at `t` (0 to 1). */
+export const sunkAt = (t: number): number => easeIn(seg(t, ECLIPSE.DRAG + 20, ECLIPSE.BLOW - 20));
 /** The short call's blow: the same, this much of the time. */
 export const SHORT_PACE = 0.7;
 /** How long the board has for the blow before the fight runs again (ms). */

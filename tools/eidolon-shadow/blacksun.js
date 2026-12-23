@@ -199,6 +199,9 @@ function slam(t, G, C) { const sun = [470, 210], shown = sm(seg(t, 8.42, 8.72)),
   if (open_ > 0) { const k = sm(open_), w = open_ ** 2; halo(glow, ...fist, 300 + 1100 * k, [1, 0.46, 0.10], 0.55 * k + 0.25 * w); halo(glow, ...fist, 700 * k + 10, [1, 0.66, 0.26], 0.35 * k + 0.45 * w); C.uFlash = 0.10 * k + 0.45 * w; C.uFlashCol = [1, 0.66, 0.26]; C.uKeep = 0.88 - 0.5 * w; } }
 // (the film's clock, and the pictures' own: the opening sun goes by quicker, and the rise is slower, than they were first drawn)
 const CALL = [[2.25, noon, (t) => (t < 0.75 ? t * 5 / 3 : t + 0.5)], [3.15, eye, (t) => t + 0.5], [5.45, rise, (t) => 3.65 + (t - 3.15) * 1.8 / 2.3], [SPARK, haul], [8.16, beat], [99, slam]];
-const NAME = [['VAELKHAR', 'the Dragon King'], 0.82, 1.62, { name: true, y: 412 }];
+const NAME = [['VAELKHAR', 'the Dragon King'], 0.62, 1.62, { name: true, y: 412 }];
 const call = { total: 9.8, fadeIn: 0.1, fadeOut: 0, words: [NAME], draw: (t, G, C) => { C.uSuck = [0, 0, 0, 0]; const [, f, own] = CALL.find(([e]) => t < e - 0.001); f(own ? own(t) : t, G, C); } };
-export default { glass: 'blacksun', pics: ['range', 'sunbeast', 'sunbeastrim', 'sunhead', 'sunheadrim', 'spear', 'sword', 'spearfall', 'swordfall', ...['', 'f1', 'f2', 'f3', 'f4'].flatMap((n) => ['claw' + n, 'claw' + n + 'rim', 'claw' + n + 'seam'])], lands: [], ink: '#f3e6ff', G0, C0, films: { call } };
+/** Auto's cut: the sun goes black; the eye, once; the claw. */
+const CUT = [[0.5, noon, (t) => 1.45 + t * 2.6], [0.92, eye, (t) => 2.86 + (t - 0.5) * 1.6], [99, slam, (t) => 9.0 + (t - 0.92) * 1.2]];
+const short = { total: 1.5834, fadeIn: 0, fadeOut: 0, words: [], draw: (t, G, C) => { C.uSuck = [0, 0, 0, 0]; const [, f, own] = CUT.find(([e]) => t < e - 0.001); f(own(t), G, C); } };
+export default { glass: 'blacksun', pics: ['range', 'sunbeast', 'sunbeastrim', 'sunhead', 'sunheadrim', 'spear', 'sword', 'spearfall', 'swordfall', ...['', 'f1', 'f2', 'f3', 'f4'].flatMap((n) => ['claw' + n, 'claw' + n + 'rim', 'claw' + n + 'seam'])], lands: [], ink: '#f3e6ff', G0, C0, films: { call, short } };

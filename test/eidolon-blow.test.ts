@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BLOWS, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { chainsAt, ECLIPSE, sunkAt, BLOWS, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
@@ -142,6 +142,20 @@ test('no number lies on another, and all are on the screen', () => {
         for (let j = 0; j < i; j++) assert.ok(Math.abs(p.x - at[j].x) >= (spots[i].w + spots[j].w) / 2 || Math.abs(p.y - at[j].y) >= h, `${n} on ${W}: ${i} on ${j}`);
       });
     }
+});
+
+test("the Black Sun: his chains come up under one, three, then all; they are tight before he pulls; who falls is known by then, and all the fallen are under as the numbers land", () => {
+  const b = BLOWS.vaelkhar.beats, mid = { x: 200, y: 300 };
+  for (const n of [1, 2, 4, 9]) {
+    const at = chainsAt(Array.from({ length: n }, (_, i) => ({ x: 200 + 37 * ((i * 5) % 7) - 90, y: 300 + 20 * (i % 4) })), mid);
+    assert.equal(at.filter((t) => t === ECLIPSE.CHAINS[0]).length, 1);
+    assert.equal(at.filter((t) => t === ECLIPSE.CHAINS[1]).length, Math.min(3, n - 1));
+    assert.ok(at.every((t) => t + 120 <= ECLIPSE.TIGHT));
+  }
+  assert.deepEqual(chainsAt([], mid), []);
+  assert.ok(BLOWS.vaelkhar.hits[1] < ECLIPSE.DRAG && ECLIPSE.TIGHT < b.HOLD && b.HOLD + b.HOLD_MS <= ECLIPSE.DRAG && ECLIPSE.BLOW === b.SPENT && ECLIPSE.DAY < b.PASSED);
+  assert.equal(sunkAt(ECLIPSE.DRAG), 0);
+  assert.equal(sunkAt(ECLIPSE.BLOW), 1);
 });
 
 test("today's creatures are gone before the result of a fight their strike ended", () => {
