@@ -92,8 +92,8 @@ def mend(cs, m, M, key, sheet=''):
     for i, dx in m.get('shift', {}).items():
         o = Image.new('RGBA', cs[i].size); o.paste(cs[i], (dx, 0)); cs[i] = o
     # `under`: a piece of a painted cel laid behind the figure (a shield its contact pose was painted without)
-    for i, (row, n, shape, dx, dy) in m.get('under', {}).items():
-        w, h = cs[i].size; cel = run.cel(sheet, row, n, w, h + 4).crop((0, 0, w, h)); on = Image.new('L', (w, h)); ImageDraw.Draw(on).polygon([(x + M, y + M) for x, y in shape], fill=255)
+    for i, (row, n, shape, dx, dy, *other) in m.get('under', {}).items():   # (from another sheet, if one is named last)
+        w, h = cs[i].size; cel = run.cel(other[0] if other else sheet, row, n, w, h + 4).crop((0, 0, w, h)); on = Image.new('L', (w, h)); ImageDraw.Draw(on).polygon([(x + M, y + M) for x, y in shape], fill=255)
         piece = Image.new('RGBA', (w, h)); piece.paste(Image.composite(cel, Image.new('RGBA', (w, h)), on), (dx, dy)); piece.alpha_composite(cs[i]); cs[i] = piece
     # `unstring`: boxes where a hair-thin painted line (a string still drawn after the shot) is taken off
     for i, boxes in m.get('unstring', {}).items():
