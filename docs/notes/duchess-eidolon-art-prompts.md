@@ -38,11 +38,10 @@ same in each.
 - **The fight sheet of the goat** leaves out her walk and stand: `look-4.png` has them at the same size.
 - **The Crown Terrace's eight poses** of the soft white kid (`src/art/crown-terrace/duchess-0.webp` to `-7.webp`) are drawn nowhere now
   that the castle is a map, so nothing replaces them.
-- **Not asked for yet:** the Shop's three costumes (the Regalia, the Knight, the Lantern) redrawn on the new goat. They must be drawn over
-  the finished looks, so their prompts wait until those have landed.
+- **The Shop's three costumes** (18 to 20, open): they were painted on the goat she used to be, so once the switch is on she goes without them and the Shop does not sell them. A cape and a helm
+  must bend with her, so each is a whole sheet, over her third look: she is shown grown whenever she wears one.
 
-**Stand-ins until they land:** her sheets of today, drawn larger, greyed and lit in code; the place and the pieces from the gear icons and
-the shrine's plain alcove. Nothing is shown to players while the switch `SEVENTH` is off.
+**Landed:** 1 to 17, all of them, cut and wired in by `tools/duchess-eidolon/pack.py` (`docs/notes/duchess-eidolon.md`, "Her art"). Nothing is shown to players while the switch `SEVENTH` is off.
 
 ## The prompts
 
@@ -481,6 +480,78 @@ each thing at the exact place and size it would have on her in that cel, and lea
 2 A MOURNING RIBBON: a long, plain black ribbon tied once round the neck, its two ends hanging, a little frayed.
 3 AN IRON BELL: a heavy old gate bell of dark iron on a plaited rope, hanging low on her chest, about three times the size of the small bell she
 always wears.
+STYLE: dark gothic fantasy painted pixel art, the game's production sprites: crisp hard pixel edges with no soft haze (every pixel fully
+clear or fully solid), a bold dark outline, rich shading, a clean silhouette, lit from the top left. No ground, no cast shadow, no guides, no
+text, no logo, no watermark; original work.
+```
+
+### 18. Her costume: the Royal Regalia (`costume-regalia.png`, 1536 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-costumes-2. Save as art-source/duchess-eidolon/costume-regalia.png, exactly 1536
+x 1024 px. A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/look-3.png (this very sheet: paint over it, cel for cel),
+src/art/duchess/duchess_regalia.png (the costume as it is sold today: what it is, not how the goat under it looks).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, and nothing on her but what is told next.
+The sheet look-3.png again, the same goat in the same 24 poses, WEARING a deep red velvet cape with an ermine edge, fastened at the neck and
+lying over her back, and a small old gold crown between her horns.
+THE GRID: exactly look-3.png's: 4 rows of 6 cels, each cel 256 x 256 px, touching, no gutter. In every cel her pose, size, place, face, collar and
+bell are look-3.png's, pixel for pixel wherever the costume does not cover her; her hooves stand on pixel row 239. The costume is the same in all 24
+cels, sits on her as real cloth or metal would in each pose (row 3 she lies down, row 4 her head goes down to the ground), and no cel's edge cuts it.
+Her dignity is kept: it is worn, not dressed up in. In row 4, cels 3 to 6, keep the coat and the dark outline as warm and as bold as in row 2.
+STYLE: dark gothic fantasy painted pixel art, the game's production sprites: crisp hard pixel edges with no soft haze (every pixel fully
+clear or fully solid), a bold dark outline, rich shading, a clean silhouette, lit from the top left. No ground, no cast shadow, no guides, no
+text, no logo, no watermark; original work.
+```
+
+### 19. Her costume: the Little Knight (`costume-knight.png`, 1536 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-costumes-2. Save as art-source/duchess-eidolon/costume-knight.png, exactly 1536
+x 1024 px. A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/look-3.png (this very sheet: paint over it, cel for cel),
+src/art/duchess/duchess_knight.png (the costume as it is sold today: what it is, not how the goat under it looks).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, and nothing on her but what is told next.
+The sheet look-3.png again, the same goat in the same 24 poses, WEARING a plain steel helm, polished, open at the face, her horns and ears
+coming out through it, with a short dark red plume.
+THE GRID: exactly look-3.png's: 4 rows of 6 cels, each cel 256 x 256 px, touching, no gutter. In every cel her pose, size, place, face, collar and
+bell are look-3.png's, pixel for pixel wherever the costume does not cover her; her hooves stand on pixel row 239. The costume is the same in all 24
+cels, sits on her as real cloth or metal would in each pose (row 3 she lies down, row 4 her head goes down to the ground), and no cel's edge cuts it.
+Her dignity is kept: it is worn, not dressed up in. In row 4, cels 3 to 6, keep the coat and the dark outline as warm and as bold as in row 2.
+STYLE: dark gothic fantasy painted pixel art, the game's production sprites: crisp hard pixel edges with no soft haze (every pixel fully
+clear or fully solid), a bold dark outline, rich shading, a clean silhouette, lit from the top left. No ground, no cast shadow, no guides, no
+text, no logo, no watermark; original work.
+```
+
+### 20. Her costume: the Lantern (`costume-lantern.png`, 1536 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-costumes-2. Save as art-source/duchess-eidolon/costume-lantern.png, exactly 1536
+x 1024 px. A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/look-3.png (this very sheet: paint over it, cel for cel),
+src/art/duchess/duchess_lantern.png (the costume as it is sold today: what it is, not how the goat under it looks).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, and nothing on her but what is told next.
+The sheet look-3.png again, the same goat in the same 24 poses, WEARING a little brass lantern hung on a cord from her near horn, its candle
+lit, throwing a small warm light on her cheek and neck.
+THE GRID: exactly look-3.png's: 4 rows of 6 cels, each cel 256 x 256 px, touching, no gutter. In every cel her pose, size, place, face, collar and
+bell are look-3.png's, pixel for pixel wherever the costume does not cover her; her hooves stand on pixel row 239. The costume is the same in all 24
+cels, sits on her as real cloth or metal would in each pose (row 3 she lies down, row 4 her head goes down to the ground), and no cel's edge cuts it.
+Her dignity is kept: it is worn, not dressed up in. In row 4, cels 3 to 6, keep the coat and the dark outline as warm and as bold as in row 2.
 STYLE: dark gothic fantasy painted pixel art, the game's production sprites: crisp hard pixel edges with no soft haze (every pixel fully
 clear or fully solid), a bold dark outline, rich shading, a clean silhouette, lit from the top left. No ground, no cast shadow, no guides, no
 text, no logo, no watermark; original work.

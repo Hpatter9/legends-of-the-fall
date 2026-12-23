@@ -84,7 +84,7 @@ export const epicUrl = (s: EpicSheet): string => `eidolons/fx/${s.sheet}.webp`;
 export const epicGlowUrl = (s: EpicSheet): string => `eidolons/fx/${s.sheet}-glow.webp`;
 
 /** The Eidolons whose call is the new one (the rest keep the old until their batch lands). */
-export const EPIC_IDS: readonly string[] = ['askel', 'aurelan', 'nivra', 'voltara', 'gorm', 'vaelkhar'];
+export const EPIC_IDS: readonly string[] = ['askel', 'aurelan', 'nivra', 'voltara', 'gorm', 'vaelkhar', 'duchess'];
 /** Which of the effect sheets each new call draws (warmed with it, and primed). */
 export const EPIC_USES: Readonly<Record<string, readonly EpicSheetName[]>> = {
   askel: ['flamejet', 'plume', 'indraw', 'shimmer', 'dust', 'smoulder', 'lightwave'],
@@ -93,6 +93,7 @@ export const EPIC_USES: Readonly<Record<string, readonly EpicSheetName[]>> = {
   voltara: ['dust', 'smoulder', 'pylon', 'arc', 'bolt', 'sparks', 'motes', 'discharge'],
   gorm: ['dust', 'rockring', 'gpillar', 'gravel', 'grit', 'crumble'],
   vaelkhar: ['hookchain', 'darkpuff', 'eyes', 'mistring', 'voidglow', 'blackfire', 'blackburst', 'ash'],
+  duchess: ['dust', 'steam'],
 };
 export const isEpic = (id: string): boolean => EPIC_IDS.includes(id);
 /** A ground decal a new call lays on the tiles (laid by `render/groundSheet.ts`): its first `hot` frames cool, the rest fade. */
@@ -299,12 +300,37 @@ export const VAELKHAR = {
   END: 10600,
 };
 
+/** Duchess, the Burden-Bearer: the Long Carry (ms from the horn's end; DUCHESS-EIDOLON, docs/notes/duchess-eidolon.md). */
+export const DUCHESS = {
+  /** The bells of the keep stop, the field goes dim, and she walks on, the small goat everyone knows. */
+  HUSH: 0,
+  WALK: 200,
+  STAND: 2200,
+  /** The heroes' wounds leave them (the sim lifts them on `CARRY`: the first tick let through) and drift to her as pale light; each that reaches
+   *  her makes her greater, until she is the great beast. */
+  CARRY: 2700,
+  LIGHT_GAP: 260,
+  LIGHT_MS: 1100,
+  GROWN: 5400,
+  /** One long low bleat. */
+  BLEAT: 5500,
+  /** She lowers her head, and runs the lane; the strike lands as she passes the foes' middle. */
+  LOWER: 6300,
+  RUN: 7000,
+  HIT: 7450,
+  OFF: 7950,
+  /** The mist settles. She is standing where she first stood, small, without any of it. */
+  BACK: 8500,
+  END: 9900,
+};
+
 const TIMES: Readonly<Record<string, EpicTimes>> = {
   askel: { build: ASKEL.REAR, hits: [ASKEL.BLAST + ASKEL.REACH_MS], after: ASKEL.HOWL_END, ms: ASKEL.END, stop: 140 },
   aurelan: { build: AURELAN.EMBLEM, hits: [AURELAN.HIT], after: AURELAN.WHITE, ms: AURELAN.END, stop: 120 },
   nivra: { build: NIVRA.COIL, hits: [NIVRA.HIT1, NIVRA.HIT2], after: NIVRA.HIT2 + 300, ms: NIVRA.END, stop: 150 },
   voltara: { build: VOLTARA.ARCS, hits: [VOLTARA.HIT], after: VOLTARA.KEY, ms: VOLTARA.END, stop: 130 },
   gorm: { build: GORM.RAISE, hits: [GORM.HIT], after: GORM.CRUMBLE, ms: GORM.END, stop: 160 },
+  duchess: { build: DUCHESS.CARRY, hits: [DUCHESS.CARRY, DUCHESS.HIT], after: DUCHESS.BACK, ms: DUCHESS.END, stop: 60 },
   vaelkhar: { build: VAELKHAR.BREATH, hits: [VAELKHAR.HIT, VAELKHAR.HIT2], after: VAELKHAR.SINK, ms: VAELKHAR.END, stop: 150 },
 };
 export const epicTimes = (id: string): EpicTimes | undefined => TIMES[id];
@@ -946,6 +972,86 @@ export function eyesOpen(t0: number, k = 1): number {
   return easeOut(seg(t, V.EYES, V.EYES + 500)) * (1 - seg(t, V.CLOSE, V.CLOSE + 500));
 }
 
+/* ------------------------------------------------------------------ Duchess */
+
+/** Where Duchess stands (the heroes' end of her lane, kept on the screen), where she walks on from, where her run ends (off the screen,
+ *  along the lane), and her sizes (px, hooves to horn tips): the goat, and the great beast that fills the board. */
+export interface DuchessGeo {
+  from: P;
+  stand: P;
+  off: P;
+  /** The way her lane runs on the screen: 1 to the right. */
+  dir: 1 | -1;
+  small: number;
+  great: number;
+}
+
+/** `near` and `far`: the lane's two ends on the page; `foes`: the middle of the foes in it, which she runs through (she stands inside the screen,
+ *  so a board seen turned may put her lane's own end off it). */
+export function duchessGeo(near: P, far: P, W: number, H: number, foes?: P): DuchessGeo {
+  const small = Math.round(figureSize(W, H) * 0.42);
+  const great = Math.round(Math.min(W * 0.78, H * 0.38));
+  // (room for the beast at her side of the screen, her horns and all that hangs in them clear of the bars over it, and her hooves of the hero rows under the board)
+  const stand = { x: clamp(near.x, W * 0.4, W * 0.6), y: clamp(near.y, Math.max(H * 0.42, great * 1.1 + H * 0.1), H * 0.58) };
+  // (through the foes from where she stands, unless they are on top of her: then the lane's own way)
+  const aim = foes && Math.hypot(foes.x - stand.x, foes.y - stand.y) > W * 0.15 ? foes : null;
+  const dx = aim ? aim.x - stand.x : far.x - near.x;
+  const dy = aim ? aim.y - stand.y : far.y - near.y;
+  const dir: 1 | -1 = dx >= 0 ? 1 : -1;
+  const d = Math.max(1, Math.hypot(dx, dy));
+  // (on along the lane until she is wholly off the screen, by its side or over its top)
+  const side = (dir > 0 ? W - stand.x : stand.x) + great * 0.6;
+  const go = Math.min(side / Math.max(0.01, Math.abs(dx / d)), dy < 0 ? (stand.y + 10) / Math.max(0.01, -dy / d) : (H - stand.y + great) / Math.max(0.01, dy / d));
+  return { from: { x: dir > 0 ? -small : W + small, y: stand.y }, stand, off: { x: stand.x + (dx / d) * go, y: stand.y + (dy / d) * go }, dir, small, great };
+}
+
+/** How far she has grown at `t`, 0 (the goat) to 1 (the great beast): a step for each light that reaches her, `lights` of them. */
+export function duchessGrown(t0: number, lights: number, k = 1): number {
+  const t = t0 / k;
+  const D = DUCHESS;
+  const n = Math.max(1, lights);
+  const first = D.CARRY + D.LIGHT_MS;
+  const gap = (D.GROWN - 300 - first) / n;
+  let g = 0;
+  for (let i = 0; i < n; i++) g += easeInOut(seg(t, first + i * gap, first + i * gap + 420)) / n;
+  return g;
+}
+
+/** Duchess at `t`: her place, the size she is drawn at, and how much of her is the goat and how much the beast (each 0 to 1). Null once the
+ *  goat who came back has been standing until the end. */
+export function duchessPose(g: DuchessGeo, lights: number, t0: number, k = 1): { x: number; y: number; size: number; goat: number; beast: number; walking: boolean; rot: number } | null {
+  const t = t0 / k;
+  const D = DUCHESS;
+  if (t >= D.END) return null;
+  const at = { ...g.stand, size: g.small, goat: 1, beast: 0, walking: false, rot: 0 };
+  if (t < D.STAND) {
+    const w = seg(t, D.WALK, D.STAND);
+    return { ...at, x: lerp(g.from.x, g.stand.x, w), goat: t < D.WALK ? 0 : 1, walking: true };
+  }
+  if (t >= D.OFF) return { ...at, goat: easeOut(seg(t, D.BACK, D.BACK + 500)) * (1 - seg(t, D.END - 300, D.END)) };
+  const grown = duchessGrown(t0, lights, k);
+  // (the goat gives way to the beast in the mist, early in the growing)
+  const beast = seg(grown, 0.15, 0.4);
+  const run = easeIn(seg(t, D.RUN, D.OFF));
+  const low = easeInOut(seg(t, D.LOWER, D.RUN));
+  return {
+    x: lerp(g.stand.x, g.off.x, run) - g.dir * low * (1 - seg(t, D.RUN, D.RUN + 200)) * g.great * 0.06,
+    y: lerp(g.stand.y, g.off.y, run) - Math.abs(Math.sin((t - D.RUN) / 95)) * (t > D.RUN ? g.great * 0.05 : 0),
+    size: lerp(g.small, g.great, grown) * (1 - run * 0.25),
+    goat: 1 - beast, beast, walking: false,
+    rot: 14 * low,
+  };
+}
+
+/** The hush over the field: down as the bells stop, held while she gathers, let go as she runs. */
+export const duchessHush = (t0: number, k = 1): number => {
+  const t = t0 / k;
+  return easeInOut(seg(t, DUCHESS.HUSH, DUCHESS.STAND)) * (1 - seg(t, DUCHESS.HIT, DUCHESS.BACK));
+};
+
+/** When she passes a foe standing `along` (0 to 1) of the way down her run (ms, paced). */
+export const duchessPasses = (along: number, k = 1): number => (DUCHESS.RUN + (DUCHESS.OFF - DUCHESS.RUN) * Math.cbrt(clamp(along))) * k;
+
 /* ------------------------------------------------------------------ the painted motion strips */
 
 /** A painted strip of a creature's motion (the owner's, `art-source/eidolon-epic/`, packed by `tools/eidolon-epic/pack_strips.py` to
@@ -1003,6 +1109,10 @@ const N_ = { slither: strip('nivra', 'slither', 24), turn: strip('nivra', 'turn'
 const COIL_KEYS: readonly (readonly [number, number])[] = [[0, 0], [NIVRA.SPRING - NIVRA.LEAP - 120, 7], [NIVRA.SPRING - NIVRA.LEAP, 9], [NIVRA.GONE - NIVRA.LEAP, 17]];
 const V_ = { stride: strip('voltara', 'stride', 24), plant: strip('voltara', 'plant', 18), lift: strip('voltara', 'lift', 24), key: strip('voltara', 'key-wind', 18), off: strip('voltara', 'walk-off', 18) };
 const G_ = { build: strip('gorm', 'build', 24), step: strip('gorm', 'step', 24), slam: strip('gorm', 'slam', 24), crumble: strip('gorm', 'crumble', 24) };
+/** Duchess's three strips, the owner's (`motion-gather`, `-lower`, `-charge`, packed by tools/duchess-eidolon/pack.py), and the goat she comes as and goes home as: her fourth
+ *  look's stride (six frames) and standing (the seventh). */
+export const DUCHESS_GOAT: MotionStrip = strip('duchess', 'goat', 7, 144);
+const D_ = { gather: strip('duchess', 'gather', 24, 288), lower: strip('duchess', 'lower', 18, 288), charge: strip('duchess', 'charge', 24, 288) };
 const K_ = { eyes: strip('vaelkhar', 'eyes', 12, 288), emerge: strip('vaelkhar', 'emerge', 18, 288), roar: strip('vaelkhar', 'roar', 18, 288), breath: strip('vaelkhar', 'breath', 24, 288), sink: strip('vaelkhar', 'sink', 18, 288) };
 
 /** Each creature's motions, beat by beat, timed to its show (the strips' key frames on the show's own moments: Askel's blast, Aurelan's
@@ -1062,10 +1172,19 @@ export const MOTIONS: Readonly<Record<string, readonly Segment[]>> = {
   ],
 };
 
+/** Duchess's beats by strip: she gathers, her bleat on the strip's (frames 14 to 23), lowers her head, and runs. */
+export const DUCHESS_MOTIONS: readonly Segment[] = [
+  { from: DUCHESS.CARRY, to: DUCHESS.LOWER, strip: D_.gather, mode: 'keys', keys: [[0, 0], [DUCHESS.BLEAT - DUCHESS.CARRY, 13], [DUCHESS.LOWER - DUCHESS.CARRY, 23]], face: 'travel' },
+  { from: DUCHESS.LOWER, to: DUCHESS.RUN, strip: D_.lower, mode: 'once', face: 'travel' },
+  { from: DUCHESS.RUN, to: DUCHESS.OFF, strip: D_.charge, mode: 'loop', fps: 30, face: 'travel' },
+];
+
 /** How a painted strip's frame is drawn for a creature drawn `size` tall: the painted creature fills about two thirds of its frame, and
  *  its feet stand on the line the prompts set (56 px up a 256 px frame; Voltara's 32, Gorm's 20; Nivra's tall leap and dive from their
  *  bottoms). */
 export function stripBox(id: string, s: MotionStrip, size: number): { w: number; h: number; ox: number; oy: number } {
+  // (Duchess's stand on row 339 of the painting's 384, three hundred px from hooves to horns: `size` is that)
+  if (id === 'duchess') return { w: Math.round(size * 1.28), h: Math.round(size * 1.28), ox: 0.5, oy: 0.885 };
   const k = (size * 1.55) / s.fw;
   const oy = s.fh > s.fw ? 0.94 : id === 'voltara' ? 0.875 : id === 'gorm' ? 0.92 : 0.78;
   return { w: Math.round(s.fw * k), h: Math.round(s.fh * k), ox: 0.5, oy };
@@ -1155,12 +1274,14 @@ export function eyeBurn(t0: number, k = 1): number {
 }
 
 /** Every strip a creature's show draws (warmed with it). */
-export const motionStrips = (id: string): MotionStrip[] => [...new Map((MOTIONS[id] ?? []).map((s) => [s.strip.name, s.strip])).values()];
+/** A creature's motions: the table's, and Duchess's once her strips are in. */
+export const motionsOf = (id: string): readonly Segment[] | undefined => (id === 'duchess' ? DUCHESS_MOTIONS : MOTIONS[id]);
+export const motionStrips = (id: string): MotionStrip[] => [...new Map((motionsOf(id) ?? []).map((s) => [s.strip.name, s.strip])).values()];
 
 /** The strip and frame a creature shows at `t` ms into its show (`k`: the short call's pace), and its segment: the segment playing, or
  *  the last one's last frame held until the next begins (Vaelkhar's breath holds its last frames looping). Null before the first. */
 export function motionAt(id: string, t0: number, k = 1): { seg: Segment; frame: number } | null {
-  const segs = MOTIONS[id];
+  const segs = motionsOf(id);
   if (!segs) return null;
   const t = t0 / k;
   let last: Segment | null = null;

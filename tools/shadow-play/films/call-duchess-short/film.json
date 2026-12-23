@@ -1,0 +1,337 @@
+{
+ "title": "Duchess's call, the short cut",
+ "length": 1.6,
+ "sample": "docs/samples/duchess-eidolon/call-duchess-short.mp4",
+ "fps": 24,
+ "kbps": 1700,
+ "figures": {
+  "fig": [
+   "art-source/duchess-eidolon/figure.png",
+   0.75,
+   1.2
+  ],
+  "face": [
+   "art-source/duchess-eidolon/face.png",
+   1,
+   1.2
+  ],
+  "horn": [
+   "art-source/duchess-eidolon/figure.png",
+   2,
+   1.6
+  ],
+  "orc": [
+   "art-source/cine/foe-orcGrunt.png",
+   0.4,
+   1
+  ],
+  "chief": [
+   "art-source/cine/foe-orcChieftain.png",
+   0.4,
+   1
+  ],
+  "bone": [
+   "art-source/cine/foe-skeleton.png",
+   0.4,
+   1
+  ]
+ },
+ "pierced": {
+  "figL": [
+   "art-source/duchess-eidolon/figure.png",
+   1536,
+   1536,
+   0,
+   1,
+   0.75,
+   172,
+   [
+    1,
+    0.94,
+    0.8
+   ]
+  ],
+  "chargeL": [
+   "art-source/duchess-eidolon/motion-charge.png",
+   384,
+   384,
+   0,
+   12,
+   2,
+   168,
+   [
+    1,
+    0.92,
+    0.76
+   ]
+  ],
+  "lowerL": [
+   "art-source/duchess-eidolon/motion-lower.png",
+   384,
+   384,
+   0,
+   12,
+   2,
+   168,
+   [
+    1,
+    0.92,
+    0.76
+   ]
+  ],
+  "goatL": [
+   "art-source/duchess-eidolon/look-4.png",
+   256,
+   256,
+   0,
+   6,
+   1.5,
+   178,
+   [
+    1,
+    0.94,
+    0.8
+   ]
+  ],
+  "standL": [
+   "art-source/duchess-eidolon/look-4.png",
+   256,
+   256,
+   1,
+   6,
+   1.5,
+   178,
+   [
+    1,
+    0.94,
+    0.8
+   ]
+  ],
+  "thingAL": [
+   "art-source/duchess-eidolon/pieces.png",
+   512,
+   512,
+   0,
+   3,
+   0.4,
+   70,
+   [
+    1,
+    0.96,
+    0.86
+   ]
+  ],
+  "thingBL": [
+   "art-source/duchess-eidolon/pieces.png",
+   512,
+   512,
+   1,
+   2,
+   0.4,
+   70,
+   [
+    1,
+    0.96,
+    0.86
+   ]
+  ],
+  "faceL": [
+   "art-source/duchess-eidolon/face.png",
+   1024,
+   1024,
+   0,
+   1,
+   1,
+   182,
+   [
+    1,
+    0.94,
+    0.8
+   ]
+  ],
+  "hornL": [
+   "art-source/duchess-eidolon/figure.png",
+   1536,
+   1536,
+   0,
+   1,
+   2,
+   150,
+   [
+    1,
+    0.94,
+    0.8
+   ]
+  ],
+  "frontL": [
+   "art-source/duchess-eidolon/turnaround.png",
+   384,
+   512,
+   0,
+   3,
+   3,
+   196,
+   [
+    1,
+    0.92,
+    0.76
+   ]
+  ],
+  "eyeL": [
+   "art-source/duchess-eidolon/face.png",
+   1024,
+   1024,
+   0,
+   1,
+   1,
+   92,
+   [
+    1.15,
+    0.95,
+    0.7
+   ]
+  ]
+ },
+ "strips": {
+  "charge": [
+   "art-source/duchess-eidolon/motion-charge.png",
+   384,
+   384,
+   0,
+   12,
+   2,
+   1.6
+  ],
+  "lower": [
+   "art-source/duchess-eidolon/motion-lower.png",
+   384,
+   384,
+   0,
+   12,
+   2,
+   1.6
+  ],
+  "goat": [
+   "art-source/duchess-eidolon/look-4.png",
+   256,
+   256,
+   0,
+   6,
+   1.5,
+   1.2
+  ],
+  "stand": [
+   "art-source/duchess-eidolon/look-4.png",
+   256,
+   256,
+   1,
+   6,
+   1.5,
+   1.2
+  ],
+  "thingA": [
+   "art-source/duchess-eidolon/pieces.png",
+   512,
+   512,
+   0,
+   3,
+   0.4,
+   1.4
+  ],
+  "thingB": [
+   "art-source/duchess-eidolon/pieces.png",
+   512,
+   512,
+   1,
+   2,
+   0.4,
+   1.4
+  ],
+  "grunt": [
+   "src/art/units/hires/hk_orc_grunt.png",
+   144,
+   136,
+   0,
+   5,
+   2,
+   1.6
+  ],
+  "knight": [
+   "src/art/units/cls_paladin_1.png",
+   76,
+   69,
+   0,
+   8,
+   4,
+   2.6
+  ],
+  "front": [
+   "art-source/duchess-eidolon/turnaround.png",
+   384,
+   512,
+   0,
+   3,
+   3,
+   1.6
+  ]
+ },
+ "lands": [
+  "autumn",
+  "forest"
+ ],
+ "music": [
+  [
+   "boss",
+   0,
+   0,
+   1.6,
+   0.3,
+   0.1,
+   0.3
+  ]
+ ],
+ "cues": [
+  [
+   0,
+   "earthRumble-2",
+   1.0,
+   0.8
+  ],
+  [
+   0.02,
+   "dash-1",
+   0.8,
+   0.7
+  ],
+  [
+   0.18,
+   "hitHeavy-1",
+   0.8,
+   0.8
+  ],
+  [
+   0.42,
+   "slam-1",
+   0.6,
+   0.6
+  ],
+  [
+   0.68,
+   "hitHeavy-3",
+   0.9,
+   0.75
+  ],
+  [
+   0.75,
+   "cineWhoosh-2",
+   1.0,
+   0.7
+  ],
+  [
+   0.9,
+   "fireWhoosh-1",
+   0.8,
+   0.8
+  ]
+ ]
+}

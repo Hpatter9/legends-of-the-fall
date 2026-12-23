@@ -58,6 +58,40 @@ export function trialBattle(t: TrialDef): QuestBattle {
   };
 }
 
+/** DUCHESS-EIDOLON, the end of her chain (`climb.ts`): three stretches of the old road up the hill. She walks from the near rows to the far edge and the
+ *  heroes keep the dead of every army from stopping her. Any company may go: no one is asked for by name. The words are docs/design/duchess-script.md's. */
+export const OLD_ROAD: QuestBattle = {
+  id: 'oldRoad',
+  title: 'The Old Road',
+  blurb: 'Duchess is going up the hill with everything the keep has lost. Walk beside her. She must reach the top.',
+  land: 'highlands',
+  like: { army: 'yokai', wave: 13 },
+  // (the last stretch is nearly always settled by her walk, not by felling them all: `node tools/duchess-eidolon/road.mjs`, 37% of tries won by a bot at the
+  //  Night Parade's level with lives, 60% at 0.45, 27% at 0.6)
+  ease: 0.55,
+  cast: [],
+  rules: { protect: { kind: 'guestDuchess' }, climb: { hp: 1.5 }, ashen: true },
+  waves: [
+    { foes: ['orcGrunt', 'skeleton', 'packBlack', 'hellImp'] },
+    { foes: ['spearman', 'orcBrute', 'packBlack', 'hellImp', 'skeleton'] },
+    { foes: ['boneCaptain', 'skeleton', 'orcGrunt', 'packBlack', 'hellImp'], boss: 'final' },
+  ],
+  boss: { name: 'The Unmourned', title: 'Whom No One Carried' },
+  before: (c) =>
+    story('oldRoad', 'The Old Road', 'highlands', { d: { role: 'duchess', x: 270, facing: 'right' }, a: hero(c[0] ?? 'knight', 330, { facing: 'left' }), b: hero(c[1] ?? 'archer', 370, { facing: 'left' }), u: foe('boneCaptain', 470, 1.3, { name: 'The Unmourned', hidden: true }) }, [
+      { cam: wide(280, 205), fx: ['fadeIn'], caption: 'The north gate', lines: [tell('Nobody had called them. They came out of every door in the keep, and each of them was carrying something.'), tell('A cup. A glove. A drawing of a horse. Some had nothing to bring, and laid a hand on her neck.')] },
+      { angle: 'wide', move: 'still', cam: wide(280, 205), lines: [tell('“I have never told anyone how many I sent out who did not come home,” said the ruler. “I know the number.”'), tell('The ruler bent, and told the goat. It did not take long. She stood quite still for it.')] },
+      { angle: 'wide', move: 'still', cam: wide(290, 205), lines: [say('a', 'She can hardly lift her head. We will walk in front.'), say('b', 'No. Beside her. That is what she did.'), say('d', 'Mehh.')] },
+      { cam: wide(400, 205), acts: [{ who: 'u', enter: 470, from: 540 }], lines: [tell('They came out of the trees without a sound. They wore the marks of every army that ever climbed this hill.'), say('u', 'WHO CARRIED US?')] },
+    ]),
+  after: (c) =>
+    story('oldRoadAfter', 'The Old Road', 'highlands', { d: { role: 'duchess', x: 330, facing: 'right' }, a: hero(c[0] ?? 'knight', 220), b: hero(c[1] ?? 'archer', 180), u: foe('boneCaptain', 420, 1.3, { name: 'The Unmourned' }) }, [
+      { cam: wide(300, 205), fx: ['fadeIn'], lines: [tell('She went over the top alone. They heard her bell a little way down the other side, and then they did not hear it.')] },
+      { angle: 'wide', move: 'still', cam: wide(300, 205), lines: [tell('She came back up with nothing on her at all. She looked like a much younger goat. She walked past the heroes, and on down the road.'), tell('She went to the dead. She stopped in front of the first of them, and put down her head.'), say('u', '...Us?')] },
+      { angle: 'wide', move: 'still', cam: wide(300, 205), lines: [say('a', 'How many are there?'), say('b', 'It does not matter. We are not in a hurry.'), tell('It took until noon. They walked beside her every time.')] },
+    ]),
+};
+
 export const CHAIN_BATTLES: readonly QuestBattle[] = [
   {
     // (Askel's chain, part 2: the first kings' kennels, still burning, and the wolf who would be the hound)
@@ -231,4 +265,5 @@ export const CHAIN_BATTLES: readonly QuestBattle[] = [
   },
   // (EIDOLON-TRIAL: the trials, one a chain)
   ...TRIALS.map(trialBattle),
+  OLD_ROAD,
 ];

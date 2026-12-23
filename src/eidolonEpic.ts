@@ -15,6 +15,7 @@ import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
 import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS, CHAIN_SNAP, ICEFLOOR, iceFrame, aurelanEyes, eyeBurn, vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_FALL, HOWL_RISE, INHALE_HOLD, INHALE_TOP, swellOf, HOWL_MOUTH, ASKEL_HOWL, ASKEL_INHALE, INHALE_MOUTH, INHALE_THROAT, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
+import { DUCHESS, DUCHESS_GOAT, duchessGeo, duchessHush, duchessPasses, duchessPose, motionsOf, type DuchessGeo } from './eidolonEpicRules';
 import { groundDecal, groundFrames } from './render/groundSheet';
 import { at as tileTop } from './render/iso';
 import type { Fx } from './render/fx';
@@ -137,7 +138,9 @@ function headFigure(src: string, w: number): string {
 export function warmFigure(src: string): string {
   // (the Dragon King shows only his head, at its own size)
   if (src.includes('vaelkhar')) headFigure(src, headGeo({ x: innerWidth / 2, y: innerHeight / 2 }, innerWidth, innerHeight).w);
-  return scaledFigure(src, figureSize(innerWidth, innerHeight));
+  // (Duchess is drawn at the great beast's size)
+  const size = src.includes('duchess') ? duchessGeo({ x: 0, y: 0 }, { x: 1, y: 0 }, innerWidth, innerHeight).great : figureSize(innerWidth, innerHeight);
+  return scaledFigure(src, size);
 }
 
 /** EIDOLON-EPIC 2: his torrent drawn this much thicker than its sheet (its length kept): black fire reads as a stick at the sheet's own
@@ -291,6 +294,49 @@ function ringSheet(): string {
   return RING;
 }
 
+/** Duchess (DUCHESS-EIDOLON): a burden as light, a small pale silver-green point in a soft halo; the white mist she grows in; and the ring of her
+ *  bleat (each made once). */
+let MOTE: string | null = null;
+function moteSheet(): string {
+  return (MOTE ??= radial(64, 64, [[0, 'rgba(255,255,250,1)'], [0.18, 'rgba(225,255,238,0.95)'], [0.5, 'rgba(170,225,195,0.35)'], [1, 'rgba(140,210,175,0)']]));
+}
+let MIST: string | null = null;
+function mistSheet(): string {
+  return (MIST ??= radial(128, 64, [[0, 'rgba(226,238,231,0.8)'], [0.5, 'rgba(206,222,213,0.4)'], [1, 'rgba(196,214,204,0)']]));
+}
+function radial(w: number, h: number, stops: readonly (readonly [number, string])[]): string {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d')!;
+  g.scale(1, h / w);
+  const gr = g.createRadialGradient(w / 2, w / 2, 0.5, w / 2, w / 2, w / 2);
+  for (const [at, col] of stops) gr.addColorStop(at, col);
+  g.fillStyle = gr;
+  g.fillRect(0, 0, w, w);
+  const url = c.toDataURL('image/png');
+  holdImage(url);
+  return url;
+}
+let CARRY_RING: string | null = null;
+function carryRing(): string {
+  if (CARRY_RING) return CARRY_RING;
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const g = c.getContext('2d')!;
+  for (const [w, a] of [[8, 0.12], [4, 0.3], [1.5, 0.8]] as const) {
+    g.strokeStyle = `rgba(215,240,226,${a})`;
+    g.lineWidth = w;
+    g.beginPath();
+    g.ellipse(128, 64, 120, 56, 0, 0, Math.PI * 2);
+    g.stroke();
+  }
+  CARRY_RING = c.toDataURL('image/png');
+  holdImage(CARRY_RING);
+  return CARRY_RING;
+}
+
 /** A soft light laid over each of his targets so they stand out of the dark brightened (made once). */
 let LIT: string | null = null;
 function litSheet(): string {
@@ -347,6 +393,7 @@ export class EpicRun {
     else if (this.id === 'voltara') this.voltara(now);
     else if (this.id === 'gorm') this.gorm(now);
     else if (this.id === 'vaelkhar') this.vaelkhar(now);
+    else if (this.id === 'duchess') this.duchess();
   }
 
   /** The ground's own look (the scorch, the holy burn, the sheets of ice), and how slowly it cools (its frames held this much longer). */
@@ -486,6 +533,23 @@ export class EpicRun {
       }
       return;
     }
+    if (this.id === 'duchess') {
+      const D = DUCHESS;
+      at('hush', D.HUSH, 'shadowHum');
+      at('steps', D.WALK + 200, 'steps');
+      at('carry', D.CARRY, 'holyChime');
+      at('grow', D.CARRY + D.LIGHT_MS, 'riseSummon');
+      // (a great low horn until she has a voice of her own recorded)
+      at('bleat', D.BLEAT, 'greatHorn');
+      if (t >= D.BLEAT * k && !this.heard.has('glass')) {
+        this.heard.add('glass');
+        if (this.e.shake && !this.e.reduced) this.e.fx?.rumble(0.3);
+      }
+      at('run', D.RUN, 'earthRumble');
+      at('hit', D.HIT, 'ultImpact');
+      at('back', D.BACK, 'windGust');
+      return;
+    }
     if (this.id !== 'askel') return;
     at('dash', ASKEL.SPRINT, 'dash');
     at('rear', ASKEL.REAR + 200, 'crackle');
@@ -508,7 +572,8 @@ export class EpicRun {
 
   /** A hit of the strike has landed (the call's beat): the shake, on the big impacts only. */
   hit(i: number): void {
-    if (!this.e.shake || this.e.reduced) return;
+    // (Duchess's first is no blow: the heroes' burdens leave them)
+    if (!this.e.shake || this.e.reduced || (this.id === 'duchess' && i === 0)) return;
     const amp = this.id === 'nivra' ? (i === 0 ? 0.65 : 0.85) : this.id === 'aurelan' ? 0.7 : this.id === 'gorm' ? 0.95 : 0.6;
     this.e.fx?.rumble(amp);
   }
@@ -642,8 +707,8 @@ export class EpicRun {
   /** Voltara's charge: the field darkened a shade as the cage builds, let go as it discharges. */
   private shadeEl: HTMLElement | null = null;
   private shade(t: number): void {
-    if (this.id !== 'voltara') return;
-    const a = charge(t, this.e.pace) * (this.e.reduced ? 0.15 : 0.3);
+    if (this.id !== 'voltara' && this.id !== 'duchess') return;
+    const a = this.id === 'duchess' ? duchessHush(t, this.e.pace) * 0.5 : charge(t, this.e.pace) * (this.e.reduced ? 0.15 : 0.3);
     if (!this.shadeEl && a > 0) {
       const d = document.createElement('i');
       d.className = 'ecShade';
@@ -744,6 +809,154 @@ export class EpicRun {
       if (i >= 0) c.sp.texture = frames[i];
     }
     return live;
+  }
+
+  /* ------------------------------------------------------------------ Duchess */
+
+  /** The Long Carry (DUCHESS-EIDOLON): she walks on small, what the heroes have lost drifts to her as light, she grows to the great beast,
+   *  bleats once, lowers her head and runs her lane; then she is standing where she stood. */
+  private duchess(): void {
+    const { e, shape } = this;
+    const W = innerWidth;
+    const H = innerHeight;
+    const k = e.pace;
+    const D = DUCHESS;
+    const u = shape.lane?.u ?? Math.round(shape.mid.u);
+    const near = e.page(u, e.b.board.d - 2);
+    const far = e.page(u, 0);
+    if (!near || !far) return;
+    const caught = e.b.units.filter((x) => x.side === 'foe' && x.alive && Math.abs(x.u - u) <= SHAPE.LANE_HALF);
+    const mid = caught.length ? e.page(caught.reduce((a, f) => a + f.u, 0) / caught.length, caught.reduce((a, f) => a + f.v, 0) / caught.length) : null;
+    const g: DuchessGeo = duchessGeo(near, far, W, H, mid ?? undefined);
+    const sc = stageScale(e.k);
+    // (a light from each hero, the hurt and the fallen first: each that reaches her makes her greater)
+    const heroes = e.b.units.filter((x) => x.side === 'hero' && x.owner === undefined && x.def !== 'decoy').sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.id - b.id).slice(0, 5);
+    const n = Math.max(1, heroes.length);
+    const poseOf = (t: number) => {
+      const p = duchessPose(g, n, t, k);
+      if (!p || !e.reduced) return p;
+      // (reduced motion: the goat, then the beast, each held still where she stands, fading one into the other; no run)
+      const beast = Math.max(0, Math.min(1, (t - D.GROWN * k) / 400, (D.OFF * k - t) / 400));
+      return { ...p, ...g.stand, size: beast > 0 ? g.great : g.small, beast, goat: beast > 0 ? 0 : 1, walking: false, rot: 0 };
+    };
+    const gone = { x: 0, y: 0, alpha: 0, col: 0 };
+    const flip = g.dir < 0;
+    e.cc.add(e.host, {
+      look: { src: shadowUrl(), cols: 1, w: 100, h: 30, ox: 0.5, oy: 0.5 },
+      pose: (now) => {
+        const p = poseOf(this.t(now));
+        return p && { x: p.x, y: p.y + 2, alpha: Math.max(p.goat, p.beast) * 0.9, col: 0, scale: (p.size * 0.95) / 100 };
+      },
+    });
+    // (the mist she grows in, round her feet, and what she leaves along the lane)
+    const mist = mistSheet();
+    for (let i = 0; i < (e.saver ? 2 : 4); i++) {
+      const side = (i % 2 ? 1 : -1) * (0.12 + i * 0.1);
+      e.cc.add(e.host, {
+        look: { src: mist, cols: 1, w: 128, h: 64, ox: 0.5, oy: 0.6 },
+        pose: (now) => {
+          const t = this.t(now);
+          const p = poseOf(t);
+          if (!p) return null;
+          if (t < D.CARRY * k) return gone;
+          const drift = e.reduced ? 0 : Math.sin(t / 700 + i * 1.7) * 0.06;
+          return { x: p.x + (side + drift) * p.size, y: p.y + (i % 3) * 3, alpha: p.beast * 0.45, col: 0, scale: (p.size * (0.55 + (i % 3) * 0.12)) / 128 };
+        },
+      });
+    }
+    // (the goat: as she is once the six are bound, small)
+    e.cc.add(e.host, {
+      look: { src: motionUrl(DUCHESS_GOAT), cols: DUCHESS_GOAT.n, w: DUCHESS_GOAT.fw, h: DUCHESS_GOAT.fh, ox: 0.5, oy: 1 },
+      pose: (now) => {
+        const t = this.t(now);
+        const p = poseOf(t);
+        if (!p) return null;
+        // (six frames of her stride, by the ground she covers; the seventh stands. She faces right, and stands about four fifths of her frame)
+        const box = p.size * 1.25;
+        const step = p.walking && !e.reduced ? Math.floor((Math.abs(p.x - g.from.x) / (box * 0.42)) * 6) % 6 : 6;
+        return { x: p.x, y: p.y, alpha: p.goat, col: step, flip, scale: box / DUCHESS_GOAT.fw };
+      },
+    });
+    // (the great beast: her strips, her painting where one has not loaded; both face right)
+    const strips = motionsOf('duchess');
+    const painted = (s: MotionStrip) => holdImage(motionUrl(s)).naturalWidth > 0;
+    e.cc.add(e.host, {
+      look: { src: scaledFigure(e.figure, g.great), cols: 1, w: g.great, h: g.great, ox: 0.5, oy: 0.95 },
+      pose: (now) => {
+        const t = this.t(now);
+        const p = poseOf(t);
+        if (!p) return null;
+        const m = strips && motionAt('duchess', t, k);
+        if (m && painted(m.seg.strip)) return gone;
+        return { x: p.x, y: p.y, alpha: p.beast, col: 0, flip, rot: (g.dir * p.rot * Math.PI) / 180, scale: p.size / g.great };
+      },
+    });
+    for (const s of new Map((strips ?? []).map((x) => [x.strip.name, x.strip])).values()) {
+      const b = stripBox('duchess', s, g.great);
+      e.cc.add(e.host, {
+        look: { src: motionUrl(s), cols: s.n, ...b },
+        pose: (now) => {
+          const t = this.t(now);
+          const p = poseOf(t);
+          if (!p) return null;
+          const m = motionAt('duchess', t, k);
+          if (!m || m.seg.strip !== s || !painted(s)) return gone;
+          return { x: p.x, y: p.y, alpha: p.beast, col: e.reduced ? 0 : m.frame, flip, scale: p.size / g.great };
+        },
+      });
+    }
+    // (the lights: from each hero to her horns, on a slow rising arc)
+    const mote = moteSheet();
+    heroes.forEach((h, i) => {
+      const at = e.page(h.u, h.v);
+      if (!at) return;
+      for (let j = 0; j < (e.saver ? 1 : 3); j++) {
+        const t0 = (D.CARRY + i * D.LIGHT_GAP + j * 90) * k;
+        const ms = D.LIGHT_MS * k;
+        e.cc.add(e.host, {
+          look: { src: mote, cols: 1, w: 26, h: 26, ox: 0.5, oy: 0.5 },
+          pose: (now) => {
+            const t = this.t(now) - t0;
+            if (t < 0) return gone;
+            if (t >= ms) return null;
+            const p = poseOf(this.t(now));
+            if (!p) return null;
+            const f = t / ms;
+            const s = f * f * (3 - 2 * f);
+            const to = { x: p.x + g.dir * p.size * 0.2, y: p.y - p.size * 0.8 };
+            const y0 = at.y - 24;
+            return { x: at.x + (to.x - at.x) * s + (j - 1) * 9 * (1 - s), y: y0 + (to.y - y0) * s - Math.sin(f * Math.PI) * 34, alpha: Math.min(1, f * 5, (1 - f) * 5), col: 0, scale: 1 + (j === 1 ? 0.4 : 0) };
+          },
+        });
+      }
+    });
+    // (the bleat: two rings of it going out from her mouth)
+    if (!e.reduced) {
+      const ring = carryRing();
+      for (const [i, late] of [0, 260].entries())
+        e.cc.add(e.host, {
+          look: { src: ring, cols: 1, w: 128, h: 64, ox: 0.5, oy: 0.5 },
+          pose: (now) => {
+            const t = this.t(now) - (D.BLEAT + late) * k;
+            if (t < 0) return gone;
+            const f = t / (800 * k);
+            if (f >= 1) return null;
+            return { x: g.stand.x + g.dir * g.great * 0.25, y: g.stand.y - g.great * 0.55, alpha: (1 - f) * (i ? 0.5 : 0.8), col: 0, scale: 0.4 + f * (W / 64) };
+          },
+        });
+      // (dust under her as she runs, and the foes in her way thrown aside)
+      const run = { x: g.off.x - g.stand.x, y: g.off.y - g.stand.y };
+      const len2 = run.x * run.x + run.y * run.y;
+      for (let i = 0; i < (e.saver ? 3 : 6); i++) {
+        const f = (i + 0.4) / 8;
+        this.sheetAt(EPIC_SHEETS.dust, g.stand.x + run.x * f, g.stand.y + run.y * f, EPIC_SHEETS.dust.fw * sc * 0.7, duchessPasses(f, k), { flip: i % 2 === 1, alpha: 0.6 });
+      }
+      for (const f of caught) {
+        const p = e.page(f.u, f.v);
+        if (p) this.thrown.push({ id: f.id, at: duchessPasses(((p.x - g.stand.x) * run.x + (p.y - g.stand.y) * run.y) / len2, k) });
+      }
+      this.sheetAt(EPIC_SHEETS.steam, g.stand.x, g.stand.y, EPIC_SHEETS.steam.fw * sc * 1.4, (D.BACK - 300) * k, { until: (D.END - 500) * k, alpha: 0.7 });
+    }
   }
 
   /* ------------------------------------------------------------------ Vaelkhar */

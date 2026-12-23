@@ -24,8 +24,7 @@ Gorm is told by it by his entry in `SHADOW_FILMS` (`src/eidolonShadowRules.ts`),
   shield. So the landing is one blow and a throw, and the heroes' stone skin shows as the light comes back.
 - **Its pieces** are one sheet, `src/art/eidolons/gorm-stones.webp` (1024 x 1408, 180 KB), rendered from the film's own mountain and stones: `node tools/eidolon-shadow/render.mjs
   --film gormnew-sheet --pieces x.png`, then saved as webp at quality 82. Fetched with his films when he is the Eidolon chosen; without it the landing plays with its cracks and the throw.
-- **His music alone** is ready as files of its own, its silences in them: `docs/samples/eidolon-calls-3/gorm-music.opus` and `gorm-music-short.opus` (`python3
-  tools/eidolon-shadow/sound.py gormnew-hammer --music x.opus`). They are not in the game yet.
+- **His music alone** is in the game, whole and short: `src/audio/call/gorm.opus` and `gorm-short.opus`, cut by `tools/eidolon-shadow/score.py` ("The films' music" in `eidolon-calls.md`).
 
 Checked in real fights, by his own switch, with `tools/askel-shadow-call/clip.mjs --pick gorm --own --check`: the strike lands on the cut and not before; the short call; a skip; a wave
 ended by the strike, its landing still seen whole; less motion (his old call, still); the old call when it is asked for; no tip over it. Also on the orcs, the undead and a boss's wave, at

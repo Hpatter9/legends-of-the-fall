@@ -72,6 +72,10 @@ music alone, none of the film's other sounds, which the page still plays itself.
 - **What could be made again.** The three whole films' music, and Voltara's short one: `tools/eidolon-shadow/score.py` cuts them from the tables the films' own sound was mixed from
   (`sound_calls.py`), with their silences. Askel's and Nivra's short cuts were only ever silent, so there was nothing to make again: theirs is new, the roar of Askel's own long
   music and the cold strings of Nivra's.
+- **Gorm and Duchess**, added with their films: 54 and 6 KB, 48 and 13 (the ten are 354 KB). Both had music, whole and short, and it is cut from their own tables (`sound_gormnew.py`, his slower and
+  lower as in his film; `tools/shadow-play/films/call-duchess*/film.json`).
+- **Three recordings the films ask for** (`wallBreak`, `gateHit`, `fuse`) were on the list of cues nothing calls, so they were never loaded and the synth stood in for them. They are loaded now, and
+  the test reads the films' tables too.
 - **How it plays** (`src/render/filmScore.ts`, `scoreAt` in `sound.ts`). Asked every frame the film's picture is up. It begins where the film is, and is taken up again only if the two
   stand more than 0.15 s apart. Not decoded yet, it joins late; missing, it is not heard; the film waits for neither. A skip, the strike or a held fight lets it go in a tenth of a second. It is
   on the Music slider and silent with the music or the sound off.

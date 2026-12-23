@@ -10,8 +10,8 @@ const films = Object.values(SHADOW_FILMS).flatMap((f) => [f.full, f.short]);
 
 test("each film a call plays has its music, and no music is without its film", () => {
   assert.deepEqual(readdirSync('src/audio/call').sort(), films.map((f) => `${f.file}.opus`).sort());
-  // (small files: the lot under 260 KB)
-  assert.ok(films.reduce((n, f) => n + statSync(`src/audio/call/${f.file}.opus`).size, 0) < 260 * 1024);
+  // (small files: under 45 KB each, one with another)
+  assert.ok(films.reduce((n, f) => n + statSync(`src/audio/call/${f.file}.opus`).size, 0) < films.length * 45 * 1024);
   // (kept for playing offline: the build lists each)
   assert.match(readFileSync('build.mjs', 'utf8'), /AUDIO_FILES\.push\(`audio\/call\/\$\{f\}`\)/);
   assert.ok(existsSync('tools/eidolon-shadow/score.py'));

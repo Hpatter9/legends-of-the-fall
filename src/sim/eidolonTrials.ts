@@ -29,11 +29,19 @@ export interface TrialSummon {
   limit: number;
 }
 
-export interface TrialDef {
+/** A chain's last step, whatever kind of trial it is. */
+export interface TrialStep {
   /** The trial's quest battle (a chain battle: `chainBattleData.ts` builds it from here). */
   id: string;
   /** The chain it ends (`eidolonChainData.ts`). */
   chain: string;
+  /** The part in the log (`title`: "The Trial"), the goal in words, and the Eidolon's words as it begins. */
+  part: { title: string; text: string; begin: string };
+  /** The Eidolon fought, where it is a fight against one (Duchess's is not). */
+  boss?: UnitDef & { title: string };
+}
+
+export interface TrialDef extends TrialStep {
   /** The Eidolon as a fighter (a foe, its sheet its own art); `title` is the intro card's line under its name. */
   boss: UnitDef & { title: string };
   /** Its skill (a summoning) and its passive. */
@@ -50,8 +58,6 @@ export interface TrialDef {
   lift: { hp: number; atk: number };
   cast: readonly CastSlot[];
   blurb: string;
-  /** The part in the log (`title`: "The Trial"), the goal in words, and the Eidolon's words as it begins. */
-  part: { title: string; text: string; begin: string };
   /** The story: the place, the Eidolon's challenge, a hero's answer, and the words after the win. */
   lines: { place: string; challenge: string[]; answer: string; after: string; afterHero: string };
 }
@@ -379,8 +385,23 @@ const VAELKHAR_TRIAL: TrialDef = {
 /** Every trial written, one a chain. */
 export const TRIALS: readonly TrialDef[] = [NIVRA_TRIAL, AURELAN_TRIAL, VOLTARA_TRIAL, GORM_TRIAL, VAELKHAR_TRIAL];
 
+/** DUCHESS-EIDOLON: hers is not a fight against her: the walk up the Old Road (`climb.ts`; its battle is `OLD_ROAD` in `chainBattleData.ts`). */
+export const OLD_ROAD_TRIAL: TrialStep = {
+  id: 'oldRoad',
+  chain: 'duchess',
+  part: {
+    title: 'The Old Road',
+    text: 'Bring Duchess to the top of the hill',
+    begin: 'Duchess is going up the hill with everything the keep has lost. Walk beside her. She must reach the top.',
+  },
+};
+const STEPS: readonly TrialStep[] = [...TRIALS, OLD_ROAD_TRIAL];
+
 const BY_CHAIN = new Map(TRIALS.map((t) => [t.chain, t]));
 /** A chain's trial, if one is written. */
 export const trialOfChainId = (chain: string): TrialDef | undefined => BY_CHAIN.get(chain);
 /** The trial a battle is, if it is one. */
 export const trialOfBattle = (battle: string): TrialDef | undefined => TRIALS.find((t) => t.id === battle);
+/** A chain's last step, a fight against its Eidolon or not; and the one a battle is, if it is one. */
+export const stepOfChainId = (chain: string): TrialStep | undefined => STEPS.find((t) => t.chain === chain);
+export const stepOfBattle = (battle: string): TrialStep | undefined => STEPS.find((t) => t.id === battle);
