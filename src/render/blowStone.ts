@@ -223,8 +223,8 @@ export class StoneBlow implements BlowElement {
     const age = flown(b, t, this.land + Math.min(110, d * 40));
     const thr = thrownAt(age, fo.felled);
     const away = x < this.heart.x - 4 * k ? -1 : 1;
-    // (none is thrown off the screen: one at its edge, or past it, comes down inside it)
-    const px = (throwTo(s.on[i].x, away * s.spec.out, Math.max(30 * k, s.tall[i] * 0.62) * s.zoom * 1.05 + 4, s.W) * thr.x) / s.zoom;
+    // (none is thrown off the screen: one at its edge, or past it, comes down inside it, with room to lie outwards)
+    const px = (throwTo(s.on[i].x, away * s.spec.out, Math.max(30 * k, s.tall[i]) * s.zoom + 14, s.W) * thr.x) / s.zoom;
     const lit = (age > 0 ? 0.55 + 0.35 * (1 - seg(age, 0, 500)) : 0.42 - 0.30 * seg(t, 0, this.land)) * (1 - seg(t, b.BACK, b.END));
     m.light(m.screen({ x: x + px * 0.6, y: y - 16 * k }), 92 * k * m.zoom, 0.55 * lit);
     // (in its shadow they are shapes; the blow shows them)
