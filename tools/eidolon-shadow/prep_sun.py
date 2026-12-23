@@ -63,5 +63,7 @@ def piece(name, pts):
     b, g, r = big[..., 0], big[..., 1], big[..., 2]; lum = .3 * r + .59 * g + .11 * b; vio = np.clip((b - g - 40) / 80, 0, 1); hide = np.clip((lum - 14) / 130, 0, 1) ** 1.1
     lit = hide[..., None] * np.array([225, 190, 200], np.float32) * (1 - vio[..., None]) + big * 1.2 * vio[..., None]; e = np.clip(al - cv2.GaussianBlur(al, (0, 0), 7) * 0.98, 0, 1) * 2.4 * al
     put = lambda c, q, n: cv2.imwrite(os.path.join(WORK, n + '.png'), np.dstack([np.clip(c, 0, 255), np.clip(q, 0, 1) * 255]).astype(np.uint8)); put(np.zeros_like(big), al, name); put(lit, al, name + '-light'); put(np.full_like(big, 255), np.clip(e, 0, 1), name + 'rim-light')
+    # (the seams between his scales: the thin darks of the painting, which burn violet as they do on his breast)
+    sl = cv2.GaussianBlur(lum, (0, 0), 1.6); seam = cv2.morphologyEx(sl, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))); seam = np.clip((seam - 24) / 34, 0, 1) * np.clip((cv2.GaussianBlur(lum, (0, 0), 16) - 14) / 26, 0, 1) * al; wide = cv2.GaussianBlur(seam, (0, 0), 7); put(np.array([255, 74, 150], np.float32) * np.clip(seam * 0.9 + wide * 0.3, 0, 1)[..., None] + 0, al, name + 'seam-light')
 piece('claw', ARM)
 for n, pts in FINGERS.items(): piece('claw' + n, pts)

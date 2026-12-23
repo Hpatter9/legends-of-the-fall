@@ -109,7 +109,7 @@ export async function run(E, part) {
   await Promise.all(["40px 'IM Fell English'", "900 40px 'Cinzel Decorative'", "700 40px 'Cinzel Decorative'"].map((f) => document.fonts.load(f)));
   E.ready?.(); const film = E.films[part];
   const frame = (t) => { wipe([far, mid, near, glow, wordsUp]); const G = { uTime: t, uCam: [360, 640, 1, 0], uRect: [-90, -150, 900, 1580], uLight2: [0, 0], uLight2R: 100, uLight2I: 0, uLight2Col: [1, 1, 1], ...E.G0 };
-    const C = { uTime: t, uLightS: [360, 560], uWind: [0, 1], uHaze: 0.5, uShaft: 0.7, uSnow: 0, uEmber: 0, uSilt: 0, uWarp: 0, uSeed: Math.round(t * FPS) % 251, uFarTint: [0.05, 0.02, 0.02], uEdge: [0, 0, 0], uDusk: [1, 1, 1], uFlash: 0, uFlashCol: [1, 1, 1], uFade: Math.max(film.fadeIn === 0 ? 0 : 1 - seg(t, 0, film.fadeIn ?? 0.5), film.fadeOut === 0 ? 0 : seg(t, film.total - (film.fadeOut ?? 0.6), film.total - 0.05)), ...E.C0 };
+    const C = { uTime: t, uLightS: [360, 560], uWind: [0, 1], uHaze: 0.5, uShaft: 0.7, uSnow: 0, uEmber: 0, uSilt: 0, uWarp: 0, uKeep: 0, uSeed: Math.round(t * FPS) % 251, uFarTint: [0.05, 0.02, 0.02], uEdge: [0, 0, 0], uDusk: [1, 1, 1], uFlash: 0, uFlashCol: [1, 1, 1], uFade: Math.max(film.fadeIn === 0 ? 0 : 1 - seg(t, 0, film.fadeIn ?? 0.5), film.fadeOut === 0 ? 0 : seg(t, film.total - (film.fadeOut ?? 0.6), film.total - 0.05)), ...E.C0 };
     film.draw(t, G, C); legend(t, film.words, E.ink); glx.draw(G, C, { uFar: far.canvas, uMid: mid.canvas, uNear: near.canvas, uGlow: glow.canvas, uWords: wordsUp.canvas }); return document.getElementById('film').toDataURL('image/png'); };
   window.FILM = { fps: FPS, total: film.total, frame }; window.ready = true;
 }
