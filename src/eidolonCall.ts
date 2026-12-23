@@ -79,8 +79,8 @@ import { coneGround, foeMiddle, keptAim, SHAPE, strikeShape, type EidolonAim } f
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
-import { BLOWS } from './eidolonBlowRules';
-import { BlowScene, Rehearsal, REHEARSE_MS, warmBlow, type Thrown, type TileEdge } from './render/blowView';
+import { BLOWS, quakeAt } from './eidolonBlowRules';
+import { BlowScene, loadBlowArt, Rehearsal, REHEARSE_MS, warmBlow, type Thrown, type TileEdge } from './render/blowView';
 
 export interface EidolonCallOpts {
   meta: () => Meta;
@@ -459,7 +459,10 @@ export class EidolonCall {
     }
     for (const sh of groundSheets(id)) done.push(loadGroundSheet(sh));
     // (EIDOLON-RESTAGE: the shaders of the blow its film comes back to)
-    if (this.style === 'film' && id in SHADOW_FILMS && this.opts.pixi) warmBlow(id, this.opts.pixi().stage);
+    if (this.style === 'film' && id in SHADOW_FILMS && this.opts.pixi) {
+      warmBlow(id, this.opts.pixi().stage);
+      done.push(loadBlowArt(id));
+    }
     // (EIDOLON-EPIC: the stand-in creature's painting brought down to its size once, as soon as it is decoded)
     if (isEpic(id)) {
       // (and each of its effect sheets drawn once, small, so its first real draw mid-call does not pay to bring the picture up)
@@ -843,13 +846,14 @@ export class EidolonCall {
     this.blowPace = (p.m.RESUME - p.m.STRIKE) / BLOWS[p.e.id].beats.END;
     this.blowClock = this.blowAfter = 0;
     this.blowOn = new BlowScene({
-      id: p.e.id, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers, edges: BLOWS[p.e.id].element === 'volt' ? this.edgesRound(foes.map((f) => byId.get(f.id)!)) : [],
+      id: p.e.id, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers, edges: BLOWS[p.e.id].element === 'volt' || BLOWS[p.e.id].element === 'stone' ? this.edgesRound(foes.map((f) => byId.get(f.id)!)) : [],
       pose: (id, t) => this.opts.pose?.(id, t), copy: (id) => this.opts.copy?.(id) ?? null,
     });
     const shape = strikeShape(b, p.e.id, this.aim);
     // (what its element leaves on the ground: the cone's, scorched; or the ring's, iced over from its middle out)
     const c = shape.centre ?? shape.mid;
     this.toBurn = BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
+      : BLOWS[p.e.id].ground === 'broken' ? ringTiles(b.board, Math.round(shape.mid.u), Math.round(shape.mid.v), 2).map((t) => ({ u: t.u, v: t.v, late: (BLOWS[p.e.id].beats.HOLD + BLOWS[p.e.id].beats.HOLD_MS + quakeAt(t.d)) * this.blowPace }))
       : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 }))
         : foes.map((f) => byId.get(f.id)!).map((u) => ({ u: Math.round(u.u), v: Math.round(u.v), late: BLOWS[p.e.id].beats.SPENT * this.blowPace }));
   }
