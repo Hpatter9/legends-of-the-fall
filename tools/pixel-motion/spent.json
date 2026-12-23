@@ -910,5 +910,693 @@
 {
 "job": "hero_res_arc_blade_back/a",
 "cost": 2.0
+},
+{
+"job": "hero_res_peasant_back/pull",
+"cost": 2.0
+},
+{
+"job": "hero_res_werewolf_back/down2",
+"cost": 2.0
+},
+{
+"job": "hero_res_wizard_back/cast2",
+"cost": 3.0
+},
+{
+"job": "hero_res_peasant_back/lunge",
+"cost": 3.0
+},
+{
+"job": "hero_res_lightning_mage/cast2",
+"cost": 2.0
+},
+{
+"job": "hero_res_wizard/cast2",
+"cost": 3.0
+},
+{
+"job": "hero_res_peasant/lunge",
+"cost": 3.0
+},
+{
+"job": "hero_samurai_archer_back/draw2",
+"cost": 2.0
+},
+{
+"job": "hero_res_peasant/pull",
+"cost": 2.0
+},
+{
+"job": "hero_res_ninja_monk_back/punch2",
+"cost": 2.0
+},
+{
+"job": "hero_res_ninja_monk/punch2",
+"cost": 2.0
+},
+{
+"job": "hero_res_illusionist_back/back2",
+"cost": 2.0
+},
+{
+"job": "hero_res_illusionist_back/dart2",
+"cost": 2.0
+},
+{
+"job": "hero_res_illusionist/dart2",
+"cost": 2.0
+},
+{
+"job": "hero_res_lancer/couch2",
+"cost": 2.0
+},
+{
+"job": "hero_res_arc_blade/cut2",
+"cost": 2.0
+},
+{
+"job": "hero_res_illusionist/back2",
+"cost": 2.0
+},
+{
+"job": "hero_res_lancer/back2",
+"cost": 2.0
+},
+{
+"job": "hero_res_siege_bot/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_dragoon/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_juggernaut/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_siege_bot_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_siege_bot_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_siege_bot/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_priestess/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_dragoon_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_priestess/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_priestess_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_priestess_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_dragoon_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_dragoon/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_juggernaut/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_juggernaut/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_juggernaut_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_sage/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_demon_swordsman/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_sage_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_demon_swordsman/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_demon_swordsman_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_demon_swordsman/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_juggernaut_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_demon_swordsman_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_juggernaut_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_sage/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_demon_swordsman_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_sage_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_tyrant/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_vampire_lord/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_vampire_lord_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_hemomancer/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_vampire_lord_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_tyrant_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_hemomancer_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_hemomancer/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_vampire_lord/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_nightstalker/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_nightstalker_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_nightstalker/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_blood_gargoyle_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_nightstalker_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_tyrant/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_hemomancer_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_blood_gargoyle/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_tyrant_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_blood_gargoyle/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_blood_gargoyle_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_blood_gargoyle/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_blood_gargoyle_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_dhampir/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_war_drummer_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_war_drummer/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_war_drummer/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_war_drummer_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_dhampir_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_dhampir_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_war_drummer_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_war_drummer/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_geomancer/a",
+"cost": 1.0
+},
+{
+"job": "hero_res_dhampir/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_geomancer/b",
+"cost": 1.0
+},
+{
+"job": "hero_res_geomancer/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_geomancer_back/a",
+"cost": 1.0
+},
+{
+"job": "hero_res_geomancer_back/b",
+"cost": 1.0
+},
+{
+"job": "hero_res_bell_warden/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_bell_warden/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_bell_warden_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_bell_warden_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_bell_warden/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_bell_warden_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_geomancer_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_dhampir_back/aim2",
+"cost": 2.0
+},
+{
+"job": "hero_res_dragoon/thrust2",
+"cost": 2.0
+},
+{
+"job": "hero_res_dhampir/aim2",
+"cost": 2.0
+},
+{
+"job": "hero_res_dhampir/low2",
+"cost": 2.0
+},
+{
+"job": "hero_res_plague_doctor/b",
+"cost": 1.0
+},
+{
+"job": "hero_res_astral_sphinx_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_astral_sphinx/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_astral_sphinx/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_mirage_dancer/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_plague_doctor/a",
+"cost": 1.0
+},
+{
+"job": "hero_res_mirage_dancer/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_falconer/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_falconer_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_astral_sphinx_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_falconer_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_mirage_dancer_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_falconer/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_mirage_dancer_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_plague_doctor_back/a",
+"cost": 1.0
+},
+{
+"job": "hero_res_bombardier_back/c",
+"cost": 1.0
+},
+{
+"job": "hero_res_plague_doctor_back/b",
+"cost": 1.0
+},
+{
+"job": "hero_res_astrologer/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_bombardier/a",
+"cost": 1.0
+},
+{
+"job": "hero_res_bombardier/c",
+"cost": 1.0
+},
+{
+"job": "hero_res_astrologer/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_astrologer_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_bombardier_back/a",
+"cost": 1.0
+},
+{
+"job": "hero_res_plague_doctor/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_plague_doctor_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_astrologer_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_astrologer/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_corsair_surgeon/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_corsair_surgeon_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_corsair_surgeon_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_harpooner/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_harpooner/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_seraph/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_harpooner_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_corsair_surgeon/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_astrologer_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_harpooner_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_sea_reaver/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_seraph_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_seraph/c",
+"cost": 2.0
+},
+{
+"job": "mythic_vael_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_sea_reaver_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_sea_reaver_back/c",
+"cost": 2.0
+},
+{
+"job": "mythic_vael_back/a",
+"cost": 2.0
+},
+{
+"job": "mythic_vael/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_seraph_back/c",
+"cost": 2.0
+},
+{
+"job": "mythic_astrax/a",
+"cost": 2.0
+},
+{
+"job": "mythic_astrax/c",
+"cost": 2.0
+},
+{
+"job": "mythic_vael/c",
+"cost": 2.0
+},
+{
+"job": "mythic_ilyra/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_sea_reaver/c",
+"cost": 2.0
+},
+{
+"job": "mythic_astrax_back/a",
+"cost": 2.0
+},
+{
+"job": "mythic_astrax_back/c",
+"cost": 2.0
+},
+{
+"job": "mythic_orrun/a",
+"cost": 2.0
+},
+{
+"job": "mythic_ilyra_back/a",
+"cost": 2.0
+},
+{
+"job": "mythic_ilyra_back/c",
+"cost": 2.0
+},
+{
+"job": "mythic_ilyra/a",
+"cost": 2.0
+},
+{
+"job": "mythic_nyxara/a",
+"cost": 2.0
+},
+{
+"job": "mythic_orrun_back/c",
+"cost": 2.0
+},
+{
+"job": "mythic_nyxara/c",
+"cost": 2.0
+},
+{
+"job": "mythic_orrun/c",
+"cost": 2.0
+},
+{
+"job": "mythic_nyxara_back/c",
+"cost": 2.0
+},
+{
+"job": "mythic_orrun_back/a",
+"cost": 2.0
+},
+{
+"job": "mythic_nyxara_back/a",
+"cost": 2.0
+},
+{
+"job": "mythic_orrun_back/gore2",
+"cost": 2.0
+},
+{
+"job": "mythic_nyxara_back/sweep2",
+"cost": 2.0
+},
+{
+"job": "hero_res_astrologer_back/back2",
+"cost": 2.0
+},
+{
+"job": "hero_res_astrologer_back/low2",
+"cost": 2.0
+},
+{
+"job": "mythic_astrax/rise2",
+"cost": 2.0
+},
+{
+"job": "mythic_astrax_back/rise2",
+"cost": 2.0
+},
+{
+"job": "hero_res_astral_sphinx_back/land2",
+"cost": 2.0
+},
+{
+"job": "mythic_vael/step2",
+"cost": 2.0
+},
+{
+"job": "hero_res_astral_sphinx/land2",
+"cost": 2.0
+},
+{
+"job": "mythic_astrax_back/down2",
+"cost": 2.0
+},
+{
+"job": "mythic_vael_back/step2",
+"cost": 2.0
+},
+{
+"job": "hero_res_seraph/sweep2",
+"cost": 2.0
+},
+{
+"job": "hero_res_time_witch_back/cast2",
+"cost": 3.0
+},
+{
+"job": "hero_res_time_witch/cast2",
+"cost": 3.0
 }
 ]

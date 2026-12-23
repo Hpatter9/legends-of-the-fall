@@ -49,7 +49,7 @@ describe('fuller swings', () => {
   const layouts = units as unknown as Record<string, { w: number; h: number; counts: Record<string, number> }>;
 
   it('shows the contact pose as the blow lands or the shot leaves, whatever the swing, and the wind-up until then', () => {
-    assert.equal(strips.length, 86);
+    assert.equal(strips.length, 146);
     // (a summon is drawn from `summonArt.ts`'s sheet, not its `UNITS` one, and a thrall in the slain foe's: a strip for a sheet the board never draws is dead weight)
     const drawn = new Set(Object.values(UNITS).filter((u) => u.id !== 'thrall').flatMap((u) => [1, 2, 3].map((grade) => unitSheet(u.id, grade, u.side === 'hero'))));
     for (const s of strips) {

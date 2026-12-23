@@ -978,7 +978,8 @@ export class EpicRun {
     const step = spots.length ? (() => { const a = e.page(spots[0].f.u, spots[0].f.v)!, b = e.page(spots[0].f.u + 1, spots[0].f.v + 1)!; return Math.hypot(b.x - a.x, b.y - a.y); })() : 40;
     const fh = Math.max(28, step * 1.5);
     // (EIDOLON-EPIC 3: the screen goes black but for his targets, lit and brightened: one sheet of dark with a soft hole round each)
-    this.holes = spots.map(({ p }) => ({ x: p.x, y: p.y - fh * 0.45 }));
+    // (one standing past the edge of the board's picture has no ground to light there: a hole on it showed a bare brown disc)
+    this.holes = spots.filter(({ p }) => p.x > 0 && p.x < W && p.y > 0 && p.y < H).map(({ p }) => ({ x: p.x, y: p.y - fh * 0.45 }));
     // (EIDOLON-EPIC 4, the owner's notes: tight, about a tile across, soft at the edge; black everywhere else)
     this.holeR = step * 0.78;
     const lit = litSheet();
