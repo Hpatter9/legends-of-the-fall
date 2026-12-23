@@ -35,6 +35,7 @@ import { fillParty, ROLE_NAMES, roleOf, suggestParty, type PartyRole } from './s
 import { CLASS_OF } from './sim/starter';
 import { classSigil } from './classSigil';
 import { landArt } from './render/paintedArt';
+import { costMark, staminaGate } from './staminaView';
 import { menuFoot, menuNote, menuPick, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { PartyLine } from './partyLine';
 import { partyFaceUrl } from './partyFaceRules';
@@ -169,8 +170,12 @@ export class Party {
   /** This visit's own Back, if it has one (`open`'s `back`), else the screen's. */
   private backTo: (() => void) | null = null;
 
-  open(mode: 'start' | 'edit', then: () => void, campaign?: { army: string; tier: number }, back?: () => void): void {
+  /** STAMINA: what the run ahead costs to begin (0: free), written on the button. */
+  private cost = 0;
+
+  open(mode: 'start' | 'edit', then: () => void, campaign?: { army: string; tier: number }, back?: () => void, cost = 0): void {
     this.mode = mode;
+    this.cost = cost;
     // (WAR-TABLE-BACK: a War Council opened from an army's page goes back to the war table; any other keeps the screen's own Back)
     this.backTo = back ?? null;
     this.campaign = campaign ?? null;
@@ -186,6 +191,7 @@ export class Party {
     this.page = 0;
     $<HTMLInputElement>('ptSearch').value = '';
     iconText($('ptGo'), mode === 'start' ? '⚔ March with this warband' : 'Save company');
+    costMark($('ptGo'), cost);
     $('party').hidden = false;
     this.warmFaces();
     this.draw(true);
@@ -243,6 +249,8 @@ export class Party {
       this.close();
       return q.then([...this.picked]);
     }
+    // (STAMINA: too little for the run ahead: its card opens over the War Council, which waits as it stands)
+    if (this.cost && !staminaGate(this.meta, this.cost)) return;
     if (!setParty(this.meta, this.picked)) return;
     saveMeta(this.meta);
     this.close();

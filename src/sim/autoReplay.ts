@@ -68,7 +68,7 @@ export interface AutoTotals {
   drops?: number;
 }
 
-export type AutoEnd = 'done' | 'loss' | 'stopped' | 'tickets';
+export type AutoEnd = 'done' | 'loss' | 'stopped' | 'tickets' | 'stamina';
 
 export interface AutoReplay {
   /** What is repeated (missing is an army). */

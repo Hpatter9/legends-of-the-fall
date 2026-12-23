@@ -3,6 +3,8 @@
 // the loss card's two ways back, and the notice that the road has opened. The words are `roadRules.ts`; the page (`main.ts`) hands in what each choice does.
 
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
+import { costMark, staminaGate } from './staminaView';
+import { roadCost } from './sim/stamina';
 import type { Meta } from './sim/meta';
 import { CHECKPOINT_MS, checkpointWords, lossChoices, passedLines, ROAD_NAME, roadStarts, roadSub, type RoadStart } from './roadRules';
 import { stonesSaved } from './sim/roadStones';
@@ -66,18 +68,23 @@ export function openRoadPage(m: Meta, going: number | null, lives: number | null
   const lay = (stone: number | null) => {
     ways.querySelectorAll('.omChoice').forEach((c) => c.remove());
     for (const s of roadStarts(m, going, stone, stonesSaved(), lives)) {
-      menuChoice(ways, {
+      const cost = s.id === 'continue' ? 0 : roadCost();
+      const way = menuChoice(ways, {
         title: s.title,
         icon: START_ICON[s.id],
         lines: [s.line],
         on: s.id === (going ? 'continue' : 'waystone'),
         onPick: () => {
+          // (STAMINA: a road run sets out with enough for the waves to its next waystone)
+          if (!staminaGate(m, cost)) return;
           picked = true;
           map?.stop();
           menu.close();
           hooks.start(s);
         },
-      }).dataset.road = s.id;
+      });
+      way.dataset.road = s.id;
+      costMark(way, cost);
     }
   };
   lay(null);
@@ -140,7 +147,7 @@ export function showCheckpoint(p: WaystonePay, host: HTMLElement = document.body
 /** The road has stopped the run: start again from the last waystone (a fresh warband with its gold), from the beginning, or go home. */
 export function showRoadLoss(m: Meta, stage: number, hooks: { start(s: RoadStart): void; home(): void }): OrnateMenu {
   let went = false;
-  const menu = ornateMenu({ id: 'roadLoss', title: 'The road holds you', eyebrow: ROAD_NAME, sub: `Stopped at stage ${stage}. Tries are free: set out again.`, onClose: () => !went && hooks.home() });
+  const menu = ornateMenu({ id: 'roadLoss', title: 'The road holds you', eyebrow: ROAD_NAME, sub: `Stopped at stage ${stage}. Set out again from a way below.`, onClose: () => !went && hooks.home() });
   menu.root.classList.add('roadLossCard');
   const ways = menuSection(menu.body, undefined, undefined, 2);
   for (const s of lossChoices(m, stonesSaved())) {
@@ -150,12 +157,14 @@ export function showRoadLoss(m: Meta, stage: number, hooks: { start(s: RoadStart
       lines: [s.line],
       on: s.id === 'waystone',
       onPick: () => {
+        if (!staminaGate(m, roadCost())) return;
         went = true;
         menu.close();
         hooks.start(s);
       },
     });
     b.dataset.road = s.id;
+    costMark(b, roadCost());
   }
   menuFoot(menu, { back: { word: 'Back to camp' } });
   return menu;
