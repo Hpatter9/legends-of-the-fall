@@ -148,6 +148,9 @@ function hammer(t, G, C) {
     const run = seg(t, 6.42, 6.6); men([...crowd(15, -1.9, 2.1, 3.6, 6.4, (i) => ({ up: 0.9 * (1 - run), moving: run, go: t * 12 + i, lean: -0.05 - 0.10 * over, flip: i % 2 > 0 })), ...[[-0.62, 7.2], [-0.16, 7.35], [0.34, 7.1], [0.78, 7.25], [1.15, 6.7], [-1.1, 6.6]].map(([x, z], i) => [[x + 0.04 * Math.sin(t * 2 + i), 0, z], { sd: i + 5, up: 0.95 * (1 - run), moving: run, go: t * 12 + i * 2, lean: -0.04 - 0.16 * over, flip: i % 2 > 0 }])], 0.34); G.uTint = v.mul([1, 1, 1], 1 - 0.38 * sm(seg(t, 4.95, 6.3))); return; }
   wave(t, G, C);
 }
+/** The film as it is in the game: the wave after the blow comes on in half a second, so that the blow and the mountain's own landing on the board are one thing after the other. */
+const WAVE = [7.05, 0.5333], LONG = WAVE[0] + WAVE[1];
+const hammerfilm = (t, G, C) => { const x = t < WAVE[0] ? t : WAVE[0] + (t - WAVE[0]) * 1.75 / WAVE[1]; G.uTime = C.uTime = x; hammer(x, G, C); };
 /** The call's short cut: under it, his eyes; it comes down; the blow; and the whole film's own last pictures. */
 const SHORT = [[0, 6.0], [0.42, 6.47], [0.75, 6.80], [1.0, 7.05], [1.5833, 8.80]];
 const hammershort = (t, G, C) => { const x = key(t, SHORT, lin); G.uTime = C.uTime = x; hammer(x, G, C); };
@@ -212,5 +215,5 @@ const NAME = (a, b, y = 1130) => [[['GORM', 'the Quarry Titan'], a, b, { name: t
 export default {
   glass: 'titan', lands: ['volcano'], pics: [], ink: '#ffeccb', G0: { uCell: 118, uLead: 2.6, uAmb: 0.3, uLightCol: [1, 1, 1], uHor: 900 },
   ready() { st = new Stage(); makeBillows(); },
-  pieces, films: { sheet: { total: 6, fadeIn: 0, fadeOut: 0, draw: sheet, words: [] }, rise: { total: 8.95, fadeIn: 0.2, fadeOut: 0, draw: rise, words: NAME(3.0, 4.2, 1120) }, hammer: { total: 8.8, fadeIn: 0.2, fadeOut: 0, draw: hammer, words: NAME(0.25, 1.35, 1120) }, hammershort: { total: 1.5833, fadeIn: 0, fadeOut: 0, draw: hammershort, words: [] }, close: { total: 8.9, fadeIn: 0.2, fadeOut: 0, draw: close, words: NAME(3.5, 4.4, 1130) } },
+  pieces, films: { sheet: { total: 6, fadeIn: 0, fadeOut: 0, draw: sheet, words: [] }, rise: { total: 8.95, fadeIn: 0.2, fadeOut: 0, draw: rise, words: NAME(3.0, 4.2, 1120) }, hammer: { total: LONG, fadeIn: 0.2, fadeOut: 0, draw: hammerfilm, words: NAME(0.25, 1.35, 1120) }, hammershort: { total: 1.5833, fadeIn: 0, fadeOut: 0, draw: hammershort, words: [] }, close: { total: 8.9, fadeIn: 0.2, fadeOut: 0, draw: close, words: NAME(3.5, 4.4, 1130) } },
 };

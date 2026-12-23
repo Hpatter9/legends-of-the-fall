@@ -103,6 +103,7 @@ export const EYES: Readonly<Record<string, readonly [number, number]>> = {
   voltara: [0.55, 0.36],
   gorm: [0.42, 0.33],
   vaelkhar: [0.5, 0.42],
+  duchess: [0.5, 0.5],
 };
 
 /** The line an Eidolon speaks as it passes: its first words the first time, then one of its others in turn (by how often the horn has
@@ -119,6 +120,7 @@ export const REACTIONS: Readonly<Record<EidolonElement, readonly string[]>> = {
   lightning: ['The air is still burning.', 'She struck once, and the whole field was quiet.', 'I cannot hear. I can only see the light.'],
   earth: ['The ground itself fought for us.', 'The hills stood up for us.', 'My skin has turned to stone. Let them try it now.'],
   dark: ['Stand still. Let him pass over us.', 'Was that a king, or the end of the world?', 'Keep him on our side, whatever it costs.'],
+  spirit: ['I put my hand on her, and it stopped hurting.', 'Whatever that was, it was mine. She took it.', 'She was here before I fell. I heard the bell.', 'Look at her. She is only standing there now.'],
 };
 export const reactionOf = (el: EidolonElement, calls: number): string => REACTIONS[el][calls % REACTIONS[el].length];
 
@@ -159,6 +161,7 @@ export const LOOKS: Readonly<Record<EidolonElement, EidolonLook>> = {
   lightning: { glow: '#8fd2ff', deep: '#0b1240', wash: 'rgb(140 200 255 / 0.2)', sound: 'thunder' },
   earth: { glow: '#ffb54a', deep: '#2a1a08', wash: 'rgb(200 150 80 / 0.22)', sound: 'earthRumble' },
   dark: { glow: '#b77bff', deep: '#12041e', wash: 'rgb(90 40 150 / 0.28)', sound: 'shadowHum' },
+  spirit: { glow: '#cdeedd', deep: '#0b1814', wash: 'rgb(190 225 205 / 0.18)', sound: 'shadowHum' },
 };
 
 /** Where each beat of the attack lands on the board, as a share of its width and depth from the foes' edge (0, 0) to the heroes' (1, 1):
@@ -177,6 +180,7 @@ export const CHOREO: Readonly<Record<string, readonly BeatSpots[]>> = {
   // the stone bursting up under the foes, the ground heaving, rubble raining
   gorm: ['foes', [[0.5, 0.3]], [[0.2, 0.3], [0.8, 0.3]]],
   // the torrent over the foes, the void collapsing behind it
+  duchess: ['foes', 'foes'],
   vaelkhar: ['foes', [[0.15, 0.25], [0.5, 0.25], [0.85, 0.25]], [[0.5, 0.3]]],
 };
 

@@ -4,6 +4,9 @@
 // speech bubbles keep quiet, so nothing lies over it. It only draws; nothing here changes the fight.
 
 import { goatSheet } from './duchess';
+import { drawCel, duchessSheet } from './duchessArt';
+import { DUCHESS_CEL } from './duchessArtData';
+import { SEVENTH } from './sim/seventh';
 import { DUCHESS_FIGHT_LINES, type DuchessFightLine } from './duchessFightLines';
 import { drawDuchessCosmetic, FRAME } from './render/duchessRules';
 import { costumeNow, walkArt } from './duchessDress';
@@ -60,6 +63,16 @@ function build(): HTMLElement {
 function portrait(): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = c.height = FRAME;
+  // (DUCHESS-EIDOLON: her own look, as she stands)
+  if (SEVENTH.on) {
+    c.width = c.height = DUCHESS_CEL;
+    const draw = (n: number): void => {
+      if (duchessSheet()) drawCel(c.getContext('2d')!, { row: 1, col: 0 }, DUCHESS_CEL / 2, DUCHESS_CEL, DUCHESS_CEL, 1);
+      else if (n) setTimeout(() => draw(n - 1), 100);
+    };
+    draw(20);
+    return c;
+  }
   void goatSheet().then((im) => {
     const g = c.getContext('2d')!;
     g.imageSmoothingEnabled = false;

@@ -111,6 +111,10 @@ export function ruleLines(q: QuestDef, goal: Goal = q.goal): string[] {
   if (c.noHires) out.push('No sellsword hired at the cart');
   if (c.noHeart) out.push('The whole party never falls');
   if (c.flawless) out.push('No hero falls');
+  if (c.risen) out.push('With a hero who has fallen in the run');
+  if (c.livesMost !== undefined) out.push(`${count(c.livesMost, 'life', 'lives')} or fewer left`);
+  if (c.together) out.push('One hero in every wave, standing at the end');
+  if (c.lastOne) out.push('One hero left standing');
   if (c.quick !== undefined) out.push(`Win within ${c.quick} seconds`);
   if (c.levelCap !== undefined) out.push(`Heroes of level ${c.levelCap} or lower`);
   if (c.benchBest) out.push('Your best hero sits out');

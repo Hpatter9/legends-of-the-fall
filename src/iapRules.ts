@@ -5,6 +5,7 @@
 //
 // The prices are the owner's (suggested USD tiers; the Shop shows the local price the store reports, never these).
 
+import { SEVENTH } from './sim/seventh';
 import type { Meta } from './sim/meta';
 import { clearedCount } from './sim/armies';
 import { grantTomes, type TomeCounts } from './sim/tomes';
@@ -52,10 +53,11 @@ export const PRODUCTS: readonly Product[] = [
   { id: 'starter_pack', kind: 'starter', name: 'Starter pack', stones: 100, crowns: 20000, tomes: { large: 2 }, entitlements: ['starter'], consumable: false, usd: 2.99, blurb: 'Once only, for 72 hours', art: 'shop_starter', ready: true },
   { id: 'bundle_recruit', kind: 'bundle', name: 'Rookery bundle', stones: 45, crowns: 7500, consumable: true, usd: 4.99, art: 'shop_bundle_recruit', ready: true },
   { id: 'bundle_warlord', kind: 'bundle', name: 'Warlord’s bundle', stones: 210, crowns: 37500, tomes: { large: 4 }, consumable: true, usd: 19.99, art: 'shop_bundle_warlord', ready: true },
-  { id: 'look_duchess_regalia', kind: 'cosmetic', name: 'Duchess: Royal Regalia', entitlements: ['duchess_regalia'], consumable: false, usd: 1.99, blurb: 'An ermine cape and a jewelled crown', art: 'costume_regalia', ready: true },
-  { id: 'look_duchess_knight', kind: 'cosmetic', name: 'Duchess: Little Knight', entitlements: ['duchess_knight'], consumable: false, usd: 1.99, blurb: 'A plumed steel helm, polished for the charge', art: 'costume_knight', ready: true },
-  { id: 'look_duchess_lantern', kind: 'cosmetic', name: 'Duchess: Lantern', entitlements: ['duchess_lantern'], consumable: false, usd: 1.99, blurb: 'A little brass lantern hung from her horns', art: 'costume_lantern', ready: true },
-  { id: 'bundle_wardrobe', kind: 'cosmetic', name: 'Duchess: Wardrobe', entitlements: ['duchess_regalia', 'duchess_knight', 'duchess_lantern'], consumable: false, usd: 3.99, blurb: 'All three of her new costumes', art: 'costume_regalia', ready: true },
+  // (DUCHESS-EIDOLON: painted on the goat she used to be: not sold once her switch is on, until they are painted again on her)
+  { id: 'look_duchess_regalia', kind: 'cosmetic', name: 'Duchess: Royal Regalia', entitlements: ['duchess_regalia'], consumable: false, usd: 1.99, blurb: 'An ermine cape and a jewelled crown', art: 'costume_regalia', get ready() { return !SEVENTH.on; } },
+  { id: 'look_duchess_knight', kind: 'cosmetic', name: 'Duchess: Little Knight', entitlements: ['duchess_knight'], consumable: false, usd: 1.99, blurb: 'A plumed steel helm, polished for the charge', art: 'costume_knight', get ready() { return !SEVENTH.on; } },
+  { id: 'look_duchess_lantern', kind: 'cosmetic', name: 'Duchess: Lantern', entitlements: ['duchess_lantern'], consumable: false, usd: 1.99, blurb: 'A little brass lantern hung from her horns', art: 'costume_lantern', get ready() { return !SEVENTH.on; } },
+  { id: 'bundle_wardrobe', kind: 'cosmetic', name: 'Duchess: Wardrobe', entitlements: ['duchess_regalia', 'duchess_knight', 'duchess_lantern'], consumable: false, usd: 3.99, blurb: 'All three of her new costumes', art: 'costume_regalia', get ready() { return !SEVENTH.on; } },
   { id: 'ruler_ember', kind: 'cosmetic', name: 'Ember Sovereign', entitlements: ['ruler_ember'], consumable: false, usd: 6.99, blurb: 'A new ruler: blackened gold armour and a mantle of embers', art: 'ruler_ember', ready: true },
   { id: 'ruler_starlit', kind: 'cosmetic', name: 'Starlit Empress', entitlements: ['ruler_starlit'], consumable: false, usd: 6.99, blurb: 'A new ruler: night-blue robes sewn with stars', art: 'ruler_starlit', ready: true },
   { id: 'look_starfall', kind: 'cosmetic', name: 'Starfall ravens', entitlements: ['starfall_summons'], consumable: false, usd: 3.99, blurb: 'The ravens’ stars and bursts in violet and gold', art: 'starfall_cardback', ready: true },

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BLOWS, HUNT, huntSunk, meeting, outliers, riseFrame, SHADOW, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { BLOWS, HUNT, huntSunk, meeting, outliers, riseFrame, SHADOW, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
@@ -115,6 +115,20 @@ test("Gorm's blow is one: the ring goes outwards, every slab comes down and lies
     }
     assert.ok(stoneAt(free, slow).out > 0.99 && stoneAt(free, slow).up === 0);
   }
+});
+
+test('the mountain lands on the board close on its blow in the film, and none is thrown off the screen', () => {
+  const f = SHADOW_FILMS.gorm.full;
+  const blow = f.cues.find(([, cue]) => cue === 'bossImpact')![0];
+  const gap = f.ms - blow + BLOWS.gorm.beats.SPENT;
+  assert.ok(gap > 600 && gap < 850, `${gap}`);
+  for (const [W] of PHONES)
+    for (const x of [-20, 10, 60, W / 2, W - 20, W + 30])
+      for (const out of [-58, 58]) {
+        const to = x + throwTo(x, out, 48, W);
+        assert.ok(to >= 48 && to <= W - 48);
+      }
+  assert.equal(throwTo(200, 58, 48, 393), 58);
 });
 
 test('no number lies on another, and all are on the screen', () => {

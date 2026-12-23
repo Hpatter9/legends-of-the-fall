@@ -2,6 +2,7 @@
 // (Manhattan). A unit with `shot` fires from afar (its range grows on high ground); the rest strike in melee, and can
 // only reach a foe no more than their `jump` above or below them.
 
+import { SEVENTH } from './seventh';
 import { ELITE_FOES } from './eliteFoes';
 import { FOES } from './foes';
 import { MYTHIC_KINDS } from './mythicRules';
@@ -161,7 +162,9 @@ export const UNITS: Record<string, UnitDef> = {
   skeleton: { id: 'skeleton', name: 'Skeleton', side: 'foe', sheet: 'skeleton_warrior', scale: 0.79, hp: 320, atk: 26, def: 7, range: 1, moveMs: 650, atkMs: 1100, jump: 2, role: 'Shield up, guards the archers' },
   spearman: { id: 'spearman', name: 'Skeleton Spearman', side: 'foe', sheet: 'skeleton_spearman', scale: 0.67, hp: 270, atk: 28, def: 5, range: 2, moveMs: 650, atkMs: 1250, jump: 2, role: 'Long spear, keeps its distance' },
   // Duchess the court's goat, in the rare fight she joins (`duchessFight.ts`): her base before her level-100 gains
-  duchess: { id: 'duchess', name: 'Duchess', side: 'hero', sheet: 'duchess_goat', scale: 0.66, hp: 220, atk: 20, def: 6, range: 1, moveMs: 520, atkMs: 900, jump: 4, summon: true, role: 'The goat of the keep: she has come out to stand with you' },
+  duchess: { id: 'duchess', name: 'Duchess', side: 'hero', get sheet() { return SEVENTH.on ? 'duchess_beast' : 'duchess_goat'; }, get scale() { return SEVENTH.on ? 0.78 : 0.66; }, hp: 220, atk: 20, def: 6, range: 1, moveMs: 520, atkMs: 900, jump: 4, summon: true, role: 'The goat of the keep: she has come out to stand with you' },
+  // (DUCHESS-EIDOLON: Duchess on the Old Road, carrying everything: she walks and never fights, `climb.ts`; her health is set by the heroes')
+  guestDuchess: { id: 'guestDuchess', name: 'Duchess', side: 'hero', get sheet() { return SEVENTH.on ? 'duchess_grown' : 'duchess_goat'; }, scale: 0.5, hp: 400, atk: 0, def: 6, range: 1, moveMs: 1400, atkMs: 3000, jump: 9, summon: true, role: 'She is going up the hill with everything the keep has lost: walk beside her' },
   // (QUESTS-3, Q5: the guests of a quest battle's protect rule, `questRules.ts`: they fight on the heroes' side under the AI, and the fight is lost if one falls. Their looks are their own since ROUND4-WIRE: a front and a back sheet each, drawn about as tall on the board as the peasant hero)
   guestCarter: { id: 'guestCarter', name: 'The Carter', side: 'hero', sheet: 'guest_carter', scale: 0.4, hp: 260, atk: 6, def: 3, range: 1, moveMs: 800, atkMs: 1400, jump: 2, summon: true, role: 'A carter caught on the road: keep him alive' },
   guestPilgrim: { id: 'guestPilgrim', name: 'The Pilgrim', side: 'hero', sheet: 'guest_pilgrim', scale: 0.4, hp: 220, atk: 6, def: 2, range: 1, moveMs: 800, atkMs: 1400, jump: 2, summon: true, role: 'A pilgrim on the shrine road: keep them alive' },

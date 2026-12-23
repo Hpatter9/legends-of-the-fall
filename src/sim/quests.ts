@@ -37,7 +37,7 @@ import type { Meta } from './meta';
 import { matchOf } from './armyWeakness';
 import { roadOpen } from './road';
 import { Rng, hashSeed, mixSeed } from './rng';
-import { isBossRun, partyFalls, tierOfRun, waveArmyOf, type Run } from './run';
+import { isBossRun, livesLeft, partyFalls, tierOfRun, waveArmyOf, type Run } from './run';
 import { CLEAR_LOG_MAX, type WaveFacts } from './clearLog';
 import { traitsOf } from './traits';
 import { UNITS } from './units';
@@ -620,6 +620,10 @@ export interface QuestFight {
   /** FIX-RULES: the run's waves so far, this one among them (`logWave`): a clear asked for a certain way is held to every one. None for
    *  a run with no record (one saved before the record was kept): its clear is judged by this fight alone, as it was. */
   log?: readonly WaveFacts[];
+  /** DUCHESS-EIDOLON: the heroes who fell in it (raised again or not), those standing at its end, and the run's lives left after it. */
+  fell?: readonly string[];
+  standing?: readonly string[];
+  lives?: number;
 }
 
 /** The foes of a family (by their look's sheet: every skeleton's sheet is a skeleton's). */
@@ -707,6 +711,9 @@ export function questFightOf(c: AchievementCtx, extra: FightExtra = {}): QuestFi
     // (LONG-ROAD 3: the heroes fielded of a class the army ahead is weak to, an army's or a road stretch's)
     ...(b?.foeArmy ? { weak: heroes.filter((u) => matchOf(b.foeArmy!, u.def) === 'weak').length } : {}),
     ...(bestHero(c.meta) ? { best: bestHero(c.meta) } : {}),
+    fell: heroes.filter((u) => !u.alive || !!u.lifeRises).map((u) => u.def),
+    standing: heroes.filter((u) => u.alive).map((u) => u.def),
+    lives: livesLeft(run),
   };
 }
 
@@ -750,9 +757,10 @@ export function logWave(run: Run, f: QuestFight): QuestFight {
     ...(levels.length ? { lv: Math.max(...levels) } : {}),
     ...(f.best && f.heroes.includes(f.best) ? { bi: true as const } : {}),
     ...(f.weak ? { wk: f.weak } : {}),
+    ...(f.fell?.length ? { fe: [...new Set(f.fell)] } : {}),
   };
   const last = log[log.length - 1];
-  if (last && last.s === stage) log[log.length - 1] = { ...e, fl: e.fl && last.fl };
+  if (last && last.s === stage) log[log.length - 1] = { ...e, fl: e.fl && last.fl, ...(e.fe || last.fe ? { fe: [...new Set([...(last.fe ?? []), ...(e.fe ?? [])])] } : {}) };
   else if (log.length < CLEAR_LOG_MAX) log.push(e);
   return { ...f, log };
 }
@@ -827,8 +835,19 @@ export function condMet(c: Cond, f: QuestFight): boolean {
   if (c.without && h.some((k) => c.without!.includes(k))) return false;
   if (c.exactly !== undefined && h.length !== c.exactly) return false;
   if (c.weak !== undefined && (f.weak ?? 0) < c.weak) return false;
+  // (DUCHESS-EIDOLON: her chain's deeds)
+  if (c.risen && !risenIn(f)) return false;
+  if (c.livesMost !== undefined && (f.lives ?? Infinity) > c.livesMost) return false;
+  if (c.together && !(f.standing ?? []).some((k) => (f.log ?? []).every((e) => e.h.includes(k)))) return false;
+  if (c.lastOne && (!f.won || f.standing?.length !== 1)) return false;
   return true;
 }
+
+/** Whether a hero fought who had already fallen in the run: in an earlier wave of its record, or in this fight and raised again. */
+const risenIn = (f: QuestFight): boolean => {
+  const before = new Set((f.log ?? []).filter((e) => e.s !== f.stage).flatMap((e) => e.fe ?? []));
+  return f.heroes.some((k) => before.has(k) || (!!f.fell?.includes(k) && !!f.standing?.includes(k)));
+};
 
 /** The sum of a tally over the heroes who fit `by` (or every hero). */
 const tallyOf = (f: QuestFight, stat: StatKey, by?: With): number => (f.stats ?? []).filter((s) => !by || fits(by, s.kind)).reduce((n, s) => n + s[stat], 0);

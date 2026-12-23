@@ -7,7 +7,7 @@ import type { BattleEvent } from '../src/sim/battle';
 const ev = (e: object): BattleEvent => e as BattleEvent;
 
 test("what has a card or a cut-in of its own waits for an Eidolon's call; a warning does not", () => {
-  for (const e of [{ kind: 'bossSig', phase: 'warn' }, { kind: 'phase' }, { kind: 'duchess' }, { kind: 'comboCast' }]) assert.ok(waitsForCall(ev(e)), e.kind);
+  for (const e of [{ kind: 'bossSig', phase: 'warn' }, { kind: 'phase' }, { kind: 'duchess' }, { kind: 'comboCast' }, { kind: 'climb' }]) assert.ok(waitsForCall(ev(e)), e.kind);
   // (a life spent and the foes tiring are warnings; a blow and a signature landing have nothing to show twice)
   for (const e of [{ kind: 'life' }, { kind: 'tire' }, { kind: 'hit' }, { kind: 'end' }, { kind: 'bossSig', phase: 'land' }]) assert.ok(!waitsForCall(ev(e)), e.kind);
 });
@@ -33,5 +33,5 @@ test('the page asks for the whole call, its landing included, wherever a card or
   ] as const) assert.match(main, ask, what);
   // (each thing that waits is shown when the call is over)
   const due = main.slice(main.indexOf('const due = this.afterCall'), main.indexOf('const due = this.afterCall') + 900);
-  for (const f of ['startPhase', 'bossm.note', 'greetDuchess', 'playComboMega']) assert.ok(due.includes(f), f);
+  for (const f of ['startPhase', 'bossm.note', 'greetDuchess', 'playComboMega', 'roadBeat']) assert.ok(due.includes(f), f);
 });

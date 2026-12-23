@@ -14,9 +14,10 @@ export const fxUrl = (sheet: string): string => (sheet === RING.sheet ? `eidolon
  *  show's standing sheets with their glows), each once. An Eidolon the game does not know gives none. */
 export function pageSheets(id: string): string[] {
   const look = STRIKE_FX[id];
-  if (!look) return [];
-  const urls = [look.pillar, look.burst, look.extra, look.after].map((s) => fxUrl(s.sheet));
-  urls.push(fxUrl(RING.sheet));
+  if (!look && !isEpic(id)) return [];
+  // (Duchess never had a painted strike of the old kind: her call is the new kind alone)
+  const urls = look ? [look.pillar, look.burst, look.extra, look.after].map((s) => fxUrl(s.sheet)) : [];
+  if (look) urls.push(fxUrl(RING.sheet));
   // (EIDOLON-EPIC: a new call's effect sheets, and their glows)
   if (isEpic(id)) {
     for (const sh of (EPIC_USES[id] ?? []).map((n) => EPIC_SHEETS[n])) {

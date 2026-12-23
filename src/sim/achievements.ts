@@ -3,6 +3,7 @@
 // `Meta.achievements`; `checkAchievements` returns what was new, for the toast. The crowns and stones wait until the player taps Claim on
 // the achievements page (`claimAchievement`); the ones already paid are kept in `Meta.claimed`.
 
+import { SEVENTH } from './seventh';
 import { RUN_EVENTS } from './events';
 import { LONG_ROAD, ROAD_BOONS } from './roadSave';
 import type { Battle } from './battle';
@@ -158,23 +159,23 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   { id: 'duchessFavour', name: 'She Came to Us', text: 'Win a fight with Duchess on the field.', crowns: 20, earned: (c) => c.won && !!c.battle?.units.some((u) => u.def === 'duchess') },
   {
     id: 'duchessCrown',
-    name: 'A Crown of Tin',
-    text: 'Tap Duchess 5 times to crown her with the Tiny Tin Crown.',
+    get name() { return SEVENTH.on ? 'A Garland of Thyme' : 'A Crown of Tin'; },
+    get text() { return SEVENTH.on ? 'Tap Duchess 5 times, and the children hang a garland on her.' : 'Tap Duchess 5 times to crown her with the Tiny Tin Crown.'; },
     crowns: 10,
     earned: (c) => (c.meta.duchessTaps ?? 0) >= 5,
     meter: (m) => ({ now: Math.min(5, m.duchessTaps ?? 0), need: 5 }),
   },
   {
     id: 'duchessTactician',
-    name: 'The Lucky Bleat',
-    text: 'Trigger Duchess’s Lucky Bleat in battle to unlock the Wizard Hat.',
+    get name() { return SEVENTH.on ? 'To the Worst Hurt' : 'The Lucky Bleat'; },
+    get text() { return SEVENTH.on ? 'Tap Duchess in a fight, and she goes to the hero worst hurt. It unlocks the Mourning Ribbon.' : 'Trigger Duchess’s Lucky Bleat in battle to unlock the Wizard Hat.'; },
     crowns: 10,
     earned: (c) => !!c.meta.duchessLucky,
   },
   {
     id: 'duchessHaystack',
     name: 'Under the Hay',
-    text: 'Uncover Duchess’s daily haystack treat to unlock the Archery Quiver.',
+    get text() { return SEVENTH.on ? 'Find what is in Duchess’s hay to unlock the Iron Bell.' : 'Uncover Duchess’s daily haystack treat to unlock the Archery Quiver.'; },
     crowns: 10,
     earned: (c) => !!c.meta.duchessHay,
   },

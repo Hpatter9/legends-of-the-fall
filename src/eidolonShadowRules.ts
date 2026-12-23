@@ -33,7 +33,7 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
         [0, 'crackle'], [200, 'fuse', 0.6], [500, 'fireWhoosh', 0.8], [950, 'earthRumble', 0.8], [1100, 'bossImpact', 0.5], [1300, 'steps', 0.7],
         [1800, 'dash'], [1820, 'fireWhoosh'], [1930, 'hitHeavy'], [2240, 'hitHeavy'], [2500, 'fireWhoosh', 0.9], [2620, 'dash'], [2920, 'hitHeavy'], [3100, 'dash', 0.9],
         [3340, 'slam', 0.85], [3345, 'bossImpact', 0.7], [3450, 'earthRumble'], [3500, 'crackle'], [3950, 'windGust'], [4500, 'cineWhoosh', 0.7],
-        [5420, 'bossImpact', 0.85], [5425, 'fireBoom', 0.85], [5430, 'fireWhoosh'], [5800, 'fireWhoosh'], [6200, 'fireBoom', 0.8], [6220, 'fireWhoosh'], [6600, 'deathBurn', 0.6],
+        [5420, 'bossImpact', 0.75], [5425, 'fireBoom', 0.75], [5430, 'fireWhoosh'], [5800, 'fireWhoosh'], [6200, 'fireBoom', 0.8], [6220, 'fireWhoosh'], [6600, 'deathBurn', 0.6],
         [6900, 'fireWhoosh'], [7100, 'fireBoom', 0.7], [7300, 'fireWhoosh', 0.9], [7950, 'fireBoom', 1.2], [7960, 'fireWhoosh', 1.2], [8200, 'earthRumble'], [8350, 'fireWhoosh', 1.2],
       ],
     },
@@ -79,11 +79,11 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
     // (the Hammer Falls: a mountain with snow on it, and he behind it, his eyes opening over its peak; he takes it up by the root and swings it round over the
     //  clouds; it hangs over the army from his shoulder, and he turns and finds them; nothing; it comes down; and the ground comes on at us in a wave)
     full: {
-      file: 'gorm', ms: 8800, hush: [5680, 6430],
+      file: 'gorm', ms: 7580, hush: [5680, 6430],
       cues: [
         [0, 'windGust', 0.7], [350, 'earthRumble', 0.7], [1380, 'deathStone', 0.6], [1400, 'shadowHum', 0.7], [1900, 'slam', 0.6], [1950, 'wallBreak', 0.8], [1960, 'earthRumble'], [2350, 'deathStone', 0.6], [2600, 'wallBreak', 0.8],
         [2900, 'windGust', 0.6], [2950, 'cineWhoosh', 0.7], [3650, 'cineWhoosh', 0.8], [3700, 'windGust', 0.7], [4150, 'cineWhoosh', 0.9], [4500, 'cineWhoosh'], [5000, 'windGust', 0.5], [5150, 'deathStone', 0.4], [5400, 'deathStone', 0.35], [5620, 'deathStone', 0.35],
-        [6430, 'cineWhoosh'], [6450, 'windGust'], [6700, 'swingHeavy'], [7050, 'bossImpact', 0.6], [7052, 'slam', 0.45], [7055, 'wallBreak', 0.5], [7070, 'earthRumble', 0.8], [7400, 'deathStone', 0.7], [7700, 'earthRumble', 0.9], [8000, 'wallBreak', 0.6], [8350, 'wallBreak', 0.7],
+        [6430, 'cineWhoosh'], [6450, 'windGust'], [6700, 'swingHeavy'], [7050, 'bossImpact', 0.6], [7052, 'slam', 0.45], [7055, 'wallBreak', 0.5], [7070, 'earthRumble', 0.8], [7250, 'wallBreak', 0.4], [7300, 'earthRumble', 0.6],
       ],
     },
     // (his eyes under it; it comes down; and the same wave)
@@ -91,6 +91,19 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
       file: 'gorm-short', ms: 1580, hush: [0, 420],
       cues: [[0, 'windGust', 0.6], [50, 'deathStone', 0.5], [420, 'cineWhoosh'], [440, 'windGust'], [700, 'swingHeavy'], [1000, 'bossImpact', 0.55], [1002, 'slam', 0.4], [1005, 'wallBreak', 0.45], [1010, 'earthRumble', 0.7], [1300, 'wallBreak', 0.6]],
     },
+  },
+  duchess: {
+    // (DUCHESS-EIDOLON, `tools/shadow-play/films/call-duchess`: a goat close in the heather, what was lost waking round her; the dark behind her gets up, out of the top of the
+    //  picture; a ring hung on her horn, and lit; whole, with the host before her; her great face, and silence; the bleat, once; and she runs, beside us and then at us, into the hearth's light)
+    full: {
+      file: 'duchess', ms: 8850, hush: [5450, 5800],
+      cues: [
+        [0, 'windGust', 0.5], [100, 'steps', 0.4], [500, 'holyChime', 0.3], [950, 'rustle', 0.5], [1350, 'earthRumble', 0.8], [2400, 'bossImpact', 0.4], [3240, 'holyChime', 0.7], [3750, 'slam', 0.5], [5050, 'windGust', 0.3],
+        [5800, 'greatHorn', 0.9], [5820, 'windGust'], [5850, 'slam', 0.6], [6700, 'earthRumble'], [6710, 'dash', 0.8], [6850, 'hitHeavy', 0.8], [7050, 'hitHeavy', 0.8], [7250, 'hitHeavy', 0.9],
+        [7450, 'slam', 0.6], [7750, 'hitHeavy', 0.8], [7980, 'slam', 0.8], [8050, 'cineWhoosh'], [8200, 'fireWhoosh', 0.8], [8600, 'earthRumble', 0.7],
+      ],
+    },
+    short: { file: 'duchess-short', ms: 1600, cues: [[0, 'earthRumble'], [20, 'dash', 0.8], [180, 'hitHeavy', 0.8], [420, 'slam', 0.6], [680, 'hitHeavy', 0.9], [750, 'cineWhoosh', 0.9], [900, 'fireWhoosh', 0.8]], hush: [0, 420] },
   },
 };
 export const filmOf = (id: string, full: boolean): ShadowFilm => SHADOW_FILMS[id][full ? 'full' : 'short'];

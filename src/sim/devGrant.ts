@@ -6,11 +6,11 @@ import type { Meta } from './meta';
 import { stonesOf } from './meta';
 import { giveShards } from './unlock';
 import { ALL_HEROES } from './units';
-import { CHAINS } from './eidolonChainData';
-import { bindChain, chainDone, chainState, trialOf } from './eidolonChains';
+import { chains } from './eidolonChainData';
+import { bindChain, chainDone, chainState, lastStepOf } from './eidolonChains';
 import { blankQuests } from './quests';
 import { bindEidolon, boundOf, chooseEidolon, chosenOf } from './warHorn';
-import { EIDOLON_IDS } from './eidolons';
+import { eidolonIds } from './eidolons';
 
 export type DevGift = 'crowns' | 'shards' | 'stones';
 
@@ -47,13 +47,13 @@ export function unlockAllEidolons(m: Meta): string {
   const chosen = chosenOf(m);
   const before = boundOf(m).length;
   const q = (m.quests ??= blankQuests());
-  for (const c of CHAINS) {
+  for (const c of chains()) {
     if (chainDone(m, c)) continue;
     // (carried to its end: every part counted and its piece found, its trial won; then the chain is ready, and binds as the Summoner's)
     const st = ((q.chains ??= {})[c.id] ??= { part: 0, progress: 0 });
     st.part = c.parts.length;
     st.progress = 0;
-    if (trialOf(c)) st.trialWon = true;
+    if (lastStepOf(c)) st.trialWon = true;
     const pieces = (q.pieces ??= []);
     for (const p of c.parts) if (!pieces.includes(p.piece.id)) pieces.push(p.piece.id);
     if (!bindChain(m, c.id)) {
@@ -62,8 +62,8 @@ export function unlockAllEidolons(m: Meta): string {
       chainState(m, c.id)!.bound = true;
     }
   }
-  for (const id of EIDOLON_IDS) if (!boundOf(m).includes(id)) bindEidolon(m, id);
+  for (const id of eidolonIds()) if (!boundOf(m).includes(id)) bindEidolon(m, id);
   if (chosen) chooseEidolon(m, chosen);
   const now = boundOf(m).length - before;
-  return now ? `Bound ${now} Eidolon${now === 1 ? '' : 's'}: all six answer the War Horn` : 'Every Eidolon is already bound';
+  return now ? `Bound ${now} Eidolon${now === 1 ? '' : 's'}: all ${boundOf(m).length === 7 ? 'seven' : 'six'} answer the War Horn` : 'Every Eidolon is already bound';
 }

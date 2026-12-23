@@ -191,7 +191,7 @@ test('the effects replay from the log: a called fight played again from its orde
 });
 
 test('the horn fan\'s lines say what each now does', () => {
-  assert.deepEqual(Object.keys(NODE_LINES).sort(), EIDOLONS.map((e) => e.id).sort());
+  assert.deepEqual(Object.keys(NODE_LINES).sort(), [...EIDOLONS.map((e) => e.id), 'duchess'].sort());
   assert.match(NODE_LINES.askel, /burn/i);
   assert.match(NODE_LINES.askel, /weak/i);
   assert.match(NODE_LINES.aurelan, /blind/i);
@@ -201,6 +201,8 @@ test('the horn fan\'s lines say what each now does', () => {
   assert.match(NODE_LINES.voltara, /slow/i);
   assert.match(NODE_LINES.gorm, /shield/i);
   assert.match(NODE_LINES.vaelkhar, /damage|hardest|strike/i);
+  // (the seventh, behind her switch: DUCHESS-EIDOLON)
+  assert.match(NODE_LINES.duchess, /mend.*rais/i);
 });
 
 test('the blind\'s glare is laid on the eyes, by sheet (a default for the rest), and drawn as light at its own alpha', () => {

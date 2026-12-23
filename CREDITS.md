@@ -810,6 +810,10 @@ and resized by `tools/iap/art.py`.
 The Starfall card back and burst: original art made for this game (COSMETICS, from `art-source/round2/`, the owner's PR #666), cut by
 `tools/cosmetics/starfall.py`.
 
+- **DUCHESS-EIDOLON: Duchess painted anew** (`src/art/duchess/look-*.webp`, `board-*.webp`, `face.webp`, `keepsakes.webp`, `src/art/units/duchess_grown.webp`, `duchess_beast.webp`,
+  `src/art/eidolons/duchess-*.webp`, `src/art/eidolons/fx/motion-duchess-*.webp`): original art made for this game with AI image generation from the prompts in
+  `docs/notes/duchess-eidolon-art-prompts.md` (the owner's 17 paintings, `art-source/duchess-eidolon/`), cut and packed by `tools/duchess-eidolon/pack.py`.
+
 ## Duchess's three costumes (`src/art/duchess/duchess_<costume>_walk.png`, `duchess_<costume>.png`)
 
 Her walking strip and battle sheet redrawn whole in each costume: original art made for this game. The Knight (the plumed helm) was
@@ -973,10 +977,10 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   motion strips, the Summoner, the Alpha Werewolf, the werewolves, the Knight, the keep) before a wall of stained glass, its colours taken from the cutscene lands; what burns
   in a painting shines through the paper in its own colours. Their music is the game's own (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz,
   *Battle March* (OpenGameArt.org) and, in Nivra's, *Soliloquy* by Matthew Pablo, as credited under the music above; their effects are CC0-SOUNDS' recordings; their words are set in IM
-  Fell English and Cinzel Decorative. See `docs/notes/eidolon-shadow.md`. The music of the three attacks in the fight is six short files
-  of its own (`tools/eidolon-shadow/score.py`): `src/audio/call/askel*.opus` are cut from **The game's own music**, `src/audio/call/nivra*.opus` from **Soliloquy** and **Battle March**
-  (thinned and given an echo), and `src/audio/call/voltara*.opus` from **Battle March** and storm music of the game's own (`tools/eidolon-shadow/stems.mjs`);
-  `src/audio/call/gorm*.opus` from **Soliloquy** and **The game's own music** (`tools/eidolon-shadow/sound_gormnew.py`).
+  Fell English and Cinzel Decorative. See `docs/notes/eidolon-shadow.md`. The music of the five attacks in the fight is ten short files
+  of its own (`tools/eidolon-shadow/score.py`): `src/audio/call/askel*.opus` and `duchess*.opus` are cut from **The game's own music**, `src/audio/call/nivra*.opus` from **Soliloquy** and **Battle March**
+  (thinned and given an echo), `src/audio/call/gorm.opus` from **Soliloquy** and the game's own music and
+  `src/audio/call/gorm-short.opus` from the game's own (slower and lower), and `src/audio/call/voltara*.opus` from **Battle March** and storm music of the game's own (`tools/eidolon-shadow/stems.mjs`).
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
 - **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`

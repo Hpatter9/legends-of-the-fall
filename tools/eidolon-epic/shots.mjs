@@ -3,10 +3,12 @@
 //
 //   npm run web && PORT=9071 OUT=<dir> node tools/eidolon-epic/shots.mjs --picks askel [--size 360x780] [--short] [--reduced] [--saver]
 //
+// `QUERY='?seventh=1' ... --picks duchess`: the seventh, while her switch is off (DUCHESS-EIDOLON).
 // `--clip` films a clip instead (the owner's videos): at two device pixels, a frame every 32 ms (31.25 a second) from half a second before
 // the horn to a second after the call ends; `clip.sh` beside it makes the MP4.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
+import { settled } from '../lib/settledSave.mjs';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 
@@ -55,17 +57,17 @@ async function open(eidolons, confirmed) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
   page.on('response', (r) => { if (r.status() === 404) { missing++; console.log('404', r.url()); } });
-  await page.addInitScript(([owned, xp, short, eid, saver]) => {
+  await page.addInitScript(([owned, xp, short, eid, saver, settledParts]) => {
     let z = 0x2545f491;
     Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
     if (sessionStorage.getItem('eh-set')) return;
     sessionStorage.setItem('eh-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'castle'], ...(eid ? { eidolons: eid } : {}) }));
+    localStorage.setItem('legends.meta', JSON.stringify(Object.assign({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'castle'], ...(eid ? { eidolons: eid } : {}) }, settledParts)));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}), ...(saver ? { saver: true } : {}) }));
-  }, [PARTY, xpAt(40), SHORT, eidolons, SAVER]);
-  await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
+  }, [PARTY, xpAt(40), SHORT, eidolons, SAVER, settled({ castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 } })]);
+  await page.goto(`http://localhost:${PORT}/${process.env.QUERY ?? ''}`, { timeout: 240000 });
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
   await page.waitForTimeout(1500);
   await page.evaluate(() => document.getElementById('tipSkip')?.click());
@@ -114,8 +116,8 @@ async function intoFight(page, party) {
   await page.waitForTimeout(800);
 }
 
-// (the cards a new save is told things with, each sent away, so none stands over the fight)
-const gotIt = async (page) => { for (let i = 0; i < 10; i++) { const had = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Got it/.test(x.textContent ?? '') && x.offsetParent); b?.click(); return !!b; }); if (!had) break; await page.waitForTimeout(450); } };
+// (the cards a new save is told things with, and an army's film, each sent away, so none stands over the fight)
+const gotIt = async (page) => { for (let i = 0; i < 10; i++) { const had = await page.evaluate(() => { const b = [...document.querySelectorAll('#filmHost .efSkip')].find((x) => x.getClientRects().length) ?? [...document.querySelectorAll('button')].find((x) => /^Got it/.test(x.textContent ?? '') && x.offsetParent); b?.click(); return !!b; }); if (!had) break; await page.waitForTimeout(450); } };
 const WHAT_ENV = process.env.WHAT ?? 'explosion.';
 const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}${TAG}.png`, timeout: 180000 });
 

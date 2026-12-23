@@ -98,10 +98,26 @@ function raise(b: Battle, u: Unit, out: BattleEvent[]): boolean {
     l.left--;
     l.spent++;
   }
+  stand(b, u, at, b.reviveHp ?? REVIVE_HP, out);
+  if (l.vigil) applyVigil(b, [u], l.vigil, out);
+  return true;
+}
+
+/** A fallen hero raised by something other than a life (DUCHESS-EIDOLON: the seventh Eidolon carries it back): no life spent, no rite used, no
+ *  Vigil. False when there is nowhere to stand. */
+export function raiseFree(b: Battle, u: Unit, share: number, out: BattleEvent[]): boolean {
+  const at = freeTileNear(b, u);
+  if (!at) return false;
+  stand(b, u, at, share, out);
+  return true;
+}
+
+/** A fallen hero on its feet at `at`, at this share of its health: cleansed, and safe for `REVIVE_SAFE_MS`. */
+function stand(b: Battle, u: Unit, at: { u: number; v: number }, share: number, out: BattleEvent[]): void {
   u.u = at.u;
   u.v = at.v;
   u.alive = true;
-  u.hp = Math.max(1, Math.round(u.maxHp * (b.reviveHp ?? REVIVE_HP)));
+  u.hp = Math.max(1, Math.round(u.maxHp * share));
   u.diedAt = undefined;
   u.step = u.swing = u.cast = undefined;
   u.hurtAt = undefined;
@@ -112,8 +128,6 @@ function raise(b: Battle, u: Unit, out: BattleEvent[]): boolean {
   cleanse(b, u);
   out.push({ kind: 'revive', by: u.id, to: u.id, hp: u.hp });
   out.push({ kind: 'heal', to: u.id, amount: u.hp });
-  if (l.vigil) applyVigil(b, [u], l.vigil, out);
-  return true;
 }
 
 /** Each tick: a fallen hero whose `REVIVE_MS` is up rises, while there is a life for it (the one longest down first). */

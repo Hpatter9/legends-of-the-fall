@@ -14,8 +14,8 @@
 
 import { ORES } from './sim/awakenMats';
 import { bookById } from './sim/bookData';
-import { CHAINS, type ChainDef } from './sim/eidolonChainData';
-import { stepsOf, trialOf } from './sim/eidolonChains';
+import { chainById, type ChainDef } from './sim/eidolonChainData';
+import { stepsOf, lastStepOf } from './sim/eidolonChains';
 import { eidolonById } from './sim/eidolons';
 import { heroName } from './sim/heroNames';
 import { QUEST_KING_NAMES } from './sim/kingsOwned';
@@ -358,25 +358,25 @@ export function chainPartView(chain: ChainDef, index: number, owned: readonly st
   const steps = stepsOf(chain);
   const eidolon = eidolonById(chain.eidolon)?.name ?? 'the Eidolon';
   const after = chain.parts[index + 1];
-  const trial = trialOf(chain);
+  const trial = lastStepOf(chain);
   const qb = part.goal.kind === 'battle' ? questBattleById(part.goal.battle) : undefined;
-  const nextText = after ? `Next: ${after.title}` : trial ? `Next: ${trial.part.title}. ${eidolon} waits to test the keep` : `Every piece is found: take them to the Summoner to bind ${eidolon}`;
+  const nextText = chain.noGiver ? (after ? 'There is something else in the straw' : 'She is at the north gate') : after ? `Next: ${after.title}` : trial ? `Next: ${trial.part.title}. ${eidolon} waits to test the keep` : `Every piece is found: take them to the Summoner to bind ${eidolon}`;
   return {
     title: part.title,
     giver: { name: chain.giver.name, title: chain.giver.title },
     stars,
     starLine: starLineOf(stars, 'campaign'),
     // (the part's own words: what the giver said as it began, and what the piece found is and means)
-    story: { told: [...part.piece.lines], said: [firstSentences(part.begin, 2)], ...(chain.giver.told ? { plain: true as const } : {}) },
+    story: chain.noGiver ? { told: [...(part.handIn ?? part.piece.lines)], said: [], plain: true } : { told: [...part.piece.lines], said: [firstSentences(part.begin, 2)], ...(chain.giver.told ? { plain: true as const } : {}) },
     recap: [
       ...(qb ? battleLines(qb, how, undefined) : [{ kind: 'goal' as const, text: part.text, count: `${num(part.goal.n)} of ${num(part.goal.n)}` }]),
       { kind: 'part', text: `Part ${index + 1} of ${steps} · ${chain.title}` },
       { kind: 'next', text: nextText },
     ],
-    rewards: [{ kind: 'keepsake', text: `A piece of the pact: ${part.piece.name}` }, ...rewardRows(chainPartReward(chain.id, index, chain.parts.length, part.reward), owned)],
+    rewards: [{ kind: 'keepsake', text: chain.noGiver ? `Laid in the hay again: ${part.piece.name}` : `A piece of the pact: ${part.piece.name}` }, ...rewardRows(chainPartReward(chain.id, index, chain.parts.length, part.reward), owned)],
     next: { to: 'piece', label: 'See the piece' },
   };
 }
 
-/** A chain by its id, for the page (`CHAINS` is the sim's list). */
-export const eidolonChainOf = (id: string): ChainDef | undefined => CHAINS.find((c) => c.id === id);
+/** A chain by its id, for the page (`chains` is the sim's list). */
+export const eidolonChainOf = (id: string): ChainDef | undefined => chainById(id);

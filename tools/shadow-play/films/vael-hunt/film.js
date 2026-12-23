@@ -71,9 +71,9 @@ function grab(t, b, to, o = {}) { const q = shot(t - b.t0); if (q.reach <= 0) re
 function one(t, G, A) {
   const push = io(seg(t, CHAIN, LENS)), kn = back(seg(t, KNEES, KNEES + 0.17)), cam = [lerp(372, 350, push), lerp(850, 905, push) + 30 * kn, lerp(1.08, 1.3, push)], wr = back(seg(t, WRENCH, WRENCH + 0.12)), seen = seg(t, 2.9, 3.02), tug = hump(t, 3.04, 3.2), pin = seg(t, 3.4, 3.46);
   near1(t, G, A, cam); ring(352, 1150, 300, 1, t, 1);
-  let P = mixPose(POSE.guard, POSE.start, seen); P = mixPose(P, POSE.wrench, wr); P = mixPose(P, POSE.pinned, pin * (1 - seg(t, KNEES - 0.02, KNEES + 0.03)) * 0.8); P = mixPose(P, POSE.kneel, kn); P = { ...P, u: [P.u[0] - 0.12 * tug + 0.04 * Math.sin(t * 38) * (1 - kn), P.u[1] - 0.2 * tug], neck: P.neck + 0.05 * Math.sin(t * 27) };
+  let P = mixPose(POSE.guard, POSE.start, seen); P = mixPose(P, POSE.wrench, wr); P = mixPose(P, POSE.pinned, pin * (1 - seg(t, KNEES - 0.02, KNEES + 0.03)) * 0.8); P = mixPose(P, POSE.kneel, kn); P = { ...P, u: [P.u[0] - 0.12 * tug + 0.04 * Math.sin(t * 38) * (1 - kn), P.u[1] - 0.2 * tug], neck: P.neck + 0.05 * Math.sin(t * 27), lean: P.lean + 0.2 * hump(t, KNEES + 0.08, 4.1) };
   // (his spear: in his hand; then not)
-  const f = t - WRENCH, S0 = 3.05, held = f < 0.03; let hold = null; const X = 330 + 34 * wr, J0 = () => soldier(X, 1152, S0, P, t); if (!held) spear(520 + 170 * f, 890 + 330 * f + 900 * f * f, 0.12 + 3.6 * f, 560, 4.4); hold = J0(); if (held) { spear(hold.hand[0], hold.hand[1] - 40, 0.10 - 0.16 * seen, 560, 4.4); }
+  const f = t - WRENCH, S0 = 3.05, held = f < 0.03; let hold = null; const X = 330 + 34 * wr, sway = -9 * hump(t, WRENCH, WRENCH + 0.3) + 11 * hump(t, KNEES - 0.03, KNEES + 0.28), J0 = () => soldier(X, 1152 + 9 * hump(t, WRENCH + 0.05, WRENCH + 0.34), S0, P, t, { sway }); if (!held) spear(520 + 170 * f, 890 + 330 * f + 900 * f * f, 0.12 + 3.6 * f, 560, 4.4); hold = J0(); if (held) { spear(hold.hand[0], hold.hand[1] - 40, 0.10 - 0.16 * seen, 560, 4.4); }
   for (const b of GRABS) grab(t, b, hold[b.j]); return 6;
 }
 // ---- and down: the chains, alight, haul him through the ground ----

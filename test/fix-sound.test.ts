@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { startBattle, type BattleEvent } from '../src/sim/battle';
 import { CUES, Mixer, cuesFor, type Cue } from '../src/render/soundRules';
+import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CUE_SAMPLES, LOADED_FILES, SAMPLE_FILES, UNCALLED } from '../src/render/cueSamples';
 import { FILM_LUFS, FILM_TARGET_LUFS, filmGain } from '../src/filmGainRules';
 import { FakeContext, installFakeAudio } from './audioFake';
@@ -52,6 +53,8 @@ test('the recordings loaded are those a cue in use can play: none of a cue nothi
   const all = sources() + rules.slice(rules.indexOf('events to sounds'));
   for (const c of UNCALLED) {
     const asked = new RegExp(`(cue: |play\\(|playSfx\\(|sound: |Sound: |sting: )'${c}'`);
+    // (the films' own cues are a table of [when, cue]: EIDOLON-CALLS)
+    for (const f of Object.values(SHADOW_FILMS)) for (const k of [f.full, f.short]) assert.ok(!k.cues.some((q) => q[1] === c), `${c} is called by ${k.file}: take it off UNCALLED`);
     assert.doesNotMatch(all, asked, `${c} is called: take it off UNCALLED`);
   }
   for (const [c, takes] of Object.entries(CUE_SAMPLES) as unknown as [Cue, readonly { file: string }[]][])

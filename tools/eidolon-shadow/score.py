@@ -1,20 +1,29 @@
 """EIDOLON-CALLS: the music of the films an Eidolon's call plays in the fight, alone, with none of the film's other sounds: the page plays those itself,
 as cues (`src/eidolonShadowRules.ts`), so nothing is heard twice. Each a small file in src/audio/call/, named as its film, cut from the same table the film's own
-sound was (`sound_calls.py`). The first cuts of Askel's and Nivra's short calls were silent, so theirs are cut here, from the last of the long ones' music.
-    node tools/eidolon-shadow/stems.mjs; python3 tools/eidolon-shadow/score.py"""
-import os, re, subprocess
+sound was (`sound_calls.py`, `sound_gormnew.py`; Duchess's, `tools/shadow-play/films/call-duchess*/film.json`). The first cuts of Askel's and Nivra's short calls were silent, so theirs are cut here, from the last of the long ones' music.
+    node tools/eidolon-shadow/stems.mjs; python3 tools/eidolon-shadow/score.py [gorm]"""
+import json, os, re, subprocess, sys
 import sound
-from sound import COLD, FILMS, HUSH, ROOT, TONES
+from sound import COLD, FILMS, HEAVY, HUSH, ROOT, TONES
 
 OUT = os.path.join(ROOT, 'src/audio/call')
 LOUD = -18.0          # (every music file of the game's: tools/epic-music/level.mjs)
 MOST = -15.5          # (and no moment of it louder than this: Voltara's drums fall with her thunder, and the two together ran past full)
 # (the file, the film whose music it is, its length in the game)
-WHOLE = (('askel', 'askel-calllong', 8.6), ('nivra', 'nivracall-a', 8.55), ('voltara', 'voltstorm-walk', 9.0))
+def kit(film):
+    """A film's music from the other kit's own table."""
+    with open(os.path.join(ROOT, 'tools/shadow-play/films', film, 'film.json')) as f:
+        return [(m[0] + '.opus', *m[1:]) for m in json.load(f)['music']]
+
+
+FILMS['call-duchess'] = (8.9, kit('call-duchess'), [])
+WHOLE = (('askel', 'askel-calllong', 8.6), ('nivra', 'nivracall-a', 8.55), ('voltara', 'voltstorm-walk', 9.0), ('gorm', 'gormnew-hammer', 7.58), ('duchess', 'call-duchess', 8.85))
 SHORT = (
     ('askel-short', [('boss.opus', 8.0, 0.42, 1.18, 0.75, 0.03, 0.2)], '', 1.6, 'askel'),
     ('nivra-short', [('spire.opus', 24.0, 0.33, 1.22, 0.45, 0.05, 0.2)], COLD, 1.55, 'nivra'),
     ('voltara-short', FILMS['voltstorm-walkshort'][1], TONES.get('voltstorm-walkshort', ''), 1.58, 'voltara'),
+    ('gorm-short', FILMS['gormnew-hammershort'][1], HEAVY, 1.58, 'gorm'),
+    ('duchess-short', kit('call-duchess-short'), '', 1.6, 'duchess'),
 )
 
 
@@ -46,9 +55,13 @@ def write(name, music, tone, end, hush, by, to):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    top = {}
+    only, top = sys.argv[1:], {}      # (named: only those Eidolons', the others' files left as they are)
     for name, film, end in WHOLE:
-        top[name] = write(name, FILMS[film][1], COLD if film.startswith('nivra') else TONES.get(film, ''), end, HUSH.get(film, []), 0, LOUD)[1]
+        if only and name not in only:
+            continue
+        top[name] = write(name, FILMS[film][1], COLD if film.startswith('nivra') else HEAVY if film.startswith('gorm') else TONES.get(film, ''), end, HUSH.get(film, []), 0, LOUD)[1]
     # (a short call is as loud as the loudest of its own long one: a loudness over the whole of a second and a half says little)
     for name, music, tone, end, of in SHORT:
+        if only and of not in only:
+            continue
         write(name, music, tone, end, [], 1, top[of])

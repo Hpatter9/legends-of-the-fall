@@ -49,6 +49,8 @@ export const PASS: Readonly<Record<string, PassSpec>> = {
   // heavy lurching steps left to right, the ground cracking under each footfall (the screen thuds)
   gorm: { gait: 'stomp', how: 'stomps in from the left in heavy lurching steps, the ground cracking under each one, and out to the right', path: [[-0.52, 0.03], [1.52, 0.03]], size: 0.38, hops: 7, lift: 0.022, tilt: 4, flip: false, trail: 'cracks', marks: 0 },
   // a dive from the top right down low over the field and up out of the top left, his shadow sweeping the ground under him
+  // (Duchess has no pass across the screen: her call opens on her, walking; `eidolonEpicRules.ts` DUCHESS)
+  duchess: { gait: 'glide', how: 'walks on from the side of the heroes', path: [[-0.5, 0.02], [1.5, 0.02]], size: 0.34, hops: 0, lift: 0, tilt: 0, flip: false, trail: 'frost', marks: 0 },
   vaelkhar: { gait: 'swoop', how: 'dives in from the top right, sweeps low over the field with his shadow under him, and climbs out of the top left', path: [[1.5, -0.75], [0.78, -0.1], [0.22, -0.1], [-0.5, -0.8]], size: 0.42, hops: 0, lift: 0, tilt: 12, flip: false, trail: 'shadow', marks: 7 },
 };
 
@@ -88,6 +90,7 @@ export const SOURCES: Readonly<Record<string, AttackSource>> = {
   aurelan: { from: 'sky', run: 'lance', words: 'he leapt into the sky; the lion on the board roars, and from where he vanished the dawn breaks and lances of light fall on each foe', mark: 'sparkLight', flare: 'nova', head: 'sparkLight', rise: 'pillar', wake: 'sparkLight', drift: 'sparkLight', after: 'glow', passSound: 'holyChime', buildSound: 'holyChime' },
   voltara: { from: 'trail', run: 'arc', words: 'the copper sparks she left hang like coils: lightning leaps from spark to spark, then down onto each foe', mark: 'ring', flare: 'ring', head: 'sparkLight', rise: 'bolt', wake: 'sparkLight', drift: 'sparkLight', after: 'burn', passSound: 'crackle', buildSound: 'crackle' },
   gorm: { from: 'trail', run: 'crack', words: 'his footfalls crack the ground; then the golem walks on and slams it: the cracks split from his fists to each foe, and stone bursts up under them', mark: 'dust', flare: 'earth', head: 'sand', rise: 'earth', wake: 'sand', drift: 'dust', after: 'rubble', passSound: 'earthRumble', stepSound: 'earthRumble', buildSound: 'earthRumble' },
+  duchess: { from: 'trail', run: 'race', words: 'what the heroes have lost leaves them as pale light and hangs on her horns; she grows with each, lowers her head and runs through the foes', mark: 'sparkLight', flare: 'sparkLight', head: 'sparkLight', rise: 'sparkLight', wake: 'sparkLight', drift: 'sparkLight', after: 'glow', passSound: 'windGust', buildSound: 'shadowHum' },
   vaelkhar: { from: 'edge', run: 'torrent', words: 'his shadow lies over the field; then the dragon comes down over it and pours a torrent of black fire over the foes', mark: 'smoke', flare: 'darkCircle', head: 'smoke', rise: 'darkCircle', wake: 'smoke', drift: 'smoke', after: 'blight', passSound: 'shadowHum', buildSound: 'shadowHum' },
 };
 
