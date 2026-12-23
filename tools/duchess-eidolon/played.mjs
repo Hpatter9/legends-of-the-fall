@@ -1,7 +1,7 @@
 // DUCHESS-EIDOLON: her chain played through its joints in the built page, where story.mjs shows each step alone: a deed done in the middle of a run and the run going on; the Old
 // Road left half way, the page loaded again and the walk taken up; the top, the coming in and her place; and the road walked again with her bound and the horn full. It checks
 // that the goat at the page's edge is never there while she is on the field, that the horn cannot call her to her own road, and that nothing faults.
-//   npm run web && OUT=<folder> node tools/duchess-eidolon/played.mjs [393x852]      ONLY=deed,road,again,call,old
+//   npm run web && OUT=<folder> node tools/duchess-eidolon/played.mjs [393x852]      ONLY=deed,road,again,call,old,form,auto,hint
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { serve } from '../audit/lib.mjs';
@@ -180,6 +180,43 @@ await Promise.all([
     await page.evaluate(() => { document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); }); await page.waitForTimeout(700);
     await page.evaluate(() => document.querySelector('.ehFight')?.click()); await shot(page, '40-old-fan', 1500);
     const ids = await page.evaluate(() => [...document.querySelectorAll('.hfOpen .hfNode')].map((n) => n.dataset.id)); if (ids.length !== 6 || ids.includes('duchess')) fault('the fan', JSON.stringify(ids));
+    await ctx.close();
+  }),
+  // the Long Barn, where she is a guest: drawn small until she has come in, great after it
+  ...[['small', SIX.slice(0, 1), 'duchess_grown'], ['great', [...SIX, 'duchess'], 'duchess_beast']].map(([name, bound, sheet]) => step('form', async () => {
+    const m = save(bound, {}, name === 'great' ? PIECES : []), five = ['peasant', 'knight', 'cleric', 'wizard', 'archer']; Object.assign(m, { unlocked: five, party: five, xp: Object.fromEntries(five.map((k) => [k, 180000])) }); m.quests.won = ['hayInspection'];
+    const { ctx, page } = await open(m);
+    await page.evaluate((five) => { const g = window.__game; document.getElementById('home').hidden = true; g.beginQuestTry('hayInspection', five); }, five);
+    await page.waitForTimeout(2500); await clear(page);
+    await page.evaluate((five) => { const g = window.__game, r = g.run; r.roster = five.map((kind, i) => ({ id: 100 + i, kind, grade: 2, paid: 30 })); r.squad = []; r.nextId = 200; document.getElementById('home').hidden = true; g.startRun(r); g.autoArrange(true); }, five);
+    await page.waitForTimeout(1500); await clear(page);
+    await page.evaluate(() => { document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); });
+    await page.waitForFunction(() => window.__game.sprites.has(window.__game.b.guard), null, { timeout: 30000 }).catch(() => fault('she never joined the Long Barn'));
+    await shot(page, `50-barn-${name}`, 1200);
+    const got = await page.evaluate(() => { const g = window.__game, s = g.sprites.get(g.b.guard); return { sheet: s?.ownSheet, tall: Math.round(s?.tall ?? 0), hp: s?.unit.maxHp }; }); console.log('form', name, JSON.stringify(got)); if (got.sheet !== sheet) fault(name, 'she is drawn as', got.sheet);
+    await ctx.close();
+  })),
+  // a part of her chain done under an auto-replay: no card in it, and its cards at the camp once the replay's summary is closed
+  step('auto', async () => {
+    const m = save(SIX, { duchess: { part: 4, progress: 4, roll: party.slice(0, 4) } }, PIECES.slice(0, 4)); m.xp = Object.fromEntries(party.map((k) => [k, 400000]));
+    const { ctx, page } = await open(m);
+    await page.evaluate((party) => { const g = window.__game; for (const a of Object.values(g.meta.armies)) Object.assign(a, { stars: { 1: 3 }, clears: 3 }); const r = JSON.parse(JSON.stringify(g.run)); Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage: 1, over: false, cleared: false, gold: 200, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 4, paid: 30 })), squad: [], nextId: 200 }); document.getElementById('home').hidden = true; g.startRun(r); g.beginAuto({ army: 'orcs', tier: 0 }, 1); }, party);
+    if (!(await page.evaluate(() => !!window.__game.auto))) fault('the replay did not begin');
+    let over = 0; for (let i = 0; i < 240; i++) { const s = await page.evaluate(() => { const g = window.__game; for (const u of g.b?.units ?? []) if (u.side === 'foe' && g.b.phase === 'fight') u.hp = Math.min(u.hp, 1); return { auto: !!g.auto, part: g.meta.quests.chains.duchess.part, card: !!document.querySelector('#questComplete, #chainFound') }; }); if (s.auto && s.card) over++; if (s.part === 5 && !s.owed) { await page.waitForTimeout(2500); if (await page.evaluate(() => !!window.__game.auto && !!document.querySelector('#questComplete, #chainFound'))) over++; break; } await page.waitForTimeout(500); }
+    if (over) fault('a card came up in the replay'); const owed = await page.evaluate(() => localStorage.getItem('legends.notices')); console.log('owed', owed); if (!/"found"/.test(owed ?? '')) fault('the piece is not owed');
+    await page.evaluate(() => document.getElementById('autoStop').click()); await shot(page, '60-summary', 1200); if (await page.evaluate(() => !!document.querySelector('#questComplete'))) fault('its card is over the summary');
+    await page.evaluate(() => document.querySelector('#autoSum .omPrimary, #autoSum button')?.click()); await page.waitForTimeout(700); await page.evaluate(() => window.__game.goHome());
+    await page.waitForSelector('#questComplete .om', { timeout: 20000 }).catch(() => fault('its card never came')); await shot(page, '61-at-the-camp', 900); if (await page.evaluate(() => !!document.querySelector('#quip.on'))) fault('a bubble lies over its card');
+    await tapWords(page, '^See the piece'); await page.waitForTimeout(700); await tapWords(page, '^Continue'); await page.waitForTimeout(900);
+    if (await page.evaluate(() => /found/.test(localStorage.getItem('legends.notices') ?? ''))) fault('it is still owed'); await ctx.close();
+  }),
+  // the deploy's hint for every trait at every tier, in its own box: no line longer than three lines of it
+  step('hint', async () => {
+    const { ctx, page } = await open(save(SIX.slice(0, 1)));
+    await page.evaluate(([party]) => { const g = window.__game, r = JSON.parse(JSON.stringify(g.run)); Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage: 2, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 }); document.getElementById('home').hidden = true; g.startRun(r); g.autoArrange(true); }, [party]);
+    await page.waitForTimeout(1500); await clear(page); await page.evaluate(() => { const g = window.__game; g.traitTiers = undefined; g.refreshTraits(); g.refreshTraits(); }); await shot(page, '70-hint', 600);
+    console.log('hint', await page.evaluate(() => { const h = document.getElementById('traitHint'); return `${h.textContent} | ${Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight))} lines, panel off the page: ${document.getElementById('panel').getBoundingClientRect().bottom > innerHeight + 1}`; }));
+    const long = await page.evaluate(() => { const h = document.getElementById('traitHint'), was = h.textContent; h.textContent = "Frontier: 1 more hero wakes Regicide's Price. The crown's fall stuns the foes and fills the heir's ultimate"; const n = Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)); h.textContent = was; return n; }); console.log('longest', long, 'lines'); if (long > 3) fault('the hint is too long');
     await ctx.close();
   }),
   // her call on a whole party, a hurt one, and one nearly dead with a hero down: what each hero is given, against what her card says

@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.812.0',
+    date: '2026-12-23',
+    title: 'The Black Sun',
+    notes: ['Vaelkhar\'s call is a stained-glass film: the sun goes black, and it is his eye.', 'On the battlefield his chains rise under every foe he strikes, and the fallen are hauled down through the ground.', 'On Auto he has a short version of his own.', 'The hint for a trait\'s next step now names it and says what it does.', 'A card found in the middle of an automatic run now waits for you at the camp.'],
+  },
+  {
     version: '0.811.0',
     date: '2026-12-23',
     title: 'The Rose Window',
