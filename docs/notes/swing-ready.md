@@ -29,15 +29,18 @@ sheet, the middle of six, CPU x4:
 
 ## Measured
 
-`tools/fix-speed/wave.mjs`, CPU x4, the builds in turn, the middle of three:
+`tools/fix-speed/wave.mjs`, CPU x4, the builds in turn, the middle of five rounds with nothing else running:
 
 | | 0.808.0 | 0.810.0 | now |
 |---|---|---|---|
-| First fight after a cold start: work past 50 ms a frame, in 12 s | 2,920 ms | 3,297 | 2,224 |
-| ... pictures handed over in the middle of it | 204 ms | 243 | 8 |
-| ... the slowest one frame in twenty is over | 191 ms | 175 | 132 |
-| A boss at x2: work past 50 ms a frame, in 12 s | 2,398 | 2,720 | 1,894 |
-| ... the slowest one frame in twenty is over | 199 | 190 | 152 |
+| First fight after a cold start: pictures handed over in the middle of it | 208 ms | 214 | 9 |
+| ... work past 50 ms a frame, in 12 s | 2,903 ms | 2,549 | 2,601 |
+| ... the slowest one frame in twenty is over | 154 ms | 147 | 152 |
+| A boss at x2: pictures handed over in the middle of it | 15 ms | 29 | 2 |
+| ... work past 50 ms a frame, in 12 s | 1,981 ms | 2,266 | 1,746 |
+| ... the slowest one frame in twenty is over | 133 ms | 143 | 120 |
+
+The hand-over is gone in every round. The first fight's work as a whole is level: a round differs from the next by more than what was saved.
 
 At most four sheets are held decoded at once (some 10 MB), for a moment; the most bitmaps held in a visit is unchanged, as that is its loading.
 

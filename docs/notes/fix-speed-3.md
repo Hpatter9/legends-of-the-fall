@@ -5,8 +5,11 @@ Measured against 0.808.0, on this machine at CPU x4, one build at a time in turn
 
 ## Where it was worse, and what was done
 
-- **A fight's first seconds.** Work past 50 ms a frame in the first fight after a cold start: 2,920 ms on 0.808.0, 3,297 on 0.810.0. A boss at x2:
-  2,398, then 2,720. Now 2,224 and 1,894 (`swing-ready.md`).
+- **Pictures handed to the graphics card mid-fight.** In the first fight after a cold start they cost 208 ms on 0.808.0 and 214 on 0.810.0, up to some 60 ms in one
+  frame. Now 9, and low in every round (`swing-ready.md`).
+- **The fight as a whole.** Work past 50 ms a frame over 12 s, the middle of five quiet rounds, 0.808.0 / 0.810.0 / now: the first fight 2,903 / 2,549 / 2,601 ms,
+  which is level; a boss at x2 1,981 / 2,266 / 1,746, better, though the rounds overlap (now 1,302 to 2,346; 0.810.0 1,901 to 2,887). An earlier three rounds gave the
+  first fight 2,920 / 3,297 / 2,224: that gain did not repeat, so it is not claimed.
 - **A wave won on a call's strike.** Duchess's word on a win asked where she stood on that very frame: 46 to 66 ms with Gorm. Asked once the frame
   is drawn now (`Duchess.saysSoon`), as her other words are.
 
@@ -32,14 +35,15 @@ second and a half, as it had.
 
 | | 0.808.0 | 0.810.0 | now |
 |---|---|---|---|
-| The whole game, each content once (an installed game keeps it all) | 474.1 MB | 488.3 | 481.1 |
+| The whole game, each content once (an installed game keeps it all) | 474.1 MB | 488.3 | 483.5 |
 | A new player, to the title | 21.8 MB | 22.0 | 22.0 |
 | A mid-game save, to the camp | 73.3 MB | 66.7 | 66.7 |
 | ... and all that comes behind it | 147.7 MB | 152.5 | 152.5 |
 
 The two releases added 6.8 MB of call films, 3.6 MB of attack strips, 1.8 MB of Eidolons' effects and cards, 1.5 MB of Duchess's looks and sheets and 0.35 MB of the calls' music.
+"Now" also holds 2.3 MB of call films merged in after 0.810.0.
 
-**What shipped and nothing asked for**, 7.6 MB, is left out of the build now (`tools/unshipped.mjs`, held by `test/unshipped.test.ts`; the paintings stay in the
+**What shipped and nothing asked for**, 7.2 MB, is left out of the build now (`tools/unshipped.mjs`, held by `test/unshipped.test.ts`; the paintings stay in the
 repository): the crown terrace's buildings and 65 of its 70 heroes (6.2 MB), the Armies page's old backdrop `war-room.png` (1.2 MB), `ic-stone.png`, the Calamity's rift and Hester's
 sign.
 

@@ -22,7 +22,8 @@ test('nothing left out of the build is named in the code', () => {
 
 test('nothing left out is a name the code builds from parts', () => {
   // (the Shop's skill books are: `shop/book-${kind}-${rare}.webp`. The offline tour caught them left out)
-  const built = [...code.matchAll(/`([^`\n]*\$\{[^`\n]*)`/g)].map((m) => m[1]).filter((t) => /\.(webp|png)$|^[a-z]+-/.test(t));
+  // (an element's id is no picture)
+  const built = [...code.replace(/\.id = `[^`]*`/g, '').matchAll(/`([^`\n]*\$\{[^`\n]*)`/g)].map((m) => m[1]).filter((t) => /\.(webp|png)$|^[a-z]+-/.test(t));
   const shape = (t: string) => new RegExp(`(^|/)${t.replace(/\$\{[^}]*\}/g, '\u0000').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll('\u0000', '[\\w-]+')}$`);
   const shapes = built
     // (a whole folder by name says nothing of which names are asked for: those are looked for above; the statues have their own test below)
