@@ -2303,8 +2303,8 @@ export class EidolonCall {
       // (EIDOLON-EPIC 3: as Vaelkhar's dark lifts, the camera eases back to the fight's own view, so the picture's edge never shows in the day)
       if (p.e.id === 'vaelkhar' && shot === 'after') return this.applyFrame({ zoom: 1, tx: 0, ty: 0 }, ms ?? 1300);
       const travel = !p.strikeFrame;
-      p.strikeFrame ??= this.epicFrame(p);
-      return this.applyFrame(p.strikeFrame, ms ?? (travel ? 700 : 300), !travel);
+      if (travel) this.cc.cover((p.strikeFrame = this.epicFrame(p)));
+      return this.applyFrame(p.strikeFrame!, ms ?? (travel ? 700 : 300), !travel);
     }
     // (ASKEL-SHADOW-CALL: under the film, and in the blow after it, whose camera is its own: `render/blowView.ts`)
     if (p.asFilm) return;
