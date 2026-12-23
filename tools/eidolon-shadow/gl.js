@@ -98,6 +98,28 @@ void main(){
     c = mix(c, c*0.35 + vec3(0.46, 0.76, 0.68)*(0.30 + 0.35*n + 0.45*max(arm, barb*0.7)), e*uFrostAll); }
   o = vec4(c, 1.0);
 }`,
+  // Gorm's, for his three attacks: a sky, so that he has something to be large against. Tall panes in thin leads, a sun, weather and far mountains leaded in them,
+  // all of it softened by the haze between us and them, and darker towards the edges. `uPal`: 1 dusk, 2 a cold morning, 3 a green valley; `uHor`: the line of the ground.
+  titan: `
+uniform float uPal, uHor, uSoft, uCloud, uSunR; uniform vec3 uAir;
+vec3 pick(vec3 a, vec3 b, vec3 c){ return uPal < 1.5 ? a : uPal < 2.5 ? b : c; }
+float ridge(float x, float s){ return 0.50*vn(vec2(x*0.0042 + s, s)) + 0.27*(1.0 - abs(2.0*vn(vec2(x*0.011 + s, s + 4.0)) - 1.0)) + 0.13*(1.0 - abs(2.0*vn(vec2(x*0.027, s + 9.0)) - 1.0)) + 0.05*vn(vec2(x*0.08, s)); }
+float weather(vec2 p){ return fbm(vec2(p.x*0.0021 + uTime*0.006, p.y*0.0085) + 3.0 + uPal*7.0); }
+vec3 sky(vec2 p){
+  vec3 top = pick(vec3(0.120, 0.060, 0.170), vec3(0.055, 0.110, 0.220), vec3(0.045, 0.110, 0.070)), mid = pick(vec3(0.62, 0.23, 0.17), vec3(0.32, 0.43, 0.54), vec3(0.30, 0.42, 0.15)), sun = pick(vec3(1.35, 0.78, 0.32), vec3(1.25, 1.10, 0.84), vec3(1.15, 1.08, 0.52));
+  float h = clamp((uHor - p.y)/980.0, 0.0, 1.0); vec3 c = mix(mid, top, smoothstep(0.05, 0.95, h)); c = mix(c, uAir, 0.60*smoothstep(0.30, 0.0, h));
+  float d = length((p - uLight)*vec2(1.0, 0.86))/uLightR; c += sun*(0.62*exp(-d*d*2.2) + 0.30/(1.0 + d*d*3.0))*uLightI; float w = weather(p); vec3 cl = mix(top*1.6, sun*0.75, 0.30 + 0.55*exp(-d*1.1)); return mix(c, cl, uCloud*smoothstep(0.50, 0.62, w)*0.72); }
+void main(){
+  vec2 g = world(); float px = 1.0/uCam.z; vec2 q = g + vec2(10.0*(vn(g*0.010) - 0.5), 0.0); vec2 k = vec2(1.0, 0.27); vec2 id; vec3 v = voro(q*k/uCell, 0.44, id); vec2 cw = v.xy*uCell/k; float bd = v.z*uCell; float r1 = h1(id + 3.7), r2 = h1(id + 11.3);
+  vec3 L = vec3(1.0); vec3 pane = sky(mix(cw, g, 0.35))*(0.78 + 0.44*r1), soft = sky(g); pane = mix(pane, pane.gbr*0.5 + pane*0.6, 0.14*(r2 - 0.3)); float lead = bd;
+  // (the sun's own ring, and the edges of the weather)
+  float rs = abs(length(g - uLight) - uSunR); lead = min(lead, rs); if(length(g - uLight) < uSunR){ pane *= 1.22; } float wv = weather(g); if(uCloud > 0.0) lead = min(lead, abs(wv - 0.56)*170.0 + 0.6);
+  // (three ranks of mountains, each paler than the one before it)
+  for(int i=0;i<3;i++){ float fi = float(i); float y = uHor + 10.0 - (300.0 - fi*92.0)*ridge(g.x*(1.0 + 0.25*fi), 2.0 + fi*5.0 + uPal*3.0); if(g.y > y - 2.0){ lead = min(abs(g.y - y)*0.8, mix(lead, bd, step(y + 3.0, g.y))); vec3 rock = pick(vec3(0.20, 0.085, 0.12), vec3(0.13, 0.19, 0.27), vec3(0.09, 0.17, 0.08)); float low = clamp((g.y - y)/210.0, 0.0, 1.0); vec3 c = mix(rock*(0.75 + 0.5*r1), uAir, clamp(0.60 - 0.20*fi + 0.50*low, 0.0, 1.0)); if(g.y > y){ pane = c*(0.90 + 0.25*r2); soft = c; } } }
+  float tex = 0.86 + 0.20*vn(vec2(g.x*0.05, g.y*0.006) + id) + 0.06*vn(g*0.45); vec3 c = mix(pane*tex, soft, uSoft);
+  float w = uLead; c *= mix(1.0, smoothstep(w*0.35, w*1.35 + px, lead), 0.80*(1.0 - 0.55*uSoft)); c += soft*0.10*smoothstep(w*2.6, w*1.2, lead)*step(w*1.2, lead);
+  vec2 e = gl_FragCoord.xy/uRes - 0.5; c *= mix(1.0, 0.36, smoothstep(0.16, 0.62, length(e*vec2(1.05, 0.92)))); o = vec4(c*uTint, 1.0);
+}`,
   // Gorm's: a wall. Thick chunks of cast glass, laid in courses as his masons laid stone, in wide grey mortar; each chunk's face chipped so it
   // catches the light on its edges. Moss and grey and thin dawn gold; an ember lit in the hearts of some (`uCoal`), from the ground up. The courses
   // grind along each other when he moves (`uGrind`: how far; `uQuake`: how they tremble), and dawn after dawn goes over them (`uDawn`).
@@ -128,13 +150,14 @@ void main(){
 };
 
 const COMP = COMMON + `
-uniform sampler2D uGlass, uFar, uMid, uNear, uGlow, uWords; uniform vec2 uLightS, uWind; uniform float uHaze, uShaft, uSnow, uEmber, uSilt, uSeed, uWarp, uFade, uFlash; uniform vec3 uDusk, uFarTint, uFlashCol, uEdge;
+uniform sampler2D uGlass, uFar, uMid, uNear, uGlow, uWords; uniform vec2 uLightS, uWind; uniform float uHaze, uShaft, uSnow, uEmber, uSilt, uSeed, uWarp, uFade, uFlash; uniform vec3 uDusk, uFarTint, uFlashCol, uEdge; uniform vec4 uRing; // (a ring of pushed air: where, how wide, how strongly it bends what is seen through it)
 out vec4 o;
 vec3 soft(sampler2D t, vec2 uv, float j){ vec2 jt = (h2(gl_FragCoord.xy + j) - 0.5)/uRes*24.0;
   return textureLod(t, uv + jt*0.5, 3.5).rgb*0.3 + textureLod(t, uv + jt, 4.7).rgb*0.3 + textureLod(t, uv + jt*2.0, 6.0).rgb*0.4; }
 void main(){
   vec2 uv = gl_FragCoord.xy/uRes; vec2 dp = vec2(uv.x*uRes.x/uRes.y, uv.y);
   if(uWarp > 0.0){ float y = uv.y; uv += uWarp*0.0045*vec2(vn(vec2(dp.x*7.0, y*16.0 - uTime*2.4)) - 0.5, vn(vec2(dp.x*9.0 + 30.0, y*14.0 - uTime*2.0)) - 0.5); }
+  if(uRing.w > 0.0){ vec2 rd = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) - uRing.xy; float rl = length(rd), rw = 26.0 + uRing.z*0.12, rk = (rl - uRing.z)/rw; vec2 rn = rd/max(rl, 1.0); uv -= vec2(rn.x, -rn.y)*uRing.w*rk*exp(-rk*rk)/uRes; }
   vec2 suv = vec2(uv.x, 1.0 - uv.y); vec3 glass = texture(uGlass, uv).rgb, bloom = soft(uGlass, uv, 0.0);
   vec4 fr = texture(uFar, suv); float far = fr.a; float mid = texture(uMid, suv).a; vec4 glow = texture(uGlow, suv); float near = texture(uNear, suv).a; float mS = textureLod(uMid, suv, 3.0).a*0.5 + textureLod(uMid, suv, 4.5).a*0.5;
   float dust = fbm(dp*2.6 + uTime*vec2(0.03, -0.05)) * fbm(dp*5.0 - vec2(uTime*0.04, uTime*0.06) + 9.0); vec3 c = glass + bloom*dust*uHaze*2.0;

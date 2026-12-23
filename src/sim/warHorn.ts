@@ -14,7 +14,7 @@
 
 import type { Battle } from './battle';
 import { isBoss } from './foes';
-import { EIDOLON_IDS } from './eidolons';
+import { eidolonIds } from './eidolons';
 
 export const HORN_FULL = 1000;
 
@@ -51,7 +51,7 @@ export interface HornMeta {
 export function readEidolons(raw: unknown): EidolonMeta | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const r = raw as Partial<EidolonMeta>;
-  const known = (xs: unknown) => (Array.isArray(xs) ? [...new Set(xs.filter((x): x is string => typeof x === 'string' && EIDOLON_IDS.includes(x)))] : []);
+  const known = (xs: unknown) => (Array.isArray(xs) ? [...new Set(xs.filter((x): x is string => typeof x === 'string' && eidolonIds().includes(x)))] : []);
   const out: EidolonMeta = { horn: typeof r.horn === 'number' && Number.isFinite(r.horn) ? Math.max(0, Math.min(HORN_FULL, r.horn)) : 0 };
   const bound = known(r.bound);
   if (bound.length) out.bound = bound;
@@ -140,7 +140,7 @@ export function chooseEidolon(m: HornMeta, id: string): boolean {
 /** Bind an Eidolon (the Summoner's binding, `eidolonChains.ts` `bindChain`; the old dev flag that bound all six went before release, RELEASE-TRIM): the first
  *  bound is chosen. The first binding of all also gives the War Horn, full (HORN-GIFT): the page tells it by `hornHeld` before and after. */
 export function bindEidolon(m: HornMeta, id: string): boolean {
-  if (!EIDOLON_IDS.includes(id)) return false;
+  if (!eidolonIds().includes(id)) return false;
   const given = !hornHeld(m);
   const e = (m.eidolons ??= { horn: 0 });
   const bound = (e.bound ??= []);

@@ -810,6 +810,10 @@ and resized by `tools/iap/art.py`.
 The Starfall card back and burst: original art made for this game (COSMETICS, from `art-source/round2/`, the owner's PR #666), cut by
 `tools/cosmetics/starfall.py`.
 
+- **DUCHESS-EIDOLON: Duchess painted anew** (`src/art/duchess/look-*.webp`, `board-*.webp`, `face.webp`, `keepsakes.webp`, `src/art/units/duchess_grown.webp`, `duchess_beast.webp`,
+  `src/art/eidolons/duchess-*.webp`, `src/art/eidolons/fx/motion-duchess-*.webp`): original art made for this game with AI image generation from the prompts in
+  `docs/notes/duchess-eidolon-art-prompts.md` (the owner's 17 paintings, `art-source/duchess-eidolon/`), cut and packed by `tools/duchess-eidolon/pack.py`.
+
 ## Duchess's three costumes (`src/art/duchess/duchess_<costume>_walk.png`, `duchess_<costume>.png`)
 
 Her walking strip and battle sheet redrawn whole in each costume: original art made for this game. The Knight (the plumed helm) was
@@ -968,12 +972,15 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   stained glass whose colours are taken from the cutscene lands. Their music is the game's own (EPIC-MUSIC); their effects are CC0-SOUNDS'
   recordings; their words are set in IM Fell English and Cinzel Decorative. See `docs/notes/shadow-play.md`.
 - **The Eidolons' films, shadow plays** (EIDOLON-SHADOW, `src/films/askel-*.mp4`, `src/films/nivra-*.mp4`,
-  `src/films/gorm-*.mp4`, `src/films/voltara-*.mp4`, `src/films/aurelan-*.mp4`, `src/films/vaelkhar-*.mp4`; and `src/callFilms/askel.mp4`, his attack in the fight): in place of the Blender films of the same names. Drawn and lit by
+  `src/films/gorm-*.mp4`, `src/films/voltara-*.mp4`, `src/films/aurelan-*.mp4`, `src/films/vaelkhar-*.mp4`; and `src/callFilms/*.mp4`, Askel's, Nivra's, Voltara's and Gorm's attacks in the fight; and `src/art/eidolons/gorm-stones.webp`, the pieces of the last one's mountain, for its landing on the board): in place of the Blender films of the same names. Drawn and lit by
   the game's own code (`tools/eidolon-shadow/`): black paper cut from the game's own paintings and sheets (the Eidolon's own paintings and
   motion strips, the Summoner, the Alpha Werewolf, the werewolves, the Knight, the keep) before a wall of stained glass, its colours taken from the cutscene lands; what burns
   in a painting shines through the paper in its own colours. Their music is the game's own (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz,
   *Battle March* (OpenGameArt.org) and, in Nivra's, *Soliloquy* by Matthew Pablo, as credited under the music above; their effects are CC0-SOUNDS' recordings; their words are set in IM
-  Fell English and Cinzel Decorative. See `docs/notes/eidolon-shadow.md`.
+  Fell English and Cinzel Decorative. See `docs/notes/eidolon-shadow.md`. The music of the five attacks in the fight is ten short files
+  of its own (`tools/eidolon-shadow/score.py`): `src/audio/call/askel*.opus` and `duchess*.opus` are cut from **The game's own music**, `src/audio/call/nivra*.opus` from **Soliloquy** and **Battle March**
+  (thinned and given an echo), `src/audio/call/gorm.opus` from **Soliloquy** and the game's own music and
+  `src/audio/call/gorm-short.opus` from the game's own (slower and lower), and `src/audio/call/voltara*.opus` from **Battle March** and storm music of the game's own (`tools/eidolon-shadow/stems.mjs`).
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
 - **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`
@@ -1022,5 +1029,8 @@ No new art; each is credited with the painting it is cut from:
   portrait and its awakened painting (the anime hero gallery, above) by `tools/owner-list-d/cut.py` (`docs/notes/owner-list-d.md`).
 - **The foes' painted faces** (`src/art/foe-faces/*.webp`): cut from the cutscene paintings (above) by `tools/foe-hires/faces.py`
   (`docs/notes/foe-hires.md`), with the ones the art consistency passes painted (below them).
+- **The fuller attacks** (`src/art/swings/`): the movement between the game's own painted attack poses,
+  generated with PixelLab (`/animate-with-text-v3`, our cels as the first and last frame), cleaned and brought to each sheet's own
+  colours by `tools/pixel-motion/pack.py` (`docs/notes/pixel-motion.md`).
 - **The heroes' attack in-betweens** (`src/art/attack-inbetweens/`): the packed strips of the attack in-betweens credited under
   Awakened hero equipment, above (`tools/attack-redraw/pack-hero-inbetweens.py`, `register-inbetweens.py`).

@@ -24,8 +24,8 @@ import { blankQuests, goalGain, needMet, payReward, type QuestFight } from './qu
 import { bindEidolon, boundOf, chooseEidolon } from './warHorn';
 import { castOf, questBattleById } from './questBattles';
 import { eidolonById } from './eidolons';
-import { CHAINS, chainById, type ChainDef, type ChainOpens, type ChainPart, type ChainState, type PieceDef } from './eidolonChainData';
-import { trialOfChainId, type TrialDef } from './eidolonTrials';
+import { CHAINS, chainById, chains, type ChainDef, type ChainOpens, type ChainPart, type ChainState, type PieceDef } from './eidolonChainData';
+import { stepOfChainId, trialOfChainId, type TrialDef, type TrialStep } from './eidolonTrials';
 
 const stateOf = (m: Meta) => (m.quests ??= blankQuests());
 export const chainState = (m: Meta, id: string): ChainState | undefined => m.quests?.chains?.[id];
@@ -40,7 +40,7 @@ export function opensMet(m: Meta, o: ChainOpens): boolean {
 
 /** The chain going: begun and not yet bound (one at a time, so at most one). */
 export function activeChain(m: Meta): ChainDef | undefined {
-  return CHAINS.find((c) => !!chainState(m, c.id) && !chainDone(m, c));
+  return chains().find((c) => !!chainState(m, c.id) && !chainDone(m, c));
 }
 
 /** The chain waiting to be begun at its giver: none while one is going; else the first not done, if it is written, the one before it is
@@ -49,10 +49,10 @@ export function offeredChain(m: Meta): ChainDef | undefined {
   // (CASTLE-GATES: no Eidolon is sought before the Eidolon Shrine stands)
   if (!featureOpen(m, 'eidolons')) return undefined;
   if (activeChain(m)) return undefined;
-  const i = CHAINS.findIndex((c) => !chainDone(m, c));
-  const c = CHAINS[i];
+  const i = chains().findIndex((c) => !chainDone(m, c));
+  const c = chains()[i];
   if (!c || !c.parts.length || chainState(m, c.id)) return undefined;
-  if (i > 0 && !chainDone(m, CHAINS[i - 1])) return undefined;
+  if (i > 0 && !chainDone(m, chains()[i - 1])) return undefined;
   return opensMet(m, c.opens) ? c : undefined;
 }
 
@@ -74,15 +74,17 @@ export function currentPart(m: Meta): { chain: ChainDef; part: ChainPart; index:
 
 /** A chain's trial (EIDOLON-TRIAL): written for it, and the chain one that ends in a trial. */
 export const trialOf = (c: ChainDef): TrialDef | undefined => (c.trial ? trialOfChainId(c.id) : undefined);
+/** A chain's last step after its pieces: its trial, or (Duchess's) the walk that is not a fight against her. */
+export const lastStepOf = (c: ChainDef): TrialStep | undefined => (c.trial ? stepOfChainId(c.id) : undefined);
 
 /** The steps of a chain in the log: its parts, and its trial as the last part when it has one ("Part 4 of 4: The Trial"). */
-export const stepsOf = (c: ChainDef): number => c.parts.length + (trialOf(c) ? 1 : 0);
+export const stepsOf = (c: ChainDef): number => c.parts.length + (lastStepOf(c) ? 1 : 0);
 
 /** The trial waiting in the chain going: every piece in, its trial written and not yet won. */
-export function trialDue(m: Meta): { chain: ChainDef; trial: TrialDef } | undefined {
+export function trialDue(m: Meta): { chain: ChainDef; trial: TrialStep } | undefined {
   const c = activeChain(m);
   const st = c && chainState(m, c.id);
-  const trial = c && trialOf(c);
+  const trial = c && lastStepOf(c);
   return c && st && trial && st.part >= c.parts.length && !st.trialWon ? { chain: c, trial } : undefined;
 }
 
@@ -90,7 +92,7 @@ export function trialDue(m: Meta): { chain: ChainDef; trial: TrialDef } | undefi
 export function readyToBind(m: Meta): ChainDef | undefined {
   const c = activeChain(m);
   const st = c && chainState(m, c.id);
-  return c && st && st.part >= c.parts.length && (!trialOf(c) || !!st.trialWon) ? c : undefined;
+  return c && st && st.part >= c.parts.length && (!lastStepOf(c) || !!st.trialWon) ? c : undefined;
 }
 
 /** The pieces of a chain found so far, in order. */
@@ -106,6 +108,11 @@ export interface PieceFound {
   piece: PieceDef;
 }
 
+/** How many a part asks of this save: its goal's own count, but a part that counts heroes never asks for more than the save has. */
+export const partNeed = (m: Meta, part: ChainPart): number => (part.roll ? Math.max(1, Math.min(part.goal.n, m.unlocked.length)) : part.goal.n);
+/** A part's goal in words, for this save. */
+export const partText = (m: Meta, part: ChainPart): string => (part.roll ? part.text.replace(String(part.goal.n), String(partNeed(m, part))) : part.text);
+
 /** Count a settled fight towards the part going. A part done finds its piece, pays its reward, and the next part begins (its count from
  *  nothing). Returns the pieces found. Pure but for the meta. */
 export function noteChains(m: Meta, f: QuestFight): PieceFound[] {
@@ -119,8 +126,13 @@ export function noteChains(m: Meta, f: QuestFight): PieceFound[] {
   if (partLocked(m, cur.part)) return [];
   const add = goalGain(cur.part.goal, f);
   if (!add) return [];
-  st.progress = Math.min(cur.part.goal.n, st.progress + add);
-  if (st.progress < cur.part.goal.n) return [];
+  const need = partNeed(m, cur.part);
+  // (DUCHESS-EIDOLON: a part that counts heroes takes each who fought, once)
+  if (cur.part.roll) st.progress = (st.roll = [...new Set([...(st.roll ?? []), ...f.heroes])]).length;
+  else st.progress += add;
+  st.progress = Math.min(need, st.progress);
+  if (st.progress < need) return [];
+  delete st.roll;
   const s = stateOf(m);
   if (!(s.pieces ??= []).includes(cur.part.piece.id)) s.pieces.push(cur.part.piece.id);
   // (QUESTS-3: a part also pays its share of the chain's campaign crowns and stones, the finale the most)
@@ -149,9 +161,16 @@ export function chainWantsBattle(m: Meta, battle: string): boolean {
   return g?.kind === 'battle' && g.battle === battle;
 }
 
+/** DUCHESS-EIDOLON: a chain's last step lost for good, a replay of it too: counted, so what is told of it can change. */
+export function noteStepLost(m: Meta, battle: string): void {
+  const c = chains().find((x) => x.noGiver && lastStepOf(x)?.id === battle);
+  const st = c && chainState(m, c.id);
+  if (st) st.lost = (st.lost ?? 0) + 1;
+}
+
 /** The chain whose part (or trial) a battle is, if one is. */
 export const chainOfBattle = (battle: string): ChainDef | undefined =>
-  CHAINS.find((c) => c.parts.some((p) => p.goal.kind === 'battle' && p.goal.battle === battle) || trialOf(c)?.id === battle);
+  chains().find((c) => c.parts.some((p) => p.goal.kind === 'battle' && p.goal.battle === battle) || lastStepOf(c)?.id === battle);
 
 /** QUEST-POSSIBLE: the lock's words for a part whose need the save does not meet yet (null: it counts). */
 export const partLocked = (m: Meta, part: ChainPart): string | null => (part.needs && !needMet(m, part.needs) ? part.locked ?? 'Not open yet' : null);
@@ -166,7 +185,7 @@ export function partBlocked(m: Meta, part: ChainPart): string[] | null {
 }
 
 /** Whether the chains have anything to show yet (the log's Eidolons tab, the Pact Gallery's button): one offered, begun or bound. */
-export const chainsShown = (m: Meta): boolean => !!offeredChain(m) || CHAINS.some((c) => !!chainState(m, c.id) || chainDone(m, c));
+export const chainsShown = (m: Meta): boolean => !!offeredChain(m) || chains().some((c) => !!chainState(m, c.id) || chainDone(m, c));
 
 /** Whether the Summoner has something waiting (the Recruit tab's badge): a chain to begin, or one to bind. */
 export const summonerWaiting = (m: Meta): boolean => !!offeredChain(m) || !!readyToBind(m);
@@ -175,15 +194,24 @@ export const summonerWaiting = (m: Meta): boolean => !!offeredChain(m) || !!read
  *  the part going. Null once nothing waits there, as after a binding while the next chain is unwritten or not yet open: then no plaque. */
 export function hallPlaque(m: Meta): { kind: 'offer' | 'going' | 'bind'; title: string; line: string } | null {
   const name = (c: ChainDef): string => eidolonById(c.eidolon)?.name ?? c.title;
-  if (offeredChain(m)) return { kind: 'offer', title: 'The Summoner beckons', line: 'tap to listen' };
+  const offer = offeredChain(m);
+  // (DUCHESS-EIDOLON: hers is offered by no one: its own words)
+  if (offer?.noGiver && offer.call) return { kind: 'offer', ...offer.call };
+  if (offer) return { kind: 'offer', title: 'The Summoner beckons', line: 'tap to listen' };
   const ready = readyToBind(m);
+  if (ready?.noGiver) return { kind: 'bind', title: ready.title, line: 'she is at the door' };
   if (ready) return { kind: 'bind', title: `Bind ${name(ready)}`, line: 'every piece is on the altar' };
   // (EIDOLON-TRIAL: every piece found, the Eidolon's own trial waits)
   const due = trialDue(m);
+  if (due?.chain.noGiver) return { kind: 'going', title: due.chain.title, line: due.trial.part.title };
   if (due) return { kind: 'going', title: `${name(due.chain)} · ${due.chain.parts.length} of ${due.chain.parts.length} pieces`, line: `Part ${stepsOf(due.chain)}: ${due.trial.part.title}` };
   const cur = currentPart(m);
+  if (cur?.chain.noGiver) return { kind: 'going', title: cur.chain.title, line: `${piecesOf(m, cur.chain).length} of ${cur.chain.parts.length} things found in the hay` };
   if (cur) return { kind: 'going', title: `${name(cur.chain)} · ${piecesOf(m, cur.chain).length} of ${cur.chain.parts.length} pieces`, line: `Part ${cur.index + 1}: ${cur.part.title}` };
   return null;
 }
+
+/** DUCHESS-EIDOLON: whether the six are bound (what her chain waits for, and what keeps it out of the log until then). */
+export const sixDone = (m: Meta): boolean => CHAINS.every((c) => chainDone(m, c));
 
 export { chainById, CHAINS };

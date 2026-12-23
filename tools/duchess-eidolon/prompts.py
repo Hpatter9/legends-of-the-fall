@@ -171,6 +171,28 @@ always wears.""", style=PIXEL),
 ]
 
 
+
+
+def costume(name, title, worn):
+    """The Shop's costumes on her: whole sheets, since a cape or a helm cannot be hung on her as the garland is."""
+    return dict(
+        id=f'costume-{name}', title=title, size='1536 x 1024', clear=True, grown=True, branch='art/duchess-costumes-2',
+        refs=f'{DIR}/look-3.png (this very sheet: paint over it, cel for cel), src/art/duchess/duchess_{name}.png (the costume as it is sold today: what it is, not how the goat under it looks)',
+        body=f"""The sheet look-3.png again, the same goat in the same 24 poses, WEARING {worn}
+THE GRID: exactly look-3.png's: 4 rows of 6 cels, each cel 256 x 256 px, touching, no gutter. In every cel her pose, size, place, face, collar and
+bell are look-3.png's, pixel for pixel wherever the costume does not cover her; her hooves stand on pixel row 239. The costume is the same in all 24
+cels, sits on her as real cloth or metal would in each pose (row 3 she lies down, row 4 her head goes down to the ground), and no cel's edge cuts it.
+Her dignity is kept: it is worn, not dressed up in. In row 4, cels 3 to 6, keep the coat and the dark outline as warm and as bold as in row 2.""",
+        style=PIXEL)
+
+
+COSTUMES = [
+    costume('regalia', 'Her costume: the Royal Regalia', 'a deep red velvet cape with an ermine edge, fastened at the neck and lying over her back, and a small old gold crown between her horns.'),
+    costume('knight', 'Her costume: the Little Knight', 'a plain steel helm, polished, open at the face, her horns and ears coming out through it, with a short dark red plume.'),
+    costume('lantern', 'Her costume: the Lantern', 'a little brass lantern hung on a cord from her near horn, its candle lit, throwing a small warm light on her cheek and neck.'),
+]
+
+
 def wrap(s, w=140):
     """Each line of `s` that runs over is wrapped; short lines are kept."""
     return '\n'.join(l if len(l) <= w + 12 else '\n'.join(textwrap.wrap(l, w, break_on_hyphens=False)) for l in s.split('\n'))
@@ -178,10 +200,12 @@ def wrap(s, w=140):
 
 def prompt(i):
     who = '' if i.get('who') is False else (HER + '\n' + (BEAST + '\n' if i.get('beast') else ''))
+    if i.get('branch'):
+        who = who.replace('no eyelashes, no bow, no medallion, no clothes.', 'no eyelashes, no bow, and nothing on her but what is told next.')
     if who and not i.get('grown') and not i.get('beast'):
         who += 'THAT IS HER FULLY GROWN. In this image she is younger, as told next; everything else about her holds.\n'
     ground = CUTOUT if i['clear'] else 'An opaque picture that fills the whole canvas.'
-    return wrap(f"""Repository hpatter9/legends-of-the-fall, branch {BRANCH}. Save as {DIR}/{i['id']}.png, exactly {i['size']} px. {ground}
+    return wrap(f"""Repository hpatter9/legends-of-the-fall, branch {i.get('branch', BRANCH)}. Save as {DIR}/{i['id']}.png, exactly {i['size']} px. {ground}
 References to open first: {i['refs']}.
 {who}{i['body']}
 {i['style']}""")
@@ -192,20 +216,19 @@ def fenced(i, n, level):
 
 
 HEAD = open('tools/duchess-eidolon/prompts-head.md', encoding='utf-8').read()
-note = HEAD + '\n## The prompts\n\n' + '\n'.join(fenced(i, n + 1, 3) for n, i in enumerate(ITEMS))
+note = HEAD + '\n## The prompts\n\n' + '\n'.join(fenced(i, n + 1, 3) for n, i in enumerate(ITEMS + COSTUMES))
 open('docs/notes/duchess-eidolon-art-prompts.md', 'w', encoding='utf-8').write(note)
 
 A, B = '<!-- duchess-eidolon -->', '<!-- /duchess-eidolon -->'
 p = 'docs/art-needed.md'
 s = open(p, encoding='utf-8').read()
-block = (f"{A}\n### DUCHESS-EIDOLON (`{BRANCH}`, files under `{DIR}/`; reasoning and the file table in "
-         '`docs/notes/duchess-eidolon-art-prompts.md`)\n\nPaint them in this order. **Number 1, the turnaround, first and alone: every other image is matched to it, so '
-         'wait for the owner\'s yes to it.** Then the rest; an image that names another of these as a reference comes after it.\n\n'
-         + '\n'.join(fenced(i, n + 1, 4) for n, i in enumerate(ITEMS)) + f'{B}\n')
+# (the seventeen have landed: only the costumes are open)
+block = (f"{A}\n### DUCHESS-COSTUMES 2 (`art/duchess-costumes-2`, files under `{DIR}/`; the reasoning in `docs/notes/duchess-eidolon-art-prompts.md`)\n\n"
+         + '\n'.join(fenced(i, n + 1, 4) for n, i in enumerate(COSTUMES)) + f'{B}\n')
 s, n = re.subn(re.escape(A) + r'.*?' + re.escape(B) + r'\n', lambda _: block, s, flags=re.S)
 if not n:
     mark = "### OWNER-LIST D: the Iron Stag, one look (`art/iron-stag`"
     assert s.count(mark) == 1
     s = s.replace(mark, block + '\n' + mark)
 open(p, 'w', encoding='utf-8').write(s)
-print(len(ITEMS), 'images')
+print(len(ITEMS), 'images landed,', len(COSTUMES), 'open')

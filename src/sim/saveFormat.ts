@@ -9,7 +9,8 @@
 // written beside a keep of the same version. Pure: no Pixi, no DOM.
 
 /** The form this version writes. A keep with no number (every one before 0.804.0) is form 0, and reads as it always did. */
-export const SAVE_FORMAT = 1;
+// (2, 0.810.0: DUCHESS-EIDOLON, a keep with the seventh Eidolon bound would lose her in a version before her)
+export const SAVE_FORMAT = 2;
 
 /** The form a keep was written in: 0 when it says none, or nothing that reads as a number. */
 export function formatOf(keep: unknown): number {

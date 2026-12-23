@@ -5,7 +5,7 @@
 //
 // Pure: no Pixi, no DOM. Everything is in screen px (client px). `hornFan.ts` draws it; `eidolonCall.ts` opens it from the horn.
 
-import { EIDOLONS } from './sim/eidolons';
+import { eidolons } from './sim/eidolons';
 
 /** A node's box: the portrait over the name and the line. */
 export const FAN_NODE = { w: 100, h: 112 };
@@ -37,6 +37,7 @@ export const NODE_LINES: Record<string, string> = {
   voltara: 'Stuns foes, then slows them',
   gorm: 'Heroes guarded and shielded',
   vaelkhar: 'The hardest strike of all',
+  duchess: 'Mends heroes, raises one',
 };
 
 /** A node's one line. */
@@ -49,11 +50,11 @@ export interface HornNode {
   why?: string;
 }
 
-/** The fan's nodes: every bound Eidolon in the game's order (`EIDOLONS`), one alone still a fan of one. `chosen` is the one chosen at the
+/** The fan's nodes: every bound Eidolon in the game's order (`eidolons`), one alone still a fan of one. `chosen` is the one chosen at the
  *  camp (the default, lit first); `trialOf` the Eidolon whose own trial this fight is (it cannot answer against itself: greyed). When the
  *  chosen one cannot answer, the first that can is lit. */
 export function fanNodes(bound: readonly string[], chosen?: string, trialOf?: string): HornNode[] {
-  const nodes: HornNode[] = EIDOLONS.filter((e) => bound.includes(e.id)).map((e) => ({ id: e.id, on: false, ...(e.id === trialOf ? { why: 'This is its own trial' } : {}) }));
+  const nodes: HornNode[] = eidolons().filter((e) => bound.includes(e.id)).map((e) => ({ id: e.id, on: false, ...(e.id === trialOf ? { why: 'This is its own trial' } : {}) }));
   const lit = nodes.find((n) => n.id === chosen && !n.why) ?? nodes.find((n) => !n.why);
   if (lit) lit.on = true;
   return nodes;
@@ -70,6 +71,12 @@ export function glideTo(w: number, h: number): { x: number; y: number } {
 /** Each node's centre in a ring of `n` round the horn at (cx, cy): evenly spaced from the top, clockwise (one alone straight up; two
  *  side by side), kept on a `w` x `h` screen. */
 export function ringLayout(n: number, cx: number, cy: number, w: number, h: number): { x: number; y: number }[] {
+  // (DUCHESS-EIDOLON: seven nodes do not clear each other on one ring at 360 px wide: one over the horn, three down each side)
+  if (n === 7) {
+    const dx = Math.min(RING_R, w / 2 - FAN_NODE.w / 2 - EDGE);
+    const dy = FAN_NODE.h + EDGE;
+    return [[0, -RING_R - 24], [dx, -dy], [dx, 0], [dx, dy], [-dx, dy], [-dx, 0], [-dx, -dy]].map(([x, y]) => ({ x: clamp(cx + x, FAN_NODE.w / 2 + EDGE, w - FAN_NODE.w / 2 - EDGE), y: clamp(cy + y, FAN_NODE.h / 2 + EDGE, h - FAN_NODE.h / 2 - EDGE) }));
+  }
   const out: { x: number; y: number }[] = [];
   const start = n === 2 ? 0 : -90;
   for (let i = 0; i < n; i++) {

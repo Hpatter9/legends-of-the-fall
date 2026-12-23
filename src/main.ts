@@ -56,6 +56,10 @@ import { risenLine } from './sim/wounds';
 import { trialShardsLine } from './sim/mythicEcho';
 import { assaultGoneLine } from './sim/assaultGone';
 import { toolHook, toolsOn } from './toolHooks';
+import { SEVENTH } from './sim/seventh';
+import { roadLost, ROAD_WORDS } from './sim/duchessChain';
+import { roadLine } from './duchessMoment';
+import type { ClimbBeat } from './sim/climb';
 import { settleStudy, studyWords } from './sim/books';
 import { fightUse, levelUpWords, settleSkillUse, useOf, useShare } from './sim/skillLevels';
 import { isBoss } from './sim/foes';
@@ -179,7 +183,7 @@ import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
 import { grantSpells } from './sim/spellSources';
 import { clockSeed, todayKey } from './modes';
-import { hireHintWords, tips, type Box } from './tips';
+import { hireHintWords, tips, tipsHeld, type Box } from './tips';
 import { FightHud } from './fightHud';
 import { HoldPress, UnitInfoCard } from './unitInfo';
 import { heroFace } from './heroFace';
@@ -249,7 +253,7 @@ import { TIRE_WORDS } from './sim/foesTire';
 import { lostToTime, reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
 import { lookSheet } from './render/awakenLook';
-import { allSheets, sheetMisses, behindLeft, behindPace, framesOf, hasSheet, loadBehind, needSheets, portrait, redressDuchess, sheetInfo, sheetsIn, warmPortraits, wholeFigure } from './render/sheets';
+import { allSheets, sheetMisses, behindLeft, behindPace, boardSources, framesOf, hasSheet, loadBehind, needSheets, portrait, redressDuchess, sheetInfo, sheetsIn, warmPortraits, wholeFigure } from './render/sheets';
 import { fightSheets, heroSheets } from './render/fightSheetRules';
 import { loadRuler } from './render/rulerArt';
 import { RULERS } from './rulerRules';
@@ -287,12 +291,13 @@ import { FPS, FrameGate, stageFps, stageRendering, stageRes } from './coolRules'
 import { coolFrames, watchBattery } from './cool';
 import { PageGoat } from './duchess';
 import { duchessFightSays, hideDuchessCard, showDuchessCard } from './duchessFightView';
+import { mayTeach, waitsForCall } from './callHoldRules';
 import type { DuchessWish } from './sim/duchessFight';
 import { Rng } from './sim/rng';
 import { endingQuip, foeThreatens, heroSays, initQuips, newQuipScene, revivedQuip } from './quips';
 import { closeCalls, ultimatesCast } from './render/quipRules';
 import { LOADING_TIPS, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN } from './quipData';
-import { hideQuip, reclearQuip, showQuip, type Anchor } from './quipView';
+import { hideQuip, muteQuips, reclearQuip, showQuip, type Anchor } from './quipView';
 import { fightToastTop, HORN_CORNER } from './hudClear';
 import { laySpellRow, watchSpellRow } from './spellRow';
 import { flairDelay, mergeFlairOf } from './mergeFlairRules';
@@ -301,6 +306,9 @@ import { aimRate } from './spellFanRules';
 import { ULT_FLARE_CUE } from './ultBarRules';
 import type { LuckyBleatEffect } from './render/duchessRules';
 import { bleatCabbage, bleatStartle } from './sim/duchessBleat';
+import { entitledHere } from './iapRules';
+import { costumesAnew, duchessLook, fallenForGood, goatMend, worstHurt } from './sim/duchessDay';
+import { DUCHESS_LOOK } from './duchessArt';
 import heartUrl from './art/ui/combat-heart.png';
 import { COMBAT_ART } from './combatArtAssets';
 import { EidolonCall } from './eidolonCall';
@@ -309,7 +317,7 @@ import { openQuestComplete } from './questComplete';
 import { chainPartView, eidolonChainOf } from './questCompleteRules';
 import { chainOfBattle, readyToBind, type PieceFound } from './sim/eidolonChains';
 import { chainById } from './sim/eidolonChainData';
-import { trialOfBattle } from './sim/eidolonTrials';
+import { stepOfBattle, trialOfBattle } from './sim/eidolonTrials';
 import { hornLine } from './eidolonRules';
 import { hornFightOf, midBossWave } from './sim/hornFill';
 import { addHorn, boundOf, chosenOf, hornGain } from './sim/warHorn';
@@ -641,6 +649,8 @@ class Game {
     // (RELEASE-TRIM: the test page's flags, `?seed`, `?scenario`, `?duchess`, are the tools' alone: read only under automation, `toolHooks.ts`)
     const query = new URLSearchParams(toolsOn() ? location.search : '');
     const seed = Number(query.get('seed'));
+    // (DUCHESS-EIDOLON: `?seventh`: the tools' way to see the seventh Eidolon while her switch is off)
+    if (query.has('seventh')) SEVENTH.on = true;
     // (GUARDED-SAVES: a save that fails from here on is caught and told once; a save that cannot be read is kept aside, and the player
     // told, before the Keep begins afresh: `saveNotice.ts`)
     watchSaves();
@@ -669,7 +679,9 @@ class Game {
     settleTutorials(this.meta);
     // (LONG-ROAD 3: a page's advice waits for a hero's reveal, for a notice owed or up (QUIET-NOTICES: a relic's reveal among them) and for
     // any card on the screen, so it never opens over another)
-    bindTutorials(() => this.meta, () => saveMeta(this.meta), () => revealing() || this.notices.due || this.cardUp());
+    bindTutorials(() => this.meta, () => saveMeta(this.meta), () => revealing() || this.notices.due || this.cardUp() || this.eid.playing);
+    // (nothing is said over an Eidolon's call or its landing: `callHoldRules.ts`)
+    muteQuips(() => this.eid.playing);
     // (FIRST-STEPS: a new save is guided through its first run and the camp; a save from before that has played past its first run is not.
     // The old bubbles it says better stay quiet while it is on, the rest wait until its run's steps are over, and none shows beside a mark)
     settleFirstSteps(this.meta);
@@ -677,7 +689,7 @@ class Game {
     settleKeepFilm(this.meta, keepStage(castleRank(this.meta), castleTopRank()));
     tips.covered = () => (coachOn(this.meta.firstSteps) ? COVERED_TIPS : []);
     tips.cover(tips.covered());
-    tips.quiet = () => coach.showing || runPartOn(this.meta.firstSteps);
+    tips.quiet = () => tipsHeld({ mark: coach.showing, firstRun: runPartOn(this.meta.firstSteps), call: this.eid.playing });
     saveMeta(this.meta);
     initQuips(this.meta.seed);
     // (a new save, or one after Start over, picks its first three heroes before anything else; an address with a seed is a test page and takes the first pack)
@@ -782,6 +794,12 @@ class Game {
     if (trialGone) {
       toastLines([trialGoneLine(trialGone)]);
       delete this.meta.trialGone;
+      saveMeta(this.meta);
+    }
+    // (DUCHESS-EIDOLON: her bought costumes are being painted again on her: said once to one who owns any)
+    const anew = costumesAnew(this.meta, entitledHere);
+    if (anew) {
+      toastLines([anew]);
       saveMeta(this.meta);
     }
     // (a fresh page with no saved run shows the first army's board behind the home screen)
@@ -1259,6 +1277,8 @@ class Game {
     // (the screenshot tool draws the wave card's lines from given moments)
     toolHook('__waveNotes', (m: WaveMoments) => drawWaveNotes($('waveNotes'), waveNotes(m), []));
     // (a hero's first awakening has its cinematic)
+    this.goat.onMend = () => this.goatMends();
+    DUCHESS_LOOK.of = () => duchessLook(this.meta);
     this.goat.onLuckyBleat = (effect) => this.handleDuchessLuckyBleat(effect);
     onAwakened((kind, step) => {
       if (step === 1) void this.queueScene({ kind: 'awaken', hero: kind });
@@ -1701,6 +1721,11 @@ class Game {
     return this.sceneChain;
   }
 
+  /** Duchess has wandered on to the field: the first time, her cinematic, then her card. */
+  private greetDuchess(): void {
+    void this.queueScene({ kind: 'duchessJoins' }).then(() => showDuchessCard(() => $('panel').getBoundingClientRect().top));
+  }
+
   /** A set's Last Oath goes off: its fuller cut-in the first time, a short one after, with the five who cast it. */
   playComboMega(setId: string): Promise<void> {
     const set = comboById(setId);
@@ -1708,6 +1733,37 @@ class Game {
     hideQuip();
     const first = dueScene(this.meta, { kind: 'combo', set: setId });
     return this.queueScene(first ? { kind: 'combo', set: setId } : { kind: 'comboCut', set: setId }, set.heroes);
+  }
+
+  /** DUCHESS-EIDOLON: where she stands on the page to be beside a fighter (its feet, a step to the right), or null when it is not on the board. */
+  private besideOf(id: number, off = 24): { x: number; y: number } | null {
+    const s = this.sprites.get(id);
+    if (!s) return null;
+    const k = this.world.scale.x;
+    const feet = this.world.x + s.x * k;
+    const y = this.world.y + s.y * k + 5;
+    // (kept whole on the screen beside one who is on it; off the screen with one the camera has left)
+    const seen = feet > 0 && feet < innerWidth;
+    return { x: seen ? Math.max(20, Math.min(innerWidth - 20, feet + off)) : feet + off, y };
+  }
+
+  /** Tapped in a fight, once: she goes to the hero worst hurt, and a tenth of its health is mended as she reaches it. False when nobody is hurt. */
+  private goatMends(): boolean {
+    const hurt = this.b?.phase === 'fight' ? worstHurt(this.b) : undefined;
+    if (!hurt) return false;
+    const b = this.b;
+    this.goat.goTo({ kind: 'mend', at: () => this.besideOf(hurt.id), walkMs: 1100, stayMs: 1600, arrive: () => void (this.b === b && goatMend(b, hurt.id)) });
+    this.meta.duchessLucky = true;
+    saveMeta(this.meta);
+    return true;
+  }
+
+  /** A hero has fallen for good: she walks out and stands beside it until the fight ends. Looks only; not where she is on the field herself. */
+  private goatVigil(): void {
+    const b = this.b;
+    if (!SEVENTH.on || this.goat.out || b.duchess || b.climb || this.eid.playing) return;
+    const down = fallenForGood(b);
+    if (down) this.goat.goTo({ kind: 'vigil', at: () => this.besideOf(down.id, 34), walkMs: 2600, stayMs: Infinity, over: () => down.alive });
   }
 
   /** Tactical Lucky Bleat effect triggered once per battle when Duchess is tapped during combat. */
@@ -1998,7 +2054,7 @@ class Game {
       // (and the next wave's foes' sheets (a boss's among them, drawn for the first time in the deploy's first frame) kept ready, so they go
       // to the graphics card on the stand's still frames; the deploy's own fighters take them over: `syncSprites`)
       const foes = rehearsal.units.filter((u) => u.side === 'foe' && UNITS[u.def]).map((u) => formOf(UNITS[u.def], 1));
-      keepGroup('next', new Map(fighterSheets(foes, rearView, hasSheet).map((sh) => [sh, framesOf(sh, 'idle')[0].source])));
+      keepGroup('next', boardSources(fighterSheets(foes, rearView, hasSheet)));
     }
     this.survey = false;
   }
@@ -2094,7 +2150,8 @@ class Game {
     const card: EntranceCard = {
       name: boss.nem ? boss.nem.name : named ? named.name : def.name,
       epithet: named ? named.title : words?.epithet ?? titleOf(boss.def),
-      quote: words?.quote ?? '',
+      // (DUCHESS-EIDOLON: the Unmourned has one question, and has asked it)
+      quote: qb?.id === 'oldRoad' ? '' : words?.quote ?? '',
       eyebrow: boss.nem ? `Nemesis ${boss.nem.rank}` : qb && trialOfBattle(qb.id) ? 'Eidolon trial' : named ? 'Quest battle' : 'Boss',
       ...(known?.full && known.lines[2] ? { weak: known.lines[2] } : {}),
     };
@@ -2809,12 +2866,13 @@ class Game {
     // a cut-in, the boss's card or a duel's walk-in)
     // (and the deploy screen's own, once a wave, as its deploy opens and nothing else is over it: Auto merge, Auto place, the trait perks)
     if (b.phase === 'deploy' && this.deployTipsFor !== b && !this.auto && !this.homeUp && !held && !this.intro) this.deployTips();
+    const teach = () => mayTeach({ held, boss: !!this.intro || !$('bossCard').hidden, ult: !!this.ultm.queue.current, call: this.eid.playing, taunt: this.taunts.busy });
     if (this.waveTips.length && b.phase === 'fight') {
       if (b.t > 0) this.waveTips = [];
-      else if (!held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showWaveTips();
+      else if (teach()) return this.showWaveTips();
     }
     // (DECREE-EXPLAIN: the first time a Decree fills in a fight the player plays, its card, the fight held: once a save, never over a show)
-    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && mayStopFight(this.meta, this.fightCards, 'decree') && !document.getElementById('coachCard') && !held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showDecreeCard(true);
+    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && mayStopFight(this.meta, this.fightCards, 'decree') && !document.getElementById('coachCard') && teach()) return this.showDecreeCard(true);
     // (EIDOLONS: the call's cinematic moves on in real time; it may outlast the fight its strike ended)
     // (FREEZE-FIX: no show outlives the fight. The owner's freeze was a wave's end waiting, 10 to 20 s or for good, on shows with
     // nothing left to strike: once the fight is over the call and the moment playing are cut to a second of aftermath at most, and
@@ -2860,6 +2918,9 @@ class Game {
       for (const e of due) {
         if (e.kind === 'phase' && b.units.some((u) => u.id === e.by && u.alive)) this.startPhase(e);
         else if (e.kind === 'bossSig') this.bossm.note(b, [e]);
+        else if (e.kind === 'duchess') this.greetDuchess();
+        else if (e.kind === 'climb') this.roadBeat(e.what);
+        else if (e.kind === 'comboCast' && b.combo) void this.playComboMega(b.combo.id);
       }
     }
     // (the Nemesis War: a taunt cut-in plays over the deploy, after the boss's card or a scene has had the screen)
@@ -2898,8 +2959,9 @@ class Game {
         // (a hero's ultimate fired: its moment begins, and the fight is held from the next tick (the full setting))
         if (fullScene(settings().ultFull, this.ultAutoOn()) && this.ultm.note(b, events, b.units.slice(born), before)) this.acc = 0;
         if (b.duel) this.duelShow.note(b, events);
-        // (EIDOLON-EPIC: nothing covers an Eidolon's call: a boss's signature cut-in and its change of form wait for the call to end)
-        if (this.eid.playing) this.afterCall.push(...events.filter((e) => (e.kind === 'bossSig' && e.phase === 'warn') || e.kind === 'phase'));
+        // (EIDOLON-EPIC: nothing covers an Eidolon's call: a boss's signature cut-in, its change of form, Duchess's card and
+        // a combo's cut-in wait for the call to end: `callHoldRules.ts`)
+        if (this.eid.playing) this.afterCall.push(...events.filter(waitsForCall));
         else this.bossm.note(b, events);
         if (this.eid.noteEvents(b, events)) this.acc = 0;
         for (const e of events) if (e.kind === 'ultLapse') this.hud.lapse(e.by);
@@ -2930,7 +2992,10 @@ class Game {
         // (phase 4: a duel lost or run out of time has the wave still to fight: the battle music plays on)
         if (end) endWave(b.duel && !end.won ? 'none' : endOfFight(this.run, end.won));
         // (Duchess has wandered on: the first time, her cinematic (not in an auto-replay), then her card; and her bubbles as she fights)
-        if (events.some((e) => e.kind === 'duchess')) void this.queueScene({ kind: 'duchessJoins' }).then(() => showDuchessCard(() => $('panel').getBoundingClientRect().top));
+        if (!this.eid.playing && events.some((e) => e.kind === 'duchess')) this.greetDuchess();
+        this.goatVigil();
+        // (DUCHESS-EIDOLON: the Old Road: a line as each thing first happens on the way up)
+        for (const e of events) if (e.kind === 'climb' && !this.eid.playing) this.roadBeat(e.what);
         if (this.b.duchess) duchessFightSays(b, events, () => this.anchorOfKind('duchess'));
         for (const e of events) {
           if (e.kind === 'phase') {
@@ -2946,7 +3011,7 @@ class Game {
           if (cast) {
             noteCombos(this.meta, b);
             // (and the Last Oath's cut-in, the fuller one the first time each set fires: the fight is held while it plays)
-            void this.playComboMega(b.combo.id);
+            if (!this.eid.playing) void this.playComboMega(b.combo.id);
           }
         }
         if (!this.auto) this.sayMoments(events);
@@ -3297,7 +3362,7 @@ class Game {
     }
     // (EIDOLON-SMOOTH: the fighters' sheets, and their views from behind, are kept ready for the fight (`texReady.ts`): a fighter turning
     //  its back for the first time used to have that sheet handed to the graphics card in the middle of the fight)
-    keepGroup('fighter', new Map(fighterSheets([...this.sprites.values()].map((s) => s.own), rearView, hasSheet).map((sh) => [sh, framesOf(sh, 'idle')[0].source])));
+    keepGroup('fighter', boardSources(fighterSheets([...this.sprites.values()].map((s) => s.own), rearView, hasSheet)));
     // (MARCH-STUTTER 2: the next wave's foes' sheets kept ahead of it (`startWalk`) are the fighters' own now)
     if (all) keepGroup('next', new Map());
   }
@@ -3977,6 +4042,9 @@ class Game {
     const chain = eidolonChainOf(piece.chain);
     const goal = chain?.parts[piece.part]?.goal;
     const view = chain ? chainPartView(chain, piece.part, this.meta.unlocked, goal?.kind === 'battle' ? this.meta.quests?.how?.[goal.battle] : undefined) : undefined;
+    // (DUCHESS-EIDOLON: a part of hers done: the next thing in the straw is found as its card closes)
+    const after = onClose;
+    if (chain?.noGiver) onClose = () => void this.home.chainFound(chain, piece.part + 1).then(after);
     if (!view) return pieceCard();
     let on = false;
     openQuestComplete(view, { face: pieceSigil(piece.piece), onNext: () => ((on = true), pieceCard()), onClose: () => queueMicrotask(() => !on && onClose?.()) });
@@ -4183,6 +4251,7 @@ class Game {
         return this.toClient(...at(u, v, t?.h ?? 0));
       },
       // (a hero standing answers the strike with a line of its own: the owner's "lines")
+      begun: (id) => id === 'duchess' && this.goat.stayAway(),
       cheer: (b, text) => {
         const hero = b.units.find((u) => u.side === 'hero' && u.alive && !UNITS[u.def].summon);
         const at = hero && this.anchorOfKind(hero.def);
@@ -4593,7 +4662,7 @@ class Game {
     }
     const run = this.run;
     const armyRun = run.mode?.kind === 'army' && !this.auto;
-    const held = this.sceneHold > 0 || this.hud.holding || this.eid.sheetOpen || this.duelShow.holding || !!this.ultm.queue.current || this.eid.long;
+    const held = this.sceneHold > 0 || this.hud.holding || this.eid.sheetOpen || this.duelShow.holding || !!this.ultm.queue.current || this.eid.playing;
     const busy = !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || !!this.duelWait || !!this.duelCard || this.chain.active || !!this.intro || this.paused === 'player' || this.waveTips.length > 0;
     const where = b.phase === 'deploy' ? 'deploy' : b.phase === 'fight' ? 'fight' : 'other';
     const placed = b.units.filter((u) => u.side === 'hero' && u.alive && u.tag !== undefined).length;
@@ -5062,8 +5131,8 @@ class Game {
         this.sceneHold--;
         void this.revealEarned().then(() => {
           // (EIDOLON-TRIAL: the trial won, the binding plays at once)
-          if (!practice && trialOfBattle(qb.id) && readyToBind(this.meta)?.id === trialOfBattle(qb.id)!.chain) {
-            this.home.open(`${qb.title} won! The Summoner is waiting at the altar.`);
+          if (!practice && stepOfBattle(qb.id) && readyToBind(this.meta)?.id === stepOfBattle(qb.id)!.chain) {
+            this.home.open(qb.id === 'oldRoad' ? undefined : `${qb.title} won! The Summoner is waiting at the altar.`);
             void this.home.bindAfterTrial();
             return;
           }
@@ -5081,12 +5150,23 @@ class Game {
       });
   }
 
+  /** DUCHESS-EIDOLON: a moment of the walk up the Old Road, told once a try: the setting out on the first stretch, halfway on the second, the
+   *  Unmourned and the top on the last, the rest when they first come. */
+  private roadTold = { run: 0, said: new Set<string>() };
+  private roadBeat(what: ClimbBeat): void {
+    if (this.roadTold.run !== this.run.seed) this.roadTold = { run: this.run.seed, said: new Set() };
+    const at: Partial<Record<ClimbBeat, number>> = { out: 1, half: 2, boss: 3, top: 3 };
+    if (this.roadTold.said.has(what) || (at[what] !== undefined && this.run.stage !== at[what])) return;
+    this.roadTold.said.add(what);
+    roadLine(ROAD_WORDS[what]);
+  }
+
   /** Leave a lost quest battle (the result card's Leave): back to the quest log, where its Fight waits. */
   private leaveQuest(): void {
     this.closeResult();
     endVictory();
     const qb = questBattleOfRun(this.run);
-    this.home.open(qb ? `${qb.title} waits on the quest board. Losing costs nothing.` : undefined);
+    this.home.open(qb?.id === 'oldRoad' ? roadLost(this.meta.quests?.chains?.duchess?.lost ?? 1).camp : qb ? `${qb.title} waits on the quest board. Losing costs nothing.` : undefined);
     this.home.openQuests(qb && chainOfBattle(qb.id) ? 'eidolons' : 'board', qb ? this.meta.quests?.active.find((a) => battleOfQuest(a.id)?.id === qb.id)?.id : undefined);
   }
 
@@ -6930,7 +7010,7 @@ class Game {
       else this.showJoke(b.phase === 'won');
       this.drawDailyResult(run);
       // (QUEST-BATTLES: a quest battle's last wave won goes on to its beat; one lost for good is tried again, free, or left)
-      if (qrun && run.over && !run.cleared) $('summary').textContent = `${this.questBossName(questBossOf(questBattleOfRun(run)!) ?? '') ?? 'The foe'} holds. Losing costs nothing: try again with a new board, or come back to it from the quest log.`;
+      if (qrun && run.over && !run.cleared) $('summary').textContent = questBattleOfRun(run)?.id === 'oldRoad' ? `${roadLost(this.meta.quests?.chains?.duchess?.lost ?? 1).card} Losing costs nothing: she will go up again.` : `${this.questBossName(questBossOf(questBattleOfRun(run)!) ?? '') ?? 'The foe'} holds. Losing costs nothing: try again with a new board, or come back to it from the quest log.`;
       $('qbLeave').hidden = !(qrun && run.over && !run.cleared);
       // (LONG-ROAD 5: past a waystone, the run walks straight on)
       $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over ? 'Run recap' : b.phase === 'won' && this.roadPay ? `Walk on (stage ${roadStageOf(run)})` : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : `Next stage (${run.stage})`) : 'Home';

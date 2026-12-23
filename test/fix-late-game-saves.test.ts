@@ -16,7 +16,7 @@ import { ACHIEVEMENTS, unclaimed } from '../src/sim/achievements';
 import { KEPT, KEPT_IDS } from '../src/sim/keptRelics';
 import { relicFull } from '../src/sim/keptCollection';
 import { boundOf } from '../src/sim/warHorn';
-import { EIDOLON_IDS } from '../src/sim/eidolons';
+import { eidolonIds } from '../src/sim/eidolons';
 import { codexWaiting } from '../src/sim/codex';
 import { SET_TRAITS, setProgress } from '../src/sim/hall';
 import { comebackTips } from '../src/sim/comeback';
@@ -63,7 +63,7 @@ test('the maxed save has everything done', () => {
   assert.equal(codexWaiting(m).length, 0, 'every codex reward claimed');
   assert.ok(KEPT_IDS.filter((id) => KEPT[id].rarity !== 'unique').every((id) => relicFull(m, id)), 'every relic at rank V');
   for (const id of KEPT_IDS) assert.ok((m.reliquary!.ranks[id] ?? 0) >= 1, `${id} held`);
-  assert.deepEqual([...boundOf(m)].sort(), [...EIDOLON_IDS].sort(), 'every Eidolon bound');
+  assert.deepEqual([...boundOf(m)].sort(), [...eidolonIds()].sort(), 'every Eidolon bound');
   for (const t of SET_TRAITS()) assert.ok(setProgress(m, t.id).done && m.hallSets!.includes(t.id), `${t.id}'s set claimed`);
   assert.equal(m.quests!.active.length, 0, 'no quest left under way');
   assert.ok(m.quests!.offers.every((o) => /^rep/.test(o.id)), 'only the repeatable papers are left to come');

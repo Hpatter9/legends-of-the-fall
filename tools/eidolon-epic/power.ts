@@ -8,11 +8,13 @@
 //
 // EIDOLON-RIDERS (`--riders`): each call's whole worth, the strike and what it leaves, against the same fight with no call at all, for the
 // new effects and the old riders in turn: the foes' health taken and the foes felled in the ten seconds from the call, the heroes' health
-// lost in them, then the fight played out (won, the heroes' health left, how long). `--set-effect MIGHT=1.4,HEAL=0.4` tries other numbers.
+// lost in them, then the fight played out (won, the heroes' health left, the lives it spent, how long).
+// DUCHESS-EIDOLON: `--when 0.35,0.6` calls it instead at the moment the heroes have lost that share of their health (each a table of its own; 0 is
+// the fight's start), and `--waves last` keeps to the armies' last waves. `--set-effect MIGHT=1.4,HEAL=0.4` tries other numbers.
 
 import { ARMIES } from '../../src/sim/armies';
 import { fight, playOut, stepBattle, type Battle, type BattleEvent } from '../../src/sim/battle';
-import { armEidolon, EFFECT, EIDOLON_IDS } from '../../src/sim/eidolons';
+import { armEidolon, EFFECT, eidolonIds, lostShare, SEVENTH } from '../../src/sim/eidolons';
 import { EIDOLON_SHAPES, foeMiddle, keptAim, SHAPE, type EidolonAim } from '../../src/sim/eidolonShapes';
 import { orderEidolon } from '../../src/sim/orders';
 import { armyRun, startStage } from '../../src/sim/run';
@@ -25,7 +27,9 @@ const SEEDS = Number(flag('--seeds', '6'));
 const LEVEL = Number(flag('--level', '30'));
 const ONLY = flag('--only', '').split(',').filter(Boolean);
 const PARTY = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
-const IDS = ONLY.length ? ONLY : [...EIDOLON_IDS];
+// (DUCHESS-EIDOLON: the seventh is measured with the six, her switch on)
+SEVENTH.on = true;
+const IDS = ONLY.length ? ONLY : [...eidolonIds()];
 // (`--set CONE_HALF=25,CONE_OUT=0.6`: try other numbers for the shapes)
 for (const kv of flag('--set', '').split(',').filter(Boolean)) {
   const [k, v] = kv.split('=');
@@ -200,14 +204,15 @@ if (process.argv.includes('--riders')) {
   }
   EIDOLON_SHAPES.on = true;
   const WINDOW = 100;
-  interface Worth { n: number; took: number; felled: number; lost: number; won: number; hp: number; ms: number }
-  const none = (): Worth => ({ n: 0, took: 0, felled: 0, lost: 0, won: 0, hp: 0, ms: 0 });
+  interface Worth { lives: number; n: number; took: number; felled: number; lost: number; won: number; hp: number; ms: number }
+  const none = (): Worth => ({ lives: 0, n: 0, took: 0, felled: 0, lost: 0, won: 0, hp: 0, ms: 0 });
   const heroesOf = (b: Battle) => b.units.filter((u) => u.side === 'hero' && u.owner === undefined && u.def !== 'decoy');
   const life = (b: Battle) => heroesOf(b).reduce((a, h) => a + (h.alive ? h.hp : 0), 0);
   /** One fight from the moment of the call: `id` called then (or none), the window, then played out. */
-  const play = (armyIdx: number, wave: number, seed: number, lead: number, id: string | null, w: Worth): boolean => {
+  const play = (armyIdx: number, wave: number, seed: number, lead: number, id: string | null, w: Worth, when?: number): boolean => {
     const { b, mid } = setUp(armyIdx, wave, seed);
-    for (let i = 0; i < lead && b.phase === 'fight'; i++) stepBattle(b);
+    if (when !== undefined) while (b.phase === 'fight' && lostShare(b) < when) stepBattle(b);
+    else for (let i = 0; i < lead && b.phase === 'fight'; i++) stepBattle(b);
     if (b.phase !== 'fight') return false;
     const foes = b.units.filter((u) => u.side === 'foe' && u.alive);
     const pool = foes.reduce((a, f) => a + f.hp, 0);
@@ -235,22 +240,28 @@ if (process.argv.includes('--riders')) {
     w.won += (b.phase as string) === 'won' ? 1 : 0;
     w.hp += life(b) / Math.max(1, heroMax);
     w.ms += b.t;
+    w.lives += b.lives?.spent ?? 0;
     return true;
   };
   console.log(`\nEIDOLON-RIDERS: each call's worth against no call; the ten seconds from the call, then the fight played out (party at level ${LEVEL})\n`);
-  console.log(['call'.padEnd(13), ' foes hp taken', ' felled', ' heroes hp lost', '   won', ' heroes hp at end', ' fight s'].join(' '));
+  const WHEN = flag('--when', '').split(',').filter(Boolean).map(Number);
+  const LAST = flag('--waves', '') === 'last';
   const rows: [string, string | null][] = [['no call', null], ...IDS.map((id): [string, string] => [id, id])];
+  for (const when of WHEN.length ? WHEN : [undefined]) {
+  if (when !== undefined) console.log(`\ncalled once the heroes have lost ${Math.round(when * 100)}% of their health`);
+  console.log(['call'.padEnd(13), ' foes hp taken', ' felled', ' heroes hp lost', '   won', ' heroes hp at end', ' fight s', ' lives', ' fights'].join(' '));
   for (const [name, id] of rows) {
     const w = none();
     ARMIES.forEach((army, ai) => {
       const n = army.waves.length;
       const waves = [3, Math.ceil(n / 2), army.waves.findIndex((x) => x.boss === 'mid') + 1 || n - 1, n].filter((x, i, a) => x >= 1 && a.indexOf(x) === i);
-      for (const wave of waves)
+      for (const wave of LAST ? [n] : waves)
         for (let s = 1; s <= SEEDS; s++)
-          for (const lead of [0, 40]) play(ai, wave, s, lead, id, w);
+          for (const lead of when === undefined ? [0, 40] : [0]) play(ai, wave, s, lead, id, w, when);
     });
     const m = (k: keyof Worth) => w[k] / Math.max(1, w.n);
-    console.log([name.padEnd(13), pct(m('took')).padStart(14), pct(m('felled')), pct(m('lost')).padStart(15), pct(m('won')).padStart(6), pct(m('hp')).padStart(17), (m('ms') / 1000).toFixed(1).padStart(8)].join(' '));
+    console.log([name.padEnd(13), pct(m('took')).padStart(14), pct(m('felled')), pct(m('lost')).padStart(15), pct(m('won')).padStart(6), pct(m('hp')).padStart(17), (m('ms') / 1000).toFixed(1).padStart(8), m('lives').toFixed(2).padStart(6), String(w.n).padStart(7)].join(' '));
+  }
   }
 }
 EIDOLON_SHAPES.on = true;

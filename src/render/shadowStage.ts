@@ -3,6 +3,7 @@
 // lands `shadowLands.ts`. The figures are cut from the battle sheets the game has loaded already and from the painted films' paintings
 // (a few from other pictures: `CUTS`); all of it is let go as the film ends.
 
+import { SEVENTH } from '../sim/seventh';
 import { ALL_HEROES, UNITS } from '../sim/units';
 import type { Scene, Weather } from '../sim/sceneScripts';
 import type { Cast } from '../sim/sceneRules';
@@ -359,7 +360,7 @@ export class ShadowStage {
 
   private sheetOf(id: string, look: number): string | null {
     const m = this.scene.cast[id];
-    if (m.role === 'duchess') return 'duchess_goat';
+    if (m.role === 'duchess') return SEVENTH.on ? 'duchess_grown' : 'duchess_goat';
     const kind = this.cast[id]?.kind;
     if (!kind || !UNITS[kind] || kind === 'standKing') return null;
     return ALL_HEROES.includes(kind) ? battleSheet(kind, look, 1) : UNITS[kind].sheet;

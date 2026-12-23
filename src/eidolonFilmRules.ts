@@ -12,7 +12,7 @@
 
 import { CHAINS, chainById, type ChainDef } from './sim/eidolonChainData';
 import { chainOfBattle } from './sim/eidolonChains';
-import { trialOfBattle, trialOfChainId } from './sim/eidolonTrials';
+import { stepOfBattle, stepOfChainId } from './sim/eidolonTrials';
 
 /** A chain's three films, in the order they come. */
 export const FILM_PARTS = ['prologue', 'part', 'trial', 'binding'] as const;
@@ -49,7 +49,7 @@ export function filmOf(chain: string, part: FilmPart, have: readonly string[] = 
 /** The battle a chain's battle film plays before: the part film before its battle part (its first, should it ever have more), the trial
  *  film before its trial (none for a chain without one). */
 export function filmBattle(c: ChainDef, part: 'part' | 'trial'): string | undefined {
-  if (part === 'trial') return c.trial ? trialOfChainId(c.id)?.id : undefined;
+  if (part === 'trial') return c.trial ? stepOfChainId(c.id)?.id : undefined;
   for (const p of c.parts) if (p.goal.kind === 'battle' && p.goal.battle) return p.goal.battle;
   return undefined;
 }
@@ -57,7 +57,7 @@ export function filmBattle(c: ChainDef, part: 'part' | 'trial'): string | undefi
 /** The film before a battle's card: the chain's part film before its battle part, its trial film before its trial; undefined for any other
  *  battle (a quest-board battle) or a chain whose film is not in. */
 export function filmOfBattle(battle: string, have: readonly string[] = FILMS_HAD): Film | undefined {
-  const t = trialOfBattle(battle);
+  const t = stepOfBattle(battle);
   const c = t ? chainById(t.chain) : chainOfBattle(battle);
   if (!c) return undefined;
   const part = filmBattle(c, 'trial') === battle ? 'trial' : filmBattle(c, 'part') === battle ? 'part' : undefined;

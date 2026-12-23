@@ -4,10 +4,11 @@
 import { dressBattle } from '../duchessDress';
 import { SOFT } from './softCanvas';
 import { idleBoxOf } from './idleBoxRules';
-import { CanvasSource, ImageSource, Rectangle, Texture } from 'pixi.js';
+import { CanvasSource, ImageSource, Rectangle, Texture, type TextureSource } from 'pixi.js';
 import { loadRulers } from './rulerArt';
 import { loadImage } from './loadImage';
-import { attackTween } from './motionRules';
+import { attackTween, swingCell } from './motionRules';
+import { SWINGS, type CellBox, type SwingStrip } from './swingArt';
 import { attackInbetweenUrls } from './attackInbetweenArt';
 import { FOE_HIRES, FOE_HIRES_DENSITY, hiresCel } from './foeHiresData';
 import { FOE_HIRES_URLS } from './foeHiresArt';
@@ -31,6 +32,10 @@ import wolfGrey from '../art/units/wolf_grey.png';
 import wolfBlack from '../art/units/wolf_black.png';
 // (Duchess the goat, when she joins a fight: `sim/duchessFight.ts`, `tools/duchess/compose-duchess.py`)
 import duchessGoat from '../art/units/duchess_goat.png';
+import duchessGrown from '../art/units/duchess_grown.webp';
+import duchessBeast from '../art/units/duchess_beast.webp';
+import duchessGrownBig from '../art/duchess/board-grown.webp';
+import duchessBeastBig from '../art/duchess/board-beast.webp';
 import werewolfBlack from '../art/units/werewolf_black.png';
 import werewolfRed from '../art/units/werewolf_red.png';
 import werewolfWhite from '../art/units/werewolf_white.png';
@@ -285,6 +290,8 @@ const URLS: Record<string, string> = {
   wolf_grey: wolfGrey,
   wolf_black: wolfBlack,
   duchess_goat: duchessGoat,
+  duchess_grown: duchessGrown,
+  duchess_beast: duchessBeast,
   werewolf_black: werewolfBlack,
   werewolf_red: werewolfRed,
   werewolf_white: werewolfWhite,
@@ -436,6 +443,24 @@ const LAYOUT: Record<string, Layout> = { ...layout, ...awakened.layouts };
 const frames = new Map<string, Texture[]>();
 const images = new Map<string, HTMLImageElement>();
 const attackTweens = new WeakMap<Texture, Texture>();
+/** PIXEL-MOTION: the fuller attacks by the row they belong to (the board's drawing only). */
+const swings = new WeakMap<Texture[], { strip: SwingStrip; cells: Texture[] }>();
+/** A strip's cells as textures of the sheet's own cel: each lies where it was cut (`trim`), so the feet, size and anchor are the cel's. */
+function cellsOf(img: HTMLImageElement, box: CellBox, n: number, l: Layout, like: Texture): Texture[] {
+  const source = Texture.from(img).source;
+  source.scaleMode = like.source.scaleMode;
+  return Array.from({ length: n }, (_, i) => new Texture({ source, frame: new Rectangle(i * box.w, 0, box.w, box.h), orig: new Rectangle(0, 0, l.w, l.h), trim: new Rectangle(box.x, box.y, box.w, box.h) }));
+}
+/** A fighter's sheets for the graphics card, by name: each sheet's own, with its fuller strips, so no first swing waits for its picture. */
+export function boardSources(sheets: Iterable<string>): Map<string, TextureSource> {
+  const out = new Map<string, TextureSource>();
+  for (const sh of sheets) {
+    out.set(sh, framesOf(sh, 'idle')[0].source);
+    const swing = swings.get(framesOf(sh, 'attack'));
+    if (swing) out.set(`${sh}:swing`, swing.cells[0].source);
+  }
+  return out;
+}
 const loading = new Map<string, Promise<void>>();
 
 /** Decode a sheet only when needed; repeated requests share one load. */
@@ -445,15 +470,19 @@ function loadSheet(id: string): Promise<void> {
   if (pending) return pending;
   const task = (async () => {
     const transitionUrls = attackInbetweenUrls[id];
+    // (PIXEL-MOTION: a fuller attack that will not load leaves the fighter drawn as before)
+    const swing = SWINGS[id];
+    const swingImg = swing ? loadImage(swing.url).catch(() => undefined) : undefined;
     const primary = transitionUrls?.attack ? loadImage(transitionUrls.attack) : undefined;
     const alternate = transitionUrls?.attack2 === transitionUrls?.attack ? primary
       : transitionUrls?.attack2 ? loadImage(transitionUrls.attack2) : undefined;
     // (FOE-HIRES-WIRE: a foe whose sheet was painted again at twice the pixel density draws its frames on the board from that picture, at a
     // resolution of two, so every frame, size and box keeps the old sheet's units and the foe stands as large as before, sharper. The page's
     // own picture (`images`: the codex, the cards, the party line) stays the old sheet. A painting that will not load leaves the old sheet)
-    const hires = FOE_HIRES[id];
+    const cells = FOE_HIRES[id];
+    const hires = cells ? FOE_HIRES_URLS[id] : DUCHESS_BIG[id];
     // (IPHONE-MEMORY: not on a device short of memory: the 1x sheet, a quarter of the memory)
-    const hiresUrl = hires && hiresFoes(memoryLow()) ? FOE_HIRES_URLS[id] : undefined;
+    const hiresUrl = hires && hiresFoes(memoryLow()) ? hires : undefined;
     const [img, basicDrawing, alternateDrawing, big] = await Promise.all([loadImage(URLS[id]), primary, alternate, hiresUrl ? loadImage(hiresUrl).catch(() => undefined) : undefined]);
     // (COSMETICS: Duchess's battle sheet in the costume she wears, `redressDuchess` when it changes)
     const base = big ? new Texture({ source: new ImageSource({ resource: big, resolution: FOE_HIRES_DENSITY }) }) : Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
@@ -461,7 +490,7 @@ function loadSheet(id: string): Promise<void> {
     l.rows.forEach((row, r) => {
       const list: Texture[] = [];
       for (let i = 0; i < l.counts[row]; i++) {
-        const [cx, cy] = big && hires ? hiresCel(hires, row, i) : [i % l.perRow, r + Math.floor(i / l.perRow)];
+        const [cx, cy] = big && cells ? hiresCel(cells, row, i) : [i % l.perRow, r + Math.floor(i / l.perRow)];
         list.push(new Texture({ source: base.source, frame: new Rectangle(cx * l.w, cy * l.h, l.w, l.h) }));
       }
       frames.set(`${id}:${row}`, list);
@@ -478,6 +507,9 @@ function loadSheet(id: string): Promise<void> {
         attackTweens.set(keys[frame], texture);
       }
     }
+    const swingDrawing = await swingImg;
+    const attack = frames.get(`${id}:attack`)!;
+    if (swing && swingDrawing) swings.set(attack, { strip: swing, cells: cellsOf(swingDrawing, swing, swing.before + swing.after + (swing.key < 0 ? 1 : 0), l, attack[0]) });
     images.set(id, img);
     tellLanded();
   })();
@@ -487,6 +519,8 @@ function loadSheet(id: string): Promise<void> {
 }
 
 const DUCHESS_SHEET = 'duchess_goat';
+/** DUCHESS-EIDOLON: her paintings on the board at twice its density, laid out as their small sheets are (`tools/duchess-eidolon/pack.py`). */
+const DUCHESS_BIG: Readonly<Record<string, string>> = { duchess_grown: duchessGrownBig, duchess_beast: duchessBeastBig };
 /** COSMETICS: Duchess's costume changed: her battle sheet is made again (a fight already on the board keeps hers until the next). */
 export function redressDuchess(): void {
   if (!images.has(DUCHESS_SHEET) || loading.has(DUCHESS_SHEET)) return;
@@ -682,9 +716,16 @@ function attackCentre(g: CanvasRenderingContext2D, width: number, height: number
 
 /** Prefer drawn in-betweens. Other sheets ease the outgoing silhouette toward
  * the next pose with the feet held at the bottom. */
-export function attackTexture(row: Texture[], progress: number, reduced: boolean): Texture {
+export function attackTexture(row: Texture[], progress: number, reduced: boolean, ms = 650): Texture {
   const frame = Math.max(0, Math.min(row.length - 1, Math.floor(progress * row.length)));
   const pose = row[frame];
+  // (PIXEL-MOTION: a fuller attack plays its own cells round the strike key, `ms` the swing's whole length)
+  const full = reduced ? undefined : swings.get(row);
+  if (full) {
+    const cell = swingCell(progress, ms, row.length, full.strip);
+    if (cell >= 0) return full.cells[cell];
+    return full.strip.key < 0 ? full.cells[full.cells.length - 1] : row[full.strip.key];
+  }
   if (reduced || attackTween(progress, row.length) < 0) return pose;
   const cached = attackTweens.get(pose);
   if (cached) return cached;

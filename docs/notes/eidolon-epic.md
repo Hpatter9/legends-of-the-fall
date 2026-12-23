@@ -690,3 +690,15 @@ its thin arcs without their glow.
   opens a fan of the Eidolons: `shots.mjs` (`blow`) picks the filmed one's node and waits for its call, and `PIECES=1` lists the call's
   canvas pieces showing at each frame (how the brown dust under Nivra's launch was found).
 - The clips, one a call at 393 x 852, are on `claude/eidolon-clips` under `docs/samples/eidolon-epic/clips/epic-4/`.
+
+## Vaelkhar back in his own call (0.810.0)
+
+His head, eyes and breath were never seen. The board now stands higher on the screen than when the call was made, so `vaelkharFrame` slid it far
+down to make him room; he then stood above the page's own top, and the call's canvases were only the page's size, so all of him was cut off, with
+the chains, smoke and fire past the right edge.
+
+- `canvasBox` (`callPieceRules.ts`) and `CallCanvas.cover`: the canvases take in all of the page the camera's frame shows, for every call, at no
+  more than a third over the screen's own pixels.
+- `headGeo` keeps him below the black bar across the top (it cut his crown off), and the field is brought down a little further (`vaelkharFrame`).
+- A foe standing past the edge of the board's picture has no pool of light: it lit a bare brown disc.
+- `test/eidolon-epic.test.ts` holds his head to the canvas and the screen, with the field at three heights.

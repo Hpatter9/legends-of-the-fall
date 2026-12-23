@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BLOWS, blowMs, chainOrder, leaps, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { BLOWS, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
@@ -89,6 +89,46 @@ test('the bolt goes to each of them once, the nearest next, then round again and
     for (let i = 2; i < l.length; i++) assert.ok(l[i].at - l[i - 1].at <= l[i - 1].at - l[i - 2].at + 1e-9);
     assert.ok(b.SPENT - WEB_MS - l[l.length - 1].at < 60 && l[1].at - l[0].at <= 125);
   }
+});
+
+test("Gorm's blow is one: the ring goes outwards, every slab comes down and lies still, every stone rolls to a stop, all before the camera goes back", () => {
+  const b = BLOWS.gorm.beats;
+  assert.equal(BLOWS.gorm.hits.length, 1);
+  // (the mountain is down before its beat is held, and the held beat is over before a number shows)
+  assert.ok(b.SPENT <= b.HOLD && b.HOLD_MS > 0);
+  const free = b.BACK - b.SPENT - b.HOLD_MS;
+  for (let d = 0; d < 4; d++) {
+    assert.ok(quakeAt(d + 1) > quakeAt(d));
+    assert.deepEqual(slabTilt(0, d), { tilt: 0, lift: 0 });
+    const up = slabTilt(140, d), still = slabTilt(free - quakeAt(d), d);
+    assert.ok(up.tilt > still.tilt * 3 && up.lift > 0.1);
+    assert.ok(still.lift < 1e-9);
+    assert.deepEqual(slabTilt(free + 500, d), still);
+    if (d) assert.ok(up.tilt < slabTilt(140, d - 1).tilt, 'the nearer the steeper');
+  }
+  for (const slow of [0.6, 1.2]) {
+    let out = 0;
+    for (let ms = 0; ms <= free; ms += 20) {
+      const s = stoneAt(ms, slow);
+      assert.ok(s.out >= out && s.out <= 1 && s.up >= 0);
+      out = s.out;
+    }
+    assert.ok(stoneAt(free, slow).out > 0.99 && stoneAt(free, slow).up === 0);
+  }
+});
+
+test('the mountain lands on the board close on its blow in the film, and none is thrown off the screen', () => {
+  const f = SHADOW_FILMS.gorm.full;
+  const blow = f.cues.find(([, cue]) => cue === 'bossImpact')![0];
+  const gap = f.ms - blow + BLOWS.gorm.beats.SPENT;
+  assert.ok(gap > 600 && gap < 850, `${gap}`);
+  for (const [W] of PHONES)
+    for (const x of [-20, 10, 60, W / 2, W - 20, W + 30])
+      for (const out of [-58, 58]) {
+        const to = x + throwTo(x, out, 48, W);
+        assert.ok(to >= 48 && to <= W - 48);
+      }
+  assert.equal(throwTo(200, 58, 48, 393), 58);
 });
 
 test('no number lies on another, and all are on the screen', () => {

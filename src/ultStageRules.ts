@@ -175,6 +175,7 @@ export const EIDOLON_MS: Readonly<Record<string, number>> = {
   aurelan: 7400,
   gorm: 8600,
   vaelkhar: 9800,
+  duchess: 9000,
 };
 /** An Eidolon the table does not name (a new one) takes a middling length. */
 export const eidolonMs = (id: string): number => EIDOLON_MS[id] ?? 6600;

@@ -29,7 +29,9 @@ await page.waitForFunction('window.ready === true', null, { timeout: 60000 }).ca
 const { fps, total } = await page.evaluate('({ fps: FILM.fps, total: FILM.total })');
 const grab = async (t) => Buffer.from((await page.evaluate((tt) => window.FILM.frame(tt), t)).split(',')[1], 'base64');
 const stills = arg('still');
-if (stills) {
+if (arg('pieces')) { // (--pieces out.png: the sheet of pieces a film's landing is drawn with, where its module makes one)
+  const b64 = await page.evaluate(async (m) => { const b = await (await import(`./${m}.js`)).default.pieces(); return await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(b); }); }, film.split('-')[0]); writeFileSync(path.resolve(arg('pieces')), Buffer.from(b64, 'base64'));
+} else if (stills) {
   const dir = path.join(HERE, 'work', `stills-${film}-${process.pid}`); mkdirSync(dir, { recursive: true });
   const [a, b, n] = stills.includes(':') ? stills.split(':').map(Number) : []; const ts = n ? Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1)) : stills.split(',').map(Number); let i = 0;
   for (const s of ts) writeFileSync(path.join(dir, `${String(i++).padStart(3, '0')}.png`), await grab(Math.min(s, total - 0.04)));
@@ -37,8 +39,9 @@ if (stills) {
   rmSync(dir, { recursive: true });
 } else {
   const n0 = Math.round(+arg('from', 0) * fps), n1 = Math.round(+arg('to', total) * fps);
-  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '8', '-pix_fmt', 'yuv420p', path.resolve(arg('out'))], { stdio: ['pipe', 'inherit', 'inherit'] });
-  for (let n = n0; n < n1; n++) if (!ff.stdin.write(await grab(n / fps))) await new Promise((r) => ff.stdin.once('drain', r));
+  const step = +arg('step', 1);   // (--step 2: every other frame, for a rough cut)
+  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps / step), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '8', '-pix_fmt', 'yuv420p', path.resolve(arg('out'))], { stdio: ['pipe', 'inherit', 'inherit'] });
+  for (let n = n0; n < n1; n += step) if (!ff.stdin.write(await grab(n / fps))) await new Promise((r) => ff.stdin.once('drain', r));
   ff.stdin.end(); await new Promise((r) => ff.on('close', r));
 }
 await browser.close(); server.close(); if (bad) process.exitCode = 1;

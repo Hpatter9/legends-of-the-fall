@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.810.0',
+    date: '2026-12-23',
+    title: 'What the Goat Carries',
+    notes: ['Duchess is the seventh Eidolon. Her quest is What the Goat Carries; her call heals your heroes and charges through the foes.', 'Gorm\'s call is a new film, The Hammer Falls: he lifts a mountain and brings it down on your foes.', 'Vaelkhar is back in his own call. His head, his eyes and his breath had been cut off above the screen.', 'The other 45 heroes attack with fuller movement, seen from the front and from behind.', 'The Eidolon films have their own music, on the Music slider. Tips and cards wait until a call is over.'],
+  },
+  {
+    version: '0.809.0',
+    date: '2026-12-22',
+    title: 'The Lightning Walks',
+    notes: ['Askel, Nivra and Voltara have great new attacks: a whole shadow film each when you sound the horn, a quick strike on Auto.', 'Voltara\'s is The Lightning Walks, Askel\'s a storm of fire, and Nivra\'s a deep and sudden winter.', '25 heroes attack far more smoothly, and every blow now goes where it should: up, through the foe, and back to guard.', 'Summoned wolves really spring at their prey, and the wraith\'s scythe comes down on it.', 'Tips wait until an Eidolon\'s attack is over before they come up.'],
+  },
+  {
     version: '0.808.0',
     date: '2026-12-22',
     title: 'The Raven Tower',

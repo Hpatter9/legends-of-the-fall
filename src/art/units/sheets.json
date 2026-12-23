@@ -4962,6 +4962,52 @@
   "facesRight": true,
   "lies": true
  },
+ "duchess_grown": {
+  "w": 128,
+  "h": 128,
+  "perRow": 6,
+  "rows": [
+   "walk",
+   "attack",
+   "idle",
+   "hurt",
+   "dead",
+   "bleat"
+  ],
+  "counts": {
+   "walk": 6,
+   "attack": 6,
+   "idle": 6,
+   "hurt": 6,
+   "dead": 6,
+   "bleat": 6
+  },
+  "figure": 105,
+  "facesRight": true,
+  "lies": true
+ },
+ "duchess_beast": {
+  "w": 160,
+  "h": 160,
+  "perRow": 6,
+  "rows": [
+   "walk",
+   "attack",
+   "idle",
+   "hurt",
+   "dead"
+  ],
+  "counts": {
+   "walk": 6,
+   "attack": 6,
+   "idle": 6,
+   "hurt": 6,
+   "dead": 6
+  },
+  "figure": 134,
+  "facesRight": true,
+  "lies": true
+ },
  "summon_wolf": {
   "w": 126,
   "h": 96,

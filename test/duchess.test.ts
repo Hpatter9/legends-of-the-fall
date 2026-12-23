@@ -1,5 +1,6 @@
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
+import { SEVENTH } from '../src/sim/seventh';
 import { Rng } from '../src/sim/rng';
 import {
   chewBob,
@@ -25,6 +26,12 @@ import {
 import { startStage } from '../src/sim/run';
 import { newRun } from '../src/sim/run';
 import { stepBattle } from '../src/sim/battle';
+
+// (DUCHESS-EIDOLON: the goat she was, whose files stay for this release: her hop, her Lucky Bleat, her haystack and her bought costumes, with the switch off)
+const before = (t: TestContext): void => {
+  SEVENTH.on = false;
+  t.after(() => void (SEVENTH.on = true));
+};
 
 const ground: Ground = { min: 40, max: 240, friends: [100, 180] };
 
@@ -73,7 +80,8 @@ test('she walks at an amble, not a dash', () => {
   assert.ok(Math.abs(g.x - 40 - GOAT_SPEED) < 0.01);
 });
 
-test('a tap is one hop, over by itself, and a second tap inside it is ignored', () => {
+test('a tap is one hop, over by itself, and a second tap inside it is ignored', (t) => {
+  before(t);
   const g = newGoat(100);
   assert.equal(hopLift(g, 0), 0);
   assert.ok(tapGoat(g, 1000));
@@ -87,14 +95,16 @@ test('a tap is one hop, over by itself, and a second tap inside it is ignored', 
   assert.ok(tapGoat(g, 3000), 'she can hop again later');
 });
 
-test('a hop never leaves her anywhere but where she was', () => {
+test('a hop never leaves her anywhere but where she was', (t) => {
+  before(t);
   const g = newGoat(100);
   tapGoat(g, 0);
   for (let t = 0; t <= HOP_MS + 100; t += 50) stepGoat(g, 50, t, ground, () => 0.5);
   assert.equal(g.x, 100);
 });
 
-test('under reduced motion she stands still, but still hops when tapped', () => {
+test('under reduced motion she stands still, but still hops when tapped', (t) => {
+  before(t);
   const { g, seen } = run(3, 60000, newGoat(120), ground, true);
   assert.equal(g.x, 120);
   assert.deepEqual([...seen.modes], ['graze']);
@@ -154,7 +164,8 @@ test('a visit: away, walks in, stays, walks out, away', async () => {
   assert.equal(visitAt(v, outAt + VISIT_WALK_MS).phase, 'away');
 });
 
-test('In-Battle Lucky Bleat: once-per-battle tactical state machine', () => {
+test('In-Battle Lucky Bleat: once-per-battle tactical state machine', (t) => {
+  before(t);
   const state = newDuchessBattleState();
   assert.equal(state.luckyBleatUsed, false);
 
@@ -191,7 +202,8 @@ test('In-Battle Lucky Bleat: once-per-battle tactical state machine', () => {
   assert.equal(g.mode, 'hop');
 });
 
-test('Camp / Castle Haystack Trinket: nesting and nudge mechanics', () => {
+test('Camp / Castle Haystack Trinket: nesting and nudge mechanics', (t) => {
+  before(t);
   const g = newGoat(100);
   // Normal tap when not nesting
   const nudge1 = tapNudgeGoat(g, 1000);

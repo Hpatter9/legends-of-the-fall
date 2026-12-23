@@ -38,8 +38,7 @@ same in each.
 - **The fight sheet of the goat** leaves out her walk and stand: `look-4.png` has them at the same size.
 - **The Crown Terrace's eight poses** of the soft white kid (`src/art/crown-terrace/duchess-0.webp` to `-7.webp`) are drawn nowhere now
   that the castle is a map, so nothing replaces them.
-- **Not asked for yet:** the Shop's three costumes (the Regalia, the Knight, the Lantern) redrawn on the new goat. They must be drawn over
-  the finished looks, so their prompts wait until those have landed.
+- **The Shop's three costumes** (18 to 20, open): they were painted on the goat she used to be, so once the switch is on she goes without them and the Shop does not sell them. A cape and a helm
+  must bend with her, so each is a whole sheet, over her third look: she is shown grown whenever she wears one.
 
-**Stand-ins until they land:** her sheets of today, drawn larger, greyed and lit in code; the place and the pieces from the gear icons and
-the shrine's plain alcove. Nothing is shown to players while the switch `SEVENTH` is off.
+**Landed:** 1 to 17, all of them, cut and wired in by `tools/duchess-eidolon/pack.py` (`docs/notes/duchess-eidolon.md`, "Her art"). Nothing is shown to players while the switch `SEVENTH` is off.

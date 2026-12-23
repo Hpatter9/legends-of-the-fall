@@ -63,6 +63,10 @@ export interface Box {
 /** What a tip points at: a page element (lit while the tip is up), or a box that is worked out each frame. */
 export type Anchor = HTMLElement | (() => Box | null);
 
+/** Whether every bubble is held back, one that is up put away unseen (it comes again after): a coach mark is up, the guided first run is on, or an Eidolon's
+ *  call has the screen, from its horn to the end of its landing. */
+export const tipsHeld = (on: { mark: boolean; firstRun: boolean; call: boolean }): boolean => on.mark || on.firstRun || on.call;
+
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** The tips already seen, from the store (none if the store is empty, unreadable or has junk in it). */

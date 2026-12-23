@@ -16238,5 +16238,16 @@
    "Mehh! Mehh!",
    "Mehhh."
   ]
+ },
+ "duchess_shoe": {
+  "deed": "Clear an army with 5 lives or fewer left",
+  "hint": "It is not won by the strong. Go out with fewer than five heroes, and come home."
+ },
+ "duchess_road": {
+  "lost": [
+   "Her knees went, a little below the top. They carried her home, all of them together. It was the first time that anyone had carried her.",
+   "In the morning she was at the gate again."
+  ],
+  "lost_again": "They carried her home again. In the morning she was at the gate, waiting."
  }
 }

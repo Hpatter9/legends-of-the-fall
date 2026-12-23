@@ -139,6 +139,9 @@ function markTexturesOf(m: PerkMark): Texture[] | undefined {
   return markTextures.get(m) ?? undefined;
 }
 
+/** The dead on the Old Road (DUCHESS-EIDOLON): one cold grey over them all. */
+const ASHEN = 0x93a39c;
+
 export class UnitSprite {
   readonly root = new Container();
   private body = new Sprite();
@@ -437,6 +440,7 @@ export class UnitSprite {
     let row: Row | undefined;
     let attackProgress: number | undefined;
     // (CALM-IDLES: a hero's idle at the cast's one tempo, a restless one on its steady frames; the foes keep their own clock)
+    let attackMs = 650;
     let frame = u.side === 'hero'
       ? idleFrameAt(this.sheet, framesOf(this.sheet, 'idle').length, t, u.id, !!this.reduced?.matches)
       : idleFrame(this.sheet, t, u.id, !!this.reduced?.matches);
@@ -462,6 +466,7 @@ export class UnitSprite {
     if (fighting && u.alive && swing && t >= swing.at && t < swing.at + swing.ms) {
       anim = 'attack';
       attackProgress = (t - swing.at) / swing.ms;
+      attackMs = swing.ms;
       frame = Math.floor(attackProgress * framesOf(this.sheet, 'attack').length);
     }
     const cast = u.cast;
@@ -474,6 +479,7 @@ export class UnitSprite {
       // (a sheet with no cast row of its own gathers itself on the first frames, rising a little, and strikes the rest as the skill goes off)
       const pose = own ? p : p < 0.7 ? (p / 0.7) * 0.35 : 0.35 + ((p - 0.7) / 0.3) * 0.65;
       attackProgress = row === 'defend' ? undefined : pose;
+      attackMs = cast.ms;
       frame = Math.floor(pose * rowFrames(this.sheet, row).length);
       lift = own ? 0 : Math.sin(Math.PI * Math.min(1, p / 0.8)) * 3;
     } else if (guarded && anim === 'idle' && hasRow(this.sheet, 'defend')) {
@@ -575,7 +581,7 @@ export class UnitSprite {
     const list = rowFrames(this.sheet, row ?? anim);
     const action = row ?? anim;
     if (attackProgress !== undefined && (action === 'attack' || action === 'attack2') && hasRow(this.sheet, action)) {
-      this.body.texture = attackTexture(list, attackProgress, !!this.reduced?.matches);
+      this.body.texture = attackTexture(list, attackProgress, !!this.reduced?.matches, attackMs);
     } else {
       this.body.texture = row || anim === 'dead' || anim === 'attack' || anim === 'hurt'
         ? list[Math.min(list.length - 1, Math.max(0, frame))] : list[frame % list.length];
@@ -667,7 +673,7 @@ export class UnitSprite {
     if (u.hurtAt !== undefined && t - u.hurtAt < 90 && u.alive) this.flash = 1;
     // (its ailments: their parts and chips, and the tint of the latest that has one (burning orange, frozen ice blue...); a flash wins over it)
     this.ail.update(u, this.tall, t, this.reduced?.matches ?? false, saverOn(), this.sizeNow, eyesOf(this.sheet), this.body.y);
-    this.body.tint = this.flash > 0 ? 0xffb0b0 : ailmentTint(this.ail.shown) ?? 0xffffff;
+    this.body.tint = this.flash > 0 ? 0xffb0b0 : ailmentTint(this.ail.shown) ?? (u.ashen ? ASHEN : 0xffffff);
     // (a foe turned to stone is grey)
     if (u.alive && u.kx?.stone !== undefined && t < u.kx.stone) this.body.tint = 0x9a9a92;
     // (TRAIT-PERKS: what a perk raised shows what it is: a thrall's blood red, an image's or a twin's spirit light, a risen skeleton's
@@ -865,7 +871,7 @@ export class UnitSprite {
     }
     // (a flinch flashes, as a blow does)
     if (row === 'hurt' && st.p < 0.4) this.body.tint = 0xffb0b0;
-    else if (this.unit.alive) this.body.tint = ailmentTint(this.ail.shown) ?? 0xffffff;
+    else if (this.unit.alive) this.body.tint = ailmentTint(this.ail.shown) ?? (this.unit.ashen ? ASHEN : 0xffffff);
     else this.body.tint = 0xffffff;
     this.root.position.set(st.x, st.y);
     this.root.zIndex = st.z;

@@ -1,7 +1,7 @@
 // ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): a call filmed from a real fight, a frame at a time on a clock of our own (so the clip is whole on
 // any machine), with its sound laid from the cues the page asked for; and the checks of it: the strike on the cut, a skip, a wave that
 // ends on the strike, reduced motion, no film in hand.
-//   npm run web && node tools/askel-shadow-call/clip.mjs [--style film|now] [--stage 14] [--short] [--size 393x852] [--dsf 2] [--out dir] [--pick askel|nivra] [--check]
+//   npm run web && node tools/askel-shadow-call/clip.mjs [--style film|now] [--stage 14] [--short] [--size 393x852] [--dsf 2] [--out dir] [--pick askel|nivra|voltara|gorm] [--own: the Eidolon's own switch] [--low: a phone short of memory] [--check]
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -18,17 +18,18 @@ const PICK = opt('--pick', 'askel'), PARTY = ['knight', 'paladin', 'archer', 'wi
 let faults = 0; const fault = (m) => { faults++; console.log('FAULT', m); };
 
 /** A fight, the horn full, stopped on a clock of ours just before it is blown. */
-async function fight({ style, stage, short, reduced = false }) {
+async function fight({ style, stage, short, reduced = false, tip = false }) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, hasTouch: true, reducedMotion: reduced ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage(); page.on('pageerror', (e) => fault(`page: ${e.message}`)); page.on('response', (r) => r.status() === 404 && fault(`404 ${r.url()}`));
-  await page.addInitScript(([owned, xp, short, pick]) => {
+  if (has('--low')) await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { get: () => 2 }));
+  await page.addInitScript(([owned, xp, short, pick, tip]) => {
     let z = 0x2545f491; Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
     if (sessionStorage.getItem('set')) return; sessionStorage.setItem('set', '1'); localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned, pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), eidolons: { horn: 1000, bound: [pick], chosen: pick, confirmed: true, ...(short ? { seen: [pick] } : {}) } }));
-    localStorage.setItem('lotf-tips-off', '1'); localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}) }));
-  }, [PARTY, xp, short, PICK]);
+    localStorage.setItem('legends.meta', JSON.stringify({ ...(tip ? { firstSteps: { done: [], ran: true, off: true } } : {}), seed: 7, crowns: 1200, unlocked: owned, party: owned, pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: tip ? 3 : 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), eidolons: { horn: 1000, bound: [pick], chosen: pick, confirmed: true, ...(short ? { seen: [pick] } : {}) } }));
+    localStorage.setItem('lotf-tips-off', '1'); if (tip) localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'recycle', 'retry', 'autoReplay', 'runes'])); localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}) }));
+  }, [PARTY, xp, short, PICK, tip]);
   await page.goto(`http://localhost:${srv.address().port}/`, { timeout: 240000 }); await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 }); await page.waitForTimeout(1500);
-  const gotIt = async () => { for (let i = 0; i < 10; i++) { if (!(await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(Got it|Close|.? ?Close$)/.test((x.textContent ?? '').trim()) && x.getClientRects().length); b?.click(); return !!b; }))) return; await page.waitForTimeout(150); } };
+  const gotIt = async () => { for (let i = 0; i < 10; i++) { if (!(await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(Got it|Close|.? ?Close$)/.test((x.textContent ?? '').trim()) && !x.closest('#tip') && x.getClientRects().length); b?.click(); return !!b; }))) return; await page.waitForTimeout(150); } };
   await page.evaluate(() => {
     document.getElementById('tipSkip')?.click(); const g = window.__game, seen = new Map(); window.__cues = []; window.__at = 0;
     window.__step = async (ms) => {
@@ -43,15 +44,17 @@ async function fight({ style, stage, short, reduced = false }) {
   });
   await page.evaluate(([party, stage]) => { const g = window.__game; g.app.ticker.start(); const r = JSON.parse(JSON.stringify(g.run)); Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 }); document.getElementById('home').hidden = true; g.startRun(r); g.autoArrange(true); }, [PARTY, stage]);
   await page.waitForTimeout(800); await gotIt();
-  if (style === 'film') { const ok = await page.evaluate((id) => { const e = window.__game.eid; e.style = 'film'; return e.warmShadow(id); }, PICK); if (!ok) fault('the film was not fetched'); }
+  if (style === 'now') await page.evaluate(() => { window.__game.eid.style = 'now'; });
+  if (style === 'film') { const ok = await page.evaluate(async ([id, own]) => { const e = window.__game.eid; if (!own) e.style = 'film'; for (let i = 0; i < 80; i++) { if (await e.warmShadow(id)) return true; await new Promise((ok) => setTimeout(ok, 100)); } return false; }, [PICK, has('--own')]); if (!ok) fault('the film was not fetched'); }
   await page.evaluate(() => { document.getElementById('fight').click(); window.__game.watchLoop = () => {}; window.__game.app.ticker.stop(); });
   for (let i = 0; i < 4; i++) { await page.evaluate(() => window.__step(64)); await page.waitForTimeout(250); await gotIt(); }
   await page.evaluate(() => window.__step(3400)); await gotIt(); if (await page.evaluate(() => !!document.querySelector('.omVeil:not([hidden])'))) fault('a card stands over the fight'); return { ctx, page };
 }
+const gotItIn = (page) => page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /^(Got it|Close|Skip)/.test((x.textContent ?? '').trim()) && x.getClientRects().length)?.click());
 const blow = async (page) => { await page.evaluate(() => document.querySelector('.ehFight').click()); for (let i = 0; i < 40; i++) { if (await page.evaluate(() => { const n = [...document.querySelectorAll('[data-eidolon], .hfNode, .ehNode')].find((x) => x.getClientRects().length); if (n && !window.__game.eid.playing) n.click(); return window.__game.eid.playing; })) return; await page.waitForTimeout(100); await page.evaluate(() => window.__step(21)); } fault('the horn was not answered'); };
 const look = (page) => page.evaluate(() => { const g = window.__game, p = g.eid.p, v = document.querySelector('.ecFilm:not([data-gone])'); return { t: p && Math.round(p.t), strike: p?.m.STRIKE, resume: p?.m.RESUME, struck: p?.struckDone ?? null, film: !!v && v.style.visibility === 'visible', phase: g.b.phase, foes: g.b.units.filter((u) => u.side === 'foe' && u.alive).length, hp: g.b.units.filter((u) => u.side === 'foe').reduce((n, u) => n + Math.max(0, u.hp), 0) }; });
 
-// (one of them by its name, so that they can be run side by side: --check full | skip | end | reduced | now; all of them with none named)
+// (one of them by its name, so that they can be run side by side: --check full | skip | end | reduced | tip | cards | now; all of them with none named)
 const one = args[args.indexOf('--check') + 1], want = (n) => !one || one.startsWith('--') || one === n;
 if (has('--check')) {
   if (want('full')) { // the strike lands on the cut and not before; the fight then goes on
@@ -62,7 +65,18 @@ if (has('--check')) {
     const { ctx, page } = await fight({ style: 'film', stage: 3, short: false }); await page.evaluate(() => window.__game.b.units.forEach((u) => u.side === 'foe' && (u.hp = 1))); await blow(page); console.log('blown', JSON.stringify(await look(page))); await page.evaluate(() => window.__step(21)); await page.evaluate(() => window.__step(window.__game.eid.p.m.STRIKE - 71)); console.log('at the end of the film', JSON.stringify(await look(page))); let seen = 0, done = null; for (let i = 0; i < 150; i++) { await page.evaluate(() => window.__step(21)); const l = await look(page); if (l.struck && !l.film) seen += 21; if (l.t === null) { done = l; break; } } console.log('ends', JSON.stringify({ blowSeenMs: seen, done })); if (seen < 500 || !done || done.foes) fault('a wave that ends on the strike'); await ctx.close(); }
   if (want('reduced')) { // less motion asked for: today's still version
     const { ctx, page } = await fight({ style: 'film', stage: 14, short: false, reduced: true }); await blow(page); if (await page.evaluate(() => !!document.querySelector('.ecFilm:not([data-gone])') || !document.querySelector('.ecLayer.still'))) fault('reduced motion was given the film'); console.log('reduced ok'); await ctx.close(); }
-  if (want('now')) { // the default is today's call
-    const { ctx, page } = await fight({ style: 'now', stage: 14, short: false }); await blow(page); if (await page.evaluate(() => !!document.querySelector('.ecFilm:not([data-gone])') || !document.querySelector('.ecLayer.epic'))) fault("the default is not today's call"); console.log('default ok'); await ctx.close(); }
+  if (want('tip')) { // a save that has not seen the fight's tips: none is up from the horn to the end of the landing, and they come after it (unless the strike ended the wave: there is no fight for a fight's tip then)
+    const { ctx, page } = await fight({ style: 'film', stage: 14, short: true, tip: true }); const up = () => page.evaluate(() => ({ tip: !document.getElementById('tip').hidden, playing: window.__game.eid.playing })); const before = await up(); await blow(page); let over = 0, after = false; for (let i = 0; i < 260 && !after; i++) { await page.evaluate(() => window.__step(42)); const n = await up(); if (n.playing && n.tip) over++; if (!n.playing && n.tip) after = true; }
+    console.log('tip', JSON.stringify({ before: before.tip, picturesOverTheCall: over, after })); if (over) fault('a tip came up over the call'); const on = await page.evaluate(() => window.__game.b.phase === 'fight'); if (!after && !on) console.log('the strike ended the wave: no tip was due'); if (!after && on) fault('the tip never came back after the call'); await ctx.close();
+  }
+  if (want('cards')) { // the Decree full for the first time and Duchess come on to the field, all under a short call: no card of either until the landing is over, then both
+    const { ctx, page } = await fight({ style: 'film', stage: 14, short: true, tip: true }); await blow(page);
+    const armed = await page.evaluate(() => { const g = window.__game, m = g.meta, b = g.b; delete (m.tutorials ??= {}).decree; if (Array.isArray(m.tutorials)) m.tutorials = m.tutorials.filter((x) => x !== 'decree'); b.spells.decree ??= { used: false, fill: 0 }; b.spells.decree.used = false; b.spells.decree.fill = 100; b.spells.events.push({ kind: 'duchess', by: 1 }); return JSON.stringify([b.spells.decree, m.tutorials]); });
+    const up = () => page.evaluate(() => ({ playing: window.__game.eid.playing, wait: window.__game.afterCall.map((e) => e.kind), decree: !!document.getElementById('decreeCard'), duchess: document.body.classList.contains('dfUp'), quip: !!document.querySelector('#quip.on') }));
+    let over = 0, waited = false; const came = { decree: false, duchess: false }; for (let i = 0; i < 300 && !(came.decree && came.duchess); i++) { await page.evaluate(() => window.__step(42)); const n = await up(); if (n.wait.includes('duchess')) waited = true; if (n.playing) { if (n.decree || n.duchess || n.quip) over++; } else { if (n.decree) came.decree = true; if (n.duchess) came.duchess = true; await gotItIn(page); } }
+    console.log('cards', JSON.stringify({ armed, picturesOverTheCall: over, duchessWaited: waited, came })); if (over) fault('a card came up over the call'); if (!came.decree || !came.duchess) { if (await page.evaluate(() => window.__game.b.phase === 'fight')) fault('a card held back by the call never came'); else console.log('the strike ended the wave: no card of the fight was due'); } await ctx.close();
+  }
+  if (want('now')) { // the old call, when it is asked for
+    const { ctx, page } = await fight({ style: 'now', stage: 14, short: false }); await blow(page); if (await page.evaluate(() => !!document.querySelector('.ecFilm:not([data-gone])') || !document.querySelector('.ecLayer.epic'))) fault("the old call did not play"); console.log('old call ok'); await ctx.close(); }
 } else console.log('the clips are filmed by tools/eidolon-restage/film.mjs, with the sound the game itself plays');
 console.log('faults:', faults); await browser.close(); srv.close(); process.exit(faults ? 1 : 0);
