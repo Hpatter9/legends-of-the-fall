@@ -92,6 +92,25 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
       cues: [[0, 'windGust', 0.6], [50, 'deathStone', 0.5], [420, 'cineWhoosh'], [440, 'windGust'], [700, 'swingHeavy'], [1000, 'bossImpact', 0.55], [1002, 'slam', 0.4], [1005, 'wallBreak', 0.45], [1010, 'earthRumble', 0.7], [1300, 'wallBreak', 0.6]],
     },
   },
+  vaelkhar: {
+    // (the Shadow Hunt: a host's torches go out row by row; two eyes over the last of them, and no more of him than that; hooked chains take a man by the wrist and the
+    //  chest, to his knees; hundreds, and all to him; they burn from his end; nothing; down through the ground, and all of it drawn in to a point; black, and his eyes)
+    full: {
+      file: 'vaelkhar', ms: 9800, hush: [5120, 6000],
+      cues: [
+        [0, 'steps', 0.5], [5, 'windGust', 0.3], [450, 'poisonHiss', 0.3], [800, 'poisonHiss', 0.4], [1000, 'windGust', 0.6], [1200, 'poisonHiss', 0.4], [1500, 'shadowHum', 0.9], [1620, 'bossImpact', 0.5], [1950, 'windGust', 0.8], [2200, 'earthRumble', 0.5],
+        [2840, 'wallBreak', 0.6], [2860, 'swingSpear', 0.8], [3040, 'hitSword', 0.7], [3050, 'tugSwing', 0.7], [3200, 'swingSpear', 0.8], [3260, 'gateHit', 0.8], [3400, 'hitHeavy', 0.8], [3620, 'gateHit', 0.9], [3660, 'deathThud', 0.9], [3800, 'trebLoose', 0.6],
+        [3960, 'cineWhoosh', 0.9], [4160, 'gateHit', 0.7], [4340, 'arrowRain', 0.7], [4620, 'gateBreak', 0.8], [4640, 'thunder', 0.4], [4850, 'runeSlide', 0.6], [4900, 'shadowHum', 0.9], [5000, 'windGust', 0.7],
+        [6000, 'gateBreak', 0.9], [6050, 'fireWhoosh', 0.7], [6100, 'tugSwing', 0.9], [6300, 'cineWhoosh', 0.8], [6500, 'swingHeavy', 0.8], [6720, 'cineWhoosh'], [6800, 'frostShatter', 0.8], [6850, 'fireWhoosh', 0.8], [6950, 'earthRumble', 0.8],
+        [7660, 'bossImpact'], [7665, 'slam', 0.8], [7950, 'frostCrack', 0.35], [8240, 'frostCrack', 0.35], [8350, 'shadowHum', 0.9], [8420, 'frostCrack', 0.3], [8600, 'windGust', 0.6], [9440, 'drumHit', 0.8],
+      ],
+    },
+    // (his eyes; the chains on one man, to his knees; all of it drawn in)
+    short: {
+      file: 'vaelkhar-short', ms: 1780, hush: [1180, 1600],
+      cues: [[0, 'shadowHum', 0.8], [50, 'bossImpact', 0.5], [420, 'swingSpear', 0.8], [540, 'hitHeavy', 0.8], [750, 'gateHit', 0.9], [780, 'tugSwing', 0.7], [800, 'deathThud', 0.8], [1000, 'cineWhoosh'], [1020, 'frostShatter', 0.7], [1050, 'fireWhoosh', 0.7], [1600, 'bossImpact'], [1605, 'slam', 0.7]],
+    },
+  },
 };
 export const filmOf = (id: string, full: boolean): ShadowFilm => SHADOW_FILMS[id][full ? 'full' : 'short'];
 export const shadowUrl = (f: ShadowFilm): string => `films/call/${f.file}.mp4`;

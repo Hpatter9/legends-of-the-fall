@@ -12,7 +12,7 @@ test('only the films the game plays are shipped: each file in callFilms belongs 
   const played = Object.values(SHADOW_FILMS).flatMap(({ full, short }) => [`${full.file}.mp4`, `${short.file}.mp4`]).sort();
   assert.deepEqual(readdirSync('src/callFilms').sort(), played);
   // (told by their films by the owner's word)
-  for (const id of ['askel', 'nivra', 'voltara', 'gorm']) assert.ok(id in SHADOW_FILMS, id);
+  for (const id of ['askel', 'nivra', 'voltara', 'gorm', 'vaelkhar']) assert.ok(id in SHADOW_FILMS, id);
 });
 
 test("the film is the default, and plays only when it is in hand and wanted", () => {
