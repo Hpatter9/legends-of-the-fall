@@ -86,7 +86,7 @@ export const FLOORS: Record<Area, FloorSet> = {
   // (meadow: grass in flower, a dirt track)
   plains: { hold: 'orc', ground: 1, second: 0, share: 0.45, path: 9, high: 1, stone: false, outcrop: 3, shore: 14, water: 15, waterTone: 'rgba(50,130,180,0.42)', deepTone: 'rgba(10,40,90,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'earth', tall: 'earth', stone: 'cliff', wet: 'riverBank' }, lip: true, tint: { ground: 0x6ca83c, high: 0x6ca83c, second: 0x8cb84a, path: 0xa88e5a, outcrop: 0x7e9052, shore: 0xa09a72 } },
   // (the autumn wood: russet grass and bracken, leaf litter on the path)
-  autumn: { hold: 'beasts', ground: 0, second: 2, share: 0.4, path: 13, high: 1, stone: false, outcrop: 14, shore: 14, water: 15, waterTone: 'rgba(60,70,60,0.3)', deepTone: 'rgba(10,30,50,0.5)', lava: -1, coals: 7, planks: 12, dais: 14, faces: { low: 'earth', tall: 'earth', stone: 'earth', wet: 'riverBank' }, lip: false, tint: { ground: 0xac641e, high: 0xac641e, second: 0xc88c32, path: 0x7e5432, outcrop: 0x8e745a, shore: 0x8e745a } },
+  autumn: { hold: 'beasts', ground: 0, second: 2, share: 0.4, path: 13, high: 1, stone: false, outcrop: 14, shore: 14, water: 15, waterTone: 'rgba(24,84,120,0.55)', deepTone: 'rgba(10,30,50,0.5)', lava: -1, coals: 7, planks: 12, dais: 14, faces: { low: 'earth', tall: 'earth', stone: 'earth', wet: 'riverBank' }, lip: false, tint: { ground: 0xac641e, high: 0xac641e, second: 0xc88c32, path: 0x7e5432, outcrop: 0x8e745a, shore: 0x8e745a } },
   // (the mire: glowing moss and sodden grass, mud for its path and its banks, lily water)
   swamp: { hold: 'wildwood', ground: 8, second: 10, share: 0.4, path: 4, high: 9, stone: false, outcrop: 7, shore: 6, water: 15, deepTone: 'rgba(4,20,10,0.5)', lava: -1, coals: 4, planks: 12, dais: 11, faces: { low: 'mudBank', tall: 'earth', stone: 'earth', wet: 'riverBank' }, lip: true, tint: { ground: 0x285a48, second: 0x4a7036, path: 0x524e36, high: 0x2c5e4c, outcrop: 0x3e5648, shore: 0x44543b }, faceTint: 'rgba(30,70,58,0.6)' },
   // (the graveyard: grey grass, packed earth, old flags on the rises)
@@ -253,7 +253,8 @@ export function fringesOf(b: Board, roles: Uint8Array, u: number, v: number): Fr
     const n = ROLES[roles[j]];
     if (liquid) {
       if (!isLiquid(n) && n !== 'lava' && n !== 'planks' && n !== 'ice') {
-        out.push({ role: n, turn }, { role: 'water', turn, foam: true });
+        // (MAP-SENSE: the waterline alone: the bank's ragged edge from both sides covered a stream one tile wide, and it read as gravel)
+        out.push({ role: 'water', turn, foam: true });
         over.add(turn);
       }
       return;
@@ -275,7 +276,7 @@ export function fringesOf(b: Board, roles: Uint8Array, u: number, v: number): Fr
     if (j < 0) return;
     const n = ROLES[roles[j]];
     if (liquid) {
-      if (!isLiquid(n) && n !== 'lava' && n !== 'planks' && n !== 'ice') out.push({ role: n, turn, corner: true }, { role: 'water', turn, corner: true, foam: true });
+      if (!isLiquid(n) && n !== 'lava' && n !== 'planks' && n !== 'ice') out.push({ role: 'water', turn, corner: true, foam: true });
     } else if (!isLiquid(n) && n !== 'lava' && n !== 'ice' && n !== 'planks' && n !== 'coals' && RANK[n] > RANK[me]) out.push({ role: n, turn, corner: true });
   });
   return out;

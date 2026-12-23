@@ -17,9 +17,9 @@ import { TERRAIN_URLS } from './terrainArt';
 import { LIT_PROPS } from './weatherRules';
 import { birdOf, fallFrames, FALL_FRAMES, FALL_PAD, flairOf, flowFrames, FLOW_FRAMES, glow, growthOf, loadRoadArt, piece, sceneryPictures, setPiece, type Pic } from './roadArt';
 import { loadLifeArt } from './boardLife';
-import { darkTint, dressingOf, rimOf, torchLight, wallStuds, WALL_STUDS, puddleOn, RIMS, wallTorches, type RimPiece } from './landRimRules';
+import { darkTint, dressingOf, rimOf, torchLight, puddleOn, RIMS, wallTorches, type RimPiece } from './landRimRules';
 import { holdPiece, holdSpritesReady, loadHoldSprites } from './holdSprites';
-import { LOOKS } from './landScenes';
+import { growsAt, LOOKS } from './landScenes';
 import { saverOn } from '../settings';
 import { sceneDepth } from '../sim/armyRoad';
 import { mixSeed } from '../sim/rng';
@@ -1135,14 +1135,7 @@ export class BoardView {
             // (ALIVE: tall growth bends in the wind, about its foot)
             live.sway.push({ sp: s, ph: (x * 0.071 + y * 0.113 + k * 0.9) % (Math.PI * 2), amp: 0.07 });
           }
-        } else if (t.bush && b.area === 'highlands' && set) {
-          // (a bush grows at the tile's back corner, behind whoever stands there)
-          const s = new Sprite(art!.bushes[t.deco % art!.bushes.length]);
-          s.anchor.set(0.5, 0.9);
-          s.position.set(x + ((t.deco >> 3) % 2 ? 12 : -12), y - 5);
-          tile.addChild(s);
-          live.sway.push({ sp: s, ph: (x * 0.071 + y * 0.113) % (Math.PI * 2), amp: 0.03 });
-        } else if (t.bush && !depth && !t.trap && !t.risk && !t.ground && !t.bridge) {
+        } else if (t.bush && !depth && !t.trap && !t.risk && !t.ground && !t.bridge && growsAt(b, u, v)) {
           // (LIVING-FIELDS, step 4: every land grows its own on the tiles the board marked: the audit's finding 7)
           addPic(tile, growthOf(b.area, t.deco), x, y, live);
         }
@@ -1345,6 +1338,19 @@ export class BoardView {
         this.root.addChild(c);
         this.rim.push(c);
       }
+      // (MAP-SENSE: the foundry's runnel: the metal in it lights the wall's foot)
+      if (r.role === 'lava' && r.ring === 0) {
+        const g = new Sprite(glow());
+        g.anchor.set(0.5);
+        g.tint = 0xff7a1e;
+        g.blendMode = 'add';
+        g.scale.set(TW / 30, TH / 26);
+        g.position.set(x, y);
+        g.zIndex = z;
+        built.live.lights.push({ sp: g, ph: (x * 0.071 + y * 0.113) % (Math.PI * 2), base: 0.6, kind: 'magic' });
+        this.root.addChild(g);
+        this.rim.push(g);
+      }
     }
     if (still.children.length && this.renderer) {
       const bounds = still.getLocalBounds();
@@ -1387,22 +1393,6 @@ export class BoardView {
       this.root.addChild(c);
       this.rim.push(c);
     }
-    // what breaks up a tall wall's face: crystals in the rock, skulls in niches, pipes
-    const stud = WALL_STUDS[b.area];
-    const studArt = stud && holdPiece(hold, stud.name);
-    if (stud && studArt)
-      for (const t of wallStuds(b)) {
-        const edge = tileAt(b, Math.max(0, t.u), Math.max(0, t.v))!;
-        const [x, y] = project(f, t.u + (t.edge === 'u' ? 0.5 : 0), t.v + (t.edge === 'v' ? 0.5 : 0), edge.h + t.up);
-        const sp = new Sprite(studArt.tex);
-        sp.anchor.set(studArt.ax, studArt.ay);
-        sp.scale.set(t.edge === 'u' ? -stud.scale : stud.scale, stud.scale);
-        sp.position.set(x, y);
-        sp.zIndex = depthIn(f, t.u, t.v) + 1;
-        sp.tint = darkTint(b.area);
-        this.root.addChild(sp);
-        this.rim.push(sp);
-      }
     // the small things on the board's own tiles
     for (const d of dressingOf(b)) {
       const tile = built.tiles[d.i];

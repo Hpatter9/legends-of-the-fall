@@ -3,12 +3,14 @@
 // level a run lays them at this wave) and `LAND_TERRAIN` (a land's own terrain laid thicker).
 //   node tools/land-identity/flip.mjs [--games 1800] [--stage 5] [--lands swamp,snow]   (every land unless named)
 //   --only hazards | terrain   turns only that one on in the second pass
+//   --only sense   both on in both passes; the second has the ground put in order (MAP-SENSE, `LAND_SENSE`)
 import '../joint/off';
 import '../tactics/off';
 import { AREAS, boardOk, makeBoard, standable, type Area } from '../../src/sim/board';
 import { FIELD_BANDS } from '../../src/sim/foes';
 import { FIELD_HAZARDS, hazardLevel } from '../../src/sim/fieldTraps';
 import { FLOODS, LAND_TERRAIN, layLandTerrain } from '../../src/sim/landTerrain';
+import { LAND_SENSE } from '../../src/sim/landSense';
 import { mixSeed, Rng } from '../../src/sim/rng';
 import { fieldBoost, pickTeam, play, SWEEP } from '../heroSweep';
 
@@ -61,8 +63,10 @@ if (has('--boards')) {
 }
 
 const tally = (area: Area, on: boolean): Map<string, [number, number]> => {
-  FIELD_HAZARDS.on = BASE_HAZARDS || (on && ONLY !== 'terrain');
-  LAND_TERRAIN.on = on && ONLY !== 'hazards';
+  const sense = ONLY === 'sense';
+  FIELD_HAZARDS.on = BASE_HAZARDS || sense || (on && ONLY !== 'terrain');
+  LAND_TERRAIN.on = sense || (on && ONLY !== 'hazards');
+  if (sense) LAND_SENSE.on = on;
   SWEEP.hazards = FIELD_HAZARDS.on ? LEVEL : 0;
   const by = new Map<string, [number, number]>();
   for (let g = 0; g < GAMES; g++) {
