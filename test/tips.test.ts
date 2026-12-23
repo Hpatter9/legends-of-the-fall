@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadSeen, placeBubble, saveSeen, TIPS, type TipId } from '../src/tips';
+import { readFileSync } from 'node:fs';
+import { loadSeen, placeBubble, saveSeen, TIPS, tipsHeld, type TipId } from '../src/tips';
 
 /** A store in memory, like localStorage. */
 const memory = (start?: string) => {
@@ -23,6 +24,14 @@ test('every tip has its text and a page', () => {
     assert.ok(TIPS[id].text.length > 0);
     assert.ok(['home', 'game', 'result', 'any'].includes(TIPS[id].page));
   }
+});
+
+test("no tip comes up over an Eidolon's call, nor over the guided run; they wait for its end", () => {
+  const none = { mark: false, firstRun: false, call: false };
+  assert.equal(tipsHeld(none), false);
+  for (const k of ['mark', 'firstRun', 'call'] as const) assert.equal(tipsHeld({ ...none, [k]: true }), true, k);
+  // (and the game asks it of the call itself: `playing` is true from the horn to the end of the landing)
+  assert.match(readFileSync('src/main.ts', 'utf8'), /tips\.quiet = \(\) => tipsHeld\(\{[^}]*call: this\.eid\.playing/);
 });
 
 test('a bubble goes beside its anchor, clear of it, and inside the screen', () => {

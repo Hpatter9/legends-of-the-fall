@@ -968,7 +968,7 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   stained glass whose colours are taken from the cutscene lands. Their music is the game's own (EPIC-MUSIC); their effects are CC0-SOUNDS'
   recordings; their words are set in IM Fell English and Cinzel Decorative. See `docs/notes/shadow-play.md`.
 - **The Eidolons' films, shadow plays** (EIDOLON-SHADOW, `src/films/askel-*.mp4`, `src/films/nivra-*.mp4`,
-  `src/films/gorm-*.mp4`, `src/films/voltara-*.mp4`, `src/films/aurelan-*.mp4`, `src/films/vaelkhar-*.mp4`; and `src/callFilms/askel.mp4`, his attack in the fight): in place of the Blender films of the same names. Drawn and lit by
+  `src/films/gorm-*.mp4`, `src/films/voltara-*.mp4`, `src/films/aurelan-*.mp4`, `src/films/vaelkhar-*.mp4`; and `src/callFilms/*.mp4`, Askel's, Nivra's and Voltara's attacks in the fight): in place of the Blender films of the same names. Drawn and lit by
   the game's own code (`tools/eidolon-shadow/`): black paper cut from the game's own paintings and sheets (the Eidolon's own paintings and
   motion strips, the Summoner, the Alpha Werewolf, the werewolves, the Knight, the keep) before a wall of stained glass, its colours taken from the cutscene lands; what burns
   in a painting shines through the paper in its own colours. Their music is the game's own (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz,
@@ -1022,5 +1022,8 @@ No new art; each is credited with the painting it is cut from:
   portrait and its awakened painting (the anime hero gallery, above) by `tools/owner-list-d/cut.py` (`docs/notes/owner-list-d.md`).
 - **The foes' painted faces** (`src/art/foe-faces/*.webp`): cut from the cutscene paintings (above) by `tools/foe-hires/faces.py`
   (`docs/notes/foe-hires.md`), with the ones the art consistency passes painted (below them).
+- **The fuller attacks** (`src/art/swings/`): the movement between the game's own painted attack poses,
+  generated with PixelLab (`/animate-with-text-v3`, our cels as the first and last frame), cleaned and brought to each sheet's own
+  colours by `tools/pixel-motion/pack.py` (`docs/notes/pixel-motion.md`).
 - **The heroes' attack in-betweens** (`src/art/attack-inbetweens/`): the packed strips of the attack in-betweens credited under
   Awakened hero equipment, above (`tools/attack-redraw/pack-hero-inbetweens.py`, `register-inbetweens.py`).
