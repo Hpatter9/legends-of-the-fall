@@ -68,7 +68,7 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
         [7450, 'slam', 0.6], [7750, 'hitHeavy', 0.8], [7980, 'slam', 0.8], [8050, 'cineWhoosh'], [8200, 'fireWhoosh', 0.8], [8600, 'earthRumble', 0.7],
       ],
     },
-    short: { file: 'duchess-short', ms: 1600, cues: [[0, 'earthRumble'], [20, 'dash', 0.8], [180, 'hitHeavy', 0.8], [420, 'slam', 0.6], [680, 'hitHeavy', 0.9], [750, 'cineWhoosh', 0.9], [900, 'fireWhoosh', 0.8]], hush: [0, 1] },
+    short: { file: 'duchess-short', ms: 1600, cues: [[0, 'earthRumble'], [20, 'dash', 0.8], [180, 'hitHeavy', 0.8], [420, 'slam', 0.6], [680, 'hitHeavy', 0.9], [750, 'cineWhoosh', 0.9], [900, 'fireWhoosh', 0.8]], hush: [0, 420] },
   },
 };
 export const filmOf = (id: string, full: boolean): ShadowFilm => SHADOW_FILMS[id][full ? 'full' : 'short'];

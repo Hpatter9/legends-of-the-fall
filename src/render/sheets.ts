@@ -479,9 +479,10 @@ function loadSheet(id: string): Promise<void> {
     // (FOE-HIRES-WIRE: a foe whose sheet was painted again at twice the pixel density draws its frames on the board from that picture, at a
     // resolution of two, so every frame, size and box keeps the old sheet's units and the foe stands as large as before, sharper. The page's
     // own picture (`images`: the codex, the cards, the party line) stays the old sheet. A painting that will not load leaves the old sheet)
-    const hires = FOE_HIRES[id];
+    const cells = FOE_HIRES[id];
+    const hires = cells ? FOE_HIRES_URLS[id] : DUCHESS_BIG[id];
     // (IPHONE-MEMORY: not on a device short of memory: the 1x sheet, a quarter of the memory)
-    const hiresUrl = (hires || DUCHESS_BIG[id]) && hiresFoes(memoryLow()) ? FOE_HIRES_URLS[id] ?? DUCHESS_BIG[id] : undefined;
+    const hiresUrl = hires && hiresFoes(memoryLow()) ? hires : undefined;
     const [img, basicDrawing, alternateDrawing, big] = await Promise.all([loadImage(URLS[id]), primary, alternate, hiresUrl ? loadImage(hiresUrl).catch(() => undefined) : undefined]);
     // (COSMETICS: Duchess's battle sheet in the costume she wears, `redressDuchess` when it changes)
     const base = big ? new Texture({ source: new ImageSource({ resource: big, resolution: FOE_HIRES_DENSITY }) }) : Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
@@ -489,7 +490,7 @@ function loadSheet(id: string): Promise<void> {
     l.rows.forEach((row, r) => {
       const list: Texture[] = [];
       for (let i = 0; i < l.counts[row]; i++) {
-        const [cx, cy] = big && hires ? hiresCel(hires, row, i) : [i % l.perRow, r + Math.floor(i / l.perRow)];
+        const [cx, cy] = big && cells ? hiresCel(cells, row, i) : [i % l.perRow, r + Math.floor(i / l.perRow)];
         list.push(new Texture({ source: base.source, frame: new Rectangle(cx * l.w, cy * l.h, l.w, l.h) }));
       }
       frames.set(`${id}:${row}`, list);
