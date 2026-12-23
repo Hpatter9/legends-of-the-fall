@@ -91,14 +91,20 @@ export function face(t, G, A) {
   light(glow, 120, 250, 20, LOST, 0.7 * (1 - 0.4 * hush));
   return 8;
 }
+/** The cry going out along the ground: a low wall of dust, and the heather it tears up. `half`: the far side of it (-1), drawn before her, or the near (1). */
+function dust(u, t, half) {
+  const q = seg(u, 0.02, 0.85); if (q <= 0 || q >= 1) return; const R = 70 + 820 * out(q), fade = 1 - seg(q, 0.55, 1), tall = lerp(60, 170, Math.sqrt(q));
+  for (let i = 0; i < 46; i++) { const a = PI * (i + 0.5) / 46 + 0.05 * rnd(i), rr = R * (0.9 + 0.16 * rnd(i + 3)), x = 450 + Math.cos(a) * rr, y = 990 + half * Math.sin(a) * rr * 0.27; if (x < -160 || x > 880) continue;
+    for (let j = 0; j < 4; j++) { const up = tall * j * 0.27 * (0.6 + 0.7 * rnd(i * 3 + j)), roll = 16 * Math.sin(t * 9 + i * 1.7 + j); light(glow, x - Math.cos(a) * j * 26 + roll, y - up, (58 + 46 * rnd(i + j * 5)) * (0.7 + 0.6 * q), [0.5 - j * 0.05, 0.36 - j * 0.03, 0.27], 0.075 * fade * (0.18 + 0.82 * sat(q * 1.6)) * (1 - j * 0.17), 1.25); }
+    const k = i * 2.3 + half, fx = x + 40 * rnd(i + 9), fy = y - tall * (0.2 + 0.9 * rnd(i + 11)) * Math.sin(PI * sat(q * 1.1)), s = 16 + 26 * rnd(i + 6); mid.save(); mid.translate(fx, fy); mid.rotate(k + u * (6 + 5 * rnd(i))); mid.fillStyle = '#000'; const [ex, ey] = limb(mid, 0, 0, 0, s * 1.6, 4, 1, 0.9); for (let n = 0; n < 3; n++) { mid.beginPath(); mid.ellipse(ex * (0.4 + n * 0.25), ey * (0.4 + n * 0.25) + (n % 2 ? 4 : -4), 6, 3, 1, 0, 7); mid.fill(); } mid.restore(); if (i % 4 === 0) light(glow, fx, fy, 9, HEATHER, 0.7 * fade); }
+}
 /** The bleat: the light runs out through the glass and along the ground; the torches are out, the heather is flat, the men are thrown. */
 export function cry(t, G, A) {
   const u = t - T.cry, go = out(seg(u, 0, 0.75)), dark = seg(u, 0.05, 0.2), cam = [360, 640, lerp(1.08, 1, out(seg(u, 0, 0.6)))], L = [420, 610], y = (x) => 990 - 18 * Math.sin((x + 60) * 0.0052) - 5 * Math.sin(x * 0.031), flat = -2.2 * out(seg(u, 0.02, 0.2));
   heath(G, A, tex, { glass: { uCam: cam, uLight: L, uLightR: 540, uLightI: 1.05, uDisc: [L[0], L[1], 240, 0.42], uDiscCol: [1, 0.6, 0.26], uRipple: [450, 430, 1700 * seg(u, 0, 0.75), 1.1 * (1 - seg(u, 0.5, 0.9))] }, air: { uLightS: toScreen(cam, L), uWind: [5 * (1 - go) + 1, -0.2], uFog: [0.45, 1, 0], uFogCol: [0.16, 0.08, 0.07] } }); camAll(cam);
-  hills([[900, 60, 0.004, 2], [950, 40, 0.007, 4.4]]); const S = 0.565, k = 1 + 0.03 * hump(u, -0.05, 0.6); stand(346, 990, S, k, 0.95); hungLights(t, 346, 990, S, 1, hump(u, -0.05, 0.9)); ground(y); heather(mid, -40, 760, y, 11, 38, t, 3, 1 + flat, 0);
+  hills([[900, 60, 0.004, 2], [950, 40, 0.007, 4.4]]); const S = 0.565, k = 1 + 0.03 * hump(u, -0.05, 0.6); dust(u, t, -1); stand(346, 990, S, k, 0.95); hungLights(t, 346, 990, S, 1, hump(u, -0.05, 0.9)); ground(y); heather(mid, -40, 760, y, 11, 38, t, 3, 1 + flat, 0);
   host(t, cam, y, 0.5 * out(seg(u, 0.05, 1.2)) + 0.5 * seg(u, 0.05, 1.0), dark, 1);
-  // (the cry itself, going out along the ground: rings of pale air, each thinner than the last)
-  glow.save(); glow.globalCompositeOperation = 'lighter'; for (let j = 0; j < 3; j++) { const q = seg(u, j * 0.09, 0.62 + j * 0.09); if (q <= 0 || q >= 1) continue; const r = 80 + 900 * out(q); glow.strokeStyle = `rgba(214,255,232,${(0.5 - j * 0.13) * (1 - q)})`; for (const [w, k] of [[60, 0.16], [30, 0.3], [9, 0.8]]) { glow.globalAlpha = k; glow.lineWidth = lerp(w, w * 0.4, q); glow.beginPath(); for (let a = 0; a <= 6.3; a += 0.07) { const rr = r * (1 + 0.02 * Math.sin(a * 5 + j * 2) + 0.008 * Math.sin(a * 13 + t * 9)); glow.lineTo(450 + Math.cos(a) * rr, 985 + Math.sin(a) * rr * 0.26); } glow.stroke(); } } glow.restore();
+  dust(u, t, 1);
   for (let i = 0; i < 60; i++) { const a = rnd(i) * 6.28, r = 90 + 900 * go * (0.5 + 0.6 * rnd(i + 5)), s = 5 + 9 * rnd(i + 2); mid.save(); mid.translate(420 + Math.cos(a) * r, 960 + Math.sin(a) * r * 0.34 - 150 * go * rnd(i + 8)); mid.rotate(a + u * 6); mid.fillStyle = '#000'; mid.beginPath(); mid.ellipse(0, 0, s, s * 0.4, 0, 0, 7); mid.fill(); mid.restore(); }
   return 7;
 }
@@ -129,8 +135,6 @@ export function front(t, G, A) {
   // (behind her, the light and the turf she throws up)
   for (let i = 0; i < 44; i++) { const p = (u * 1.7 + rnd(i)) % 1, d = i % 2 ? 1 : -1, px = x + d * (60 + 420 * p * (0.4 + rnd(i + 3))) * K, py = foot - (40 + 520 * rnd(i + 8)) * Math.sin(p * PI) * K * 0.7, s = (6 + 12 * rnd(i + 1)) * K; mid.save(); mid.translate(px, py); mid.rotate(p * 9 + i); mid.fillStyle = '#000'; mid.beginPath(); mid.ellipse(0, 0, s, s * 0.45, 0, 0, 7); mid.fill(); mid.restore(); }
   hideBehindMid(); beast(x, foot, K, beat, u);
-  // (what she carries, its light drawn out behind her on both sides)
-  for (const d of [-1, 1]) for (let i = 0; i < 5; i++) { const hx = x + d * (190 + i * 118) * K, hy = foot + (-985 + 40 * Math.sin(i * 2.1) + 120 + bobOf(beat)) * K; streak(hx, hy, d > 0 ? -0.5 - 0.12 * i : PI + 0.5 + 0.12 * i, (260 + 160 * rnd(i + (d > 0 ? 9 : 0))) * (0.4 + K * 0.7), 20 * Math.sin(u * 9 + i), 3 + 3 * K); }
   // (the last of the host, out of her way to either side, near and large)
   [['orc', -1, 0.1, 0.5], ['bone', 1, 0.2, 0.52], ['orc', 1, 0.42, 0.66], ['chief', -1, 0.5, 0.66]].forEach(([k, d, t0, s], i) => { const h = seg(u, t0, t0 + 0.62), X = 360 + d * lerp(260, 700, inn(h) * 0.5 + 0.5 * h), Y = 1250 + i * 30 - 420 * Math.sin(h * PI * 0.9) + 330 * h; if (h < 1) foe(k, X, Y, s * (1 + 0.8 * h), d < 0, d * 2.2 * h, h > 0); });
   heather(mid, -60, 200, g, 15, 50, t, 5, -1.2); heather(mid, 540, 800, g, 15, 50, t, 50, 1.2); nearRaw.fillStyle = '#000'; heather(nearRaw, -120, 860, () => 1300, 40, 190, t, 40, 0.3 * Math.sin(t * 9));
@@ -141,14 +145,25 @@ const bobOf = (beat) => 26 * Math.sin(beat * 2);
 function beast(x, foot, K, beat, t) {
   const n = 3, fw = 1152, F = (c, im, dx, dy, poly) => { c.save(); c.translate(dx, dy); c.beginPath(); poly.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](a, b)); c.closePath(); c.clip(); c.drawImage(im, 2 * fw, 0, fw, 1536, -585, -1412, fw, 1536); c.restore(); };
   const at = (dx, dy, r = 0, s = 1) => (put) => (c, im) => { c.translate(x, foot); c.scale(K, K); c.translate(dx, dy); c.rotate(r); c.scale(s, s); put(c, im); }, bob = bobOf(beat), sway = 0.05 * Math.sin(beat);
-  // (the coat, broad, its locks blown back round her)
-  mid.save(); mid.translate(x, foot); mid.scale(K, K); mid.fillStyle = '#000'; for (let i = 0; i < 40; i++) { const a = PI + PI * (i + 0.5) / 40, r = 0.12 * Math.sin(t * 13 + i * 1.7); limb(mid, Math.cos(a) * 210, -470 + Math.sin(a) * 210, a + r + (Math.cos(a) > 0 ? 0.5 : -0.5), 150 + 90 * rnd(i), 74, 2, Math.cos(a) > 0 ? 0.7 : -0.7); } mid.beginPath(); mid.ellipse(0, -430, 270, 290, 0, 0, 7); mid.fill(); mid.restore();
-  // (legs, one down as the other comes up)
+  // (the coat: long wool, hanging, parted down the middle of her and blown out to either side)
+  const wool = (n, at0, len, w, spread, seed) => { mid.save(); mid.translate(x, foot); mid.scale(K, K); mid.fillStyle = '#000'; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n * 2 - 1, [wx, wy] = at0(q); limb(mid, wx, wy, PI / 2 - q * spread + 0.1 * Math.sin(t * 13 + i * 1.7 + seed), len * (0.7 + 0.5 * rnd(i + seed)), w, 2, 0.35 * -q + 0.12 * Math.sin(t * 10 + i)); } mid.restore(); };
+  mid.save(); mid.translate(x, foot); mid.scale(K, K); mid.fillStyle = '#000'; mid.beginPath(); mid.ellipse(0, -470, 196, 250, 0, 0, 7); mid.fill(); mid.restore();
+  wool(26, (q) => [q * 190, -560 + 150 * q * q], 330, 62, 0.62, 3);
   for (const d of [-1, 1]) { const up = 110 * Math.max(0, d * Math.sin(beat)); lit(img.front, img.frontL, at(0, -up, d * 0.05, 1.25)((c, im) => F(c, im, 0, 0, d < 0 ? [[-300, -300], [0, -300], [0, 30], [-300, 30]] : [[0, -300], [300, -300], [300, 30], [0, 30]])), 0.8); }
-  lit(img.front, img.frontL, at(0, -60, 0, 1.45)((c, im) => F(c, im, 0, 0, [[-330, -700], [330, -700], [330, -170], [0, -140], [-330, -170]])), 0.8);
-  // (the horns, one painted limb and the same one turned about)
-  for (const d of [-1, 1]) lit(img.fig, img.figL, at(0, -985 + bob, sway)((c, im) => { c.scale(d * 1.4, 1.4); c.translate(-655, -170); c.beginPath(); [[40, 0], [735, 0], [735, 120], [640, 180], [560, 175], [560, 300], [480, 380], [40, 380]].forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](a, b)); c.closePath(); c.clip(); c.drawImage(im, 0, 0); }), 0.8);
-  lit(img.front, img.frontL, at(0, -640 + bob, sway, 1.75)((c, im) => F(c, im, 0, 690, [[-300, -905], [-170, -1000], [-100, -1010], [100, -1010], [170, -1000], [300, -905], [300, -790], [130, -770], [110, -640], [0, -600], [-110, -640], [-130, -770], [-300, -790]])), 1);
+  lit(img.front, img.frontL, at(0, -60, 0, 1.3)((c, im) => F(c, im, 0, 0, [[-330, -700], [330, -700], [330, -170], [0, -140], [-330, -170]])), 0.9);
+  wool(15, (q) => [q * 170, -420 + 60 * q * q], 250, 40, 0.5, 40);
+  // (her own painted locks over it, the great figure's breast, once each way from the middle)
+  for (const d of [-1, 1]) { glow.save(); glow.globalCompositeOperation = 'lighter'; glow.translate(x, foot); glow.scale(K * d, K); glow.beginPath(); glow.ellipse(0, -430, 215, 300, 0, 0, 7); glow.clip(); glow.rotate(-0.1 + 0.03 * Math.sin(beat)); glow.scale(1.12, 1.12); glow.translate(-645, -900); glow.beginPath(); glow.rect(645, 250, 260, 640); glow.clip(); glow.drawImage(img.figL, 0, 0); glow.restore(); }
+  // (the horns, one painted limb and the same one turned about, carried up and out; and what hangs there, swung back and lit)
+  const top0 = -940 + bob; for (const d of [-1, 1]) lit(img.fig, img.figL, at(0, top0, sway)((c, im) => { c.scale(d, 1); c.rotate(0.3); c.scale(1.25, 1.25); c.translate(-655, -170); c.beginPath(); [[40, 0], [735, 0], [735, 120], [640, 180], [560, 175], [540, 215], [40, 235]].forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](a, b)); c.closePath(); c.clip(); c.drawImage(im, 0, 0); }), 1);
+  for (const [d, hx, hy, i] of [[-1, 250, -70, 1], [-1, 455, -110, 0], [1, 250, -70, 2], [1, 455, -110, 4], [1, 610, -120, 3]]) { const sw = d * (0.35 + 0.18 * Math.sin(beat + i)), px = x + d * hx * K, py = foot + (top0 + hy) * K, len = 150 * K, ex = px + Math.sin(sw) * len, ey = py + Math.cos(sw) * len; mid.save(); mid.strokeStyle = '#000'; mid.lineWidth = 6 * K; mid.beginPath(); mid.moveTo(px, py - 30 * K); mid.lineTo(ex, ey); mid.stroke(); mid.restore();
+    streak(ex, ey, d > 0 ? -0.55 : PI + 0.55, (240 + 120 * rnd(i)) * (0.4 + K * 0.6), 34 * Math.sin(t * 9 + i), 4 + 3 * K); thing(i, ex, ey + 46 * K, 0.42 * K, -sw, 1); }
+  // (the face, long and narrow, and the beard)
+  const head = (put) => at(0, -640 + bob, sway)((c, im) => { c.scale(1.22, 1.75); put(c, im); }); mid.save(); mid.translate(x, foot + (-640 + bob) * K); mid.rotate(sway); mid.scale(K, K); mid.fillStyle = '#000'; for (let i = 0; i < 9; i++) { const q = i / 4 - 1; limb(mid, q * 34, -30, PI / 2 - q * 0.16 + 0.16 * Math.sin(t * 11 + i), 210 - 80 * Math.abs(q), 26, 2, 0.25 * Math.sin(t * 8 + i)); } mid.restore();
+  lit(img.front, img.frontL, head((c, im) => F(c, im, 0, 690, [[-300, -905], [-170, -1000], [-100, -1010], [100, -1010], [170, -1000], [300, -905], [300, -790], [130, -770], [84, -660], [0, -620], [-84, -660], [-130, -770], [-300, -790]])), 1);
+  // (the beard, from her great face, hanging; and her eyes)
+  for (const k of [1, 0.8]) lit(img.face, img.faceL, at(0, -640 + bob, sway + 0.12 * Math.sin(t * 11))((c, im) => { c.translate(4, -52); c.scale(1.25, 1.35); c.beginPath(); [[-52, 0], [46, 0], [58, 60], [40, 190], [10, 215], [-40, 180], [-58, 70]].forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](a, b)); c.closePath(); c.clip(); c.drawImage(im, -712, -508); }), k);
+  for (const d of [-1, 1]) light(glow, x + (d * 80 + 250 * sway) * K, foot + (-640 + bob - 250) * K, 15 * K, [1, 0.6, 0.12], 0.9);
 }
 export function before(t, P) {
   const pace = t > T.front ? 11 : 12.6, beat = t > T.run ? 9 * Math.pow(Math.abs(Math.sin((t - (t > T.front ? T.front : T.run)) * pace)), 6) : 0, k = beat + jolt(t, T.cry, 16, 4) + jolt(t, T.fill, 18, 5); P.uKick = [0.5 * k * Math.sin(t * 71), k * Math.cos(t * 59)]; P.uFade = 1 - out(seg(t, 0, 0.3));
