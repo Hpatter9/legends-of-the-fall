@@ -2,6 +2,7 @@
 pictures: his paper (black), what of the painting shines in it (his violet seams, his eyes and crown, and the scales low), and his edge where light from above
 catches it.   python3 tools/eidolon-shadow/prep_sun.py   (needs opencv-python-headless and scipy)
 """
+import json
 import os
 import cv2
 import numpy as np
@@ -67,3 +68,5 @@ def piece(name, pts):
     sl = cv2.GaussianBlur(lum, (0, 0), 1.6); seam = cv2.morphologyEx(sl, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))); seam = np.clip((seam - 24) / 34, 0, 1) * np.clip((cv2.GaussianBlur(lum, (0, 0), 16) - 14) / 26, 0, 1) * al; wide = cv2.GaussianBlur(seam, (0, 0), 7); put(np.array([255, 74, 150], np.float32) * np.clip(seam * 0.9 + wide * 0.3, 0, 1)[..., None] + 0, al, name + 'seam-light')
 piece('claw', ARM)
 for n, pts in FINGERS.items(): piece('claw' + n, pts)
+# (their outlines, for the blow, when the claw is too near for its picture's own edge)
+json.dump({n: [[round(float(v), 1) for v in q] for q in curved((np.array(p, np.float32) - (X0, Y0)) * K)] for n, p in [('', ARM), *FINGERS.items()]}, open(os.path.join(WORK, 'claw.json'), 'w'))
