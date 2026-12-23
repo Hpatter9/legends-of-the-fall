@@ -245,8 +245,8 @@ def host(rows, torch_every=3, seed=5, flame=True):
     """The men: cloaks, helms, spears; some with a torch. `rows`: (x, y, facing, size). Hands back where the torches burn."""
     r = np.random.default_rng(seed); bm = black_mat(); kinds = []
     for k in range(5):
-        prof = [(0.30, 0.0), (0.33, 0.25), (0.27, 0.9), (0.26, 1.25), (0.20, 1.42), (0.09, 1.50)]; v, f = [], []; n = 10; lean = 0.06 * (r.random() - 0.3)
-        for ra, z in prof: v += [(ra * math.cos(j / n * TAU) * 1.05, ra * math.sin(j / n * TAU) * 0.8 + lean * z, z) for j in range(n)]
+        prof = [(0.40, 0.0), (0.36, 0.2), (0.30, 0.6), (0.27, 0.95), (0.275, 1.2), (0.26, 1.34), (0.19, 1.43), (0.09, 1.50)]; v, f = [], []; n = 44; lean = 0.06 * (r.random() - 0.3)
+        for ra, z in prof: v += [(ra * (1 + 0.13 * (1 - z / 1.5) * math.cos(9 * j / n * TAU + 1.3 * z)) * math.cos(j / n * TAU) * 1.05, ra * (1 + 0.13 * (1 - z / 1.5) * math.cos(9 * j / n * TAU + 1.3 * z)) * math.sin(j / n * TAU) * 0.8 + lean * z, z) for j in range(n)]
         for i in range(len(prof) - 1): f += [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for j in range(n)]
         def add(vv, ff): b = len(v); v.extend(vv); f.extend([tuple(b + q for q in x) for x in ff])
         b = [(0.135 * math.cos(a / 8 * TAU) * math.sin((c + 0.5) / 6 * PI), 0.14 * math.sin(a / 8 * TAU) * math.sin((c + 0.5) / 6 * PI) + lean * 1.6, 1.64 + 0.17 * math.cos((c + 0.5) / 6 * PI)) for c in range(6) for a in range(8)]; add(b, [(c * 8 + a, c * 8 + (a + 1) % 8, c * 8 + 8 + (a + 1) % 8, c * 8 + 8 + a) for c in range(5) for a in range(8)])
