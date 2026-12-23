@@ -40,8 +40,8 @@ second and a half, as it had.
 The two releases added 6.8 MB of call films, 3.6 MB of attack strips, 1.8 MB of Eidolons' effects and cards, 1.5 MB of Duchess's looks and sheets and 0.35 MB of the calls' music.
 
 **What shipped and nothing asked for**, 7.6 MB, is left out of the build now (`tools/unshipped.mjs`, held by `test/unshipped.test.ts`; the paintings stay in the
-repository): the crown terrace's buildings and 65 of its 70 heroes (6.2 MB), the Armies page's old backdrop `war-room.png` (1.2 MB), `ic-stone.png`, the Calamity's rift, Hester's
-sign and seven skill books.
+repository): the crown terrace's buildings and 65 of its 70 heroes (6.2 MB), the Armies page's old backdrop `war-room.png` (1.2 MB), `ic-stone.png`, the Calamity's rift and Hester's
+sign.
 
 Kept, and worth a word from whoever owns it: the old goat (her sheet, her walk, her costumes' sheets, two hats: some 0.26 MB) is drawn only with `SEVENTH` off. It can go with
 that switch. Every film in `src/films/` has a rule that plays it.

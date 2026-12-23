@@ -8,8 +8,8 @@ export const UNSHIPPED = [
   new RegExp(`^crown-terrace/hero-(?!(?:${STATUES.join('|')})\\.)`),
   // (the Armies page's old backdrop, before the war table; the retired stone icon)
   /^ui\/(war-room|ic-stone)\.png$/,
-  // (the Calamity's rift; Hester's stall sign and the skill books the stall no longer shows)
+  // (the Calamity's rift; Hester's stall sign)
   /^eidolons\/eid-rift\.webp$/,
-  /^shop\/(hester-sign|book-(bestiary|grimoire|hymnal)-(common|rare)|book-(manual|universal)-rare)\.webp$/,
+  /^shop\/hester-sign\.webp$/,
 ];
 export const ships = (path) => !UNSHIPPED.some((re) => re.test(path));
