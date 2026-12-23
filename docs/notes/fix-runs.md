@@ -230,3 +230,38 @@ and it looked for a waystone's line from before 0.792.0. `--sizes 393` runs one 
 - After an army is cleared the war table opens on whichever fight the party is "most ready for", often another army's page: a
   player who wanted to look at the army just beaten has to go back for it.
 - A quest battle's finished run stays in `legends.questRun` after its reward is claimed (it is never read again; a little storage).
+
+## Whole runs and the Eidolons' calls (on 0.810.0)
+
+Two tools were made for it. `node tools/fix-runs/calls.mjs` blows the horn at awkward moments in real fights on the page's own clock, the film really
+playing, for each of the seven, and looks the whole page over after each: a tap at every stage, the page hidden and shown at three, the phone's Back,
+Settings, Settings from the Paused card, a wave the strike ends, every foe gone before it, the last boss turning, a hero down, the party on its last life, a second call
+in the run, the page loaded again mid-film (`--short`, `--speed 2`, `--saver`, `--calm`). `node tools/fix-runs/swings.mjs --fights` poses every hero through a swing by the
+game's own drawing, front and back, and times each hit's number in real fights, plain, hastened and slowed.
+
+**Put right**
+
+- **A frozen game.** The page hidden in the middle of a call (the phone locked), then Settings from the Paused card: Settings opened under the film, unseen. Every
+  tap and Back went to the film, which stood still for the pause, and only loading the page again got out. The same lay under an ultimate's show, a boss's cut-in and the horn's
+  ring. The shows stand aside while Settings is open (`pauseTips.css`).
+- **The film ran on under a pause.** Behind the Paused card and under Settings the film played to its end and jumped back on Resume; under Settings its music played on too. It stands
+  still now and takes up where it was (`EidolonCall.hold`, asked by `pauseFight`).
+- **The hit's number before the weapon.** The contact pose came up 41 ms after the number on a common swing and up to 100 on a quick one. It comes up with it (`toldAt` in
+  `motionRules.ts`, `docs/notes/pixel-motion.md`).
+- After Vaelkhar's and Aurelan's calls the HUD was left on layers of its own, made ready for a slide that never came (`eidSoon`).
+- The horn's ring, left open as another board came, stayed over that board's deploy. Seen only with a tool changing the run under it (`EidolonCall.see`).
+- An Eidolon could be called into a duel. Duels are off with the Nemesis War, so no player could meet it (`EidolonCall.see`).
+
+**Looked for and not found**: a film, its music or its layer left behind; the battle's music left low; the strike missed or struck twice; a hero unseen for a frame (the Juggernaut
+goes underground, by design), off its feet, another size or without its weapon; a stop in the soak (80 fights of whole runs by the horn and on Auto, 40 of bosses'
+waves; `afterResult` flags with `--boss` were its own tap on Fight! lost under a boss's entrance). The three recordings that load now (`wallBreak`, `gateHit`, `fuse`) are heard in the films.
+
+### After it (on 0.812.0)
+
+- **The horn is spent as the strike lands** (the owner's yes), not as it is blown (`strikeLanded` in `src/sim/warHorn.ts`, asked with every tick's events by `EidolonCall.noteEvents`). The page closed, or the
+  fight left, under a film: the wave is fought again from its beginning with the horn full, and a first film not yet seen whole is a first film still. After the blow it stays spent, saved in the same
+  breath. Nothing new is in the save; an older one closed under a film, its horn already emptied, loads as it is. Under the film the horn is hidden and cannot be blown again (`hornBlown`).
+- **A Royal Counsel bubble stands aside for a boss's cut-in** and for its change of form, unseen, and comes back after if it still applies (`cutIn` in `tipsHeld`).
+- **A finger tapping on through a skip** fell through to the board as the call ended, on to a hero, whose stats opened and paused the fight. The call's layer takes taps for 450 ms more
+  (`TAP_ON_MS`). And stats left open are forgotten by another battle, though it be the same wave (`FightHud.build`).
+- **The soak's driver waits a boss's entrance out** before it presses Fight! (`setOff`), and a new run begins with all its lives; `noFight` flags a wave that will not begin after that. The 40 boss waves again: no flag.
