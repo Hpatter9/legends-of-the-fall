@@ -50,6 +50,8 @@ Both strikes are one hit in the sim, so their damage lands on the cut, as Askel'
   of them; the others are struck at the edges, and every number is still shown.
 - **The film's length is the film's**: `ms` in `SHADOW_FILMS`, held to the file's own header by a test. Nothing else knows it.
 - **Dark from the horn on**; the Eidolon is not in the blow's picture (the film has just shown it).
+- **No tip over it**: the tips' bubble ("Royal Counsel") waits from the horn to the end of the landing, one already up put away and shown again after
+  (`tipsHeld` in `src/tips.ts`; `clip.mjs --check tip`).
 - **Skip**: to the strike, the fire or ice already over the foes on the next frame. Again, to the end.
 - **A wave the strike ends**: the result waits for the whole blow, 2.2 s, and nothing is left over it.
 - **Reduced motion** keeps today's still version. **No shake, no white ring, no flash.** With damage numbers off in Settings, none are shown.
