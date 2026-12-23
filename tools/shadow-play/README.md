@@ -92,3 +92,4 @@ python3 tools/shadow-play/make.py mend  orcs-warlord 3.5 5    # only those secon
 | call-duchess, call-duchess-short | 0 long, leaning shards | dusk plum, heather, one hearth | fireflies, wind in the heather | what was lost is hung on a horn, and lit; a held breath; a charge, beside us and then at us | the dark behind the goat is her |
 | king-storm_corsair | 3 scales | storm teal; moor, snow, fire; morning | rain, snow | a coin turning | the moon is the coin |
 | king-moon_oracle | 5 an astrolabe | lilac, foxfire, black, dawn | motes | rings turning, lines drawn | the stars draw the dream, and are wrong |
+| call-vaelkhar-window | a rose window of true panes in depth (its own `window.js`) | violet, black, molten gold, ember | embers, turning shards | it bulges, bursts, is drawn back in | he comes through the window itself |

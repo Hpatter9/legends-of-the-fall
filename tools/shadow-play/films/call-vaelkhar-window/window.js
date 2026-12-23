@@ -39,7 +39,7 @@ void main(){
   vec3 E = texture(uB, clamp(vS + bend*0.35, 0.001, 0.999)).rgb; float own = smoothstep(0.66,0.80,E.g)*(1.0 - smoothstep(0.40,0.52,E.b))*uPierce; c = mix(c, vec3(2.5,1.75,0.34)*(0.75 + 0.4*streak), own); // (his eyes come through in their own colour)
   float pool = smoothstep(0.0, 26.0, d); c *= 0.62 + 0.50*pool; c *= vL.w;
   // (loose in the air: its face takes the light, its cut edge burns)
-  c += loose*(vec3(1.0,0.78,0.46)*pow(max(0.0, vL.z), 10.0)*0.85 + g*0.13);
+  c += loose*(vec3(1.0,0.78,0.46)*pow(max(0.0, vL.z), 10.0)*0.4 + g*0.13);
   float w = mix(2.5, 1.2, loose), lead = 1.0 - smoothstep(w, w + 1.5, d); vec3 came = mix(vec3(0.030,0.020,0.030) + 0.11*L*vec3(0.9,0.7,0.5)*smoothstep(0.0,w,d), vec3(1.9,1.05,0.30)*(0.75 + 0.5*vn(vO*0.05 + uT*2.0)), clamp(vL.x + loose*0.75, 0.0, 1.0));
   c = mix(c, came, lead); c += vec3(1.0,0.52,0.12)*vL.x*exp(-d*0.16)*0.55; o = vec4(c, 1.0); }`;
 const QUAD_V = `#version 300 es
