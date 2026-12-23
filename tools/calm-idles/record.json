@@ -923,7 +923,7 @@
    2,
    3
   ],
-  "md5": "185ca5fbb094efd1fad5ca4648e16c96",
+  "md5": "0ade8afe714992ed305af491c13a0f17",
   "motion": false,
   "weapon": false
  },
@@ -3699,7 +3699,7 @@
    2,
    3
   ],
-  "md5": "77fa802e28682ad597ed2c7b9cfbb5ea",
+  "md5": "c210b9804a92e4d73489482fb8922582",
   "motion": false,
   "weapon": false
  },
@@ -3717,7 +3717,7 @@
    2,
    3
   ],
-  "md5": "95b1c9e22dea1c7342ce55b8e95ecdc2",
+  "md5": "a498f2e3a001bd4c83834784bd1a5943",
   "motion": false,
   "weapon": false
  },
@@ -4119,7 +4119,7 @@
    2,
    3
   ],
-  "md5": "87e8057190ecef361a13c4677cfbd459",
+  "md5": "51f7e4fca20cbfc4c023f4e10c6f4843",
   "motion": false,
   "weapon": false
  },
@@ -4137,7 +4137,7 @@
    2,
    3
   ],
-  "md5": "6e5da6008e1c3583ca6f79e1e5545071",
+  "md5": "cd68d972ba4d5e6cf42786d834574db5",
   "motion": false,
   "weapon": false
  },
@@ -4574,9 +4574,10 @@
   "keep": [
    0,
    1,
-   2
+   2,
+   3
   ],
-  "md5": "2ff2d3003e2c953b595e6b05162964b4",
+  "md5": "a834bd9fde0f0c4496e7914fb90dcbd5",
   "motion": false,
   "weapon": false
  },
@@ -4591,9 +4592,10 @@
   "keep": [
    0,
    1,
+   2,
    3
   ],
-  "md5": "bb978ac79b4569f62b31e61bceab1f82",
+  "md5": "7ee336a6494d42af8ea247ef7676e5b9",
   "motion": false,
   "weapon": false
  },

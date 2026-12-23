@@ -158,6 +158,9 @@ Repo Hpatter9/legends-of-the-fall, branch art/rear-views. Redraw the rear view o
 
 ## Inquisitor: walk 7 and 8
 
+(ONE-FIGURE, `one-figure.md`: settled since, and the other way about. The hooded figure is the Inquisitor, as in her portrait, awakened form and every
+attack; both rears are now hers throughout, from art already here. This prompt is not needed.)
+
 Both Inquisitor rears are a mixed build: walk 1 to 6 are the Inquisitor (a sun-judge's robe, a crossbow on the base and a blazing sword on the awakened), but walk 7 and 8 are another figure, hooded, holding a staff. References: walk 1 to 6 of `src/art/units/hero_res_inquisitor_back.png` and `src/art/awakened/awakened_inquisitor_back.png` (the build, the facing and the stride to finish).
 
 ```text
