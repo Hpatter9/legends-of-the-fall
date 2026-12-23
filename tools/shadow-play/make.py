@@ -91,16 +91,20 @@ def loudness(f):
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1])
 
 
+def cue(d, f): return os.path.join(d, f[4:] + '.opus') if f.startswith('own/') else os.path.join(ROOT, 'src/sfx/cues', f + '.opus')
+
+
 def sound(d, c, video, out):
-    """music: [file, from in the file, at, length, volume, fade in, fade out]; cues: [at, cue, volume, speed?]. Mixed, then set to the films' one loudness."""
-    L, cmd, fl, lab, n = c['length'], ['ffmpeg', '-v', 'error', '-y'], [], [], 0
+    """music: [file, from in the file, at, length, volume, fade in, fade out]; cues: [at, cue, volume, speed?]. Mixed, then set to the films' one loudness. A cue `own/x` is the film's own `x.opus`, in its folder; `hush`: [from, to], silence between; `fade`: how long the end fades (0.6)."""
+    end = c.get('fade', 0.6)
+    L, cmd, fl, lab, n = c['length'], ['ffmpeg', '-v', 'error', '-y'], [], [], 0; q = c.get('hush'); hush = f"volume='if(between(t,{q[0]},{q[1]}),max(0,1-(t-{q[0]})/0.06),1)':eval=frame," if q else ''
     for f, src, at, ln, vol, fi, fo in c['music']:
         cmd += ['-i', os.path.join(ROOT, 'src/audio', f + '.opus')]; ms = round(at * 1000)
         fl.append(f'[{n}:a]aformat=channel_layouts=stereo:sample_rates=48000,atrim={src}:{src + ln},asetpts=PTS-STARTPTS,volume={vol},afade=t=in:d={fi},afade=t=out:st={ln - fo}:d={fo},adelay={ms}|{ms}[a{n}]'); lab.append(f'[a{n}]'); n += 1
     for at, f, vol, *sp in c['cues']:
-        cmd += ['-i', os.path.join(ROOT, 'src/sfx/cues', f + '.opus')]; ms = round(at * 1000); r = f'asetrate={round(48000 * sp[0])},aresample=48000,' if sp else ''
+        cmd += ['-i', cue(d, f)]; ms = round(at * 1000); r = f'asetrate={round(48000 * sp[0])},aresample=48000,' if sp else ''
         fl.append(f'[{n}:a]aformat=channel_layouts=stereo:sample_rates=48000,{r}volume={vol},adelay={ms}|{ms}[a{n}]'); lab.append(f'[a{n}]'); n += 1
-    fl.append(f"{''.join(lab)}amix=inputs={n}:normalize=0,apad=whole_dur={L},atrim=0:{L},afade=t=out:st={L - 0.6}:d=0.6[a]")
+    fl.append(f"{''.join(lab)}amix=inputs={n}:normalize=0,{hush}apad=whole_dur={L},atrim=0:{L},afade=t=out:st={L - end}:d={end}[a]")
     wav = os.path.join(d, 'work/mix.wav'); subprocess.check_call(cmd + ['-filter_complex', ';'.join(fl), '-map', '[a]', '-c:a', 'pcm_f32le', wav]); g = LUFS - loudness(wav)
     for _ in range(3):   # (the limiter takes a little off; made good)
         subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', wav, '-map', '0:v', '-map', '1:a', '-af', f'volume={g:.2f}dB,alimiter=limit=0.7:level=false', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '112k', '-ar', '48000', '-movflags', '+faststart', '-shortest', out])
@@ -149,7 +153,7 @@ def cuts(d, c, name, only):
 
 if __name__ == '__main__':
     do, name = sys.argv[1:3]; d = os.path.join(KIT, 'films', name); c = json.load(open(os.path.join(d, 'film.json'))); FPS = c.get('fps', 30)
-    lost = [f for f in ['src/audio/%s.opus' % m[0] for m in c.get('music', [])] + ['src/sfx/cues/%s.opus' % q[1] for q in c.get('cues', [])] if not os.path.exists(os.path.join(ROOT, f))]
+    lost = [f for f in ['src/audio/%s.opus' % m[0] for m in c.get('music', [])] + [cue(d, q[1]) for q in c.get('cues', [])] if not os.path.exists(os.path.join(ROOT, f))]
     if lost: sys.exit('no such sound: ' + ', '.join(sorted(set(lost))))
     if do == 'cut' or not os.path.isdir(os.path.join(d, 'work')): cut(d, c)
     if do == 'look': look(d, sys.argv[3], *map(int, sys.argv[4:6]))
