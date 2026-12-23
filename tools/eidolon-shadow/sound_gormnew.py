@@ -12,11 +12,11 @@ FILMS = {
         (4.6, 'windGust-1', 0.9, 0.55), (5.2, 'cineWhoosh-1', 0.45, 0.45), (5.3, 'windGust-2', 0.7, 0.5), (5.95, 'deathStone-1', 0.6, 0.45), (6.0, 'fireWhoosh-1', 0.8, 0.5), (6.08, 'bossSkill-1', 0.9, 0.40), (6.1, 'shadowHum-1', 0.7, 0.5),
         # (nothing: the arm is up, out of sight)
         (7.56, 'cineWhoosh-1', 1.3, 0.55), (7.6, 'windGust-1', 1.4, 0.8), (7.85, 'swingHeavy-1', 1.0, 0.4), (8.10, 'earthRumble-1', 0.8, 0.8), *fall(8.22, 1.35), (8.42, 'fireBoom-1', 0.8, 0.5), (8.5, 'crackle-1', 0.9, 0.7)]),
-    'gormnew-hammer': (8.8, [('spire.opus', 0.0, 0.0, 1.5, 0.45, 0.4, 0.4), ('boss.opus', 0.0, 1.55, 4.0, 0.60, 0.3, 0.06)], [
+    'gormnew-hammer': (7.5833, [('spire.opus', 0.0, 0.0, 1.5, 0.45, 0.4, 0.4), ('boss.opus', 0.0, 1.55, 4.0, 0.60, 0.3, 0.06)], [
         (0.0, 'windGust-1', 0.8, 0.8), (0.0, 'windGust-2', 0.5, 0.6), (0.5, 'earthRumble-1', 0.9, 0.5), (0.55, 'rustle-1', 0.6), (1.38, 'deathStone-1', 0.6, 0.45), (1.40, 'bossSkill-1', 0.8, 0.40), (1.42, 'shadowHum-1', 0.6, 0.45), *foot(1.90, 1.0), *grind(1.95, 2.7, 1.2), (1.95, 'wallBreak-1', 1.2, 0.55), (1.95, 'earthRumble-2', 1.4, 0.55), (2.2, 'keepFall-1', 1.0, 0.6), (2.6, 'wallBreak-2', 1.3, 0.55),
         *[(a, 'cineWhoosh-%d' % (1 + i % 2), 0.7 + 0.12 * i, 0.42 + 0.05 * i) for i, a in enumerate((2.95, 3.65, 4.15, 4.5))], (2.9, 'windGust-1', 1.0, 0.5), (3.7, 'windGust-2', 1.2, 0.55), (4.4, 'windGust-1', 1.3, 0.7), (4.6, 'earthRumble-1', 0.8, 0.5), (5.0, 'windGust-2', 0.6, 0.5), (5.15, 'deathStone-2', 0.4, 0.7), (5.4, 'deathStone-1', 0.35, 0.6), (5.62, 'deathStone-2', 0.35, 0.8),
         # (nothing: it stands over them)
-        (6.45, 'cineWhoosh-1', 1.4, 0.5), (6.5, 'windGust-1', 1.5, 0.7), (6.7, 'swingHeavy-1', 1.1, 0.35), *fall(7.05, 1.5), *grind(7.4, 8.7, 1.4), (7.6, 'earthRumble-1', 1.6, 0.6), (7.9, 'wallBreak-2', 1.2, 0.6), (8.2, 'keepFall-1', 1.2, 0.7), (8.35, 'wallBreak-1', 1.3, 0.6)]),
+        (6.45, 'cineWhoosh-1', 1.4, 0.5), (6.5, 'windGust-1', 1.5, 0.7), (6.7, 'swingHeavy-1', 1.1, 0.35), *fall(7.05, 1.5), (7.25, 'wallBreak-2', 1.2, 0.6), (7.3, 'earthRumble-1', 1.4, 0.6)]),
     # its short cut: his eyes; it comes down; the blow
     'gormnew-hammershort': (1.5833, [('boss.opus', 0.0, 1.0, 0.58, 0.55, 0.001, 0.1)], [
         (0.0, 'windGust-2', 0.6, 0.5), (0.05, 'deathStone-1', 0.5, 0.6), (0.40, 'cineWhoosh-1', 1.4, 0.6), (0.44, 'windGust-1', 1.5, 0.8), (0.70, 'swingHeavy-1', 1.1, 0.35), *fall(1.0, 1.5), (1.2, 'wallBreak-2', 1.2, 0.6)]),

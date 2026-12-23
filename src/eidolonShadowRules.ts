@@ -79,11 +79,11 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
     // (the Hammer Falls: a mountain with snow on it, and he behind it, his eyes opening over its peak; he takes it up by the root and swings it round over the
     //  clouds; it hangs over the army from his shoulder, and he turns and finds them; nothing; it comes down; and the ground comes on at us in a wave)
     full: {
-      file: 'gorm', ms: 8800, hush: [5680, 6430],
+      file: 'gorm', ms: 7580, hush: [5680, 6430],
       cues: [
         [0, 'windGust', 0.7], [350, 'earthRumble', 0.7], [1380, 'deathStone', 0.6], [1400, 'shadowHum', 0.7], [1900, 'slam', 0.6], [1950, 'wallBreak', 0.8], [1960, 'earthRumble'], [2350, 'deathStone', 0.6], [2600, 'wallBreak', 0.8],
         [2900, 'windGust', 0.6], [2950, 'cineWhoosh', 0.7], [3650, 'cineWhoosh', 0.8], [3700, 'windGust', 0.7], [4150, 'cineWhoosh', 0.9], [4500, 'cineWhoosh'], [5000, 'windGust', 0.5], [5150, 'deathStone', 0.4], [5400, 'deathStone', 0.35], [5620, 'deathStone', 0.35],
-        [6430, 'cineWhoosh'], [6450, 'windGust'], [6700, 'swingHeavy'], [7050, 'bossImpact', 0.6], [7052, 'slam', 0.45], [7055, 'wallBreak', 0.5], [7070, 'earthRumble', 0.8], [7400, 'deathStone', 0.7], [7700, 'earthRumble', 0.9], [8000, 'wallBreak', 0.6], [8350, 'wallBreak', 0.7],
+        [6430, 'cineWhoosh'], [6450, 'windGust'], [6700, 'swingHeavy'], [7050, 'bossImpact', 0.6], [7052, 'slam', 0.45], [7055, 'wallBreak', 0.5], [7070, 'earthRumble', 0.8], [7250, 'wallBreak', 0.4], [7300, 'earthRumble', 0.6],
       ],
     },
     // (his eyes under it; it comes down; and the same wave)
