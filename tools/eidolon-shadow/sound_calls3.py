@@ -1,0 +1,18 @@
+"""EIDOLON-SHADOW: a sketch of the sound of Aurelan's three new attacks (docs/notes/eidolon-calls-3.md), for the rough cuts: each is a build, a silence, and one blow."""
+def roar(t, v=1.0): return [(t, 'greatHorn-1', 0.8 * v, 0.5), (t, 'bossSkill-1', 1.1 * v, 0.42), (t + 0.02, 'thunder-2', 1.1 * v, 0.5), (t + 0.02, 'earthRumble-1', 1.3 * v, 0.65), (t + 0.05, 'windGust-1', 1.3 * v, 0.65), (t + 0.3, 'fireBoom-1', 0.8 * v, 0.48), (t + 0.5, 'thunder-1', 0.7 * v, 0.45)]
+def paw(t, v=0.8): return [(t, 'bossImpact-1', 0.7 * v, 0.55), (t, 'slam-1', 0.9 * v, 0.5), (t + 0.03, 'earthRumble-2', 0.7 * v, 0.7)]
+def blade(t): return [(t, 'cineWhoosh-1', 0.8, 0.7), (t + 0.05, 'fireWhoosh-1', 0.9, 0.7), (t + 0.18, 'holyChime-1', 0.5, 0.8), (t + 0.25, 'fireBoom-2', 0.8, 0.7)]
+RUN = [(n + f) / 1.95 + 0.75 for n in range(-1, 8) for f in (0.0, 0.66)]
+FILMS = {
+    'aurelan3-a': (9.2, [('solemn.opus', 1.0, 0.0, 5.55, 0.62, 0.6, 0.25), ('triumph.opus', 0.0, 5.95, 3.25, 0.75, 0.15, 0.4)], [
+        (0.0, 'windGust-2', 0.45, 0.6), *[(0.1 + i * 0.44, f'steps-{1 + i % 2}', 0.42) for i in range(6)], *[(0.1 + i * 0.88, 'drumHit-1', 0.22, 0.7) for i in range(3)], (0.9, 'earthRumble-1', 0.6, 0.5), (1.9, 'holyChime-1', 0.3, 0.55), (2.5, 'shadowHum-1', 0.5, 0.6), (2.95, 'bossImpact-1', 0.7, 0.5), (3.0, 'holyChime-2', 0.5, 0.6), (3.05, 'rustle-1', 0.5, 0.6),
+        *paw(3.98, 1.0), *paw(4.5, 1.1), *paw(4.85, 0.7), (4.2, 'bossSkill-1', 0.4, 0.4), (5.0, 'windGust-1', 0.6, 0.4), (5.95, 'cineHit-1', 0.8, 0.6), *blade(6.0), *blade(6.44), *blade(6.88), *roar(7.72, 1.25), (7.72, 'ultImpact-1', 1.0, 0.65), (8.6, 'fireWhoosh-2', 1.0, 0.5), (8.7, 'holyChime-1', 0.8, 0.7)]),
+    'aurelan3-b': (8.8, [('boss.opus', 0.0, 0.0, 5.3, 0.6, 0.3, 0.2), ('triumph.opus', 0.0, 6.8, 2.0, 0.8, 0.05, 0.4)], [
+        (0.0, 'windGust-1', 0.7, 0.7), (0.1, 'shadowHum-1', 0.5, 0.7), *[c for i, q in enumerate(RUN) if 0.3 < q < 4.6 for c in ((round(q, 3), f'slam-{1 + i % 2}', 0.62, 0.55), (round(q, 3), 'frostCrack-1' if i % 2 else 'holyChime-2', 0.16, 0.9))], (0.7, 'greatHorn-1', 0.5, 0.75), (1.4, 'windGust-2', 0.8, 0.9), (2.6, 'cineWhoosh-2', 0.7, 0.6), (3.7, 'rustle-1', 0.9, 0.7), (4.1, 'rustle-2', 1.0, 0.6),
+        (4.62, 'cineWhoosh-1', 1.0, 0.7), (4.75, 'bossSkill-1', 0.6, 0.45), (5.28, 'rustle-3', 1.1, 0.5), (5.3, 'holyChime-1', 0.4, 0.5), (6.36, 'cineWhoosh-1', 1.2, 0.95),
+        (6.76, 'bossImpact-1', 1.8, 0.42), (6.76, 'cineHit-1', 1.4, 0.5), (6.77, 'thunder-1', 1.2, 0.5), (6.77, 'earthRumble-1', 1.5, 0.6), (6.8, 'rustle-1', 1.0, 0.5), (6.9, 'fireBoom-1', 0.9, 0.5), (7.1, 'windGust-1', 0.9, 0.6), *roar(7.72, 0.9), (8.1, 'fireWhoosh-1', 0.9, 0.5), (8.2, 'holyChime-2', 0.8, 0.8)]),
+    'aurelan3-c': (9.3, [('solemn.opus', 3.0, 0.0, 5.2, 0.6, 0.6, 0.3), ('triumph.opus', 0.0, 6.35, 2.95, 0.85, 0.4, 0.5)], [
+        (0.0, 'crackle-1', 0.4), (0.0, 'windGust-2', 0.3, 0.45), *[(round(0.75 + i * 0.36, 2), f'steps-{1 + i % 2}', 0.55, 0.55) for i in range(10)], *[(round(0.75 + i * 0.72, 2), 'bossImpact-1', 0.28, 0.45) for i in range(5)], *[(q, 'holyChime-1', 0.42, p) for q, p in ((0.6, 0.6), (1.9, 0.67), (3.1, 0.75), (4.4, 0.5))], (4.9, 'shadowHum-1', 0.6, 0.5), (5.05, 'windGust-1', 0.6, 0.38),
+        *roar(5.80, 1.4), (5.80, 'ultImpact-1', 1.1, 0.65), (5.80, 'frostShatter-1', 1.5, 0.8), (5.84, 'frostShatter-1', 1.2, 1.1), (5.95, 'frostCrack-2', 0.9, 1.2), (6.1, 'frostShatter-1', 0.7, 1.4), (6.4, 'coin-1', 0.3, 1.3), *[(q, 'holyChime-1', 0.5, p) for q, p in ((6.35, 0.75), (6.78, 0.84), (7.18, 1.0), (7.62, 1.12))], *paw(7.17, 0.9), *roar(7.9, 0.55), (8.65, 'fireWhoosh-1', 0.8, 0.5), (8.7, 'holyChime-2', 0.7, 0.75)]),
+}
+HUSH = {'aurelan3-a': [(5.62, 5.93)], 'aurelan3-b': [(5.72, 6.34)], 'aurelan3-c': [(5.50, 5.79)]}
