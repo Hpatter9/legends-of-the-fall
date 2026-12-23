@@ -75,7 +75,7 @@ quest films' own code (`vaelkhar.js`: the diamond net, his cut head, his wings, 
 fire alone. The host is the undead's, cut from its battle sheets (`prep_call.py`). `python3 tools/eidolon-shadow/vaelcall.py [hunt|king|last]` renders them, with their sound, into
 `docs/samples/eidolon-calls-3/vaelkhar-glass-*.mp4`; `vaelkhar-glass-keys.jpg` has a still of each beside a frame of `vaelkhar-part`.
 
-- **The Shadow Hunt** (`hunt`, 9.8 s): the panes go out from the top; two eyes behind the net; its leading comes down as hooked chains, into the men's shadows first; the window folds shut
+- **The Shadow Hunt** (`hunt`, 10 s): it opens on the first pane going out, from the top; two eyes behind the net; its leading comes down as hooked chains, into the men's shadows first; the window folds shut
   on one lit pane, and they with it.
 - **The King of Shadows** (`king`, 9.6 s): a host goes by a row of windows, its shadows over it on the glass; the shadows stop, and the men do not; they get up as him; his jaws shut, and the
   men drop.
