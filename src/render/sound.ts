@@ -414,18 +414,18 @@ export const mapTick = (): void => cue('tap', 1, 0.5, 0, 0);
 
 /** Several cues at once, each with its own level and delay (a twist's reveal, a mixed one, is two). */
 export function playAll(cues: PlannedCue[]): void {
-  for (const q of cues) cue(q.cue, 1, q.gain ?? 1, q.delay ?? 0, 0);
+  for (const q of cues) cue(q.cue, 1, q.gain ?? 1, q.delay ?? 0, 0, q.rate);
 }
 
 /** One cue through the mixer: held back if too soon or the mix is full, else made `delay` ms from now. */
-function cue(name: Cue, speed: number, gain: number, delay: number, pan: number): void {
+function cue(name: Cue, speed: number, gain: number, delay: number, pan: number, rate?: number): void {
   if (!engine || engine.core.context.state !== 'running' || muted) return;
   const v = mixer.request(name, performance.now() + delay, speed, gain);
   if (!v) return;
   // (a moment's cue asked for after a skip hushed the last one's: the bus is opened for it)
   if (MOMENT_CUES.includes(name)) openMoment(delay);
   const t = engine.core.context.currentTime + 0.01 + delay / 1000;
-  const o = { gain: v.gain, pitch: v.pitch, bus: busOf(name), pan };
+  const o = { gain: v.gain, pitch: v.pitch, bus: busOf(name), pan, rate };
   // (CC0-SOUNDS: a recorded take if the cue has one decoded, else its synthesised voice: `cueSamples.ts`)
   const file = cueBank?.play(name, t, o) ?? null;
   if (!file) engine.synth.play(name, t, o);

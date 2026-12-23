@@ -84,7 +84,7 @@ test('the origins\' rules say the perks\' own numbers', () => {
   has(tier('knightly', 2).rule, `deal ${pct(PERK.ORDER_DEALT - 1)} more`, "The Order's Standard");
   has(tier('knightly', 2).rule, `take ${pct(1 - PERK.ORDER_TAKEN)} less`, "The Order's Standard");
   has(tier('knightly', 2).rule, `mend ${pct(PERK.ORDER_HEAL)} of their health a second`, "The Order's Standard");
-  has(tier('knightly', 2).text, `+${pct(PERK.ORDER_DEALT - 1)}, -${pct(1 - PERK.ORDER_TAKEN)}`, "The Order's Standard");
+  has(tier('knightly', 2).text, `${pct(PERK.ORDER_DEALT - 1)} more dealt, ${pct(1 - PERK.ORDER_TAKEN)} less taken`, "The Order's Standard");
   // Holy
   has(tier('holy', 0).rule, `${pct(PERK.BLESS - 1)} stronger`, 'Blessing');
   has(tier('holy', 1).rule, `mends ${pct(PERK.HALLOW_HEAL)} of its health a second`, 'Consecrated Ground');
@@ -107,7 +107,7 @@ test('the origins\' rules say the perks\' own numbers', () => {
   has(tier('frontier', 0).rule, `${pct(PERK.TRAIL_SPEED - 1)} faster`, 'Trailblazers');
   assert.equal(PERK.SNARES, 3, 'Ambush: three snares');
   has(tier('frontier', 2).rule, `${pct(PERK.WANTED - 1)} more`, 'Wanted');
-  has(tier('frontier', 2).text, `+${pct(PERK.WANTED - 1)}`, 'Wanted');
+  has(tier('frontier', 2).text, `${pct(PERK.WANTED - 1)} more`, 'Wanted');
   has(tier('frontier', 2).rule, `${secs(PERK.WANTED_HASTE_MS)} seconds of haste`, 'Wanted');
   has(tier('frontier', 2).rule, `mends ${pct(PERK.WANTED_HEAL)}`, 'Wanted');
   // Machine

@@ -43,6 +43,11 @@ export class BossMoments {
     if (this.left <= 0) this.hide();
   }
 
+  /** The band is on the screen (a tip's bubble waits: `tipsHeld`). */
+  get showing(): boolean {
+    return !this.layer.hidden;
+  }
+
   clear(): void {
     this.left = 0;
     this.hide();

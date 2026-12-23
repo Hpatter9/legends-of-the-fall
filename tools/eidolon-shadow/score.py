@@ -17,13 +17,18 @@ def kit(film):
 
 
 FILMS['call-duchess'] = (8.9, kit('call-duchess'), [])
-WHOLE = (('askel', 'askel-calllong', 8.6), ('nivra', 'nivracall-a', 8.55), ('voltara', 'voltstorm-walk', 9.0), ('gorm', 'gormnew-hammer', 7.58), ('duchess', 'call-duchess', 8.85), ('aurelan', 'aurelanglass-a', 8.58))
+# (Vaelkhar's, the Black Sun: his own theme, over the slow piano his films begin on; nothing at all while there is one point of light)
+FILMS['blacksun-call'] = (9.8, [('solemn.opus', 0, 0, 1.8, 0.6, 0.05, 0.5), ('villain.opus', 5, 1.4, 4.2, 0.7, 0.5, 0.2), ('villain.opus', 10.2, 5.45, 2.2, 0.95, 0.1, 0.05), ('villain.opus', 14, 8.2, 1.6, 0.85, 0.25, 0.05)], [])
+HUSH['blacksun-call'] = [(7.62, 8.14)]
+WHOLE = (('askel', 'askel-calllong', 8.6), ('nivra', 'nivracall-a', 8.55), ('voltara', 'voltstorm-walk', 9.0), ('gorm', 'gormnew-hammer', 7.58), ('duchess', 'call-duchess', 8.85), ('aurelan', 'aurelanglass-a', 8.58),
+         ('vaelkhar', 'blacksun-call', 9.8))
 SHORT = (
     ('askel-short', [('boss.opus', 8.0, 0.42, 1.18, 0.75, 0.03, 0.2)], '', 1.6, 'askel'),
     ('nivra-short', [('spire.opus', 24.0, 0.33, 1.22, 0.45, 0.05, 0.2)], COLD, 1.55, 'nivra'),
     ('voltara-short', FILMS['voltstorm-walkshort'][1], TONES.get('voltstorm-walkshort', ''), 1.58, 'voltara'),
     ('gorm-short', FILMS['gormnew-hammershort'][1], HEAVY, 1.58, 'gorm'),
     ('aurelan-short', FILMS['aurelanglass-short'][1], '', 1.58, 'aurelan'),
+    ('vaelkhar-short', [('villain.opus', 12.0, 0.28, 1.3, 0.8, 0.05, 0.1)], '', 1.58, 'vaelkhar'),
     ('duchess-short', kit('call-duchess-short'), '', 1.6, 'duchess'),
 )
 
