@@ -307,7 +307,7 @@ export default {
 call: { total: 4.45, fadeIn: 0, fadeOut: 0, draw: call, words: [[['ASKEL', 'the Cinderhound'], 0.42, 1.45, { name: true, y: 230 }]] },
     calllong: { total: 4.45 + LONG, fadeIn: 0, fadeOut: 0, draw: calllong, words: [[['ASKEL', 'the Cinderhound'], 0.42, 1.65, { name: true, y: 230 }]] },
     callshort: { total: 1.6, fadeIn: 0, fadeOut: 0, draw: callshort, words: [] },
-    part: { total: 14.5, draw: part, words: [[['The Kennel Fires'], 0.6, 3.2, { title: true, y: 236 }], [['\u201cThe fire\u2019s kennel', 'is mine.\u201d'], 6.6, 8.6], [['An iron collar, warm', 'as a hearth-stone.'], 11.0, 13.7]] },
+    part: { total: 14.5, draw: part, words: [[['The Kennel Fires'], 0.6, 3.2, { title: true, y: 236 }], [['\u201cThe fire\u2019s kennel', 'is mine.\u201d'], 6.6, 8.6], [['An iron collar, warm', 'as a hearthstone.'], 11.0, 13.7]] },
     binding: { total: 16.5, draw: binding, words: [[['The heart. The collar.', 'The bell.'], 0.8, 3.7], [['She rings it, once.'], 4.7, 7.4], [['BOUND', 'The Cinderhound has come home.'], 13.0, 16.2, { name: true, y: 1080, px: 84 }]] },
   },
 };

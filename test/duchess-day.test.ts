@@ -12,7 +12,10 @@ import { COSTUMES_ANEW, costumesAnew, DUCHESS_MEND, duchessLook, fallenForGood, 
 import { EIDOLON_IDS } from '../src/sim/eidolons';
 import { fightLives } from '../src/sim/lives';
 import { loadMeta, newMeta, saveMeta } from '../src/sim/meta';
-import { SEVENTH } from '../src/sim/seventh';
+import { GREAT, SEVENTH } from '../src/sim/seventh';
+import { UNITS } from '../src/sim/units';
+import { fightSheets } from '../src/render/fightSheetRules';
+import { oweFound, nextNotice, readNotices, dropNotice, type Notice } from '../src/noticeRules';
 import { bindEidolon } from '../src/sim/warHorn';
 import { ACHIEVEMENTS } from '../src/sim/achievements';
 import { COME_MS, COME_STEP_MS, DUCHESS_COSMETICS, goatFrame, hopLift, nearOf, newGoat, stepGoat, tapGoat, tapNudgeGoat, wornCostume } from '../src/render/duchessRules';
@@ -203,4 +206,40 @@ test('her chain goes out in a save code and comes back as it was: the heroes cou
     assert.deepEqual(back.quests?.chains, keep.quests?.chains);
     assert.deepEqual(back.quests?.pieces, keep.quests?.pieces);
   }
+});
+
+test('she is drawn small on the board until she has come in, in her own story; after it, great. Looks alone', (t) => {
+  t.after(() => void (GREAT.shown = false));
+  const { sheet: small, hp, atk, def, moveMs, atkMs } = UNITS.duchess;
+  assert.equal(small, UNITS.guestDuchess.sheet);
+  assert.equal(UNITS.duchess.scale, UNITS.guestDuchess.scale);
+  GREAT.shown = true;
+  assert.equal(UNITS.duchess.sheet, 'duchess_beast');
+  assert.deepEqual([UNITS.duchess.hp, UNITS.duchess.atk, UNITS.duchess.def, UNITS.duchess.moveMs, UNITS.duchess.atkMs], [hp, atk, def, moveMs, atkMs]);
+  // (on the Old Road she is small to the end, and each fight has the sheet she is drawn in)
+  assert.equal(UNITS.guestDuchess.sheet, small);
+  const m = newMeta(3);
+  m.unlocked = ['knight', 'peasant', 'archer', 'cleric', 'wizard'];
+  m.quests = { active: [], offers: [], done: [], won: ['hayInspection'] };
+  const run = startQuestBattle(m, 'hayInspection', m.unlocked)!;
+  assert.ok(fightSheets(run).includes('duchess_beast'));
+  GREAT.shown = false;
+  assert.ok(fightSheets(run).includes(small));
+  // (the page asks the save, at its start and as each fight is made)
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.match(main, /GREAT\.shown = !!this\.meta && boundOf\(this\.meta\)\.includes\('duchess'\);/);
+  assert.match(main, /private newBattle\(\): void \{\n\s*this\.herForm\(\);/);
+});
+
+test('a piece found under an auto-replay is owed: once each, in order, kept on the device, and shown by the notices, which wait for the camp with no card up', () => {
+  const q: Notice[] = [];
+  oweFound(q, [{ chain: 'duchess', part: 0 }]);
+  oweFound(q, [{ chain: 'duchess', part: 0 }, { chain: 'duchess', part: 1 }]);
+  assert.deepEqual(q, [{ kind: 'found', chain: 'duchess', part: 0 }, { kind: 'found', chain: 'duchess', part: 1 }]);
+  assert.deepEqual(readNotices({ getItem: () => JSON.stringify([...q, { kind: 'found', chain: 3 }]) }), q);
+  const first = nextNotice(q)!;
+  assert.deepEqual(first, q[0]);
+  assert.deepEqual(dropNotice(q, first), [q[1]]);
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.match(main, /else if \(pieces\.length\) this\.notices\.owe\(\(q\) => oweFound\(q, pieces\)\);/);
 });

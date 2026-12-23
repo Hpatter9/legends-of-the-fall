@@ -150,7 +150,7 @@ void main(){
 };
 
 const COMP = COMMON + `
-uniform sampler2D uGlass, uFar, uMid, uNear, uGlow, uWords; uniform vec2 uLightS, uWind; uniform float uHaze, uShaft, uSnow, uEmber, uSilt, uSeed, uWarp, uFade, uFlash; uniform vec3 uDusk, uFarTint, uFlashCol, uEdge; uniform vec4 uRing; // (a ring of pushed air: where, how wide, how strongly it bends what is seen through it)
+uniform sampler2D uGlass, uFar, uMid, uNear, uGlow, uWords; uniform vec2 uLightS, uWind; uniform float uHaze, uShaft, uSnow, uEmber, uSilt, uSeed, uWarp, uFade, uFlash, uKeep; uniform vec3 uDusk, uFarTint, uFlashCol, uEdge; uniform vec4 uRing; // (a ring of pushed air: where, how wide, how strongly it bends what is seen through it)
 out vec4 o;
 vec3 soft(sampler2D t, vec2 uv, float j){ vec2 jt = (h2(gl_FragCoord.xy + j) - 0.5)/uRes*24.0;
   return textureLod(t, uv + jt*0.5, 3.5).rgb*0.3 + textureLod(t, uv + jt, 4.7).rgb*0.3 + textureLod(t, uv + jt*2.0, 6.0).rgb*0.4; }
@@ -167,7 +167,7 @@ void main(){
   sh = sh/10.0*uShaft*(0.55 + 0.9*dust); c += sh;
   c = mix(c, uFarTint*(1.0 + fr.r/max(far, 0.01)*2.0) + bloom*0.16 + sh*0.25, far*0.97);
   c = mix(c, bloom*(1.0 - mS)*0.5*uHaze + uEdge*(1.0 - mS)*0.35, mid);
-  vec3 gb = soft(uGlow, suv, 5.0); c += glow.rgb*1.15 + gb*mix(0.85, 0.24, mid) + textureLod(uGlow, suv, 2.0).rgb*0.4;
+  vec3 gb = soft(uGlow, suv, 5.0); c += glow.rgb*1.15 + gb*mix(0.85, 0.24*(1.0 - uKeep), mid) + textureLod(uGlow, suv, 2.0).rgb*0.4*(1.0 - uKeep*mid); // (uKeep: how far a figure keeps its black before a light behind it)
   if(uSnow > 0.0) for(int i=0;i<4;i++){ float fi = float(i); float sc = 15.0 - fi*3.4; vec2 gp = dp*sc + vec2(-uWind.x, uWind.y)*uTime*(0.25 + fi*0.16) + fi*13.0; gp.x += 0.35*sin(gp.y*1.3 + uTime*0.7 + fi);
     vec2 ci = floor(gp), d = fract(gp) - 0.5 - (h2(ci + fi)*0.62 - 0.31); float on = step(1.0 - 0.62*uSnow, h1(ci + 9.0)); float m = smoothstep(0.088 - 0.010*fi, 0.016, length(d))*on; c = mix(c, bloom*0.9 + vec3(0.36, 0.5, 0.56)*(0.35 + 0.65*min(1.0, dot(bloom, vec3(1.2)))), m*(0.55 - 0.06*fi)); }
   // (embers: they climb, wander and go out; the near ones are streaks)
@@ -185,6 +185,9 @@ void main(){
   o = vec4(max(c, 0.0), 1.0);
 }`;
 
+/** What a film does to its finished picture, by its glass's name (none, for most): `uPic` the picture, `o` what is shown. */
+export const POSTS = {};
+
 export function makeGL(canvas, glass) {
   const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false }); gl.getExtension('EXT_color_buffer_float');
   const prog = (fs) => { const p = gl.createProgram();
@@ -198,7 +201,7 @@ export function makeGL(canvas, glass) {
     if (v instanceof WebGLTexture) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(loc, unit++); } else if (typeof v === 'number') gl.uniform1f(loc, v); else if (v.length === 2) gl.uniform2fv(loc, v); else if (v.length === 3) gl.uniform3fv(loc, v); else gl.uniform4fv(loc, v); } };
   const W = canvas.width, H = canvas.height, t = tex(null, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.HALF_FLOAT, null);
   const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-  const pGlass = prog(COMMON + PANES + GLASSES[glass]), pComp = prog(COMP), layerTex = {}; const quad = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  const pGlass = prog(COMMON + PANES + GLASSES[glass]), pComp = prog(COMP), pPost = POSTS[glass] ? prog(COMMON + 'uniform sampler2D uPic; out vec4 o;' + POSTS[glass]) : null, layerTex = {}; let pic, f2; if (pPost) { pic = tex(null, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); f2 = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pic, 0); } const quad = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   return { tex, draw(G, C, layers, under = {}) {
     // (`under`: planes the glass itself reads, as `uLit`, where a film paints its light)
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); for (const [name, cv] of Object.entries(under)) { const x = layerTex[name] || (layerTex[name] = tex(null, true)); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D); G[name] = x; } gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -206,5 +209,6 @@ export function makeGL(canvas, glass) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D);
     const u = { uRes: [W, H], uGlass: t, ...C }; gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     for (const [name, cv] of Object.entries(layers)) { const x = layerTex[name] || (layerTex[name] = tex(null, true)); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D); u[name] = x; }
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.useProgram(pComp); set(pComp, u); quad(); } };
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.useProgram(pComp); set(pComp, u); if (pPost) gl.bindFramebuffer(gl.FRAMEBUFFER, f2); quad();
+    if (pPost) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(pPost); set(pPost, { uRes: [W, H], uPic: pic, ...C }); quad(); } } };
 }

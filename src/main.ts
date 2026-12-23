@@ -56,7 +56,7 @@ import { risenLine } from './sim/wounds';
 import { trialShardsLine } from './sim/mythicEcho';
 import { assaultGoneLine } from './sim/assaultGone';
 import { toolHook, toolsOn } from './toolHooks';
-import { SEVENTH } from './sim/seventh';
+import { GREAT, SEVENTH } from './sim/seventh';
 import { roadLost, ROAD_WORDS } from './sim/duchessChain';
 import { roadLine } from './duchessMoment';
 import type { ClimbBeat } from './sim/climb';
@@ -128,7 +128,7 @@ import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
 import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
-import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweRoad, oweSpells, oweWaystone, spellsOfMine, stillNews, builtLine, tiersOf } from './noticeRules';
+import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweFound, oweRoad, oweSpells, oweWaystone, spellsOfMine, stillNews, builtLine, tiersOf } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
 import { offerFilm, playStory, warmIntro } from './storyFilm';
@@ -656,6 +656,7 @@ class Game {
     watchSaves();
     let unreadable: string | null = null;
     this.meta = loadMeta((Date.now() % 100000) + 1, localStorage, (raw) => (unreadable = raw));
+    this.herForm();
     // (FIX-SAVES: from here this page holds the keep: if another tab of the game writes a save, this one stops saving and says so,
     // rather than write its older keep back over it: `otherTab.ts`)
     watchOtherTab();
@@ -1427,7 +1428,13 @@ class Game {
   /** A new board for the run. FIX-SPEED 2: no fighter is made before every sheet the run can draw is in. They nearly always are (the
    *  rest of the game's sheets come in behind the menus); if not, the loading card says "Readying the battlefield…" until they are, and
    *  the board is built then. A set that cannot come offers Try again or Back, to the camp. */
+  /** Which of her forms the board draws: the small one until she has come in, in her own story (`GREAT`). */
+  private herForm(): void {
+    GREAT.shown = !!this.meta && boundOf(this.meta).includes('duchess');
+  }
+
   private newBattle(): void {
+    this.herForm();
     const run = this.run;
     if (!this.booted || sheetsIn(this.runSheets(run))) {
       this.readying = null;
@@ -2503,6 +2510,8 @@ class Game {
       return news?.kind === 'spells' ? spellsOfMine(news, this.kingSpells()) : news;
     },
     show: (n, done) => {
+      // (a bubble from the camp under it goes: a card is up)
+      hideQuip();
       if (n.kind === 'spells') {
         // (FIX-FIRST-HOUR: only the spells this save's kings can learn; a tier that taught none of theirs has no card)
         const mine = spellsOfMine(n, this.kingSpells());
@@ -2512,6 +2521,11 @@ class Game {
       // (LONG-ROAD: the road has opened; "See the road" opens its page)
       // (LIVES-KEPT: a run ended with its page closed)
       if (n.kind === 'fallen') return void showFallen(n.label, done);
+      // (a piece of a chain found under an auto-replay)
+      if (n.kind === 'found') {
+        const piece = eidolonChainOf(n.chain)?.parts[n.part]?.piece;
+        return piece ? this.showPartDone({ chain: n.chain, part: n.part, piece }, done) : done();
+      }
       if (n.kind === 'road') return void showRoadOpen(() => this.openRoad(), done);
       // (LONG-ROAD 3: a relic given as the camp opened (a Unique's feat, Gravesong's for an old save): its reveal, in its turn)
       if (n.kind === 'relics') return void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.home.refresh()), () => undefined).finally(done);
@@ -6911,6 +6925,8 @@ class Game {
       // (a quest battle's piece waits for its beat after: the card shows over the quest log, `questEnd`)
       if (pieces.length && quest) this.pendingPiece = pieces[0];
       else if (pieces.length && !this.auto) setTimeout(() => this.showPartDone(pieces[0]), 900);
+      // (a replay stops for no card: they are owed, and come at the camp once it is over, `noticeRules.ts`)
+      else if (pieces.length) this.notices.owe((q) => oweFound(q, pieces));
     }
     document.body.dataset.phase = b.phase;
     document.body.dataset.roster = run.roster.length ? 'some' : 'none';

@@ -10,6 +10,7 @@ import type { Cue } from './soundRules';
 
 export class CueBank {
   private readonly buffers = new Map<string, AudioBuffer>();
+  private readonly turned = new Map<string, AudioBuffer>();
   private loading: Promise<void> | null = null;
   private readonly picker = new TakePicker();
 
@@ -46,12 +47,13 @@ export class CueBank {
   }
 
   /** Plays one of `cue`'s takes at context time `t` on `bus`: `gain` the mixer's level, `pitch` its random pitch, `pan` -1 to 1. The
+   *  `rate`: a film's own speed for it, in place of that pitch (below nought: played backwards). The
    *  file played, or null if none of its takes is decoded (the synth then plays). */
-  play(cue: Cue, t: number, o: { gain: number; pitch: number; bus: BusName; pan?: number }): string | null {
+  play(cue: Cue, t: number, o: { gain: number; pitch: number; bus: BusName; pan?: number; rate?: number }): string | null {
     const takes = (CUE_SAMPLES[cue] ?? []).filter((f) => this.buffers.has(f.file));
     if (!takes.length) return null;
     const f = takes[this.picker.next(cue, takes.length)];
-    const src = new AudioBufferSourceNode(this.ctx, { buffer: this.buffers.get(f.file), playbackRate: sampleRate(o.pitch) });
+    const src = new AudioBufferSourceNode(this.ctx, { buffer: o.rate && o.rate < 0 ? this.backwards(f.file) : this.buffers.get(f.file), playbackRate: o.rate ? Math.abs(o.rate) : sampleRate(o.pitch) });
     const g = new GainNode(this.ctx, { gain: o.gain * f.gain });
     src.connect(g);
     const p = o.pan ? new StereoPannerNode(this.ctx, { pan: o.pan }) : null;
@@ -64,5 +66,14 @@ export class CueBank {
       p?.disconnect();
     };
     return f.file;
+  }
+  /** A file's recording turned end for end, made the first time it is asked for. */
+  private backwards(file: string): AudioBuffer {
+    const name = `${file}<`, had = this.turned.get(name);
+    if (had) return had;
+    const b = this.buffers.get(file)!, r = new AudioBuffer({ length: b.length, numberOfChannels: b.numberOfChannels, sampleRate: b.sampleRate });
+    for (let c = 0; c < b.numberOfChannels; c++) r.copyToChannel(b.getChannelData(c).slice().reverse(), c);
+    this.turned.set(name, r);
+    return r;
   }
 }

@@ -86,8 +86,8 @@ Heroes: Samurai, Kunoichi, Archer, Ninja Monk, War Drummer.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Iaijutsu | Each Samurai's first blow of a wave that lands is a crit (15% more). | "First cut of each wave: a keen crit" |
-| II (3) | Way of the Duel | A Samurai that fells a foe it fought alone (no other hero beside the foe) gains a second of haste. | "A lone duel won quickens the Samurai" |
+| I (2) | Iaijutsu | Each Samurai's first blow of a wave that lands is a crit (15% more). | "Each Samurai's first blow of a wave is a crit" |
+| II (3) | Way of the Duel | A Samurai that fells a foe it fought alone (no other hero beside the foe) gains a second of haste. | "A duel won alone hastes the Samurai" |
 | III (4) | Death Poem | The first Samurai to fall each wave fights on at 1 health for two and a half seconds: nothing can hurt it and it deals 15% more. Then it falls, unless a heal has lifted it above a quarter of its health. | "The first Samurai to fall fights on, unkillable" |
 
 #### Mystic
@@ -96,7 +96,7 @@ Heroes: Fire Wizard, Lightning Mage, Wanderer, Great Sage, Geomancer.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Ley Lines | The king's spells cost a quarter less mana. | "King's spells cost a quarter less" |
+| I (2) | Ley Lines | The king's spells cost a quarter less mana. | "The king's spells cost a quarter less" |
 | II (3) | Echo | Every king's spell (but those that call, raise or move) echoes 1.5 seconds later on the same spot at 30% of its strength. | "Each king's spell echoes at 30%" |
 | III (4) | Conflux | Every fourth king's spell of a fight is free, and lands a second time at full strength. | "Every fourth spell is free, and cast twice" |
 
@@ -106,7 +106,7 @@ Heroes: Kitsune, Karasu Tengu, Yamabushi Tengu, Gorgon, Bell Warden.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Will-o'-Wisps | Yokai slip 8% of blows, and a Yokai that slips one leaves a spirit wisp on its tile that hurts the foe who steps on it. | "Yokai slip 8% of blows and leave wisps" |
+| I (2) | Will-o'-Wisps | Yokai slip 8% of blows, and a Yokai that slips one leaves a spirit wisp on its tile that hurts the foe who steps on it. | "Yokai slip 8% of blows, leaving wisps" |
 | II (3) | Foxfire Twin | Once a wave, a Yokai brought below 40% health splits: a foxfire twin with a fifth of its health and half its attack stands beside it for 10 seconds and draws blows. | "A Yokai brought low splits in two" |
 | III (4) | Night Parade | Each wave opens in spirit dusk for 5 seconds: the foes walk and act 15% slower, and every foe slain in the dusk leaves a wisp where it fell. | "Each wave opens in spirit dusk" |
 
@@ -116,9 +116,9 @@ Heroes: Peasant, Knight, Minotaur, Samurai Commander, Banneret.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Shield Wall | A Knightly hero with a friend on a tile beside it takes 8% less damage. | "8% less damage shoulder to shoulder" |
+| I (2) | Shield Wall | A Knightly hero with a friend on a tile beside it takes 8% less damage. | "Side by side, Knights take 8% less damage" |
 | II (3) | Oath of Protection | A blow on a hero below 30% health is taken instead by the nearest Knightly hero within 2 tiles (each knight once every 6 seconds). | "Knights take blows for the badly hurt" |
-| III (4) | The Order's Standard | At each wave's start the Order plants its standard among the party. Friends within 2 tiles of it deal 15% more, take 10% less and mend 1% of their health a second while it stands. | "A standard is planted each wave: +15%, -10%" |
+| III (4) | The Order's Standard | At each wave's start the Order plants its standard among the party. Friends within 2 tiles of it deal 15% more, take 10% less and mend 1% of their health a second while it stands. | "Near the standard: 15% more dealt, 10% less taken" |
 
 #### Holy
 
@@ -128,7 +128,7 @@ Heroes: Paladin, Cleric, High Priestess, Inquisitor, Seraph.
 | --- | --- | --- | --- |
 | I (2) | Blessing | Every heal on a hero is 15% stronger. | "Healing is 15% stronger" |
 | II (3) | Consecrated Ground | At each wave's start the ground round each Holy hero is hallowed: a hero on it mends 0.2% of its health a second, and a foe on it is burnt by the light. | "Holy ground mends friends and burns foes" |
-| III (4) | Resurrection | Once a wave, the first hero to fall is raised by light at once, at a fifth of its health, and no life is spent. | "Once a wave, the first to fall rises at once, free" |
+| III (4) | Resurrection | Once a wave, the first hero to fall is raised by light at once, at a fifth of its health, and no life is spent. | "Once a wave, the first to fall rises at once, for no life" |
 
 #### Wild
 
@@ -136,9 +136,9 @@ Heroes: Werewolf, Druid, Barbarian, Wolf Bard, Falconer.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Bloodscent | Every hero deals 5% more to a foe below half its health. | "+5% damage to wounded foes" |
-| II (3) | Frenzy | Each kill by a Wild hero makes the whole party act 4% faster for the rest of the wave, up to 40%. | "Every Wild kill quickens the party, to +40%" |
-| III (4) | Stampede | 3 seconds into each wave, and every 20 seconds after, a stampede thunders down the file with the most foes: each foe in it is trampled for more than the party's might and knocked back a tile. | "A stampede tramples the foes' thickest file" |
+| I (2) | Bloodscent | Every hero deals 5% more to a foe below half its health. | "Wounded foes take 5% more damage" |
+| II (3) | Frenzy | Each kill by a Wild hero makes the whole party act 4% faster for the rest of the wave, up to 40%. | "Each Wild kill quickens the party, up to 40%" |
+| III (4) | Stampede | 3 seconds into each wave, and every 20 seconds after, a stampede thunders down the file with the most foes: each foe in it is trampled for more than the party's might and knocked back a tile. | "A stampede tramples the file with the most foes" |
 
 #### Arcane
 
@@ -146,9 +146,9 @@ Heroes: Satyr, Warlock, Illusionist, Time Witch, Astral Sphinx.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Flux | When a hero casts a skill, the friend with the emptiest pool gains 8% of a pool. | "Each skill tops up a friend's pool 8%" |
-| II (3) | Spell Weave | When three skills are cast within 3 seconds, an arcane burst strikes round the third one's nearest foe for one and a half times the party's might. | "Three skills in 3 s: an arcane burst" |
-| III (4) | Overload | Every ultimate meter starts each wave 30% fuller, and casting an ultimate gives a quarter of the meter back. | "Ultimates start 30% fuller, refund a quarter" |
+| I (2) | Flux | When a hero casts a skill, the friend with the emptiest pool gains 8% of a pool. | "Each skill fills a friend's pool by 8%" |
+| II (3) | Spell Weave | When three skills are cast within 3 seconds, an arcane burst strikes round the third one's nearest foe for one and a half times the party's might. | "Three skills within 3 s set off an arcane burst" |
+| III (4) | Overload | Every ultimate meter starts each wave 30% fuller, and casting an ultimate gives a quarter of the meter back. | "Ultimates start 30% fuller and give a quarter back" |
 
 #### Frontier
 
@@ -156,9 +156,9 @@ Heroes: Ranger, Gunslinger, Mercenary, Beastmaster, Mirage Dancer.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Trailblazers | Heroes act and walk 4% faster, are not slowed by water, mud, brambles, bogs, lava or hot coals, and are not held by the field's snares. | "The party moves quicker, over rough ground unslowed" |
+| I (2) | Trailblazers | Heroes act and walk 4% faster, are not slowed by water, mud, brambles, bogs, lava or hot coals, and are not held by the field's snares. | "The party moves faster, and rough ground never slows it" |
 | II (3) | Ambush | At each wave's start three snares are laid on the tiles the foes nearest the party will step on. | "Three snares laid in the foes' path each wave" |
-| III (4) | Wanted | The wave's toughest foe is marked Wanted: heroes deal 40% more to it, and when it falls every hero gains 4 seconds of haste and mends 10%. | "The toughest foe is Wanted: +40% against it" |
+| III (4) | Wanted | The wave's toughest foe is marked Wanted: heroes deal 40% more to it, and when it falls every hero gains 4 seconds of haste and mends 10%. | "The toughest foe is Wanted, and takes 40% more" |
 
 #### Machine
 
@@ -176,9 +176,9 @@ Heroes: Lancer, Queen Dragoon, Demon Swordsman, Tyrant, Astrologer.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | The Crown | The hero with the most attack wears the crown: 10% more attack and health. When it falls, the crown passes to the strongest standing. | "The strongest is crowned: +10%" |
+| I (2) | The Crown | The hero with the most attack wears the crown: 10% more attack and health. When it falls, the crown passes to the strongest standing. | "The strongest wears the crown: 10% more attack and health" |
 | II (3) | Tribute | Each kill by the crowned hero mends every hero 4% of its health. | "The crown's kills mend the party" |
-| III (4) | Regicide's Price | When a crowned hero falls, every foe is stunned for a second and a half and the heir who takes the crown has its ultimate filled. | "The crown's fall stuns all; the heir's ult fills" |
+| III (4) | Regicide's Price | When a crowned hero falls, every foe is stunned for a second and a half and the heir who takes the crown has its ultimate filled. | "The crown's fall stuns the foes and fills the heir's ultimate" |
 
 #### Pirate
 
@@ -187,7 +187,7 @@ Heroes: Buccaneer, Kraken Mate, Corsair Surgeon, Harpooner, Sea Reaver.
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
 | I (2) | Plunder | Each foe a Pirate slays drops a gold piece for the run. | "Pirate kills drop extra gold" |
-| II (3) | Sea Legs | The party walks water as dry ground, and Pirates take 20% less on it. At each wave's start the tide floods three tiles under the foes' front. | "The party walks water; the tide slows the foes" |
+| II (3) | Sea Legs | The party walks water as dry ground, and Pirates take 20% less on it. At each wave's start the tide floods three tiles under the foes' front. | "The party walks on water, and the tide slows the foes" |
 | III (4) | Broadside | 5 seconds into each wave, and every 12 seconds after, a ghost ship's broadside rakes the three files with the most foes in their middle: each foe in them takes twice the party's might and burns. | "Every 12 s a broadside rakes the foes" |
 
 #### Vampire
@@ -248,9 +248,9 @@ Heroes: Cleric, Druid, Shambler, Mummy, Banneret.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Watchful | A hero on a tile beside a Warden takes 5% less damage. | "Heroes beside a Warden take 5% less" |
-| II (3) | Sanctuary | A hero with a Warden standing in front of it in the same file, within 3 tiles, takes 5% less damage. | "Heroes behind a Warden take 5% less" |
-| III (4) | Warding Circle | Once a wave, when the party's health falls below half, every Warden raises a warding circle round it for 6 seconds: heroes in it take a quarter less damage. | "At half health, the Wardens raise circles" |
+| I (2) | Watchful | A hero on a tile beside a Warden takes 5% less damage. | "Heroes beside a Warden take 5% less damage" |
+| II (3) | Sanctuary | A hero with a Warden standing in front of it in the same file, within 3 tiles, takes 5% less damage. | "Heroes behind a Warden take 5% less damage" |
+| III (4) | Warding Circle | Once a wave, when the party's health falls below half, every Warden raises a warding circle round it for 6 seconds: heroes in it take a quarter less damage. | "At half health, each Warden raises a warding circle" |
 
 #### Trickster
 
@@ -290,7 +290,7 @@ Heroes: Mercenary, Buccaneer, Reaper, Arc Blade, Strigoi.
 | --- | --- | --- | --- |
 | I (2) | Backstab | A blow from behind a foe deals 30% more. | "Blows from behind deal 30% more" |
 | II (3) | Execute | An Assassin's blow on a foe below 10% of its health (a boss below 6%) kills it outright. | "Assassins finish foes below 10%" |
-| III (4) | Shadow Step | At each wave's start and after each kill, an Assassin steps through the shadows to the tile behind the weakest foe within 3 tiles (any on the field at a wave's start), and its next blow is a crit. | "Kills step Assassins through the shadows" |
+| III (4) | Shadow Step | At each wave's start and after each kill, an Assassin steps through the shadows to the tile behind the weakest foe within 3 tiles (any on the field at a wave's start), and its next blow is a crit. | "After a kill, an Assassin steps behind the next foe" |
 
 #### Support
 
@@ -299,8 +299,8 @@ Heroes: Wolf Bard, Beastmaster, High Priestess, War Drummer, Corsair Surgeon.
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
 | I (2) | Field Medic | Every 2 seconds the hero lowest in health mends 2.5% of its health. | "The most hurt hero is always mending" |
-| II (3) | Battle Hymn | Every 12 seconds the Supports sing to the whole party for 4 seconds, in turn a hymn of haste, of guard (15% less damage) and of might (a tenth more). | "Every 12 s a hymn: haste, guard, then might" |
-| III (4) | Rallying Cry | When a hero falls, every other hero mends 6% and gains 5 seconds of haste, and a life raises the fallen hero after 3 seconds instead of 5. | "A friend's fall rallies the rest; lives raise in 3 s" |
+| II (3) | Battle Hymn | Every 12 seconds the Supports sing to the whole party for 4 seconds, in turn a hymn of haste, of guard (15% less damage) and of might (a tenth more). | "Every 12 s a hymn of haste, of guard or of might" |
+| III (4) | Rallying Cry | When a hero falls, every other hero mends 6% and gains 5 seconds of haste, and a life raises the fallen hero after 3 seconds instead of 5. | "A hero's fall rallies the rest, and a life raises it in 3 s" |
 
 #### Vanguard
 
@@ -318,9 +318,9 @@ Heroes: Time Witch, Great Sage, Plague Doctor, Astrologer, Inquisitor.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Runic Study | The king's spells hit and heal 15% harder. | "King's spells 15% stronger" |
-| II (3) | Spell Sling | When the king casts a spell, each Arcanist's pool gains 5% and it is ready to cast at once. | "King's spells make Arcanists cast" |
-| III (4) | Chronal Anchor | Once a wave, when the party's health first falls below a fifth, time turns back 4 seconds for every hero: its place returns to where it was and its health toward what it was (a tenth of its health at most), and a hero fallen in those 4 seconds stands again without spending a life. | "Once a wave, time turns back 4 s for the party" |
+| I (2) | Runic Study | The king's spells hit and heal 15% harder. | "The king's spells are 15% stronger" |
+| II (3) | Spell Sling | When the king casts a spell, each Arcanist's pool gains 5% and it is ready to cast at once. | "Each king's spell readies the Arcanists to cast" |
+| III (4) | Chronal Anchor | Once a wave, when the party's health first falls below a fifth, time turns back 4 seconds for every hero: its place returns to where it was and its health toward what it was (a tenth of its health at most), and a hero fallen in those 4 seconds stands again without spending a life. | "Once a wave, time turns back 4 s to save the party" |
 
 #### Bulwark
 
