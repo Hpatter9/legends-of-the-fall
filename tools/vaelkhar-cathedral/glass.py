@@ -55,7 +55,7 @@ def storm(w=1024, h=1536, seed=11):
         return a / t
     X, Y = np.meshgrid(np.linspace(-1, 1, w), np.linspace(-1.5, 1.5, h)); n = fb(3, 4); n2 = fb(5, 7); d = np.hypot(X + 0.35 * (n - 0.5), (Y + 0.34) * 0.95 + 0.35 * (n2 - 0.5)); a = np.arctan2(Y + 0.34, X); ray = np.asarray(Image.fromarray(np.tile(np.interp(np.linspace(0, 1, 720), np.linspace(0, 1, 60), r.random(60)), (2, 1)).astype(np.float32), 'F')); ray = np.interp((a / (2 * np.pi) + 0.5), np.linspace(0, 1, 720), ray[0])
     cloud = np.clip((n * 0.62 + n2 * 0.38 - 0.36) * 2.6, 0, 1); c = cloud[..., None] * np.array([0.22, 0.05, 0.46]) + (cloud ** 3)[..., None] * np.array([0.25, 0.09, 0.42]); heart = np.exp(-(d / 0.20) ** 2); near = np.exp(-(d / 0.42) ** 2) * (0.45 + 0.8 * cloud) * (0.55 + 0.7 * ray); far = np.exp(-(d / 0.85) ** 2) * cloud * (0.4 + 0.8 * ray)
-    c = c * (1 - 0.6 * heart)[..., None] + heart[..., None] * np.array([1.0, 0.86, 0.52]) * 2.6 + near[..., None] * np.array([1.0, 0.42, 0.07]) * 1.5 + far[..., None] * np.array([0.75, 0.16, 0.10]) * 0.65; c *= (1.12 - 0.62 * np.clip(np.hypot(X * 0.8, Y * 0.62) - 0.25, 0, 1))[..., None]; return np.clip(c / 1.0, 0, 1)
+    c = c * (1 - 0.6 * heart)[..., None] + heart[..., None] * np.array([1.0, 0.52, 0.13]) * 1.35 + near[..., None] * np.array([1.0, 0.27, 0.035]) * 1.15 + far[..., None] * np.array([0.75, 0.16, 0.10]) * 0.65; c *= (1.12 - 0.62 * np.clip(np.hypot(X * 0.8, Y * 0.62) - 0.25, 0, 1))[..., None]; return np.clip(c / 1.0, 0, 1)
 
 
 if __name__ == '__main__':

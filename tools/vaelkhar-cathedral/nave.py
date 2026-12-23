@@ -190,7 +190,7 @@ def window_mesh(i, glow):
 def seam_mat(k=3.0, name='seam'):
     """What burns under his scales: violet, in patches that breathe."""
     def b(N, L, out):
-        tc = N('TexCoord'); n = N('TexNoise', i_Scale=0.35, i_Detail=3.0); L(tc.outputs['Object'], n.inputs['Vector']); q = N('MapRange', i_From_Min=0.48, i_From_Max=0.70, i_To_Min=0.0, i_To_Max=k); L(n.outputs[0], q.inputs[0]); e = N('Emission', i_Color=(0.36, 0.05, 1.0, 1)); L(q.outputs[0], e.inputs['Strength']); L(e.outputs[0], out.inputs[0])
+        tc = N('TexCoord'); n = N('TexNoise', i_Scale=0.8, i_Detail=4.0); L(tc.outputs['Object'], n.inputs['Vector']); q = N('MapRange', i_From_Min=0.43, i_From_Max=0.72, i_To_Min=0.0, i_To_Max=k); L(n.outputs[0], q.inputs[0]); e = N('Emission', i_Color=(0.36, 0.05, 1.0, 1)); L(q.outputs[0], e.inputs['Strength']); L(e.outputs[0], out.inputs[0])
     return mat(f'{name}{k}', b)
 
 
@@ -230,7 +230,7 @@ def claw(k=1.0, seed=3, spread=(-0.78, -0.27, 0.24, 0.74), arch_=0.9, hook=1.0):
     """His foot, as large as a cart: four toes, each with its talon. Forward is +x. A list of (mesh, turn, how far out, how high)."""
     out = []
     for i, a in enumerate(spread):
-        l, r = (3.3, 4.1, 4.0, 3.1)[i] * k, (0.78, 0.88, 0.86, 0.74)[i] * k; ms, tip, tr = toe(l, r, arch_, seed + i, size=0.42 * k, name=f'toe{seed}{i}'); out += [(m, a, 0, 0) for m in ms]; out.append((talon(2.9 * k, tr * 0.98, name=f'talon{seed}{i}', hook=hook), a, tip[0] - 0.25 * k, tip[2] + 0.15 * k))
+        l, r = (3.3, 4.1, 4.0, 3.1, 2.6)[i] * k, (0.78, 0.88, 0.86, 0.74, 0.80)[i] * k; ms, tip, tr = toe(l, r, arch_, seed + i, size=0.42 * k, name=f'toe{seed}{i}'); out += [(m, a, 0, 0) for m in ms]; out.append((talon(2.9 * k, tr * 0.98, name=f'talon{seed}{i}', hook=hook), a, tip[0] - 0.25 * k, tip[2] + 0.15 * k))
         for h in range(3): out.append((spike(0.62 * k * (1 - 0.18 * h), 0.17 * k, -0.5, name='crest'), a, l * (0.20 + 0.20 * h), r * 1.75 + l * 0.24 * arch_ * math.sin((0.3 + 0.2 * h) * PI)))
     return out
 
@@ -265,7 +265,7 @@ def flame_mesh(k=26.0, name='flame'):
     v, f = [], []; n = 8; prof = [(0.03, 0), (0.085, 0.08), (0.10, 0.17), (0.075, 0.30), (0.035, 0.44), (0.004, 0.58)]
     for i, (r, z) in enumerate(prof): v += [(r * math.cos(j / n * TAU) + 0.03 * math.sin(i * 1.3), r * math.sin(j / n * TAU), z) for j in range(n)]
     for i in range(len(prof) - 1): f += [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for j in range(n)]
-    return mesh(name, np.array(v), f, emit_mat(name, (1.0, 0.42, 0.10), k))
+    return mesh(name, np.array(v), f, emit_mat(name, (1.0, 0.33, 0.055), k))
 
 
 def lamp(p, col=(1.0, 0.45, 0.14), w=300, r=0.12):
@@ -380,6 +380,22 @@ def sky(at=(0, 170, 60), w=330, k=1.0, name='sky'):
     img = bpy.data.images.load(os.path.join(WORK, 'sky.png'), check_existing=True); h = w * img.size[1] / img.size[0]
     def b(N, L, out): t = N('TexImage'); t.image = img; uv = N('UVMap'); L(uv.outputs[0], t.inputs[0]); e = N('Emission', i_Strength=k); L(t.outputs[0], e.inputs[0]); L(e.outputs[0], out.inputs[0])
     return put(mesh(name, np.array([(-w / 2, 0, -h / 2), (w / 2, 0, -h / 2), (w / 2, 0, h / 2), (-w / 2, 0, h / 2)], float), [(0, 1, 2, 3)], mat(f'sky{k}', b), uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), at)
+
+
+def ball(r=1.0, flat=0.8):
+    """The palm of his hand: a round hung with small scales."""
+    fr = []; n = 260
+    for i in range(n): z = 1 - 2 * (i + 0.5) / n; a = i * 2.39996; o = np.array([math.cos(a) * math.sqrt(1 - z * z), math.sin(a) * math.sqrt(1 - z * z), z]); fr.append(frame(o * r * np.array([1, 1, flat]), o, np.array([0.01, 1, 0.3]), 0.34 * r, 0.42 * r, 0.3 * r, tilt=0.16))
+    return hung(fr, 'palm')
+
+
+def pit(at, r):
+    """What is at the bottom: violet fire, white-gold at its heart."""
+    def b(N, L, out):
+        tc = N('TexCoord'); ln = N('VectorMath', operation='LENGTH'); L(tc.outputs['Object'], ln.inputs[0]); n = N('TexNoise', i_Scale=0.35, i_Detail=6.0); L(tc.outputs['Object'], n.inputs['Vector']); ad = N('Math', operation='MULTIPLY_ADD'); ad.inputs[1].default_value = 1 / r; L(ln.outputs['Value'], ad.inputs[0]); sb = N('Math', operation='MULTIPLY_ADD'); sb.inputs[1].default_value = 0.7; sb.inputs[2].default_value = -0.35; L(n.outputs[0], sb.inputs[0]); L(sb.outputs[0], ad.inputs[2]); c = N('ValToRGB'); e = c.color_ramp.elements; e[0].position, e[0].color = 0.0, (1.0, 0.62, 0.20, 1); e[1].position, e[1].color = 1.0, (0.02, 0.0, 0.06, 1)
+        for p, q in ((0.22, (1.0, 0.30, 0.10, 1)), (0.42, (0.55, 0.06, 0.95, 1)), (0.72, (0.16, 0.01, 0.42, 1))): x = c.color_ramp.elements.new(p); x.color = q
+        L(ad.outputs[0], c.inputs[0]); em = N('Emission', i_Strength=2.6); L(c.outputs[0], em.inputs[0]); L(em.outputs[0], out.inputs[0])
+    return put(mesh('pit', np.array([(math.cos(a / 48 * TAU) * r, math.sin(a / 48 * TAU) * r, 0) for a in range(48)]), [tuple(range(48))], mat('pit', b)), at)
 
 
 def slab(k):
