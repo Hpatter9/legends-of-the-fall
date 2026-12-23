@@ -210,6 +210,10 @@ function walk(t, G, C) {
   if (fade > 0) { const v = her(t, { cam, x: 470, y: 640, s: 0.40, rot: lerp(0.14, -0.14, arm), nod: 0.24, turn: 0.2, L: [lerp(0.5, -1.05, arm), lerp(0.5, -0.75, arm), 0], R: [0.5, 0.5, 0], halo: t * 0.8, lit: fade, storm: fade, grow: 0.7, fall: 520, strikes: on ? [[0.2, 0.4, go - 0.05], [0.5, -0.3, go - 0.1]] : [] }); if (on) { stay(v.handL, D, 5, go, 4.4, 6, 1.5); stay(v.handL, [D[0] + 30, D[1]], 9, go, 2, 5, 1.5); for (let i = 0; i < 5; i++) stay(D, [D[0] + 160 + i * 130, Y - 20 - 120 * rnd(i)], i * 5, go - 0.04 * i, 1.4, 4, 1.1); } else ember(glow, ...v.handL, 130, WHITE, 1); mid.globalAlpha = fade; ground(Y); mid.globalAlpha = 1; landing(D[0], Y, hit, 1.5, 6); men(t, [...row(19, Y + 8, 0.40, 6, 0, 720), ...row(11, Y + 62, 0.80, 51, 0, 720)], [[D[0], THROW + 0.26, 800]], 0.7, { up: 1.2 }); }
 }
 
+/** The short cut, for a call seen before: the storm in her hand, the hand shut on it, the throw, and the web. Its last nine pictures are the whole film's own. */
+const BRIEF = 178 / 24;
+function brief(t, G, C) { const q = key(t, [[0, 6.42], [0.29, 6.80], [0.46, 7.12], [0.499, 7.20], [0.50, 7.45], [0.79, 7.76], [1.16, 1.16 + BRIEF]], (x) => x), at = t < 1.16 ? q : t + BRIEF; G.uTime = C.uTime = at; C.uSeed = Math.round(at * 24) % 251; walk(at, G, C); }
+
 // ---- 3. The Loom ----------------------------------------------------------------------------------------------------------------------------------------------------
 
 const SX = [60, 165, 262, 350, 432, 508, 580, 650], LAST = 5.75, LOOSE = 6.95;
@@ -253,5 +257,6 @@ export default {
   films: { look: { total: 6, fadeIn: 0, fadeOut: 0, draw: look, words: [] },
     engine: { total: 8.8, fadeIn: 0, fadeOut: 0, draw: engine, words: [[['VOLTARA', 'the Copper Goddess'], 0.10, 1.45, { name: true, y: 1165 }]] },
     walk: { total: 9.0, fadeIn: 0, fadeOut: 0, draw: walk, words: [[['VOLTARA', 'the Copper Goddess'], 0.10, 1.45, { name: true, y: 1165 }]] },
+    walkshort: { total: 38 / 24, fadeIn: 0, fadeOut: 0, draw: brief, words: [] },
     loom: { total: 8.8, fadeIn: 0, fadeOut: 0, draw: loom, words: [[['VOLTARA', 'the Copper Goddess'], 0.10, 1.55, { name: true, y: 1165 }]] } },
 };

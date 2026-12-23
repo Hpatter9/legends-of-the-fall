@@ -52,3 +52,14 @@ thunder, as a phone cannot play the lowest part. Measured at -23 LUFS, never hea
 
 What is weak: the painting has no back view, so "past her shoulder" is her face at the side with the host beyond; her head turns only a little; the web of leading each film
 ends on is nearly still for its last half second.
+
+### The Lightning Walks, in the game
+
+The owner chose it, and it is Voltara's call, switched on (`FILMED` in `src/eidolonShadowRules.ts`). `src/callFilms/voltara.mp4` (9.0 s, 1.8 MB) and `voltara-short.mp4`
+(1.6 s, 0.6 MB: the storm in her hand, the hand shut on it, the throw, the web; its last pictures are the whole film's own) are silent, made by `call.sh`; the page plays
+its own cues to them, so the drums and strings of the film with sound are not heard in the game. The Storm Engine and the Loom stay in `docs/samples/` on this branch.
+
+Checked in real fights at 393x852, by her own switch: the strike lands on the cut; at the cut the picture changes by 0.1 of 255, then her landing (`blowVolt.ts`, as it was)
+puts the panes out and the wires last; full, short, skipped in each, a wave ended by the strike, less motion (today's still call), a phone short of memory, and the server
+gone. Flashes, film to landing: 2 in the worst second. Stacked at first as in the film, her cues clipped at the third step and the throw; eased, nothing is at full. Clips:
+`docs/samples/eidolon-calls-3/voltara-in-game.mp4` and `-short`. If a call comes before her films have been fetched it is today's call.

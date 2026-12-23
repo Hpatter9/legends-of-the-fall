@@ -2,11 +2,28 @@
 // keeps, the strike on the cut back to the board, and the film kept to the call's clock.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { blowMs } from '../src/eidolonBlowRules';
-import { SHADOW_HORN, CALL_STYLE, SHADOW_FILMS, filmAt, filmOf, isShadow, shadowMoment } from '../src/eidolonShadowRules';
+import { SHADOW_HORN, CALL_STYLE, FILMED, SHADOW_FILMS, filmAt, filmOf, isShadow, shadowMoment, styleOf } from '../src/eidolonShadowRules';
 import { duckOf, FIGHT_DUCKS, HUSH } from '../src/render/audioRules';
 import { callMs, CALL_OVER_MS, skipTarget } from '../src/eidolonRules';
+
+test("Voltara's call is her film, the owner's word; the others keep today's; a tool may ask for either", () => {
+  assert.deepEqual([...FILMED], ['voltara']);
+  for (const id of FILMED) assert.ok(id in SHADOW_FILMS, `${id} has a film to be told by`);
+  assert.equal(styleOf('voltara'), 'film');
+  for (const id of ['askel', 'nivra', 'gorm', 'aurelan', 'vaelkhar']) assert.equal(styleOf(id), 'now', id);
+  assert.equal(styleOf('voltara', 'now'), 'now');
+  assert.equal(styleOf('askel', 'film'), 'film');
+  // (less motion, or a film not yet fetched: today's call, hers too)
+  assert.equal(isShadow(styleOf('voltara'), 'voltara', true, true), false);
+  assert.equal(isShadow(styleOf('voltara'), 'voltara', false, false), false);
+});
+
+test('only the films the game plays are shipped: each file in callFilms belongs to an Eidolon, and none is left over', () => {
+  const played = Object.values(SHADOW_FILMS).flatMap(({ full, short }) => [`${full.file}.mp4`, `${short.file}.mp4`]).sort();
+  assert.deepEqual(readdirSync('src/callFilms').sort(), played);
+});
 
 test("today's call is the default, and the film plays only when it is asked for, in hand and wanted", () => {
   assert.equal(CALL_STYLE, 'now');
