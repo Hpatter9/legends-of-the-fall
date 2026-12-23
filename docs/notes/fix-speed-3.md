@@ -118,3 +118,17 @@ Some 2,000 cuts were kept in five short runs, and none now. The hour above was p
 
 One same run of ten waves four times over, the heap at each camp: 41.5, 42.6, 42.9, 43.6 MB, where with the shapes mended and not the tables it was 43.1, 45.7, 47.1, 48.9.
 What is left, some 0.7 MB a run and falling, is the browser's own compiled code.
+
+**The hour again on 0.813.0**, all seven Eidolons called, twenty-one runs and 84 calls, before the renderer's two mends and after them:
+
+| At the camp | after 1 run | 5 | 10 | 15 | 21 |
+|---|---|---|---|---|---|
+| The heap, before | 55 MB | 72 | 97 | 113 | 148 |
+| The heap, now | 43 MB | 50 | 53 | 56 | 58 |
+| The page's own process, before | 1,349 MB | 1,516 | 1,605 | 1,649 | 1,748 |
+| The page's own process, now | 1,311 MB | 1,497 | 1,582 | 1,650 | 1,662 |
+| Canvases, now | 154 MB | 187 | 205 | 222 | 237 |
+
+Decoded bitmaps are 42 MB at every camp and no film's player is left. The canvases still grow as before: each hero and army met for the first time leaves its
+cut-outs. As an iPhone, the camp after one run, 0.813.0 without this work and with it: the heap 60 and 44 MB, the card 167 and 167, bitmaps 39 and 39 (at the most
+134 and 140, one run of each), canvases 151 and 151.
