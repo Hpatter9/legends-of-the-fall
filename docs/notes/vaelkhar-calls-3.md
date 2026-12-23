@@ -26,3 +26,24 @@ were drawn with and without it and are the same to the pixel.
 
 `python3 tools/shadow-play/make.py film vael-1` (then `vael-2`, `vael-3`); `make.py look vael-1 2.8,3.6` for stills;
 `python3 tools/eidolon-shadow/flashes.py <film>` for the flash check (at most 3 in any second).
+
+## The King of Shadows, taken further (`films/vael-king`, 10 s, a rough cut)
+
+The owner liked the idea behind the third film, so it was taken on by itself; `vael-1`, `vael-2` and `vael-3` stay as they were. The shadows wake within half a
+second and run to one place; a claw takes hold; hundreds of shadow men climb over one another into him (`beast`'s `anchors`, `crowd`, `figure`), and a line of fire
+climbs him and leaves him solid (`gate`); the window turns to night pane by pane (`uNight`, off unless asked for); the shadows kneel; the bow, by night, to a man
+with a lamp whose own shadow kneels; the breath, that takes the men and leaves their shadows, and then those; the wings.
+
+### The landing, planned (nothing built)
+
+A new element, `shadow`, beside `src/render/blowDawn.ts`, with its own `BlowSpec` in `src/eidolonBlowRules.ts`. About 2.2 s; times from the strike:
+
+- 0 to 350 ms: the film ends on the shut wings; they part down the middle, and the board is behind them, dark, the camera close on the foes struck.
+- 350 to 800: each foe's own shadow, a flat black copy of the frame it is standing in, stretches over the tiles to the middle of them.
+- 800 to 1150: where they meet they rise as his head and two wings over the foes, black, with his eyes and seams alight.
+- 1150 to 1250: a held breath.
+- 1250: jaws and wings close. The hit, the foes black for a beat, the numbers.
+- 1250 to 1700: he comes apart into shadows, and each runs back to its owner; a fallen foe's does not find one, and sinks into the tiles.
+- to 2200: the light and the HUD come back; the tiles keep a dark stain that fades.
+
+His head and wings would be a short strip drawn once by `dragon/body.js`, as the other strikes' sheets are, so the phone draws pictures and no solid.
