@@ -1,8 +1,8 @@
 """EIDOLON-CALLS: the music of the films an Eidolon's call plays in the fight, alone, with none of the film's other sounds: the page plays those itself,
 as cues (`src/eidolonShadowRules.ts`), so nothing is heard twice. Each a small file in src/audio/call/, named as its film, cut from the same table the film's own
 sound was (`sound_calls.py`, `sound_gormnew.py`; Duchess's, `tools/shadow-play/films/call-duchess*/film.json`). The first cuts of Askel's and Nivra's short calls were silent, so theirs are cut here, from the last of the long ones' music.
-    node tools/eidolon-shadow/stems.mjs; python3 tools/eidolon-shadow/score.py"""
-import json, os, re, subprocess
+    node tools/eidolon-shadow/stems.mjs; python3 tools/eidolon-shadow/score.py [gorm]"""
+import json, os, re, subprocess, sys
 import sound
 from sound import COLD, FILMS, HEAVY, HUSH, ROOT, TONES
 
@@ -17,21 +17,21 @@ def kit(film):
 
 
 FILMS['call-duchess'] = (8.9, kit('call-duchess'), [])
-WHOLE = (('askel', 'askel-calllong', 8.6), ('nivra', 'nivracall-a', 8.55), ('voltara', 'voltstorm-walk', 9.0), ('gorm', 'gormnew-hammer', 8.8), ('duchess', 'call-duchess', 8.85))
+WHOLE = (('askel', 'askel-calllong', 8.6), ('nivra', 'nivracall-a', 8.55), ('voltara', 'voltstorm-walk', 9.0), ('gorm', 'gormnew-hammer', 7.58), ('duchess', 'call-duchess', 8.85))
 SHORT = (
     ('askel-short', [('boss.opus', 8.0, 0.42, 1.18, 0.75, 0.03, 0.2)], '', 1.6, 'askel'),
     ('nivra-short', [('spire.opus', 24.0, 0.33, 1.22, 0.45, 0.05, 0.2)], COLD, 1.55, 'nivra'),
     ('voltara-short', FILMS['voltstorm-walkshort'][1], TONES.get('voltstorm-walkshort', ''), 1.58, 'voltara'),
-    ('gorm-short', FILMS['gormnew-hammershort'][1], '', 1.58, 'gorm'),
+    ('gorm-short', FILMS['gormnew-hammershort'][1], HEAVY, 1.58, 'gorm'),
     ('duchess-short', kit('call-duchess-short'), '', 1.6, 'duchess'),
 )
 
 
-def mix(music, tone, end, hush, gain, out=None, heavy=False):
+def mix(music, tone, end, hush, gain, out=None):
     cmd, fl = ['ffmpeg', '-hide_banner', '-nostats', '-y'], []
     for n, (f, src, at, length, vol, fin, fout) in enumerate(music):
         cmd += ['-i', os.path.join(ROOT, 'src/audio', f)]
-        fl.append(f'[{n}:a]aresample=48000,aformat=channel_layouts=stereo,{HEAVY if heavy else ''}atrim={src}:{src + length},asetpts=PTS-STARTPTS,{tone}volume={vol},afade=t=in:d={fin},afade=t=out:st={length - fout}:d={fout},adelay={round(at * 1000)}:all=1[a{n}]')
+        fl.append(f'[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim={src}:{src + length},asetpts=PTS-STARTPTS,{tone}volume={vol},afade=t=in:d={fin},afade=t=out:st={length - fout}:d={fout},adelay={round(at * 1000)}:all=1[a{n}]')
     # (a silence is let down over a twentieth of a second, so an echo stopped in it does not click)
     quiet = ''.join(f"volume=eval=frame:volume='1-min(1,max(0,(t-{a - 0.05})/0.05))*lt(t,{b})'," for a, b in hush)
     fl.append(f"{''.join(f'[a{n}]' for n in range(len(music)))}amix=inputs={len(music)}:normalize=0,apad=whole_dur={end},atrim=0:{end},{quiet}volume={gain:.4f},afade=t=out:st={end - 0.12}:d=0.12,alimiter=limit=0.8:level=false,ebur128=peak=sample[a]")
@@ -44,21 +44,24 @@ def mix(music, tone, end, hush, gain, out=None, heavy=False):
 
 
 def write(name, music, tone, end, hush, by, to):
-    heavy = name.startswith('gorm')      # (his films' music is played slower and lower)
     gain = 1.0
     for _ in range(4):
-        gain *= 10 ** ((to - mix(music, tone, end, hush, gain, None, heavy)[by]) / 20)
-    gain *= 10 ** (min(0, MOST - mix(music, tone, end, hush, gain, None, heavy)[1]) / 20)
-    got = mix(music, tone, end, hush, gain, os.path.join(OUT, name + '.opus'), heavy)
+        gain *= 10 ** ((to - mix(music, tone, end, hush, gain)[by]) / 20)
+    gain *= 10 ** (min(0, MOST - mix(music, tone, end, hush, gain)[1]) / 20)
+    got = mix(music, tone, end, hush, gain, os.path.join(OUT, name + '.opus'))
     print(f'{name}: {got[0]:.1f} LUFS, at most {got[1]:.1f}, peak {got[2]:.1f} dB, {os.path.getsize(os.path.join(OUT, name + ".opus")) / 1024:.0f} KB')
     return got
 
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    top = {}
+    only, top = sys.argv[1:], {}      # (named: only those Eidolons', the others' files left as they are)
     for name, film, end in WHOLE:
-        top[name] = write(name, FILMS[film][1], COLD if film.startswith('nivra') else TONES.get(film, ''), end, HUSH.get(film, []), 0, LOUD)[1]
+        if only and name not in only:
+            continue
+        top[name] = write(name, FILMS[film][1], COLD if film.startswith('nivra') else HEAVY if film.startswith('gorm') else TONES.get(film, ''), end, HUSH.get(film, []), 0, LOUD)[1]
     # (a short call is as loud as the loudest of its own long one: a loudness over the whole of a second and a half says little)
     for name, music, tone, end, of in SHORT:
+        if only and of not in only:
+            continue
         write(name, music, tone, end, [], 1, top[of])
