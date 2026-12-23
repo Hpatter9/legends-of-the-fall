@@ -73,13 +73,13 @@ import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pilla
 import { play, playAll, duck, scoreAt, scoreOff, warmScore } from './render/sound';
 import { HUSH } from './render/audioRules';
 import { EpicRun, warmFigure } from './eidolonEpic';
-import { EPIC_GROUND, iceFrame, ringTiles, EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
+import { EPIC_GROUND, iceFrame, tearFrame, ringTiles, EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
 import { CALL_STYLE, FILM_DRIFT, filmAt, filmOf, isShadow, SHADOW_FILMS, shadowMoment, shadowUrl, type CallStyle } from './eidolonShadowRules';
 import { coneGround, foeMiddle, keptAim, SHAPE, strikeShape, type EidolonAim } from './sim/eidolonShapes';
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
-import { BLOWS, quakeAt } from './eidolonBlowRules';
+import { BLOWS, HUNT, quakeAt } from './eidolonBlowRules';
 import { hideDuchessCard } from './duchessFightView';
 import { hideQuip } from './quipView';
 import { BlowScene, loadBlowArt, Rehearsal, REHEARSE_MS, warmBlow, type Thrown, type TileEdge } from './render/blowView';
@@ -859,7 +859,7 @@ export class EidolonCall {
     this.toBurn = BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
       : BLOWS[p.e.id].ground === 'broken' ? ringTiles(b.board, Math.round(shape.mid.u), Math.round(shape.mid.v), 2).map((t) => ({ u: t.u, v: t.v, late: (BLOWS[p.e.id].beats.HOLD + BLOWS[p.e.id].beats.HOLD_MS + quakeAt(t.d)) * this.blowPace }))
       : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 }))
-        : foes.map((f) => byId.get(f.id)!).map((u) => ({ u: Math.round(u.u), v: Math.round(u.v), late: BLOWS[p.e.id].beats.SPENT * this.blowPace }));
+        : foes.map((f) => byId.get(f.id)!).map((u) => ({ u: Math.round(u.u), v: Math.round(u.v), late: (BLOWS[p.e.id].ground === 'tear' ? HUNT.DRAG - 60 : BLOWS[p.e.id].beats.SPENT) * this.blowPace }));
   }
   /** The front edges of the tiles round these fighters, the nearest first. */
   private edgesRound(of: readonly { u: number; v: number }[]): TileEdge[] {
@@ -889,7 +889,7 @@ export class EidolonCall {
   }
   private stepBurnt(ms: number): void {
     const b = this.b;
-    const ice = BLOWS[this.blowId].ground === 'ice';
+    const ice = BLOWS[this.blowId].ground === 'ice', tear = BLOWS[this.blowId].ground === 'tear';
     const decal = EPIC_GROUND[this.blowId];
     const frames = decal && groundFrames(decal);
     if (!b || !frames) return;
@@ -904,7 +904,7 @@ export class EidolonCall {
     for (const c of this.burnt) {
       if (c.sp.destroyed) continue;
       // (scorched, it glows through the blow and cools as the light comes back and after; iced, it lies until the fight runs again, and melts)
-      const i = ice ? iceFrame(ms, c.at, end + 1100 + c.phase * 0.6, c.phase) : scorchFrame({ scorch: decal } as StagedLook, (ms - c.at) * 0.4, false);
+      const i = tear ? tearFrame(ms, c.at, HUNT.SEAL * this.blowPace, this.blowPace) : ice ? iceFrame(ms, c.at, end + 1100 + c.phase * 0.6, c.phase) : scorchFrame({ scorch: decal } as StagedLook, (ms - c.at) * 0.4, false);
       if (i === -1 && ms > c.at) c.sp.destroy();
       else {
         c.sp.visible = i >= 0;

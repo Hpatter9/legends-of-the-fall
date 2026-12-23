@@ -31,7 +31,7 @@ export interface BlowBeats {
 }
 export interface BlowSpec {
   /** What it is drawn as (`render/blowView.ts`: one file an element). */
-  element: 'fire' | 'ice' | 'dawn' | 'volt' | 'stone' | 'shadow';
+  element: 'fire' | 'ice' | 'dawn' | 'volt' | 'stone' | 'shadow' | 'hunt';
   beats: BlowBeats;
   /** When each of the strike's hits lands (ms): the first on the cut; a strike of two has its second where this blow bursts. */
   hits: readonly number[];
@@ -42,8 +42,8 @@ export interface BlowSpec {
   out: number;
   up: number;
   /** What lies on the ground after: which tiles are the strike's own shape (`eidolonCall.ts`); of a strike with no shape on the ground, those the struck stood on; 'broken': a ring round
-   *  their middle. */
-  ground: 'scorch' | 'ice' | 'broken';
+   *  their middle; 'tear': a rip with stars in it, sealed before the light comes back. */
+  ground: 'scorch' | 'ice' | 'broken' | 'tear';
   /** The sounds of each hit, and how loud: as the film ends its own roar has died to half, so the first is what is heard (nothing passes full: measured). */
   sounds: readonly (readonly { cue: Cue; gain: number; delay?: number }[])[];
 }
@@ -59,10 +59,23 @@ export const BLOWS: Readonly<Record<string, BlowSpec>> = {
   // (the film's boulders go by us; the mountain comes down on them, its snow first; one blow, held a beat; the ground breaks out from it in a ring, and they are
   //  thrown, the highest those nearest; it falls to pieces, and its stones roll to a stop)
   gorm: { element: 'stone', beats: { OPEN: 300, HOLD: 478, HOLD_MS: 90, SPENT: 470, PASSED: 1300, BACK: 1740, LIGHT: 1760, END: 2280 }, hits: [0], tall: 0, over: 0.7, out: 58, up: 74, ground: 'broken', sounds: [[{ cue: 'windGust', gain: 0.8 }, { cue: 'swingHeavy', gain: 0.8, delay: 250 }, { cue: 'bossImpact', gain: 0.5, delay: 470 }, { cue: 'slam', gain: 0.4, delay: 472 }, { cue: 'wallBreak', gain: 0.45, delay: 475 }, { cue: 'ultImpact', gain: 0.45, delay: 480 }, { cue: 'earthRumble', gain: 0.7, delay: 500 }, { cue: 'deathStone', gain: 0.7, delay: 900 }, { cue: 'deathStone', gain: 0.4, delay: 1250 }]] },
-  // (the wings part; every foe's own shadow stretches to the middle of them; they get up as his head and wings; a held breath, and he closes; he comes apart, and
+  // (the Shadow Hunt: his eyes open over the far edge; his chains, in them already, burn and snap taut; a held breath; all of it is drawn in, and they go down through
+  //  tears under their feet; the living are spat out, and crash down for the second hit)
+  vaelkhar: { element: 'hunt', beats: { OPEN: 220, HOLD: 600, HOLD_MS: 110, SPENT: 1580, PASSED: 1600, BACK: 1870, LIGHT: 1890, END: 2300 }, hits: [0, 1560], tall: 0, over: 0.7, out: 0, up: 0, ground: 'tear',
+    sounds: [[{ cue: 'shadowHum', gain: 0.8 }, { cue: 'gateHit', gain: 0.9, delay: 400 }, { cue: 'tugSwing', gain: 0.7, delay: 402 }, { cue: 'cineWhoosh', gain: 1, delay: 720 }, { cue: 'windGust', gain: 0.8, delay: 730 }, { cue: 'bossImpact', gain: 0.9, delay: 1130 }, { cue: 'slam', gain: 0.7, delay: 1132 }], [{ cue: 'deathThud', gain: 1 }, { cue: 'hitHeavy', gain: 0.7 }]] },
+  // (the King of Shadows, kept and played by nothing: the wings part; every foe's own shadow stretches to the middle of them; they get up as his head and wings; a held breath, and he closes; he comes apart, and
   //  each shadow goes home, but for the shadows of those who fell)
-  vaelkhar: { element: 'shadow', beats: { OPEN: 340, HOLD: 1150, HOLD_MS: 100, SPENT: 1330, PASSED: 1480, BACK: 1750, LIGHT: 1770, END: 2220 }, hits: [0], tall: 0, over: 0.7, out: 0, up: 0, ground: 'scorch', sounds: [[{ cue: 'shadowHum', gain: 0.9 }, { cue: 'earthRumble', gain: 0.6, delay: 380 }, { cue: 'riseSummon', gain: 0.8, delay: 780 }, { cue: 'swingHeavy', gain: 1, delay: 1230 }, { cue: 'slam', gain: 1, delay: 1320 }, { cue: 'ultImpact', gain: 1.1, delay: 1330 }, { cue: 'shadowHum', gain: 0.5, delay: 1450 }]] },
+  vaelkharKing: { element: 'shadow', beats: { OPEN: 340, HOLD: 1150, HOLD_MS: 100, SPENT: 1330, PASSED: 1480, BACK: 1750, LIGHT: 1770, END: 2220 }, hits: [0], tall: 0, over: 0.7, out: 0, up: 0, ground: 'scorch', sounds: [[{ cue: 'shadowHum', gain: 0.9 }, { cue: 'earthRumble', gain: 0.6, delay: 380 }, { cue: 'riseSummon', gain: 0.8, delay: 780 }, { cue: 'swingHeavy', gain: 1, delay: 1230 }, { cue: 'slam', gain: 1, delay: 1320 }, { cue: 'ultImpact', gain: 1.1, delay: 1330 }, { cue: 'shadowHum', gain: 0.5, delay: 1450 }]] },
 };
+/** The Shadow Hunt's landing in the blow's own time (ms): the chains burn from his end, snap taut, drag; it is all drawn in to a point; the living are spat out, and land as the second hit does;
+ *  the tears are sealed (`render/blowHunt.ts`). */
+export const HUNT = { HEAT: 330, SNAP: 400, DRAG: 610, BLOW: 1020, SPIT: 1250, LAND: 1560, SEAL: 1600 } as const;
+/** How much of a foe is under the ground at `t` (0 to 1; below 0, how far up in the air, in its own heights): dragged down as it is all drawn in; thrown out again if it lives. */
+export function huntSunk(t: number, back: boolean): number {
+  if (t < HUNT.SPIT || !back) return easeIn(seg(t, HUNT.DRAG + 40, HUNT.BLOW - 20));
+  const u = seg(t, HUNT.SPIT, HUNT.LAND);
+  return u >= 1 ? 0 : (1 - u) * (1 - u) - 1.15 * Math.sin(Math.PI * u);
+}
 /** The landing of the King of Shadows, in the blow's own time (ms): when the foes' shadows begin to stretch, when they meet and he rises of them, when he comes apart, and
  *  when each has gone home (`render/blowShadow.ts`); and how his sheet is laid out. */
 export const SHADOW = { STRETCH: 240, RISE: 780, APART: 1420, HOME: 1700, SHEET: { N: 16, COLS: 4, FW: 448, FH: 384 } } as const;

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BLOWS, meeting, outliers, riseFrame, SHADOW, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { BLOWS, HUNT, huntSunk, meeting, outliers, riseFrame, SHADOW, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
@@ -149,7 +149,7 @@ test('the shadows meet in the middle of the foes the camera holds, and he stands
 });
 
 test('he rises, hangs over them through the held breath, and has closed as the hit lands; then he comes apart before the camera goes back', () => {
-  const b = BLOWS.vaelkhar.beats;
+  const b = BLOWS.vaelkharKing.beats;
   assert.equal(riseFrame(b, SHADOW.RISE - 1), -1);
   let last = -1;
   for (let t = 0; t <= b.END; t += 5) {
@@ -162,8 +162,22 @@ test('he rises, hangs over them through the held breath, and has closed as the h
   assert.ok(b.OPEN < SHADOW.RISE && SHADOW.STRETCH < SHADOW.RISE && b.SPENT < SHADOW.APART && SHADOW.APART < SHADOW.HOME && SHADOW.HOME <= b.BACK);
 });
 
+test('the Shadow Hunt: the chains are taut before he holds his breath, everyone is under the ground as it is all drawn in, and the living are down again as the second hit lands', () => {
+  const b = BLOWS.vaelkhar.beats;
+  assert.ok(b.OPEN < HUNT.HEAT && HUNT.SNAP < b.HOLD && b.HOLD <= HUNT.DRAG && HUNT.DRAG < HUNT.BLOW && HUNT.BLOW < HUNT.SPIT && HUNT.SEAL < b.BACK);
+  assert.deepEqual(BLOWS.vaelkhar.hits, [0, HUNT.LAND]);
+  for (const back of [true, false]) {
+    assert.equal(huntSunk(HUNT.DRAG, back), 0);
+    assert.equal(huntSunk(HUNT.BLOW, back), 1);
+    assert.equal(huntSunk(HUNT.LAND, back), back ? 0 : 1);
+  }
+  let top = 0;
+  for (let t = HUNT.SPIT; t <= HUNT.LAND; t += 10) top = Math.min(top, huntSunk(t, true));
+  assert.ok(top < -0.6, 'thrown well clear of the ground');
+});
+
 test('the King of Shadows waits on the owner: his landing is there, and no film of his is played', () => {
-  assert.ok('vaelkhar' in BLOWS);
+  assert.ok('vaelkharKing' in BLOWS && 'vaelkhar' in BLOWS);
   assert.ok(!('vaelkhar' in SHADOW_FILMS));
 });
 

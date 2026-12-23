@@ -1,7 +1,7 @@
 // EIDOLON-RESTAGE (docs/notes/eidolon-restage.md): the blow a call's film comes back to, drawn by the board's own renderer in one layer over the
 // board, the HUD away. This is what every Eidolon's has: the film's own last picture handed to its element, which opens it; the dark and its
 // lights; the struck, drawn again over the element; the camera, the whole stage's, the fight's own standing still under it; the numbers. What
-// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`, `blowDawn.ts`, `blowVolt.ts`, `blowStone.ts`, `blowShadow.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
+// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`, `blowDawn.ts`, `blowVolt.ts`, `blowStone.ts`, `blowShadow.ts`, `blowHunt.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
 // Eidolon's is a `BlowSpec`, and an element if there is none of its kind. Looks only: it reads the battle and never changes it.
 
 import { Container, Graphics, Mesh, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
@@ -13,6 +13,7 @@ import { DawnBlow } from './blowDawn';
 import { VoltBlow } from './blowVolt';
 import { StoneBlow } from './blowStone';
 import { loadStoneArt } from './stoneArt';
+import { HuntBlow } from './blowHunt';
 import { SHADE, ShadowBlow } from './blowShadow';
 
 /** One edge of a tile's top. */
@@ -118,6 +119,8 @@ export interface FoePose {
   alpha: number;
   /** How far it has burnt away, from its edges inwards (0 to 1). */
   gone?: number;
+  /** How much of it is under the ground it stands on (page px): not drawn. */
+  sunk?: number;
   /** Its whole outline alight (0 to 1). */
   line?: number;
   fall: number;
@@ -134,7 +137,7 @@ export interface BlowElement {
   foe(i: number, m: Moment): FoePose;
   drop(): void;
 }
-const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): Mesh<Geometry, Shader>[] }>> = { fire: FireBlow, ice: IceBlow, dawn: DawnBlow, volt: VoltBlow, stone: StoneBlow, shadow: ShadowBlow };
+const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): Mesh<Geometry, Shader>[] }>> = { fire: FireBlow, ice: IceBlow, dawn: DawnBlow, volt: VoltBlow, stone: StoneBlow, shadow: ShadowBlow, hunt: HuntBlow };
 
 /** The pictures an Eidolon's blow is drawn with, fetched as its films are (most have none but their film's own last picture). */
 export const loadBlowArt = (id: string): Promise<void> => (BLOWS[id]?.element === 'stone' ? loadStoneArt() : Promise.resolve());
@@ -367,7 +370,7 @@ export class BlowScene {
       const k = this.from.k;
       if (c) {
         c.mesh.visible = shown;
-        if (shown) c.set({ ...p, x: c.x + p.x / k, y: c.y - (p.lift + c.tall * k * 0.32 * Math.min(1, Math.abs(p.rot))) / k });
+        if (shown) c.set({ ...p, sunk: p.sunk ? p.sunk / k : 0, x: c.x + p.x / k, y: c.y - (p.lift + c.tall * k * 0.32 * Math.min(1, Math.abs(p.rot))) / k });
       }
       e.pose(fo.id, over ? null : { x: p.x / k, lift: p.lift / k, rot: p.rot, fall: p.fall, hid: !!c && p.hid });
     });

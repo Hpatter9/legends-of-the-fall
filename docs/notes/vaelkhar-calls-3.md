@@ -80,4 +80,16 @@ his switch is one commit, made and taken straight back (revert the taking back t
 - 6 to 7.34: the men go down through starlit tears, one of them seen close; then light, ground and glass (`uPull`, off unless asked for) are drawn in to a point.
 - 7.34 to 9.5: black; the tears close one by one; the eyes come up to us; his name; they shut.
 
-Not done: the landing on the board, the short cut, the silent files for the game. Today's call is untouched.
+The close shots are a jointed soldier (`dragon/soldier.js`): each plate has its own edge of light, from above and from the pool. The panes come out of their lead and go in with the
+rest (`panes`); the point of light is held a quarter of a second in silence before the ring closes. The short cut, `films/vael-hunt-short` (1.8 s), is the same scenes: his
+eyes, the chains on one man, and all of it drawn in.
+
+### Its landing (`src/render/blowHunt.ts`, the element `hunt`, `BLOWS.vaelkhar`, `HUNT`)
+
+About 2.3 s, on the sim's own two hits (`SHAPE.DRAG` at the strike, `SHAPE.SPIT` as the living land). Out of the film's black his eyes open over the far edge, the whole width of
+the screen, with only a horned dark round them. His chains are in the foes already: one each from him, two from the ground (the saver keeps two in all); they burn from his end and
+snap taut at 400 ms; a held breath at 600; all of it is drawn in, and each foe goes down through a starlit tear under its feet (the present call's own `TEAR`, on the tiles; `sunk` cuts
+the body at the ground); a ring closes on the point at 1020, and the numbers are read; the living are spat out and land at 1560, on the second hit; the tears seal.
+
+The King of Shadows' landing is `BLOWS.vaelkharKing`, played by nothing. If the owner says yes to the Shadow Hunt, `blowShadow.ts` and `src/art/eidolons/fx/vaelkhar-rise.webp` can go
+out of the game with it.
