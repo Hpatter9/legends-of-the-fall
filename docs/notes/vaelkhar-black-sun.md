@@ -1,6 +1,6 @@
 # The Black Sun: Vaelkhar's call (BLACK-SUN)
 
-A storyboard of six pictures (`storyboard.jpg`) and a moving cut with rough sound (`moving-cut.mp4`, 9.8 s), both in `docs/samples/vaelkhar-black-sun/`. Nothing is switched on.
+A storyboard of six pictures (`storyboard.jpg`) and a moving cut with rough sound (`moving-cut.mp4`, 9.8 s), both in `docs/samples/vaelkhar-black-sun/`. It is his call in the game since the owner chose it ("i like the black sun version").
 
 - `tools/eidolon-shadow/blacksun.js`: the film (`blacksun-call`) and its own glass. The window is panes laid in rings round the sun, its
   centre pane; `uDay` puts them out one by one, `uDisc` lays the black disc, `uCrown` the violet fire round it, `uEye` opens it, `uTorn` takes panes out of the lead.
@@ -19,3 +19,29 @@ The mountains are a real range (`prep_range.py`), broken into thirty pieces (`PI
 
 `uKeep` (the compositor, 0 for every other film) keeps a figure black before a strong light behind it. The storyboard was drawn by an earlier state of `blacksun.js`
 (commit 30cae910).
+
+## In the game
+
+- **The films**: `src/callFilms/vaelkhar.mp4` (9.8 s) and `vaelkhar-short.mp4` (1.58 s, for Auto: the sun goes black, the eye, the claw), drawn by
+  `sh tools/eidolon-shadow/call.sh blacksun-call 9.8 1650 vaelkhar` and `... blacksun-short 1.5834 2700 vaelkhar-short`.
+- **The music**: `python3 tools/eidolon-shadow/score.py vaelkhar`, from his own theme (`villain`) over the slow piano his quest films begin on, nothing in it from 7.62 to 8.14 s.
+- **The sounds** are the rough cut's own, at their own speeds and the implosion's backwards (`rate` in `SHADOW_FILMS`). None that begins before the quiet lasts into it: where one would have, its speed was raised.
+- **The landing** (`src/render/blowEclipse.ts`, 2.3 s, its times `ECLIPSE`): the film's last picture burns away from the light in it; the board dark under his sun, the struck black on a little lit ground, their
+  shadows towards us; chains under the one nearest the middle, the next three, then all; tight at 0.64 s, when the strike's second hit is dealt, so that who falls is known; a held breath; from 0.8 s all of it
+  into one point, the fallen through tears laid under them alone; the numbers at 1.18 s; the day from the middle outwards. The living are pressed to their knees and let go; a boss (`isBoss`) has
+  five chains and strains. On the battery saver a foe has one chain, a boss three.
+- **Reduced motion** keeps the older call. No shake.
+
+## Checked
+
+- Real fights with the game's own sound: 393x852 against a boss wave, and the short call against the undead (samples in `docs/samples/vaelkhar-black-sun/`); photographs of the landing at 360x780 and 412x915 on the
+  autumn hills, in a wood and on snow, a boss wave among them. No page errors.
+- `clip.mjs --pick vaelkhar --check`: whole, skipped, a wave ended by the strike, reduced motion, no tip or card over it: no faults. The build's offline list holds both films and both music files.
+- One flash at most in the worst second of the whole call; -18 LUFS; the quiet is silent.
+- Smoothness on this throttled machine, one sitting, two runs each, the film and its landing: a frame 87 and 92 ms on average, 89 and 94 for Voltara's; the worst 367 and 350 against 417 and 383. No real phone was measured.
+
+## Weak
+
+- The sound has been measured and never heard by ear, and the picture judged from frames.
+- There are no kneeling pictures of the foes: they are pressed down and tilted.
+- His head in the film turns only as a painted profile can.
