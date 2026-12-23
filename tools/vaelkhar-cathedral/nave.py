@@ -282,7 +282,7 @@ def haze(density=0.006, box=(30, 150, 60), at=(0, 45, 28), col=(0.75, 0.62, 0.9)
 
 
 def camera(eye, at, fov=70, roll=0.0, dof=None):
-    c = bpy.data.cameras.new('cam'); c.sensor_fit = 'VERTICAL'; c.angle = math.radians(fov); c.clip_end = 500; o = bpy.data.objects.new('cam', c); o.location = eye; o.rotation_euler = ((Vector(at) - Vector(eye)).to_track_quat('-Z', 'Y').to_matrix() @ Matrix.Rotation(roll, 3, 'Z')).to_euler(); bpy.context.scene.collection.objects.link(o); bpy.context.scene.camera = o
+    c = bpy.data.cameras.new('cam'); c.sensor_fit = 'VERTICAL'; c.angle = math.radians(fov); c.clip_end = 4000; o = bpy.data.objects.new('cam', c); o.location = eye; o.rotation_euler = ((Vector(at) - Vector(eye)).to_track_quat('-Z', 'Y').to_matrix() @ Matrix.Rotation(roll, 3, 'Z')).to_euler(); bpy.context.scene.collection.objects.link(o); bpy.context.scene.camera = o
     if dof: c.dof.use_dof = True; c.dof.focus_distance, c.dof.aperture_fstop = dof
     return o
 
@@ -378,7 +378,7 @@ def shards(n, seed, place, size=(0.4, 1.8), k=2.2):
 def sky(at=(0, 170, 60), w=330, k=1.0, name='sky'):
     """What is over him when the roof has gone: a violet storm with fire at its heart (`sky.png`, `glass.py`)."""
     img = bpy.data.images.load(os.path.join(WORK, 'sky.png'), check_existing=True); h = w * img.size[1] / img.size[0]
-    def b(N, L, out): t = N('TexImage'); t.image = img; uv = N('UVMap'); L(uv.outputs[0], t.inputs[0]); e = N('Emission', i_Strength=k); L(t.outputs[0], e.inputs[0]); L(e.outputs[0], out.inputs[0])
+    def b(N, L, out): t = N('TexImage'); t.image = img; uv = N('UVMap'); L(uv.outputs[0], t.inputs[0]); m = N('VectorMath', operation='MULTIPLY'); m.inputs[1].default_value = (1.10, 0.75, 0.62); L(t.outputs[0], m.inputs[0]); g = N('Gamma', i_Gamma=1.35); L(m.outputs[0], g.inputs[0]); e = N('Emission', i_Strength=k); L(g.outputs[0], e.inputs[0]); L(e.outputs[0], out.inputs[0])
     return put(mesh(name, np.array([(-w / 2, 0, -h / 2), (w / 2, 0, -h / 2), (w / 2, 0, h / 2), (-w / 2, 0, h / 2)], float), [(0, 1, 2, 3)], mat(f'sky{k}', b), uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), at)
 
 
@@ -396,6 +396,13 @@ def pit(at, r):
         for p, q in ((0.22, (1.0, 0.30, 0.10, 1)), (0.42, (0.55, 0.06, 0.95, 1)), (0.72, (0.16, 0.01, 0.42, 1))): x = c.color_ramp.elements.new(p); x.color = q
         L(ad.outputs[0], c.inputs[0]); em = N('Emission', i_Strength=2.6); L(c.outputs[0], em.inputs[0]); L(em.outputs[0], out.inputs[0])
     return put(mesh('pit', np.array([(math.cos(a / 48 * TAU) * r, math.sin(a / 48 * TAU) * r, 0) for a in range(48)]), [tuple(range(48))], mat('pit', b)), at)
+
+
+def glow(at, w, h, col, k):
+    """Light standing in the dust: a soft round of it on a sheet that hides nothing, so what is before it stands black."""
+    def b(N, L, out):
+        tc = N('TexCoord'); mp = N('Mapping'); mp.inputs['Scale'].default_value = (1 / w, 1, 1 / h); L(tc.outputs['Object'], mp.inputs['Vector']); g = N('TexGradient', gradient_type='SPHERICAL'); L(mp.outputs[0], g.inputs[0]); p = N('Math', operation='POWER'); p.inputs[1].default_value = 2.2; L(g.outputs[1], p.inputs[0]); m = N('Math', operation='MULTIPLY'); m.inputs[1].default_value = k; L(p.outputs[0], m.inputs[0]); e = N('Emission', i_Color=(*col, 1)); L(m.outputs[0], e.inputs[1]); t = N('BsdfTransparent'); a = N('AddShader'); L(e.outputs[0], a.inputs[0]); L(t.outputs[0], a.inputs[1]); L(a.outputs[0], out.inputs[0])
+    o = put(mesh('glow', np.array([(-w, 0, -h), (w, 0, -h), (w, 0, h), (-w, 0, h)], float), [(0, 1, 2, 3)], mat(f'glow{w}{col}', b)), at); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; return o
 
 
 def slab(k):
