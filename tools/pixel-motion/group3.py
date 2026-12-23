@@ -1,0 +1,32 @@
+"""Batch 2 of the rest: fifteen heroes (the form of `group2.py`). Every blow is one of the sheet's own painted keys."""
+import group2
+from group2 import F, B, I0, K0, K1, K2, K3, R
+PAD = 8
+GROUP = {}
+def add(sheet, view, *a, **k):
+    group2.add(sheet, view, *a, **k); GROUP[sheet] = group2.GROUP.pop(sheet)
+def both(sheet, segs, before, after=('c',), **more):
+    for s, v in ((sheet, F), (sheet + '_back', B)): add(s, v, segs, before, after); GROUP[s].update(more)
+def three(a, b, c, guard=K3, mid=K2): return {'a': (guard, K0, 4, a), 'b': (K0, mid, 4, b), 'c': (K2, guard, None, c)}
+def two(a, c, start=K0, hit=K2, guard=K3): return {'a': (start, hit, None, a), 'c': (hit, guard, None, c)}
+RAISED = ['a', 'k0', 'b', 'k1']
+both(R+'druid', three('the antlered red-haired druid lifts her green-gemmed wooden staff back over her shoulder', 'she brings the staff over and pushes its gem straight out to the right', 'she draws the staff back in front of her, hair and green cloak settling', mid=K1), RAISED)
+both(R+'warlock', three('the purple-hooded warlock lifts his skull staff back over his shoulder', 'he brings the staff over and pushes the glowing skull straight out to the right', 'he draws the staff back upright at his side, robe settling', mid=K1), RAISED)
+both(R+'illusionist', two('the lady in a plumed hat draws her thin wand back by her shoulder, then points it straight out to the right, hand mirror in her other hand', 'she draws the wand back to her side, hand mirror in her other hand'), ['k0', 'a'])
+both(R+'gunslinger', two('the gunslinger in a brown hat levels one pistol straight out to the right and takes aim', 'she lowers the pistol to her side, coat settling'), ['k0', 'a', 'k2'], strike=2.6, key=1)
+both(R+'shambler', three('the ragged zombie throws one bony arm up over its head', 'it brings both clawed hands forward and out to the right', 'it drags its arms back and slumps', mid=K1), RAISED)
+add(R+'rifle_bot', F, two('the brass soldier robot brings its long rifle up to its shoulder and levels it to the right, taking aim', 'the rifle jolts back once, then the robot lowers it', start=I0, hit=K1, guard=I0), ['a', 'k1']); GROUP[R+'rifle_bot'].update(strike=2.6, key=2)
+add(R+'rifle_bot_back', B, two('the brass soldier robot brings its long rifle up to its shoulder and takes aim', 'the rifle jolts back once, then the robot lowers it', start=I0, guard=I0), ['a'])
+both(R+'mummy', two('the mummy draws its wrapped fist back, then punches straight out to the right, loose wrappings trailing from its wrist', 'the mummy draws its fist back in, the loose wrappings curling after it'), ['k0', 'a'])
+both(R+'buccaneer', two('the pirate lifts his cutlass, then cuts across in front of him to the right, iron hook in his other hand', 'he draws the cutlass back to his side, iron hook in his other hand'), ['k0', 'a'])
+both(R+'wolf_bard', two('the wolf minstrel in a red plumed hat lifts his hand and brings it down across the lute strings, leaning into the note', 'he holds the last chord and straightens up, tail settling'), ['k0', 'a'])
+both(R+'kraken', three('the purple squid-headed sailor lifts his spear up over his shoulder', 'he drives the spear straight out level to the right', 'he draws the spear back in front of him', mid=K1), RAISED)
+both(R+'lancer', two('the knight on the brown horse lowers his lance until it is level, then drives it straight out to the right as the horse leans in', 'the knight draws the lance back and raises it, the horse settling', hit=K1, guard=K0), ['k0', 'a'], ['k2', 'c'], key=1)
+both(R+'reaper', three('the hooded reaper lifts his great scythe up high', 'he brings the great scythe down low and forward to the right', 'he lifts the great scythe back upright beside him, robe settling'), ['a', 'k0', 'b'])
+both(R+'time_witch', two('the witch in a wide starry hat gathers her hourglass staff close, then lifts it and reaches her open hand out to the right', 'she lowers the hourglass staff to her side, white hair settling', start=K3), ['a'])
+s = three('the armoured swordsman lifts his glowing blue greatsword back behind his head', 'he brings the glowing greatsword over and drives it straight out level to the right', 'he draws the greatsword back to low guard, purple cape settling')
+add(R+'arc_blade', F, s, ['a', 'k0', 'b'])
+add(R+'arc_blade_back', B, {**s, 'a': (I0, K0, 4, s['a'][3]), 'c': (K2, I0, None, s['c'][3])}, ['a', 'k0', 'b'])
+add(R+'dread_pirate', F, three('the skeleton pirate in a green-plumed hat lifts his cutlass up behind him', 'he brings the cutlass over and forward to the right', 'he draws the cutlass back to low guard, green feather coat settling', mid=K1), RAISED)
+add(R+'dread_pirate_back', B, two('the skeleton pirate in a green-plumed hat lifts his cutlass from his side to point up to the right', 'he draws the cutlass back to low guard, green feather coat settling', start=K3, hit=K1), ['a', 'k1'])
+GROUP[R+'dread_pirate_back']['make']['c'][0] = K2
