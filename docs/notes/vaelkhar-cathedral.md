@@ -1,7 +1,8 @@
 # VAELKHAR-CATHEDRAL: the Cathedral Is Him
 
-One of the ideas for Vaelkhar's call as a film. **A storyboard only**: six stills, waiting for a word. Nothing in the
-game reads any of it, and nothing is switched on.
+One of the ideas for Vaelkhar's call as a film. **A storyboard only**: six stills. The owner chose The Black Sun for
+Vaelkhar (2026-12-23), so work on this one stopped here; it may serve a boss or an ending later. Nothing in the game
+reads any of it, and nothing is switched on.
 
 The idea: a host creeps by torchlight into a vast dark nave. The pillars are his forelegs, the vault his ribs, the
 windows his wings. He opens his eyes, stands up, and the cathedral stands up with him; chains hook the host and he
@@ -25,3 +26,12 @@ python3 -m venv /opt/bvenv && /opt/bvenv/bin/pip install bpy pillow numpy
 cd tools/vaelkhar-cathedral && python3 glass.py && python3 cut.py
 sh run.sh 1,2,3,4,5,6 720 110 && python3 sheet.py
 ```
+
+## Where it stopped
+
+- The sheet is the first pass at full size. Three faults seen on it are mended in the code since, seen only in small
+  test stills: grey scraps inside his ring (stills 3 and 6), his neck ending in mid-air (6), the blocky torchbearer (2).
+  Run the commands above for a sheet with them mended.
+- Still weak: in still 5 the near floor is empty and dark, and the men thrown up are small. The wings in still 4 are
+  narrow for his size.
+- Nothing moves yet: no moving cut and no sound were made.
