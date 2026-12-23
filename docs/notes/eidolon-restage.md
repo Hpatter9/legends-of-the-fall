@@ -29,9 +29,9 @@ the orcs, spread wide), `film-short.mp4`, `nivra.mp4`, `nivra-short.mp4`, and `t
 | 1200 on | the numbers, after |
 | 1780 to 2240 | back to the fight, frost on the tiles, melting |
 
-## Two more, waiting for their films
+## Aurelan's, waiting for a film; and Voltara's, in the game
 
-Built and looked at, and not in the game: an Eidolon with no film in `SHADOW_FILMS` keeps today's call. Neither depends on which of its two films is chosen.
+An Eidolon with no film in `SHADOW_FILMS` keeps today's call. Voltara's landing is unchanged from how it was built: it opens the film's own last picture, so its lines meet.
 
 - **Aurelan, light** (`render/blowDawn.ts`). The gold glass draws in to a column over each foe (to 560 ms) and what is left is a shaft of light on it in the
   dark. They stand black in it, their shadows growing long towards us. From 920 they burn away from their edges inwards, and go up the shaft as motes; the numbers
@@ -148,6 +148,6 @@ in Nivra's.
 - A skip's fire is there on the next frame, but with no torn picture: a harder cut than the whole film's.
 - Nivra's shards are flat pieces, and for a moment a few stand close about her numbers.
 - Her blocks of ice stand a little to one side of the largest foes.
-- The offline list now carries about 4.7 MB of films.
-- Aurelan's and Voltara's landings have not been through `clip.mjs --check` (it needs their films), nor measured for smoothness. In their clips: 1 (Aurelan) and 2 (Voltara) flashes at
+- The offline list now carries about 7.2 MB of these films.
+- Aurelan's landing has not been through `clip.mjs --check` (it needs his film); neither his nor Voltara's has been measured for smoothness. In their clips: 1 (Aurelan) and 2 (Voltara) flashes at
   most in any second, no sample at full.

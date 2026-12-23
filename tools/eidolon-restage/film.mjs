@@ -2,7 +2,7 @@
 // page's whole clock is ours (timers, frames, the stylesheet's animations), so each frame is whole however slow the machine, and the
 // game's own sound graph is rendered offline on the same clock: what the game would have played, at the moment it would have.
 //
-//   npm run web && node tools/eidolon-restage/film.mjs --style film|now --out <file.mp4>
+//   npm run web && node tools/eidolon-restage/film.mjs --style film|now|own --out <file.mp4>      (own: the Eidolon's own switch, as a player has it)
 //     [--stage 14] [--army orcs] [--size 393x852] [--short] [--reduced] [--saver] [--lead 700] [--tail 1500] [--fps 30] [--dpr 2] [--wait 3900]
 //     [--skip 600,3000: a tap at those times of the call]
 //     [--film <file.mp4>: an Eidolon's landing under a film not chosen yet, its sounds left out]
@@ -49,7 +49,7 @@ await page.addInitScript(([owned, xp, style, short, saver, pick, told, castle, S
   let z = 0x2545f491;
   Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
   // (the film's picture is set to the call's clock by hand, below)
-  if (style === 'film') HTMLMediaElement.prototype.play = () => Promise.resolve();
+  if (style !== 'now') HTMLMediaElement.prototype.play = () => Promise.resolve();
   // (the game's sound, its graph built in an offline context whose clock is the page's: rendered once the film is over)
   const OAC = window.OfflineAudioContext;
   window.__snd = null;
@@ -73,7 +73,7 @@ await page.waitForTimeout(1200);
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
 // (the first touch, for the sound, on nothing: a real tap would land on one button or another, by the phone's size)
 await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown')));
-if (STYLE === 'film' && !(await page.evaluate(([id, ms]) => { const e = window.__game.eid; e.style = 'film'; return e.warmShadow(id, ms ? { full: { file: 'trial', ms, cues: [], hush: [0, 1] }, short: { file: 'trial', ms, cues: [], hush: [0, 1] } } : undefined); }, [PICK, TRIAL_MS]))) console.log('FAIL the film was not fetched');
+if (STYLE !== 'now' && !(await page.evaluate(([id, ms, own]) => { const e = window.__game.eid; if (!own) e.style = 'film'; return e.warmShadow(id, ms ? { full: { file: 'trial', ms, cues: [], hush: [0, 1] }, short: { file: 'trial', ms, cues: [], hush: [0, 1] } } : undefined); }, [PICK, TRIAL_MS, STYLE === 'own']))) console.log('FAIL the film was not fetched');
 await page.evaluate(([party, stage, army]) => {
   const g = window.__game;
   g.app.ticker.start();

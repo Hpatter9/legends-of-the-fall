@@ -1,7 +1,7 @@
 // ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): a call filmed from a real fight, a frame at a time on a clock of our own (so the clip is whole on
 // any machine), with its sound laid from the cues the page asked for; and the checks of it: the strike on the cut, a skip, a wave that
 // ends on the strike, reduced motion, no film in hand.
-//   npm run web && node tools/askel-shadow-call/clip.mjs [--style film|now] [--stage 14] [--short] [--size 393x852] [--dsf 2] [--out dir] [--pick askel|nivra] [--check]
+//   npm run web && node tools/askel-shadow-call/clip.mjs [--style film|now] [--stage 14] [--short] [--size 393x852] [--dsf 2] [--out dir] [--pick askel|nivra|voltara] [--own: the Eidolon's own switch] [--low: a phone short of memory] [--check]
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -21,6 +21,7 @@ let faults = 0; const fault = (m) => { faults++; console.log('FAULT', m); };
 async function fight({ style, stage, short, reduced = false }) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, hasTouch: true, reducedMotion: reduced ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage(); page.on('pageerror', (e) => fault(`page: ${e.message}`)); page.on('response', (r) => r.status() === 404 && fault(`404 ${r.url()}`));
+  if (has('--low')) await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { get: () => 2 }));
   await page.addInitScript(([owned, xp, short, pick]) => {
     let z = 0x2545f491; Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
     if (sessionStorage.getItem('set')) return; sessionStorage.setItem('set', '1'); localStorage.clear();
@@ -43,7 +44,7 @@ async function fight({ style, stage, short, reduced = false }) {
   });
   await page.evaluate(([party, stage]) => { const g = window.__game; g.app.ticker.start(); const r = JSON.parse(JSON.stringify(g.run)); Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 }); document.getElementById('home').hidden = true; g.startRun(r); g.autoArrange(true); }, [PARTY, stage]);
   await page.waitForTimeout(800); await gotIt();
-  if (style === 'film') { const ok = await page.evaluate((id) => { const e = window.__game.eid; e.style = 'film'; return e.warmShadow(id); }, PICK); if (!ok) fault('the film was not fetched'); }
+  if (style === 'film') { const ok = await page.evaluate(async ([id, own]) => { const e = window.__game.eid; if (!own) e.style = 'film'; for (let i = 0; i < 80; i++) { if (await e.warmShadow(id)) return true; await new Promise((ok) => setTimeout(ok, 100)); } return false; }, [PICK, has('--own')]); if (!ok) fault('the film was not fetched'); }
   await page.evaluate(() => { document.getElementById('fight').click(); window.__game.watchLoop = () => {}; window.__game.app.ticker.stop(); });
   for (let i = 0; i < 4; i++) { await page.evaluate(() => window.__step(64)); await page.waitForTimeout(250); await gotIt(); }
   await page.evaluate(() => window.__step(3400)); await gotIt(); if (await page.evaluate(() => !!document.querySelector('.omVeil:not([hidden])'))) fault('a card stands over the fight'); return { ctx, page };
