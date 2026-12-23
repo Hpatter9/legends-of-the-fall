@@ -1,5 +1,5 @@
 {
- "format": 1,
+ "format": 2,
  "names": {
   "heroes": [
    "knight",
@@ -259,7 +259,8 @@
    "aurelan",
    "voltara",
    "gorm",
-   "vaelkhar"
+   "vaelkhar",
+   "duchess"
   ],
   "remedies": [
    "bandage",

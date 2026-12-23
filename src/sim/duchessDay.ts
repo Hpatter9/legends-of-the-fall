@@ -57,3 +57,11 @@ export function goatMend(b: Battle, id: number): Unit | undefined {
 
 /** A hero who has fallen and will not be raised in this fight: she goes and stands beside it (the first of them). */
 export const fallenForGood = (b: Battle): Unit | undefined => (b.phase === 'fight' ? fallenHeroes(b).find((u) => reviveIn(b, u) === null) : undefined);
+
+/** The Shop's three costumes were painted on the goat she was: one who owns any is told once, in one line, that they are being made again (they stay owned: `iapRules.ts`). The line, or none. */
+export const COSTUMES_ANEW = 'The costumes you own for Duchess are being made anew. They are still yours.';
+export function costumesAnew(m: { costumesTold?: true }, owned: (entitlement: string) => boolean): string | undefined {
+  if (!SEVENTH.on || m.costumesTold || !['duchess_regalia', 'duchess_knight', 'duchess_lantern'].some(owned)) return undefined;
+  m.costumesTold = true;
+  return COSTUMES_ANEW;
+}

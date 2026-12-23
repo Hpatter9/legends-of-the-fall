@@ -306,7 +306,8 @@ import { aimRate } from './spellFanRules';
 import { ULT_FLARE_CUE } from './ultBarRules';
 import type { LuckyBleatEffect } from './render/duchessRules';
 import { bleatCabbage, bleatStartle } from './sim/duchessBleat';
-import { duchessLook, fallenForGood, goatMend, worstHurt } from './sim/duchessDay';
+import { entitledHere } from './iapRules';
+import { costumesAnew, duchessLook, fallenForGood, goatMend, worstHurt } from './sim/duchessDay';
 import { DUCHESS_LOOK } from './duchessArt';
 import heartUrl from './art/ui/combat-heart.png';
 import { COMBAT_ART } from './combatArtAssets';
@@ -793,6 +794,12 @@ class Game {
     if (trialGone) {
       toastLines([trialGoneLine(trialGone)]);
       delete this.meta.trialGone;
+      saveMeta(this.meta);
+    }
+    // (DUCHESS-EIDOLON: her bought costumes are being painted again on her: said once to one who owns any)
+    const anew = costumesAnew(this.meta, entitledHere);
+    if (anew) {
+      toastLines([anew]);
       saveMeta(this.meta);
     }
     // (a fresh page with no saved run shows the first army's board behind the home screen)

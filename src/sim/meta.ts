@@ -243,6 +243,8 @@ export interface Meta {
   duchessTreat?: number;
   /** DUCHESS-EIDOLON: the last of her looks told of at the camp (`duchessDay.ts`). */
   duchessLook?: 2 | 3 | 4 | 1;
+  /** DUCHESS-EIDOLON: told that the costumes it owns for her are being made anew (`costumesAnew`). */
+  costumesTold?: true;
   /** Whether the heroes' ultimates fire on their own in a fight (the hero bar's Auto switch, COMBAT-002); off (the player taps) when unset. Auto-replay always fires them. */
   ultAuto?: boolean;
   /** BATTLE-POLISH: whether the ruler's equipped spells were cast on their own (the fight's Auto spells button). KING-FIRST 6: no longer
@@ -792,6 +794,7 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (typeof m.duchessTreat === 'number' && Number.isFinite(m.duchessTreat)) m.duchessTreat = m.duchessTreat | 0;
       else delete m.duchessTreat;
       if (![2, 3, 4].includes(m.duchessLook as number)) delete m.duchessLook;
+      if (m.costumesTold !== true) delete m.costumesTold;
       if (!m.bossCards.length) delete m.bossCards;
       // (saves from before the showcases have seen none)
       if (m.ultSeen && typeof m.ultSeen === 'object' && !Array.isArray(m.ultSeen))

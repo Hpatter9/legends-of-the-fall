@@ -2,5 +2,5 @@
 // her place on the Eidolons page, her chain and her trial, and her looks as the six are bound. Off, the game has six and plays, saves and reads as
 // it did. On its own, so any table may read it.
 
-/** Off until her art is in (docs/notes/duchess-eidolon-art-prompts.md). */
-export const SEVENTH = { on: false };
+/** On since 0.810.0 (the owner's word). Off, only the tests of the six turn it. */
+export const SEVENTH = { on: true };

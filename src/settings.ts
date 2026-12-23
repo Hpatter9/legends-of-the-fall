@@ -3,6 +3,7 @@
 // and the gear in the top bar. The choices are kept in localStorage (legends.settings, the same keys as before the
 // submenus); `settings()` is what the rest of the page reads, and `onSettings` tells a module when one changes (the sound's volumes, the frame cap). Nothing here touches the battle.
 
+import { SEVENTH } from './sim/seventh';
 import { OLD_STAND_KEY } from './sim/standGone';
 import { SCREEN_SHAKE } from './render/juiceRules';
 import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY } from './sim/calamityGone';
@@ -871,22 +872,24 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
     openPicker(
       {
         title: 'Duchess’s costume',
-        hint: 'An unlocked hat or accessory for Duchess.',
+        hint: 'What people have hung on her.',
         listClass: 'costumeChoices',
         // (COSMETICS: a bought costume is listed once it is owned, or while the Shop sells it; a build with no Shop, or a costume not yet on
         //  sale, never shows one it can't buy)
         options: DUCHESS_COSMETICS.filter((c) => !c.entitlement || c.unlocked(meta) || (shopOn() && !!productById(`look_duchess_${c.id}`)?.ready)).map((c) => {
           const unlocked = c.unlocked(meta);
+          // (DUCHESS-EIDOLON: a bought one is being painted again on her: still listed as theirs, and not to be put on yet)
+          const anew = !!c.entitlement && SEVENTH.on;
           return {
             id: c.id,
             on: c.id === value,
-            locked: !unlocked,
+            locked: !unlocked || anew,
             className: 'costumeChoice',
             fill: (o: HTMLButtonElement) => {
               const name = document.createElement('b');
               iconText(name, unlocked ? c.name : `${c.name} 🔒`);
               const desc = document.createElement('small');
-              desc.textContent = unlocked ? c.desc : c.entitlement ? 'In the Shop' : `To unlock: ${c.hint}`;
+              desc.textContent = anew ? 'Yours. It is being made anew.' : unlocked ? c.desc : c.entitlement ? 'In the Shop' : `To unlock: ${c.hint}`;
               o.append(name, desc);
             },
           };

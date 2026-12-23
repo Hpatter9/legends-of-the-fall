@@ -1,7 +1,7 @@
 # DUCHESS-EIDOLON: Duchess, the seventh Eidolon
 
 The design is `docs/design/duchess-eidolon.md` (the owner's choice); the art prompts are `duchess-eidolon-art-prompts.md`. Everything here is behind one switch,
-**`SEVENTH`** (`src/sim/seventh.ts`), **off** until her art is in. Off, the game has six Eidolons and plays, saves and reads as it did. The tools
+**`SEVENTH`** (`src/sim/seventh.ts`), **on** since 0.810.0 (the owner's word, once her art and her film were in). Off, as the tests of the goat she was turn it, the game has six Eidolons and plays as it did. The tools
 turn it on with `?seventh` in the page's address (read only under automation).
 
 ## Stage 2: the call, "The Long Carry"
@@ -69,8 +69,9 @@ Reduced motion: the goat, then the beast, each held still where she stands; no r
 **The seventh place** (`seventhPlace` in `eidolonChainView.ts`) stands under the six in the Pact Gallery once the first Eidolon is bound: bare, "An empty place", and
 the count still reads "of 6". Bound, she lies in it and the count is seven. The quest log says nothing of her until the six are bound.
 
-**Saves:** `SAVE_FORMAT` is one higher while the switch is on, since an older version would drop her. With it off the number is as it was: no keep can hold her.
-As the switch goes on, `UPDATE_SAVE_FORMAT=1 npm test -- save-format` writes the list of names again (the test asks for it).
+**Saves:** `SAVE_FORMAT` is 2 from 0.810.0, since an older version would drop her from a keep. A keep with all six bound is offered her chain on the next visit to the Rookery. One that owns any of her
+three bought costumes is told so once, in one line (`costumesAnew`, `Meta.costumesTold`), keeps them, and finds them in Settings marked as being made anew. `node tools/duchess-eidolon/saves.mjs` checks
+these in the built page, a new save, Start over, and her films and paintings with no connection. Her old files (`src/art/duchess/goat.png`, the hats, the dressed sheets) stay for this one release.
 
 **Not needed:** a hoard for her in `relicSets.ts`. No run draws the hoards, and she has nothing timed for a bound echo to lengthen.
 
@@ -159,5 +160,13 @@ paper, the host and the hearth's light. The shots: close and low in the heather,
 one in one picture; a ring let down on her horn, and lit; whole, with the host large before her; her great face, and 0.35 s of silence; the bleat, the torches out, the men thrown; the charge beside us,
 then straight at us. The beast from before is put together from the turnaround's front and her own painted horn, once each way (`beast`). The painting's own light shows through
 the paper (`lit`), so her coat is seen. `python3 tools/shadow-play/make.py film call-duchess`, then `sh tools/duchess-eidolon/call.sh` puts both, silent, into `src/callFilms/`; their sounds
-are the page's cues (`eidolonShadowRules.ts`), her music the film's own, alone (`src/audio/call/duchess.opus` and `-short`, `tools/eidolon-shadow/score.py`), and her blow on the board is `BLOWS.duchess` (the light's, `blowDawn.ts`). It plays when `CALL_STYLE` is `film`, as the others' do; today's call is unchanged. Her first beat gives back to the heroes and
+are the page's cues (`eidolonShadowRules.ts`), her music the film's own, alone (`src/audio/call/duchess.opus` and `-short`, `tools/eidolon-shadow/score.py`), and her blow on the board is `BLOWS.duchess` , an element of her own (`src/render/blowHeath.ts`). It plays when `CALL_STYLE` is `film`, as the others' do; today's call is unchanged. Her first beat gives back to the heroes and
 strikes nobody, so the blow on the board is told on those the next beat will strike (`noteEvents`). `node tools/duchess-eidolon/clip.mjs <out.mp4>` films her at the camp and in a fight.
+
+**Her landing.** The film's last picture is blown away down her lane as dust, and she comes behind it: a low wall of dust and torn heather rolls from the heroes' side to the foes' along the lane
+the sim struck (`laneOnPage`, `heathLane`), her horned shape in it (four small cels of her charge, `fx/blow-duchess.webp`), the low sun's warmth following on the ground. Each foe is knocked to its own
+side as the wall reaches it; her second hit is dealt just before the nearest is reached (`hits`), so that who falls is known. What she carried goes back in pale lights to the heroes she mended
+(`Playing.mended`, `heathLights`), home as the camera is; the one she raised lies until its light comes, and gets up in it. 2.26 s. To look at it: `QUERY='?seventh=1' node tools/eidolon-restage/film.mjs
+--style film --pick duchess --hurt --short --shots <dir> --every 66 --from 1300`. **Its cost**, each moment drawn nine times over and the middle taken (`COST=1` with the same words, 25 moments,
+software drawing), beside the light she had borrowed from Aurelan in the same sitting: 40 ms a picture against 50 over two runs, and, finished, 45 against 46 in a third; its dearest moment
+under the other's each time (53 against 58 in the last).

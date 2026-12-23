@@ -30,7 +30,7 @@ import type { QuestDef } from '../src/sim/questData';
 
 const seventh = (t: TestContext) => {
   SEVENTH.on = true;
-  t.after(() => void (SEVENTH.on = false));
+  t.after(() => void (SEVENTH.on = true));
 };
 /** A save with the six bound, however they came (Vaelkhar by the Long Road, say). */
 const six = (heroes = ['knight', 'archer', 'cleric']): Meta => {
@@ -43,6 +43,7 @@ const six = (heroes = ['knight', 'archer', 'cleric']): Meta => {
 const F = (o: Partial<QuestFight> = {}): QuestFight => ({ won: true, waves: 1, boss: false, heroes: ['knight', 'archer'], flawless: true, kills: [], dailyCleared: false, mode: 'army', stage: 1, standing: ['knight', 'archer'], fell: [], lives: 10, ...o });
 
 test('hers opens when the six are bound, whichever way, and not before; with the switch off it is nowhere', (t) => {
+  SEVENTH.on = false;
   const m = six();
   assert.equal(offeredChain(m), undefined, 'off');
   seventh(t);
