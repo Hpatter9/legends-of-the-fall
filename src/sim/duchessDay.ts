@@ -30,6 +30,10 @@ export function lookLineDue(m: Meta): string | undefined {
 /** It has been shown (the caller saves). */
 export const lookTold = (m: Meta): void => void (m.duchessLook = duchessLook(m));
 
+/** Whether she is on the field herself in this fight: the rare visit, or a guest of a quest battle (the Old Road, the Long Barn). The goat at the page's
+ *  edge then stays away from the moment the fight is set up, and no vigil is kept: there is only one of her. */
+export const onTheField = (b: Battle): boolean => !!b.duchess || ['duchess', 'guestDuchess'].includes(b.rules?.protect?.kind ?? '');
+
 /** What she gives back to the hero she goes to: a share of its health, as the cabbage gave. */
 export const DUCHESS_MEND = 0.1;
 

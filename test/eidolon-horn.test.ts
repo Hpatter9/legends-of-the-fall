@@ -74,6 +74,11 @@ test('the fan: a node for every bound Eidolon in the game order, the chosen one 
   assert.equal(trial.find((n) => n.id === 'nivra')?.why, 'This is its own trial');
   assert.equal(trial.find((n) => n.id === 'askel')?.why, undefined);
   assert.equal(fanNodes(['askel', 'nivra'], 'nivra', 'nivra').find((n) => n.on)?.id, 'askel', 'the default moves to one that can answer');
+  // (Duchess on the field already, her road walked again: the horn does not bring a second of her, and only she is held back)
+  const walked = fanNodes(['askel', 'duchess'], 'duchess', undefined, true);
+  assert.deepEqual(walked.map((n) => n.why), [undefined, 'She is here already']);
+  assert.equal(walked.find((n) => n.on)?.id, 'askel');
+  assert.equal(fanNodes(['askel', 'duchess'], 'duchess').find((n) => n.on)?.id, 'duchess');
   for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
     for (const n of [1, 2, 6]) {
       const c = glideTo(w, h);
