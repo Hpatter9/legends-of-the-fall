@@ -11,6 +11,23 @@ export function nextToWarm<T>(kept: readonly T[], onCard: (x: T) => boolean): T 
   return null;
 }
 
+/** SWING-READY: the order kept sheets go to the graphics card in: the fighters' own, which every fight draws, before anything it may, and their
+ *  small strips after them; then what lies under and on them in any fight (the ailments, the glows, the auras, the king); then the rest. In the order they were named, the
+ *  spells' atlases went first, and a first fight after a cold start began with its fighters' views from behind still to come. */
+export function warmRank(id: string): number {
+  if (/^(fighter|next):/.test(id)) return /:swing$/.test(id) ? 1 : 0;
+  return /^(status-atlas|aura-atlas|painted-|bfx-soft-|bfx-px-1$|king:)/.test(id) ? 2 : 3;
+}
+/** How many sheets are decoded ahead at once, and so held as bitmaps at the most. */
+export const DECODE_AHEAD = 4;
+/** How long a still frame may go on handing over sheets already decoded (ms): the next one is begun only within it, so a quick phone hands
+ *  over several and a slow one a single sheet, as it always did. A sheet not decoded goes alone. */
+export const HAND_BUDGET_MS = 6;
+/** How long a sheet is waited for as a bitmap before it goes up as it is (ms). */
+export const DECODE_WAIT_MS = 2500;
+/** How far apart sheets already decoded may go up in the middle of a fight, or while the deploy's camera is still easing (ms): one not up by then goes on the frame it is first drawn, undecoded. */
+export const QUICK_GAP_MS = 120;
+
 /** EIDOLON-SMOOTH: the sheets a fight's fighters draw from: each one's own sheet and its view from behind (a fighter that turned its
  *  back for the first time had that sheet handed to the graphics card there and then, in the middle of the fight), each once, and only
  *  those the game has. */

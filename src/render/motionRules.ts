@@ -43,3 +43,6 @@ export function attackTween(progress: number, count: number): number {
   return (frame === 0 || frame === lastChange) && frame < count - 1 && position - frame >= 0.6
     ? frame : -1;
 }
+
+/** The frames an attack of `count` poses is eased out of (`attackTween`): its first and its last change of pose. */
+export const easedFrames = (count: number): number[] => [...new Set([0, count - 2])].filter((f) => f >= 0 && f < count - 1);

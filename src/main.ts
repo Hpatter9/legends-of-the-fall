@@ -253,7 +253,7 @@ import { TIRE_WORDS } from './sim/foesTire';
 import { lostToTime, reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
 import { lookSheet } from './render/awakenLook';
-import { allSheets, sheetMisses, behindLeft, behindPace, boardSources, framesOf, hasSheet, loadBehind, needSheets, portrait, redressDuchess, sheetInfo, sheetsIn, warmPortraits, wholeFigure } from './render/sheets';
+import { allSheets, sheetMisses, behindLeft, behindPace, boardSources, easeNext, easesLeft, framesOf, hasSheet, loadBehind, needSheets, portrait, redressDuchess, sheetInfo, sheetsIn, warmPortraits, wholeFigure } from './render/sheets';
 import { fightSheets, heroSheets } from './render/fightSheetRules';
 import { loadRuler } from './render/rulerArt';
 import { RULERS } from './rulerRules';
@@ -1269,6 +1269,7 @@ class Game {
     // (BLENDER-FX: what the effect atlases hold now, for the memory measure: `tools/blender-fx/memory.mjs`)
     toolHook('__bfxMem', bfxMem);
     toolHook('__rest', restState);
+    toolHook('__eases', () => easesLeft(this.swingers));
     toolHook('__atlases', restSources);
     // (KEEP-LEAN: the recording tool reads which large kept sheets a fight drew, and starts each content clean)
     toolHook('__kept', { state: () => keptState(this.app.renderer), forget: keptForget, predicted: () => [...this.keptPredicted()], heroes: ALL_HEROES, spells: Object.keys(SPELLS) });
@@ -1287,6 +1288,8 @@ class Game {
 
   /* -------------------------------------------------------------- the fight */
 
+  /** SWING-READY: the sheets of the fighters on the board, with their views from behind. */
+  private swingers: string[] = [];
   private keptAsked = 0;
   /** KEEP-LEAN: the large kept sheets this fight is predicted to draw (`keptNeedsData.ts`): every hero of the run, on the field or the
    *  bench (any can be swapped in), the king's castable spells, the board's foes and the run's army. */
@@ -2856,7 +2859,10 @@ class Game {
       keptNeed(this.keptPredicted());
     }
     // (EIDOLON-JOIN: nor under a show: a wave won on an Eidolon's strike is no fight any more, and its blow is still on the screen)
-    readyStep(this.app.renderer, b.phase === 'fight' || this.eid.playing || !!this.ultm.queue.current, true, quiet(this.stillFrames));
+    readyStep(this.app.renderer, b.phase === 'fight' || this.eid.playing || !!this.ultm.queue.current, true, quiet(this.stillFrames), this.eid.covered || ((b.phase === 'fight' || (b.phase === 'deploy' && !this.chain.active)) && !this.eid.playing && !this.ultm.queue.current));
+    // (SWING-READY: the eased frames of the first swings, a sheet at a time and never under a march or a show, but for a call's film,
+    //  which covers the board)
+    if (this.eid.covered || (!this.chain.active && !this.eid.playing && !this.ultm.queue.current)) easeNext(this.swingers);
     if (this.auto) this.autoTick(dt);
     // (an ultimate's moment (ULT-CUTIN) moves on in real time, whatever the fight's speed; it stands still while a scene or a sheet is up)
     // (DUEL-SHOW: a duel's show is dropped once the board is another fight's; through its walk-in the fight is held)
@@ -3362,7 +3368,8 @@ class Game {
     }
     // (EIDOLON-SMOOTH: the fighters' sheets, and their views from behind, are kept ready for the fight (`texReady.ts`): a fighter turning
     //  its back for the first time used to have that sheet handed to the graphics card in the middle of the fight)
-    keepGroup('fighter', boardSources(fighterSheets([...this.sprites.values()].map((s) => s.own), rearView, hasSheet)));
+    this.swingers = fighterSheets([...this.sprites.values()].map((s) => s.own), rearView, hasSheet);
+    keepGroup('fighter', boardSources(this.swingers));
     // (MARCH-STUTTER 2: the next wave's foes' sheets kept ahead of it (`startWalk`) are the fighters' own now)
     if (all) keepGroup('next', new Map());
   }
