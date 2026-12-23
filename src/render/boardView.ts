@@ -338,7 +338,15 @@ export class BoardView {
     // (the land's floor sheet is fetched the first time its land is shown; the board is painted again when it lands)
     const hold = FLOORS[b.area].hold;
     if (!floorArt(hold)) void loadFloorArt(hold).then((got) => got && this.board === b && this.repaint());
-    if (!holdSpritesReady(hold)) void loadHoldSprites(hold).then((got) => got && this.board === b && this.repaint());
+    if (!holdSpritesReady(hold)) void loadHoldSprites(hold).then((got) => {
+        if (!got || this.board !== b || !this.built) return;
+        // (MAP-SENSE: and the land's own totem in the painted one's place)
+        for (const had of this.built.traps.values()) {
+          for (const c of had.made) if (!c.destroyed) c.destroy();
+          had.made = had.again();
+        }
+        this.repaint();
+      });
     // (MARCH-STAYS: the new columns are made FIRST, while the picture on show still stands; only then is the old one taken down, and
     // the new goes up in the same frame (`BUILD_ORDER`, `marchStayRules.ts`). A fault while making leaves the old picture standing:
     // it was taken down first, so a fault here left the field empty for good)
@@ -1110,7 +1118,8 @@ export class BoardView {
           const own = trapTexture(propCell('barrel', b.area));
           const r = new Sprite(own ? own.tex : art.barrel);
           r.anchor.set(own ? own.ax : 0.5, own ? own.ay : 0.85);
-          r.scale.set(own ? TRAP_ART_SCALE : 0.5);
+          // (MAP-SENSE: an urn stands no taller than a man)
+          r.scale.set(own ? (propCell('barrel', b.area) === 'urnAsh' ? 0.38 : TRAP_ART_SCALE) : 0.5);
           r.position.set(x, own ? y : y + 2);
           tile.addChild(r);
           barrels.set(v * b.w + u, r);

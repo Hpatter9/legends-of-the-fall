@@ -423,6 +423,7 @@ export const PLANS: Record<Area, LandPlan> = {
     floor: ['ground', 'ground', 'ground'],
     key: {
       P: { name: ['land:datePalm', 'land:datePalmLean'], scale: 0.9, role: 'shore' },
+      p: { name: ['land:datePalm', 'land:datePalmLean'], scale: 0.9 },
       '~': { role: 'water' },
       r: { name: 'waterPlants', scale: 0.85, role: 'shore' },
       ',': { role: 'shore' },
@@ -433,10 +434,10 @@ export const PLANS: Record<Area, LandPlan> = {
     },
     strips: [
       { is: 'the pool, palms and reeds on its bank', rows: ['PP,P,P,P...', ',~~~~~,P...', ',r,,,r,....'] },
-      { is: 'the caravan\'s tents, its jars and bales', rows: ['.P..P..P.P.', '.t...t.....', '...j..cc...'] },
-      { is: 'the sand beyond, red rock standing in it', rows: ['R..RR...R.R', '....P.P....', '...........'] },
+      { is: 'the caravan\'s tents, its jars and bales', rows: ['.p..p..p.p.', '.t...t.....', '...j..cc...'] },
+      { is: 'the sand beyond, red rock standing in it', rows: ['R..RR...R.R', '....p.p....', '...........'] },
     ],
-    corner: ['.P.', 'P.P', '.P.'],
+    corner: [',P,', 'P,P', ',P,'],
     track: {},
   },
 };
@@ -542,7 +543,7 @@ export const LOOKS: Partial<Record<Area, BoardLook>> = {
   temple: { totem: { name: 'prop7', scale: 1 }, shrine: { name: 'land:altar', scale: 0.5 }, tall: { names: ['shrub1'], scale: 0.85, n: 2 } },
   crystal: { wall: { name: 'boulders', scale: 0.8, dy: 4 }, totem: { name: 'darkRocksB', scale: 0.9 }, tall: { names: ['prop13'], scale: 0.75, n: 2 } },
   shrine: { wall: { name: 'palisadeRun', scale: 0.95, dy: 4, runs: 'u' }, totem: { name: 'prop6', scale: 0.8 }, tall: { names: ['prop13', 'waterPlants'], scale: 0.75, n: 2 } },
-  warcamp: { wall: { name: 'palisadeRun', scale: 1, dy: 4, runs: 'u' }, tall: { names: ['tallGrass'], scale: 0.58, n: 3, tint: 0xb89c70 } },
+  warcamp: { wall: { name: 'kitSpikedWall', scale: 0.38, dy: 8, runs: 'u' }, tall: { names: ['tallGrass'], scale: 0.58, n: 3, tint: 0xb89c70 } },
   oasis: { totem: { name: 'prop15', scale: 1 }, tall: { names: ['waterPlants'], scale: 0.8, n: 2 } },
 };
 
