@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { unitSheet } from '../src/render/fightSheetRules';
+import { UNITS } from '../src/sim/units';
 import units from '../src/art/units/sheets.json';
 import { attackMotion, attackTween, CELL_MS, swingCell } from '../src/render/motionRules';
 
@@ -47,7 +49,10 @@ describe('fuller swings', () => {
   const layouts = units as unknown as Record<string, { w: number; h: number; counts: Record<string, number> }>;
 
   it('shows the strike key from the very moment it always came up, and past the blow', () => {
-    assert.equal(strips.length, 23);
+    assert.equal(strips.length, 20);
+    // (a summon is drawn from `summonArt.ts`'s sheet, not its `UNITS` one, and a thrall in the slain foe's: a strip for a sheet the board never draws is dead weight)
+    const drawn = new Set(Object.values(UNITS).filter((u) => u.id !== 'thrall').flatMap((u) => [1, 2, 3].map((grade) => unitSheet(u.id, grade, u.side === 'hero'))));
+    for (const s of strips) assert.ok(drawn.has(s.sheet.replace(/_back$/, '')), `${s.sheet} is drawn on the board`);
     for (const s of strips) {
       const count = layouts[s.sheet].counts.attack;
       // (the sim's own swing: the wind-up, then 250 ms, `battle.ts`)

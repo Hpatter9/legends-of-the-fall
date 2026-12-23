@@ -5,7 +5,7 @@ figure goes, a colour far from every colour of the sheet's own cels goes where i
 takes the nearest of the sheet's own colours, so nothing flickers."""
 import importlib, os, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 import run
 from make import canvas
 S, ROOT = run.S, run.S + '/../..'
@@ -67,8 +67,36 @@ def cells(sheet, names, pal, peel=False):
             c = Image.new('RGBA', (w + 2*M, h + M)); src = clean(im.crop((i*W, 0, i*W + W, H - 4)), pal, peel)
             c.paste(src, (M - (W - w)//2, M + h - (H - 4))); out.append(c)
     return out, M
-def pack(sheet, names, file, pal, peel=False):
+GOLD = np.array([(70, 34, 8), (150, 84, 14), (222, 140, 24), (250, 196, 58), (255, 232, 150)], float)
+def lum(rgb): return rgb @ np.array([.3, .59, .11])
+def red(rgb): return (rgb[..., 0] > 80) & (rgb[..., 0] > 2.1 * rgb[..., 1])
+def mend(cs, m, M, key):
+    """A group's mends by hand (`MEND`)."""
+    for i, boxes in m.get('wipe', {}).items():
+        for a, b, c, d in boxes: cs[i].paste((0, 0, 0, 0), (a + M, b + M, c + M + 1, d + M + 1))
+    for i, shapes in m.get('gild', {}).items():
+        a = np.array(cs[i]); on = Image.new('L', cs[i].size); g = ImageDraw.Draw(on)
+        for s in shapes: g.polygon([(x + M, y + M) for x, y in s], fill=1)
+        rgb = a[..., :3].astype(float); l = lum(rgb)
+        grey = (np.array(on) > 0) & (a[..., 3] > 0) & (rgb[..., 2] - rgb[..., 0] < 42) & (l > 55)
+        for c in range(3): a[..., c][grey] = np.interp(l[grey], (55, 100, 150, 195, 240), GOLD[:, c])
+        cs[i] = Image.fromarray(a)
+    k = np.array(key); kr = k[..., :3].astype(float)[k[..., 3] > 200]; kh = red(kr) & (lum(kr) > 40)
+    for i in m.get('match', []):
+        a = np.array(cs[i]); on = a[..., 3] > 0; rgb = a[..., :3].astype(float); hair = red(rgb) & on
+        # (grey streaks in the hair: a dull pixel most of whose neighbours are hair)
+        H = hair[:a.shape[0]].astype(float); near = sum(np.roll(np.roll(H, y, 0), x, 1) for y in range(-3, 4) for x in range(-3, 4)) / 49
+        hair |= on & (near > .42)
+        for part, ref in ((hair, kr[kh]), (on & ~hair & (lum(rgb) > 60), kr[~kh & (lum(kr) > 60)])):
+            v = rgb[part]
+            if part is hair:   # (by light alone: the key's hair at the same place in its run from dark to bright)
+                order = np.argsort(np.argsort(lum(v))) / max(1, len(v) - 1); r = ref[np.argsort(lum(ref))]; r = np.stack([np.convolve(np.pad(r[:, c], 6, 'edge'), np.ones(13) / 13, 'valid') for c in range(3)], 1)
+                rgb[part] = r[(order * (len(r) - 1)).astype(int)]
+            else: rgb[part] = (v - v.mean(0)) * (ref.std(0) / v.std(0)) + ref.mean(0)
+        a[..., :3] = np.clip(rgb, 0, 255); a[~on] = 0; cs[i] = Image.fromarray(a)
+def pack(sheet, names, file, pal, peel=False, m=None, strike=0):
     cs, M = cells(sheet, names, pal, peel)
+    if m: mend(cs, m, M, cells(sheet, ['k%d' % strike], pal)[0][0])
     b = [c.getbbox() for c in cs]; box = (min(x[0] for x in b), min(x[1] for x in b), max(x[2] for x in b), max(x[3] for x in b))
     w, h = box[2] - box[0], box[3] - box[1]; o = Image.new('RGBA', (w * len(cs), h))
     for i, c in enumerate(cs): o.paste(c.crop(box), (i * w, 0))
@@ -77,31 +105,25 @@ def pack(sheet, names, file, pal, peel=False):
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); args = sys.argv[1:]; look = None
     if '--look' in args: i = args.index('--look'); look = args[i+1]; del args[i:i+2]
-    imp, sw, idl, shown, kb, mb = [], [], [], [], 0, 0
+    imp, sw, shown, kb, mb = [], [], [], 0, 0
     for g in args:
         G = importlib.import_module(g)
         for sheet, c in G.GROUP.items():
             pal = colours(sheet)
             count = lambda x: 1 if x[0] == 'k' else len(cells(sheet, [x], pal)[0])
-            box, n, cs = pack(sheet, c['before'] + c['after'], sheet, pal, sheet in G.PEEL); before = sum(count(x) for x in c['before'])
+            box, n, cs = pack(sheet, c['before'] + c['after'], sheet, pal, sheet in G.PEEL, getattr(G, 'MEND', {}).get(sheet), c['strike']); before = sum(count(x) for x in c['before'])
             shown.append((sheet, cs[:before] + cells(sheet, ['k%d' % c['strike']], pal)[0] + cs[before:]))
             var = ''.join(p.capitalize() for p in sheet.split('_')); imp.append(f"import {var} from '../art/swings/{sheet}.png';")
             sw.append(f"  {sheet}: {{ url: {var}, strike: {c['strike']}, before: {before}, after: {n - before}, x: {box['x']}, y: {box['y']}, w: {box['w']}, h: {box['h']} }},")
             kb += os.path.getsize(f'{OUT}/{sheet}.png') / 1024; mb += box['w'] * box['h'] * n * 4 / 2**20
-            if sheet in G.IDLES:
-                box, n, cs = pack(sheet, G.IDLES[sheet], sheet + '_idle', pal); shown.append((sheet + ' idle', cs))
-                imp.append(f"import {var}Idle from '../art/swings/{sheet}_idle.png';")
-                idl.append(f"  {sheet}: {{ url: {var}Idle, cells: {n}, x: {box['x']}, y: {box['y']}, w: {box['w']}, h: {box['h']} }},")
-                kb += os.path.getsize(f'{OUT}/{sheet}_idle.png') / 1024; mb += box['w'] * box['h'] * n * 4 / 2**20
     open(ROOT + '/src/render/swingArt.ts', 'w').write('\n'.join([
         '// PIXEL-MOTION: written by `python3 tools/pixel-motion/pack.py`, never by hand (docs/notes/pixel-motion.md).', *imp, '',
         '/** A box in the sheet\'s cel: where the strip\'s cells lie on it (they may reach past its edges, as a high axe does). */',
         'export interface CellBox { url: string; x: number; y: number; w: number; h: number }',
         '/** A sheet\'s fuller attack: the cells before its strike key (`strike`, the sheet\'s own cel) and after it. */',
         'export interface SwingStrip extends CellBox { strike: number; before: number; after: number }',
-        'export const SWINGS: Record<string, SwingStrip | undefined> = {', *sw, '};',
-        '/** A fuller standing loop. */', 'export const IDLE_LOOPS: Record<string, (CellBox & { cells: number }) | undefined> = {', *idl, '};', '']))
-    print(f'{len(sw)} swings, {len(idl)} loops: {kb:.0f} KB, {mb:.1f} MB on the card')
+        'export const SWINGS: Record<string, SwingStrip | undefined> = {', *sw, '};', '']))
+    print(f'{len(sw)} swings: {kb:.0f} KB, {mb:.1f} MB on the card')
     if look:
         W, H = 200, max(c.height for _, cs in shown for c in cs); N = max(len(c) for _, c in shown); o = Image.new('RGBA', (W*N, H*len(shown)), (110, 120, 110, 255))
         for r, (_, cs) in enumerate(shown):

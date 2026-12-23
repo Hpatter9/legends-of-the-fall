@@ -58,5 +58,29 @@ GROUP['hk_ghost']['after'] = ['trial/g3:1-4']   # (a blue ball touches the hood 
 for s in ('minotaur_back',): GROUP[R+s]['before'] = ['a:1-2', 'k0', 'b:1-2']
 # the sheets whose figures have a dark outline all round, so a white swipe on the edge can be peeled off
 PEEL = {R+s for s in ('paladin', 'minotaur', 'inquisitor_back', 'barbarian')}
-# (the wraith's hood grows in the middle of its loop: those cells are left out)
-IDLES = {'hk_ghost': ['trial/g_idle:0-1', 'trial/g_idle:6-7'], 'wolf_grey': ['trial/w_idle:0-7']}
+# Mends by hand on made cells (counted from 0 along the strip, the strike key not among them), in the sheet's own cel's pixels:
+# `wipe` boxes to clear, `gild` outlines whose silver takes the sheet's gold, `match` cells brought to the strike key's colours.
+MEND = {
+  R+'barbarian_back': {
+    'wipe': {3: [(66, 125, 100, 133)], 4: [(62, 125, 100, 133)], 5: [(56, 124, 78, 133), (97, 124, 106, 133), (79, 131, 96, 133)]},
+    'match': [0, 1, 2, 3, 4],
+  },
+  R+'paladin': {
+    'gild': {3: [[(98, 73), (104, 71), (108, 75), (110, 81), (109, 88), (105, 90), (100, 89), (98, 85), (94, 79)]], 4: [[(102, 72), (106, 71), (109, 75), (110, 89), (107, 88), (103, 86), (100, 83), (100, 77)]]},
+  },
+  R+'paladin_back': {
+    'gild': {2: [[(26, 73), (32, 75), (35, 81), (33, 86), (28, 90), (22, 90), (23, 81)]], 3: [[(38, 69), (41, 72), (41, 85), (38, 88), (33, 92), (26, 92), (28, 81), (33, 74)], [(74, 73), (82, 76), (86, 82), (84, 88), (78, 89), (72, 87), (72, 78)], [(82, 89), (85, 91), (92, 96), (94, 106), (85, 109), (78, 111), (77, 102), (82, 99)]], 4: [[(36, 74), (39, 77), (40, 82), (36, 88), (33, 91), (26, 93), (26, 84), (29, 76)], [(72, 75), (82, 76), (86, 81), (84, 88), (78, 89), (72, 87)], [(83, 90), (86, 91), (93, 99), (96, 107), (86, 110), (79, 112), (77, 103), (83, 99)]], 5: [[(61, 73), (68, 75), (72, 81), (71, 87), (64, 89), (59, 87), (59, 79)], [(66, 89), (69, 92), (75, 100), (81, 102), (81, 108), (68, 110), (60, 111), (60, 103), (66, 99)]]},
+  },
+  R+'inquisitor_back': {
+    'wipe': {4: [(122, 39, 124, 42)], 5: [(120, 42, 122, 49)]},
+  },
+  R+'cleric': {
+    'wipe': {6: [(125, 41, 129, 48)]},
+  },
+  R+'ranger_back': {
+    'wipe': {5: [(118, 35, 135, 40)]},
+  },
+}
+# The board never draws these three: the Beastmaster's wolves and the Reaper's wraith have sheets of their own (`summon_wolf`, `summon_wolf_white`,
+# `summon_direwolf`, `summon_wraith`: `src/render/summonArt.ts`), and a Blood Thrall wears the slain foe's. Made, kept here, not packed.
+UNUSED = {s: GROUP.pop(s) for s in ('wolf_grey', 'wolf_black', 'hk_ghost')}

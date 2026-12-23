@@ -16,7 +16,7 @@ import { AwakenAura } from './awakenAura';
 import { auraOf, gradeParts, guardParts, levelParts, markParts, STATUS_NEST, statusParts, type StatusAura } from './auraStyles';
 import { awakenedSheet, battleSheet, combatAuraStep } from './awakenLook';
 import { summonLook, summonMark, summonSheet } from './summonArt';
-import { attackTexture, idleLoopTexture, facesRightOf, framesOf, figureOf, hasSheet, type Anim } from './sheets';
+import { attackTexture, facesRightOf, framesOf, figureOf, hasSheet, type Anim } from './sheets';
 
 /** The scale a borrowed sheet is drawn at: that of a kind whose own sheet (or form) it is, else the fighter's own. */
 const lookScales = new Map<string, number>();
@@ -581,8 +581,7 @@ export class UnitSprite {
       this.body.texture = attackTexture(list, attackProgress, !!this.reduced?.matches, attackMs);
     } else {
       this.body.texture = row || anim === 'dead' || anim === 'attack' || anim === 'hurt'
-        ? list[Math.min(list.length - 1, Math.max(0, frame))]
-        : (anim === 'idle' && !this.reduced?.matches ? idleLoopTexture(this.sheet, t, u.id) : undefined) ?? list[frame % list.length];
+        ? list[Math.min(list.length - 1, Math.max(0, frame))] : list[frame % list.length];
     }
     // a raised guard stands in hoops of pale gold with a shell of that light behind it (rendered: `guardParts`), held still for
     // reduced motion; a status shows as a small icon over the left shoulder

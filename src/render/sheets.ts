@@ -4,11 +4,11 @@
 import { dressBattle } from '../duchessDress';
 import { SOFT } from './softCanvas';
 import { idleBoxOf } from './idleBoxRules';
-import { CanvasSource, ImageSource, Rectangle, Texture } from 'pixi.js';
+import { CanvasSource, ImageSource, Rectangle, Texture, type TextureSource } from 'pixi.js';
 import { loadRulers } from './rulerArt';
 import { loadImage } from './loadImage';
 import { attackTween, swingCell } from './motionRules';
-import { IDLE_LOOPS, SWINGS, type CellBox, type SwingStrip } from './swingArt';
+import { SWINGS, type CellBox, type SwingStrip } from './swingArt';
 import { attackInbetweenUrls } from './attackInbetweenArt';
 import { FOE_HIRES, FOE_HIRES_DENSITY, hiresCel } from './foeHiresData';
 import { FOE_HIRES_URLS } from './foeHiresArt';
@@ -437,19 +437,23 @@ const LAYOUT: Record<string, Layout> = { ...layout, ...awakened.layouts };
 const frames = new Map<string, Texture[]>();
 const images = new Map<string, HTMLImageElement>();
 const attackTweens = new WeakMap<Texture, Texture>();
-/** PIXEL-MOTION: the fuller attacks by the row they belong to, and the fuller standing loops by sheet (the board's drawing only). */
+/** PIXEL-MOTION: the fuller attacks by the row they belong to (the board's drawing only). */
 const swings = new WeakMap<Texture[], { strip: SwingStrip; cells: Texture[] }>();
-const idleLoops = new Map<string, Texture[]>();
 /** A strip's cells as textures of the sheet's own cel: each lies where it was cut (`trim`), so the feet, size and anchor are the cel's. */
 function cellsOf(img: HTMLImageElement, box: CellBox, n: number, l: Layout, like: Texture): Texture[] {
   const source = Texture.from(img).source;
   source.scaleMode = like.source.scaleMode;
   return Array.from({ length: n }, (_, i) => new Texture({ source, frame: new Rectangle(i * box.w, 0, box.w, box.h), orig: new Rectangle(0, 0, l.w, l.h), trim: new Rectangle(box.x, box.y, box.w, box.h) }));
 }
-/** The board's standing cell of a sheet with a fuller loop, or undefined (the sheet's own idle row then). */
-export function idleLoopTexture(sheet: string, t: number, id: number): Texture | undefined {
-  const cells = idleLoops.get(sheet);
-  return cells?.[Math.floor(t / 130 + id * 3) % cells.length];
+/** A fighter's sheets for the graphics card, by name: each sheet's own, with its fuller strips, so no first swing waits for its picture. */
+export function boardSources(sheets: Iterable<string>): Map<string, TextureSource> {
+  const out = new Map<string, TextureSource>();
+  for (const sh of sheets) {
+    out.set(sh, framesOf(sh, 'idle')[0].source);
+    const swing = swings.get(framesOf(sh, 'attack'));
+    if (swing) out.set(`${sh}:swing`, swing.cells[0].source);
+  }
+  return out;
 }
 const loading = new Map<string, Promise<void>>();
 
@@ -460,11 +464,9 @@ function loadSheet(id: string): Promise<void> {
   if (pending) return pending;
   const task = (async () => {
     const transitionUrls = attackInbetweenUrls[id];
-    // (PIXEL-MOTION: a fuller attack or standing loop that will not load leaves the fighter drawn as before)
+    // (PIXEL-MOTION: a fuller attack that will not load leaves the fighter drawn as before)
     const swing = SWINGS[id];
-    const loop = IDLE_LOOPS[id];
     const swingImg = swing ? loadImage(swing.url).catch(() => undefined) : undefined;
-    const loopImg = loop ? loadImage(loop.url).catch(() => undefined) : undefined;
     const primary = transitionUrls?.attack ? loadImage(transitionUrls.attack) : undefined;
     const alternate = transitionUrls?.attack2 === transitionUrls?.attack ? primary
       : transitionUrls?.attack2 ? loadImage(transitionUrls.attack2) : undefined;
@@ -498,10 +500,9 @@ function loadSheet(id: string): Promise<void> {
         attackTweens.set(keys[frame], texture);
       }
     }
-    const [swingDrawing, loopDrawing] = await Promise.all([swingImg, loopImg]);
+    const swingDrawing = await swingImg;
     const attack = frames.get(`${id}:attack`)!;
     if (swing && swingDrawing) swings.set(attack, { strip: swing, cells: cellsOf(swingDrawing, swing, swing.before + swing.after, l, attack[0]) });
-    if (loop && loopDrawing) idleLoops.set(id, cellsOf(loopDrawing, loop, loop.cells, l, attack[0]));
     images.set(id, img);
     tellLanded();
   })();
