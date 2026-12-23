@@ -450,7 +450,7 @@ test('LONG-ROAD 3: a relic given as the camp opens is revealed through the notic
   assert.match(main, /settleKept\(this\.meta\)\.length\) \{\s*saveMeta\(this\.meta\);\s*this\.notices\.owe\(oweRelics\);/);
   assert.match(main, /n\.kind === 'relics'\) return void revealRelics\(this\.meta\)/);
   // (a page's advice waits for a reveal, a notice owed or up, and any card on the screen)
-  assert.match(main, /bindTutorials\([^;]*revealing\(\) \|\| this\.notices\.due \|\| this\.cardUp\(\)\)/);
+  assert.match(main, /bindTutorials\([^;]*revealing\(\) \|\| this\.notices\.due \|\| this\.cardUp\(\) \|\| this\.eid\.playing\)/, 'and for an Eidolon\'s call');
 });
 
 test('LONG-ROAD 4: the Calamity\'s orphans are waystone prizes, once each: six legends, Words of Unmaking, Karnok\'s Hourglass and Vaelkhar', async () => {
