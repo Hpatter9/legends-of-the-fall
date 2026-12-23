@@ -96,7 +96,7 @@ test('the bank plays a recording on the cue\'s own bus at its level and pan, and
       decoded.push(url);
       return { ok: !url.includes('hitLight'), arrayBuffer: async () => new ArrayBuffer(8) };
     }) as unknown as typeof fetch;
-    const buses = { sfx: new FakeNode(ctx), ui: new FakeNode(ctx), show: new FakeNode(ctx), music: new FakeNode(ctx), ambience: new FakeNode(ctx) };
+    const buses = { sfx: new FakeNode(ctx), ui: new FakeNode(ctx), show: new FakeNode(ctx), music: new FakeNode(ctx), ambience: new FakeNode(ctx), score: new FakeNode(ctx) };
     const bank = new CueBank(ctx as unknown as BaseAudioContext, (n) => buses[n] as unknown as AudioNode);
     await bank.load();
     assert.equal(decoded.length, LOADED_FILES.length); // (FIX-SOUND: every file but those of the cues nothing calls)

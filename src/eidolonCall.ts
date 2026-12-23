@@ -70,7 +70,7 @@ import { at as tileTop, depth as tileDepth, TH, TW } from './render/iso';
 import { tileAt } from './sim/board';
 import { GroundSheet, groundDecal, groundFrames, loadGroundSheet, type GroundTile } from './render/groundSheet';
 import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pillarMs, riseIn, risePass, scorchFrame, sigilEnd, sigilFrame, sigilSpot, stageBudget, STAGED, wavePlan, WAVE_MS, type StagedLook, type StageTile, type WaveTile } from './eidolonStage';
-import { play, playAll, duck } from './render/sound';
+import { play, playAll, duck, scoreAt, scoreOff, warmScore } from './render/sound';
 import { HUSH } from './render/audioRules';
 import { EpicRun, warmFigure } from './eidolonEpic';
 import { EPIC_GROUND, iceFrame, ringTiles, EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
@@ -80,6 +80,8 @@ import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
 import { BLOWS } from './eidolonBlowRules';
+import { hideDuchessCard } from './duchessFightView';
+import { hideQuip } from './quipView';
 import { BlowScene, Rehearsal, REHEARSE_MS, warmBlow, type Thrown, type TileEdge } from './render/blowView';
 
 export interface EidolonCallOpts {
@@ -405,6 +407,8 @@ export class EidolonCall {
     if (trial) (SHADOW_FILMS as Record<string, typeof trial>)[id] = trial;
     if (!(id in SHADOW_FILMS)) return false;
     const cuts = [filmOf(id, true), filmOf(id, false)];
+    // (its music beside it, never waited for)
+    for (const f of cuts) if (!trial) warmScore(f.file);
     await Promise.all(cuts.map(async (f) => {
       if (this.films.has(f.file) || this.filmsAsked.has(f.file)) return;
       this.filmsAsked.add(f.file);
@@ -1086,6 +1090,9 @@ export class EidolonCall {
       }
       Object.assign(this.p, { mon, monEl: d, breathEl, buildT: buildAt(m, true) });
     }
+    // (a bubble or Duchess's card already up goes as the horn sounds: nothing lies over a call, `callHoldRules.ts`)
+    hideQuip();
+    hideDuchessCard();
     duck(true, 'eidolon');
     if (m.HORN < m.PASS) play('horn');
     play('riseSummon');
@@ -1135,7 +1142,8 @@ export class EidolonCall {
       if (pixi) this.rehearsal = new Rehearsal(pixi.stage, p.e.id, this.lasts.get(filmOf(p.e.id, p.m.BARS).file) ?? null, () => (foe && this.opts.copy?.(foe.id)) || null);
     }
     if (this.rehearsal && !this.rehearsal.step()) this.rehearsal = null;
-    const { cues, hush } = filmOf(p.e.id, p.m.BARS);
+    const { file, cues, hush } = filmOf(p.e.id, p.m.BARS);
+    if (v.style.visibility === 'visible') scoreAt(file, at);
     this.hush(p, at * 1000 >= hush[0] && at * 1000 < hush[1]);
     while (p.filmCues < cues.length && cues[p.filmCues][0] <= at * 1000) {
       const [when, cue, gain] = cues[p.filmCues++];
@@ -1150,6 +1158,7 @@ export class EidolonCall {
   }
   private dropFilm(p: Playing): void {
     this.hush(p, false);
+    scoreOff();
     this.rehearsal?.drop();
     this.rehearsal = null;
     const v = p.film;
@@ -1221,7 +1230,10 @@ export class EidolonCall {
       this.pieceClock += Math.min(dt, 250);
       this.cc.draw(this.pieceClock);
     }
-    if (paused) p?.film?.pause();
+    if (paused && p?.film) {
+      p.film.pause();
+      scoreOff();
+    }
     if (!p || paused) return;
     let step = Math.min(dt, 120);
     // (the freeze on the first blow: everything of the cinematic stands still)

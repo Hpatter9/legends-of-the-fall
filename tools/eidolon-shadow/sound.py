@@ -78,9 +78,10 @@ def loud(err):
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', err)[-1])
 
 
-name, video, out = sys.argv[1:4]
-gain = 0.5
-for _ in range(3):
-    gain *= 10 ** ((TARGET - loud(mix(name, None, gain))) / 20)
-mix(name, out, gain, video)
-print(name, 'mixed at', round(loud(mix(name, None, gain)), 1), 'LUFS')
+if __name__ == '__main__':
+    name, video, out = sys.argv[1:4]
+    gain = 0.5
+    for _ in range(3):
+        gain *= 10 ** ((TARGET - loud(mix(name, None, gain))) / 20)
+    mix(name, out, gain, video)
+    print(name, 'mixed at', round(loud(mix(name, None, gain)), 1), 'LUFS')

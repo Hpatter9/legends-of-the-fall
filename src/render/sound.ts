@@ -16,9 +16,10 @@ import type { Battle, BattleEvent } from '../sim/battle';
 import { onSettings, settings } from '../settings';
 import { BusMixer, CueSynth, MusicPlayer } from './audioProcessors';
 import { AmbientBeds } from './audioBeds';
-import { DUCK_HOLD_S, DuckCounter, FIGHT_DUCKS, WAKE_FADE_S, duckChange, duckOf, panOfEvent, sliderGain, type PlannedCue, type Scene } from './audioRules';
+import { DUCK_HOLD_S, DuckCounter, FIGHT_DUCKS, SCORE, WAKE_FADE_S, duckChange, duckOf, panOfEvent, sliderGain, type PlannedCue, type Scene } from './audioRules';
 import type { Area } from '../sim/board';
-import { TRACK_OF_PLACE, placeOf, sceneTrack, type MusicId, type StingId } from './epicMusic';
+import { TRACK_OF_PLACE, loadScore, placeOf, sceneTrack, type MusicId, type StingId } from './epicMusic';
+import { FilmScore } from './filmScore';
 import { BOSS_TRACK, atPlace, crossfadeOf, endAt, musicOf, type BattleEnd, type MusicState } from './battleMusic';
 import { bakeTrack } from './musicBake';
 import { Mixer, castsOf, cuesFor, type Cue } from './soundRules';
@@ -242,10 +243,12 @@ function applyLevels(): void {
   m.setLevel('sfx', SFX_LEVEL * effectsLevel());
   m.setLevel('ui', UI_LEVEL * effectsLevel());
   m.setLevel('music', MUSIC_LEVEL * musicLevel());
+  m.setLevel('score', MUSIC_LEVEL * musicLevel());
   m.setLevel('ambience', AMBIENCE_LEVEL * musicLevel());
   // (Music at Off: no track is baked or playing at all, nor any bed under it, the effects carry on)
   engine.music.setEnabled(settings().music > 0);
   engine.beds.setEnabled(settings().music > 0);
+  if (settings().music <= 0) score.stop();
   restOrRun();
 }
 
@@ -541,6 +544,21 @@ export function duck(on: boolean, reason: string): void {
   }, DUCK_HOLD_S * 1000);
 }
 
+/** EIDOLON-CALLS: the music of a call's film (`filmScore.ts`), the battle's track down under it while it plays. */
+const score = new FilmScore(loadScore, (on) => duck(on, SCORE));
+/** Fetches a film's music ahead of its call (nothing with the music off). */
+export function warmScore(film: string): void {
+  if (settings().music > 0) void score.warm(film);
+}
+/** The film is up and `at` seconds in: its music keeps to it. Asked every frame; nothing is waited for. */
+export function scoreAt(film: string, at: number): void {
+  if (!engine || engine.core.context.state !== 'running' || muted || settings().music <= 0) return score.stop();
+  warmScore(film);
+  score.at(engine.core.context, engine.mixer.bus('score'), film, at);
+}
+/** The film is over, skipped or held: its music goes with it. */
+export const scoreOff = (): void => score.stop();
+
 /** A fight begins or ends: an eidolon's call still holding the music down is let go, so the battle music can never be left held
  *  down by a call that began twice and ended once. */
 function releaseFightDucks(): void {
@@ -571,6 +589,7 @@ function debugState(): unknown {
     state: ctx.state,
     muted,
     track: player.current,
+    score: score.where(ctx),
     level: player.level,
     sounding: player.sounding,
     sting: player.stingId,
