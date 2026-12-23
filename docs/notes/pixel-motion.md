@@ -1,28 +1,76 @@
 # PIXEL-MOTION: fuller attacks from the game's own key poses
 
-The board plays an attack with 8 to 15 cells where it had four (`src/render/swingArt.ts`, `src/art/swings/`). First group: the
-Barbarian, Paladin, Inquisitor, Cleric, Beastmaster, Mercenary, Ranger, Knight, Minotaur and Banneret, each from the front and from behind. Only
-the `attack` row; `attack2`, the awakened forms, walks and deaths are as they were. 667 KB of PNG, 12.0 MB on the graphics card if all were
-drawn (about 0.6 MB a view). A strip is loaded with its sheet, before the fight, and handed to the graphics card with it (`boardSources`), so a first
-swing never waits.
+The board plays an attack with 8 to 15 cells where it had four (`src/render/swingArt.ts`, `src/art/swings/`). The ten heroes of
+group 1 (`group1.py`: Barbarian, Paladin, Inquisitor, Cleric, Beastmaster, Mercenary, Ranger, Knight, Minotaur, Banneret), and batch 1 of the rest
+(`group2.py`): the summoned grey, white and dire wolves and the wraith, and the Samurai, Kunoichi, Archer, Wizard, Peasant, Ninja Monk, Wanderer,
+Lightning Mage, Kitsune, Karasu, Yamabushi, Werewolf (both shapes), Satyr, Gorgon and Samurai Commander; every hero from the front and from behind. Only
+the `attack` row; `attack2`, the awakened forms, walks and deaths are as they were. 56 strips: 1.5 MB in the build, 28 MB on the graphics card if all
+were drawn (about 0.5 MB a view; a fight holds its own fighters'). A strip is loaded with its sheet, before the fight, and handed to the graphics card
+with it (`boardSources`), so a first swing never waits.
 
-Made but not in the game: the grey and black wolf and the ghost (`UNUSED` in `group1.py`). The board never draws those sheets: a summon has its own
-(`summonArt.ts`: `summon_wolf`, `summon_wolf_white`, `summon_direwolf`, `summon_wraith`) and a Blood Thrall wears the slain foe's. A test now holds every
-strip to a sheet the board draws.
+**Take the sheet the board draws**: `unitSheet`, never `UNITS`' own (a summon has its own, `summonArt.ts`, and a Blood Thrall wears the slain foe's). A
+test holds every strip to one. Three made for the old wolves and ghost are `UNUSED` in `group1.py`.
 
-**The rule** (`swingCell` in `motionRules.ts`): the strike key is the sheet's own cel, up at the very moment it always was
-(`strike / count` of the swing); the made cells share the time before it and after it. A cell shows for 33 ms of the fight or more, so a
-quick swing skips some and none is longer. The sim, `sheets.json`, sizes and feet are untouched (each cell is trimmed on to the sheet's own cel).
+## An attack makes sense first, and is smooth second
+
+The owner: "make sure the attack animations make sense for what they're supposed to be doing". With no effects drawn, an attack reads as the thing the
+hero does, in four beats: ready, wind-up, contact (or release) at the blow, recovery. A melee weapon is in the foe's place as the blow lands, never
+overhead; an arrow is on the string, drawn to the cheek and gone at the release, the bow level; a caster gathers and pushes at the foe; the rear view does
+what the front does. `tools/pixel-motion/intent.py` has a line of intent for each, written before it is made, and `beats.py out.png group1` lays the four
+beats of every view beside it.
+
+| Who | What the attack is |
+| --- | --- |
+| `hero_res_barbarian` | Two-handed great axe: heaved up behind the head, chopped down through the foe to the ground, heaved back. |
+| `hero_res_paladin` | Spiked mace, right hand: lifted overhead, smashed out and down in front of the shield, drawn back to his side. |
+| `hero_res_inquisitor` | Hand crossbow (range 3): levelled at the foe, shot, a short kick, level again. |
+| `hero_res_cleric` | Gold mace (range 2, a bolt of prayer): drawn back, pushed out at the foe, back to her side. |
+| `hero_res_beastmaster` | Whip: whirled up behind her, cracked out straight at the foe, gathered in. |
+| `hero_res_mercenary` | Longsword: raised behind the head, cut down and forward level through the foe, back to low guard. |
+| `hero_res_ranger` | Bow (range 5): arrow on the string, drawn to the cheek, loosed with the bow level, the hand comes down. |
+| `hero_soldier` | Longsword and shield: raised, brought down and thrust level into the foe, stepping in, back to guard. |
+| `hero_res_minotaur` | Great double axe: heaved overhead, chopped down into the foe, heaved back across the body. |
+| `hero_res_banneret` | Banner lance (range 2): brought down level, thrust out at the foe, lifted upright. |
+| `summon_wolf` | A bite: crouches, springs, jaws on the foe, lands. |
+| `summon_wolf_white` | A bite: crouches, springs, jaws on the foe, lands. |
+| `summon_direwolf` | A bite: crouches, springs, jaws on the foe, lands. |
+| `summon_wraith` | Scythe: drawn back, raised high, reaped down and forward through the foe. |
+| `hero_res_samurai` | Katana: raised overhead, cut down and forward through the foe, back to low guard. |
+| `hero_res_kunoichi` | Two daggers: coils, steps in and stabs straight into the foe, draws back. |
+| `hero_samurai_archer` | Longbow (range 5): nocks, draws to the cheek, looses with the bow level, the hand comes down. |
+| `hero_res_wizard` | Flame staff (range, fire): the staff gathers behind, the open hand throws the fire at the foe, the staff comes down. |
+| `hero_res_peasant` | Spear: point kept on the foe, drawn back, jabbed out level, back to guard. |
+| `hero_res_ninja_monk` | Fists: fist cocked, punched straight into the foe, a front kick after. |
+| `hero_res_wanderer` | A flask (range, fire): lifted over the shoulder, thrown at the foe, the arm follows, back to the staff. |
+| `hero_res_lightning_mage` | Crystal staff (range, bolt): gathered, pushed up and out at the foe, lowered. |
+| `hero_res_kitsune` | Fan: drawn in, swept out across the foe, drawn back. |
+| `hero_res_karasu` | Curved sword: raised with the wings open, cut forward and down through the foe, back to low guard. |
+| `hero_res_yamabushi` | Leaf fan: raised behind the head, swept out at the foe, drawn in. |
+| `hero_res_werewolf` | Claws: one lifted high, raked forward and down through the foe, back to a crouch. |
+| `hero_res_werewolf_brute` | Claws: one great hand lifted, driven out into the foe with the whole body, drawn back. |
+| `hero_res_satyr` | Hooves: the knee comes up, a kick straight into the foe, the hoof down. |
+| `hero_res_gorgon` | Long staff (range, bolt): upright, tipped forward to point at the foe, back upright. |
+| `hero_res_samurai_commander` | Katana: raised overhead, driven out level through the foe at the chest, back to low guard. |
+
+**The rule** (`swingCell` in `motionRules.ts`): the contact pose comes up at half of the swing, as the sheet's third key always did, and is held until
+the blow has landed; for a swing so quick that the blow comes first (the Kunoichi), just ahead of the blow. The made cells share the time before and after.
+A cell shows for 33 ms of the fight or more, so a quick swing skips some and none is longer. The sim, `sheets.json`, sizes and feet are untouched.
 Reduced motion, a strip that will not load and every other sheet draw as before.
+
+**Contact poses that are not the painted third key**, where that one was wrong: the Paladin (both views: the mace out at the foe, from his second attack), the
+Knight (front: his thrust, painted fourth and shown after the blow until now; rear: the same key with arm and sword turned level, `k3@37`), the Barbarian
+from behind (the axe down, painted fourth), the wraith (the scythe down, painted fifth), Karasu from the front (his cut, painted second), the Kitsune from behind (the fan out, painted first), and the Archer
+and Ranger (both views: arrow gone, string straight: `bow` and `unstring` in `MEND` draw and clear them).
 
 ## The next group
 
 1. Write `tools/pixel-motion/group2.py` like `group1.py`: per sheet a guard, a wind-up and the strike key, and a line of words for each segment.
    Look at the sheet first: take a crisp guard (a soft idle: a walk cel, or the attack's last key if it is a rest), and one shaped like the attack.
-2. `python3 tools/pixel-motion/make.py group2 --cap <generations>` (2 or 3 a segment, 4 to 7 a view; `spent.json` keeps the count over all groups,
+2. `python3 tools/pixel-motion/make.py group2 --cap <generations>` (`--dry` prices it first: one for each 65,536 pixels, frames times canvas,
+   so 3 to 6 a view with `PAD = 8`; even frame counts only, 20 jobs at once on the account; `spent.json` keeps the count over all groups,
    and the cap is on that count). `--again sheet/b` makes one once more.
-3. `python3 tools/pixel-motion/pack.py group1 group2 --look look.png`, look, and leave out bad cells in the group's `before` / `after` (`'b:1-2'`). Small mends (a speck, a
-   shadow, a lost colour) go in its `MEND`.
+3. `python3 tools/pixel-motion/pack.py group1 group2 --check --look look.png`, look (`--check` names the cells whose colours, size or ground stand apart), and leave out bad cells in the group's `before` / `after` (`'b:1-2'`). Small mends (a speck, a
+   shadow, a lost colour) go in its `MEND`; `tone` there brings made cells to the strike key's light and colour.
 4. `python3 tools/pixel-motion/clip.py out.mp4 group2` lays old and new side by side.
 
 What was learnt: asking for "no trails" brings white trails, so say nothing of them; "swing" and "chop" bring them too ("lifts", "lowers" do not).

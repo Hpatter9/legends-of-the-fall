@@ -84,3 +84,27 @@ MEND = {
 # The board never draws these three: the Beastmaster's wolves and the Reaper's wraith have sheets of their own (`summon_wolf`, `summon_wolf_white`,
 # `summon_direwolf`, `summon_wraith`: `src/render/summonArt.ts`), and a Blood Thrall wears the slain foe's. Made, kept here, not packed.
 UNUSED = {s: GROUP.pop(s) for s in ('wolf_grey', 'wolf_black', 'hk_ghost')}
+
+# MAKE SENSE (the owner: "make sure the attack animations make sense for what they're supposed to be doing"): the segments made for it, under names of
+# their own (nothing made before is written over)
+J2 = ('attack2', 2)
+GROUP[R+'paladin']['make']['down'] = job(J2, I0, 6, F + 'the armoured paladin lets his spiked mace drop on down to the ground in front of his shield on the right, then draws it back to his side and stands on guard')
+GROUP[R+'paladin_back']['make']['down'] = job(J2, I0, 6, B + 'the armoured paladin lets his spiked mace drop on down to the ground in front of him on the right, then draws it back to his side and stands on guard')
+GROUP['hero_soldier_back']['make']['cut'] = job(K1, K0, 10, B + 'the knight brings his raised sword down and across in front of him until the blade points level straight out to the right at chest height, arm fully stretched, leaning into it, holds it there, then draws the sword back to guard')
+# What each now does: contact at the blow, the weapon at the foe (the lines of intent are in docs/notes/pixel-motion.md)
+def set_(sheet, **kw): GROUP[sheet].update(kw)
+set_(R+'paladin', before=['a', 'k0', 'b_first:1', 'k2'], hit='j2', after=['down:1-2', 'down:4-5'])
+set_(R+'paladin_back', before=['a', 'k0', 'b:1', 'b:3', 'k2'], hit='j2', after=['down'])
+set_('hero_soldier', strike=2, key=3)
+set_('hero_soldier_back', strike=2, before=['a', 'k1', 'k2', 'k3'], hit='k3@37', after=['k3@52', 'cut:8-9'])
+set_(R+'barbarian_back', strike=2, key=3)
+set_(R+'inquisitor', after=['c:2', 'c:1', 'k1']); set_(R+'inquisitor_back', after=['c:2', 'c:1', 'k1'])
+set_(R+'ranger', before=['k3', 'k0', 'b:1', 'b:3', 'k1'], hit='k2', after=['k0', 'k3']); set_(R+'ranger_back', before=['k3', 'k0', 'b:1', 'k1'], hit='k2', after=['k0', 'k3'])
+TURNS = {'hero_soldier_back': ((86, 57), (89, 0, 152, 72))}
+m = MEND[R+'inquisitor_back']['wipe']; m[4], m[5] = m[5], m[4]
+MEND[R+'paladin_back']['gild'].pop(6, None)
+# (tips of the bow, the drawing hand, the arrow's head; -1 the contact pose)
+MEND[R+'ranger'] = {'bow': {0: ((109, 22), (106, 99), None, None), 1: ((105, 29), (100, 101), (79, 60), (114, 68)), 2: ((102, 23), (102, 96), (80, 55), (113, 62)), 3: ((101, 22), (102, 91), (77, 52), (113, 55)),
+    4: ((106, 25), (106, 90), (79, 54), None), 5: ((105, 29), (100, 101), None, None), 6: ((109, 22), (106, 99), None, None), -1: ((109, 25), (110, 90), None, None)}}
+MEND[R+'ranger_back'] = {'behind': True, 'bow': {0: ((105, 26), (100, 100), None, None), 1: ((105, 28), (103, 95), (84, 52), (120, 56)), 2: ((102, 22), (103, 95), (84, 48), (117, 55)),
+    3: ((107, 28), (105, 85), (80, 50), (124, 50)), 4: ((105, 28), (103, 95), None, None), 5: ((105, 26), (100, 100), None, None), -1: ((110, 25), (108, 87), None, None)}}
