@@ -28,7 +28,7 @@ The owner chose `nivra-a`, and asked for every long call to run at least 8 secon
 What is weak: in `voltara-a` the soldiers struck by the bolt are few; in
 `voltara-b` the first half second is very dark, and her open hand shows a little behind the fist that holds the spear. None has been watched on a phone.
 
-## Voltara again: three new films (stills so far)
+## Voltara again: three new films
 
 The owner asked for three new ones in place of the two above, "more epic", nearer her element. She is a new figure (`prep_copper.py` cuts it, `voltstorm.js`
 draws it): her painting cut at the shoulders, elbows, wrists and neck, its copper kept as her light, and toothed rings that turn round her whole body. From the waist
@@ -42,5 +42,13 @@ to is her painted hand, in shadow. Her window is a cold storm, so the copper sta
 - `voltstorm-loom`, the Loom (8.8 s): strings of lightning come down and stay; her hand among them; the chord through the ranks, each man's bones lit for an instant; the
   field past her shoulder; the last string drawn, and let go.
 
-Key frames and rough silent cuts are in `docs/samples/eidolon-calls-3/` (`rough.sh` makes a rough cut). Before a render: `python3 tools/eidolon-shadow/prep_copper.py` (it
-runs `prep_storm.py` too), after `prep.py`.
+The films, whole and with sound, and a sheet of each are in `docs/samples/eidolon-calls-3/`. To make one again: `prep.py`, then
+`python3 tools/eidolon-shadow/prep_copper.py` (her figure; it runs `prep_storm.py` too), `node tools/eidolon-shadow/stems.mjs` (the notes of the sound), then
+`OUT=docs/samples/eidolon-calls-3 sh tools/eidolon-shadow/calls.sh voltara engine 8.8 voltstorm-engine` (`walk` 9.0, `loom` 8.8). `rough.sh` makes a small silent cut.
+
+Their sound is the game's own recorded cues, and for the notes the instruments its music is played on: the Loom's strings in D, climbing man by man to one chord; the Engine's
+ticks, a full second of nothing at midnight, and a low bell under the blow; the Walk's three steps, each lower and louder. Each blow has cracks and breaking in it as well as
+thunder, as a phone cannot play the lowest part. Measured at -23 LUFS, never heard. At most two flashes in any second.
+
+What is weak: the painting has no back view, so "past her shoulder" is her face at the side with the host beyond; her head turns only a little; the web of leading each film
+ends on is nearly still for its last half second.

@@ -1,9 +1,12 @@
 """EIDOLON-SHADOW: the sound of the attacks told as films (`<name>call-a`, `-b`; docs/notes/eidolon-calls.md). The blow is the loudest thing in each, and before it
 everything stops."""
+import os
 HUM = 'shadowHum-1'
+STEM = lambda n: os.path.join(os.path.dirname(os.path.abspath(__file__)), 'work', n + '.wav')      # (Voltara's notes: `node stems.mjs` plays them)
 def strike(t, v=1.0, p=1.0, n=1):
     """A strike: the crack at once, the roll after it."""
     return [(t, 'frostCrack-1', 0.5 * v, 1.5 * p), (t, 'cineHit-1', 0.30 * v, 1.25 * p), (t + 0.03, f'thunder-{n}', 0.95 * v, p)]
+TICKS = [0.30, 1.02, 1.68, 2.26, 2.78, 3.24, 3.64, 3.98, 4.28, 4.54, 4.76, 4.96, 5.14, 5.30]      # (the Engine's, as `TICK` in voltstorm.js)
 FILMS = {
     'askel-calllong': (8.6167, [('boss.opus', 0.0, 0.0, 4.95, 0.6, 0.25, 0.35), ('boss.opus', 8.0, 5.42, 3.1967, 0.75, 0.05, 0.3)], [
         (0.0, 'crackle-1', 0.9), (0.0, 'windGust-1', 0.4, 0.7), (0.2, 'fuse-1', 0.6, 0.8), (0.5, 'fireWhoosh-1', 0.9, 0.7), (0.95, 'earthRumble-1', 0.9, 0.6), (1.1, 'bossImpact-1', 0.6, 0.6), (1.3, 'steps-1', 0.7, 1.2), (1.5, 'steps-2', 0.7, 1.2),
@@ -32,5 +35,21 @@ FILMS = {
         (0.0, 'windGust-1', 0.8), (0.0, HUM, 0.6, 1.2), (0.2, 'earthRumble-1', 0.7, 0.6), (0.62, 'thunder-1', 0.5, 1.0), (0.9, 'crackle-1', 0.9, 1.2), (1.0, 'thunder-2', 0.6, 1.1), (1.0, HUM, 0.8, 1.9), (1.35, 'thunder-1', 0.8, 1.2), (1.4, 'crackle-2', 1.1, 1.4), (1.65, 'thunder-2', 0.9, 1.3), (1.7, 'crackle-1', 1.2, 1.7), (2.24, HUM, 0.35, 2.4), (2.42, 'runeSlide-1', 0.3, 0.6),
         (2.72, 'swingHeavy-1', 1.4, 0.7), (2.76, 'cineWhoosh-1', 1.2, 1.1), (2.95, 'crackle-2', 1.0, 1.8),
         (3.34, 'thunder-1', 2.0, 0.8), (3.34, 'ultImpact-1', 1.5, 0.8), (3.34, 'bossImpact-1', 1.6, 0.55), (3.35, 'cineHit-1', 1.3, 0.7), (3.4, 'frostShatter-1', 1.1, 0.9), (3.6, 'frostShatter-2', 0.9, 0.8), (3.7, 'thunder-2', 1.4, 0.65), (3.85, 'frostShatter-1', 0.8, 0.7), (3.6, 'earthRumble-1', 1.4, 0.7), (4.1, 'crackle-2', 1.0, 1.2)]),
+    # the Storm Engine: a clock with thunder for its hammer, quicker and quicker; at midnight nothing at all; and all of it
+    'voltstorm-engine': (8.8, [('boss.opus', 0.0, 0.0, 5.5, 0.34, 0.6, 0.02), (STEM('volt-midnight'), 0.0, 6.5, 2.3, 1.5, 0.001, 0.5)], [
+        (0.0, 'windGust-1', 0.7, 0.8), (0.0, HUM, 0.6, 1.2), (2.0, HUM, 0.6, 1.5), (3.8, HUM, 0.7, 1.9), (2.92, 'cineWhoosh-1', 0.8, 0.7), (3.4, 'runeSlide-1', 0.5, 0.6),
+        *[c for i, t in enumerate(TICKS) for c in ((t, 'block-1', 2.6, 0.75 if i % 2 else 0.95), (t, 'gateHit-3', 1.5, 0.9 if i % 2 else 1.1), (t + 0.02, f'thunder-{1 + i % 2}', 0.55 if i < 6 else 0.35, 1.1 + 0.035 * i), (t, 'drumHit-1', 0.5 + 0.03 * i, 0.7))],
+        (6.5, 'thunder-1', 2.0, 0.75), (6.5, 'ultImpact-1', 1.3, 0.8), (6.5, 'bossImpact-1', 1.7, 0.55), (6.52, 'gateBreak-1', 1.6, 0.9), (6.5, 'frostShatter-1', 2.2, 0.9), (6.5, 'frostCrack-1', 1.8, 1.1), (6.52, 'thunder-2', 2.2, 1.35), (6.62, 'crackle-1', 3.0, 1.1), (6.9, 'gateBreak-2', 1.3, 0.9), (7.0, 'frostShatter-2', 1.5, 0.8), (7.2, 'crackle-2', 2.4, 1.0), (6.7, 'thunder-2', 1.6, 0.7), (6.75, 'cineWhoosh-1', 1.1, 0.8), (6.8, 'crackle-2', 1.2, 1.3), (7.1, 'earthRumble-1', 1.5, 0.7), (7.3, 'thunder-1', 1.2, 0.6), (7.5, 'crackle-1', 1.0, 1.2), (8.1, 'thunder-2', 0.7, 0.6)]),
+    # the Lightning Walks: three steps, each nearer; the storm drawn up out of the ears; the hand shut on it; the blow
+    'voltstorm-walk': (9.0, [('villain.opus', 0.0, 0.0, 5.3, 0.30, 0.6, 0.4), (STEM('volt-step1'), 0.0, 0.85, 1.4, 0.7, 0.001, 0.3), (STEM('volt-step2'), 0.0, 2.25, 1.45, 1.1, 0.001, 0.3), (STEM('volt-step3'), 0.0, 3.72, 2.0, 1.8, 0.001, 0.5), (STEM('volt-gather'), 0.0, 5.10, 1.75, 0.75, 0.05, 0.03), (STEM('volt-step3'), 0.0, 7.71, 1.29, 2.0, 0.001, 0.2)], [
+        (0.0, 'windGust-1', 0.9, 0.8), (0.0, 'arrowRain-1', 0.25, 0.7), (1.8, 'arrowRain-1', 0.25, 0.75), (3.4, 'arrowRain-1', 0.28, 0.7), (0.3, 'cineWhoosh-2', 0.5, 0.6), (0.85, 'thunder-1', 0.7, 0.9), (0.85, 'earthRumble-1', 0.6, 0.6), (1.65, 'cineWhoosh-1', 0.6, 0.5), (2.25, 'thunder-2', 1.2, 0.75), (2.25, 'slam-1', 0.8, 0.6), (2.27, 'earthRumble-1', 1.1, 0.6), (2.25, 'frostCrack-1', 1.3, 1.2), (2.27, 'thunder-1', 1.0, 1.3), (2.3, 'crackle-2', 0.7, 1.2),
+        (3.1, 'cineWhoosh-1', 1.0, 0.45), (3.72, 'thunder-1', 2.2, 0.62), (3.72, 'bossImpact-1', 1.7, 0.5), (3.72, 'slam-1', 1.4, 0.5), (3.74, 'earthRumble-2', 1.8, 0.55), (3.72, 'frostCrack-1', 2.6, 1.0), (3.72, 'thunder-2', 2.4, 1.3), (3.76, 'wallBreak-2', 1.6, 0.9), (3.85, 'crackle-1', 2.4, 1.1), (3.8, 'wallBreak-1', 0.8, 0.8), (4.2, 'thunder-2', 1.2, 0.55), (4.4, 'windGust-2', 1.0, 0.6),
+        (5.1, 'crackle-1', 0.7, 1.2), (5.5, 'crackle-2', 0.9, 1.5), (5.9, 'crackle-1', 1.1, 1.8), (5.3, HUM, 0.7, 1.4), (6.2, HUM, 0.9, 2.1), (6.3, 'fuse-1', 0.8, 0.9), (6.86, 'gateHit-1', 0.7, 0.6),
+        (7.45, 'swingHeavy-1', 1.3, 0.7), (7.71, 'thunder-1', 2.2, 0.75), (7.71, 'ultImpact-1', 1.5, 0.8), (7.71, 'bossImpact-1', 1.7, 0.55), (7.72, 'cineHit-1', 1.2, 0.7), (7.71, 'frostShatter-1', 2.6, 0.9), (7.71, 'frostCrack-1', 2.4, 1.1), (7.72, 'thunder-2', 2.6, 1.35), (7.85, 'crackle-1', 3.0, 1.1), (7.9, 'crackle-2', 1.2, 1.3), (8.0, 'thunder-2', 1.6, 0.65), (8.1, 'earthRumble-1', 1.4, 0.7)]),
+    # the Loom: played, on real strings, in D
+    'voltstorm-loom': (8.8, [(STEM('volt-loom'), 0.0, 0.0, 5.75, 1.25, 0.001, 0.06), (STEM('volt-last'), 0.0, 5.75, 1.0, 0.9, 0.02, 0.04), (STEM('volt-loose'), 0.0, 6.95, 1.85, 1.7, 0.001, 0.4)], [
+        (0.0, 'windGust-1', 0.4, 0.7), *[(round(0.17 + i * 0.17, 2), 'crackle-2', 0.16, 1.7) for i in range(8)], (0.0, HUM, 0.35, 1.0), (1.9, HUM, 0.3, 1.0), *[(round(2.85 + 1.75 * (i + 0.5) / 8.9, 2), 'frostCrack-1', 0.16 + 0.02 * i, 1.8) for i in range(9)], *[(round(2.87 + 1.75 * (i + 0.5) / 8.9, 2), 'thunder-2', 0.14 + 0.03 * i, 1.3) for i in range(9)], (4.6, 'thunder-1', 0.5, 0.7),
+        (5.8, 'runeSlide-1', 0.35, 0.5), (6.95, 'thunder-1', 1.4, 0.75), (6.95, 'ultImpact-1', 0.9, 0.8), (6.95, 'bossImpact-1', 1.1, 0.55), (7.2, 'crackle-2', 0.7, 1.3), (7.3, 'thunder-2', 0.9, 0.65), (7.4, 'earthRumble-1', 0.9, 0.7)]),
 }
-HUSH = {'askel-calllong': [(5.03, 5.41)], 'voltaracall-a': [(3.60, 3.91), (4.14, 4.35)], 'voltaracall-b': [(2.02, 2.22), (3.26, 3.33)], 'nivracall-a': [(6.44, 7.05)], 'nivracall-b': [(1.74, 2.08)]}
+TONES = {'voltstorm-loom': 'highpass=f=48,equalizer=f=1800:t=q:w=0.7:g=4,', 'voltstorm-engine': 'highpass=f=48,', 'voltstorm-walk': 'highpass=f=38,'}
+HUSH = {'voltstorm-engine': [(5.50, 6.50)], 'voltstorm-walk': [(7.12, 7.45)], 'voltstorm-loom': [(6.78, 6.95)], 'askel-calllong': [(5.03, 5.41)], 'voltaracall-a': [(3.60, 3.91), (4.14, 4.35)], 'voltaracall-b': [(2.02, 2.22), (3.26, 3.33)], 'nivracall-a': [(6.44, 7.05)], 'nivracall-b': [(1.74, 2.08)]}
