@@ -4455,6 +4455,7 @@ class Game {
     if (this.b.phase !== 'fight' || this.homeUp) return;
     if (this.paused) return;
     this.paused = why;
+    this.eid.hold();
     // (FIX-FINGERS, the director's call: under Settings the music plays on, so its slider can be set by ear, as at the camp: the fight, held,
     //  makes no sound of its own, and an ultimate's build-up still ringing fades)
     if (why === 'settings') hushMoment();

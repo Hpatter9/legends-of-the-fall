@@ -81,7 +81,7 @@ const units = readFileSync('src/sim/units.ts', 'utf8');
 const list = (name) => [...(units.match(new RegExp(`export const ${name}[^=]*= \\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'([A-Za-z]+)'/g)].map((m) => m[1]);
 const HEROES = [...new Set([...list('HEROES'), ...list('ALL_HEROES'), ...list('MYTHIC_KINDS')])];
 const ARMIES = ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems'];
-const EIDOLONS = ['askel', 'nivra', 'aurelan', 'voltara', 'gorm', 'vaelkhar'];
+const EIDOLONS = ['askel', 'nivra', 'aurelan', 'voltara', 'gorm', 'vaelkhar', 'duchess'];
 const xpAt = (level) => Math.round(30 * (level - 1) * level * (level > 20 ? 4 : 1));
 let seed = 0x9e3779b9;
 const rnd = () => ((seed = (Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;

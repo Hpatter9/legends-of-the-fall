@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { unitSheet } from '../src/render/fightSheetRules';
 import { UNITS } from '../src/sim/units';
+import { TICK_MS } from '../src/sim/battle';
 import units from '../src/art/units/sheets.json';
-import { attackMotion, attackTween, CELL_MS, swingCell } from '../src/render/motionRules';
+import { attackMotion, attackTween, CELL_MS, swingCell, TICK, toldAt } from '../src/render/motionRules';
 
 describe('attack presentation', () => {
   it('starts and ends at rest and clamps outside the swing', () => {
@@ -62,12 +63,24 @@ describe('fuller swings', () => {
       for (const windup of at > 0.6 ? [500] : [160, 220, 280, 400, 500]) {
         const ms = windup + 250;
         const blow = windup / ms;
-        const from = Math.min(at, blow - 0.02);
+        const from = Math.min(at, Math.max(0.2, toldAt(ms) / ms));
         assert.ok(swingCell(from - 0.001, ms, count, s) >= 0, s.sheet);
         for (const p of [from + 0.001, from + 0.149, blow]) assert.equal(swingCell(p, ms, count, s), -1, `${s.sheet} ${ms}`);
         if (s.after) assert.ok(swingCell(0.9, ms, count, s) >= s.before, s.sheet);
         else assert.equal(swingCell(1, ms, count, s), -1, s.sheet);
       }
+    }
+  });
+  // (FIX-RUNS)
+  it('has the contact pose up as the hit is told, a tick before the tick it falls on, at every pace', () => {
+    assert.equal(TICK, TICK_MS);
+    assert.deepEqual([141, 193, 200, 201, 400, 500].map((w) => toldAt(w + 250)), [100, 100, 100, 200, 300, 400]);
+    for (let windup = 101; windup <= 500; windup++) {
+      const ms = windup + 250;
+      const told = toldAt(ms) / ms;
+      // (the longest swings' contact may be up a little sooner; none is later, and it is still up when the blow falls)
+      for (const strike of windup === 500 ? [2, 2.6] : [2]) for (const p of [Math.max(0.2, told) + 1e-6, windup / ms]) assert.equal(swingCell(p, ms, 4, { strike, before: 9, after: 5 }), -1, `${windup} ms at ${p}`);
+      assert.ok(swingCell(0.19, ms, 4, { strike: 2, before: 9, after: 5 }) >= 0, 'a wind-up is always seen');
     }
   });
   it('plays every cell in order when there is time, and skips some, never lengthening, when there is not', () => {

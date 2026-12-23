@@ -17,6 +17,12 @@ body[data-phase='fight'] #top #pause { display: grid; grid-area: pause; }
 /* (paused: every page animation under the card stands still too, the fight's rows, glows and cut-ins; the cards themselves move) */
 body.gamePaused *:not(.omVeil):not(.omVeil *) { animation-play-state: paused !important; }
 
+/* FIX-RUNS: Settings opened from the paused card lay under whatever show the fight was paused in (an Eidolon's film, an ultimate, the horn's ring), unseen,
+   and every tap and the phone's Back went to the show, which stood still: the shows stand aside while Settings is open. Seen through and not taken
+   away, so they stand where they were as it closes. */
+body.settingsUp :is(.ecLayer, .umLayer, .bmLayer, .hfLayer, .tcLayer, .dsVeil, .beLayer) { opacity: 0 !important; }
+body.settingsUp :is(.ecLayer, .umLayer, .bmLayer, .hfLayer, .tcLayer, .dsVeil, .beLayer), body.settingsUp :is(.ecLayer, .umLayer, .bmLayer, .hfLayer, .tcLayer, .dsVeil, .beLayer) * { pointer-events: none !important; }
+
 /* the unlock tutorials' card: the picture, then the lines */
 .tuArt { display: block; width: 72px; height: 72px; margin: 2px auto 8px; object-fit: contain; filter: drop-shadow(0 3px 6px #000c); }
 .tuLines { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
