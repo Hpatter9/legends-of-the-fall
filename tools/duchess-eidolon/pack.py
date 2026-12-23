@@ -210,6 +210,8 @@ for name, cs, s in (('duchess_grown', goat, 128), ('duchess_beast', beast, 160))
 for name, n in (('gather', 24), ('lower', 18), ('charge', 24)):
     cs = cels(f'motion-{name}.png', n, 1, 384)
     save(sheet(cs, n, 288), f'src/art/eidolons/fx/motion-duchess-{name}.webp', quality=72, alpha_quality=80, method=6)
+    if name == 'charge':  # (and small, four of them: the shape in the dust of her blow, `src/render/blowHeath.ts`)
+        save(sheet([cs[i] for i in (1, 4, 7, 10)], 4, 176), 'src/art/eidolons/fx/blow-duchess.webp', quality=70, alpha_quality=80, method=6)
 # (the goat who walks on before it, and comes back after: her fourth look's stride, and standing)
 save(sheet([drop(c, DROP) for c in looks[4][0:7]], 7, 144), 'src/art/eidolons/fx/motion-duchess-goat.webp', quality=84, alpha_quality=92, method=6)
 for f, out, size, q in (('figure.png', 'src/art/eidolons/duchess-figure.webp', (900, 900), 82), ('card.png', 'src/art/eidolons/duchess-card.webp', (256, 256), 84),

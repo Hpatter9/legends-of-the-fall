@@ -183,7 +183,7 @@ import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
 import { grantSpells } from './sim/spellSources';
 import { clockSeed, todayKey } from './modes';
-import { hireHintWords, tips, type Box } from './tips';
+import { hireHintWords, tips, tipsHeld, type Box } from './tips';
 import { FightHud } from './fightHud';
 import { HoldPress, UnitInfoCard } from './unitInfo';
 import { heroFace } from './heroFace';
@@ -685,7 +685,7 @@ class Game {
     settleKeepFilm(this.meta, keepStage(castleRank(this.meta), castleTopRank()));
     tips.covered = () => (coachOn(this.meta.firstSteps) ? COVERED_TIPS : []);
     tips.cover(tips.covered());
-    tips.quiet = () => coach.showing || runPartOn(this.meta.firstSteps);
+    tips.quiet = () => tipsHeld({ mark: coach.showing, firstRun: runPartOn(this.meta.firstSteps), call: this.eid.playing });
     saveMeta(this.meta);
     initQuips(this.meta.seed);
     // (a new save, or one after Start over, picks its first three heroes before anything else; an address with a seed is a test page and takes the first pack)

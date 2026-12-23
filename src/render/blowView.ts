@@ -1,22 +1,29 @@
 // EIDOLON-RESTAGE (docs/notes/eidolon-restage.md): the blow a call's film comes back to, drawn by the board's own renderer in one layer over the
 // board, the HUD away. This is what every Eidolon's has: the film's own last picture handed to its element, which opens it; the dark and its
 // lights; the struck, drawn again over the element; the camera, the whole stage's, the fight's own standing still under it; the numbers. What
-// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`, `blowDawn.ts`, `blowVolt.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
+// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`, `blowDawn.ts`, `blowVolt.ts`, `blowHeath.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
 // Eidolon's is a `BlowSpec`, and an element if there is none of its kind. Looks only: it reads the battle and never changes it.
 
 import { Container, Graphics, Mesh, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
-import { BLOWS, camAt, camFrame, camOn, darkAt, easeInOut, easeOut, heldAt, layNumbers, seg, type BlowSpec, type Cam, type P } from '../eidolonBlowRules';
+import { BLOWS, camAt, camFrame, camOn, darkAt, easeInOut, easeOut, heldAt, layNumbers, seg, type BlowSpec, type Cam, type LaneOnPage, type P } from '../eidolonBlowRules';
 import { Bits, Body, DARK_N, darkLook, FIG, grid, mesh, numberOf, quad } from './blowKit';
 import { FireBlow } from './blowFire';
 import { IceBlow } from './blowIce';
 import { DawnBlow } from './blowDawn';
 import { VoltBlow } from './blowVolt';
+import { HeathBlow } from './blowHeath';
 
 /** One edge of a tile's top. */
 export interface TileEdge {
   a: P;
   b: P;
   d: number;
+}
+/** A hero mended by the strike. */
+export interface Mended {
+  id: number;
+  at: P;
+  risen: boolean;
 }
 export interface BlowFoe {
   id: number;
@@ -52,6 +59,9 @@ export interface BlowEnv {
   numbers: boolean;
   /** The edges of the tiles round the struck (page px, the board unframed), the nearest first, `d` tiles from the middle of them. */
   edges: readonly TileEdge[];
+  /** DUCHESS-EIDOLON: her lane, and the heroes she has mended (their feet; `risen`: the one she raised). */
+  lane: LaneOnPage;
+  mended: readonly Mended[];
   pose: (id: number, t: Thrown | null) => void;
   /** A copy of a fighter's body as it stands, in the board's own space. */
   copy: (id: number) => Sprite | null;
@@ -62,6 +72,10 @@ export interface BlowStage {
   spec: BlowSpec;
   foes: readonly BlowFoe[];
   edges: readonly TileEdge[];
+  lane: LaneOnPage;
+  mended: readonly Mended[];
+  /** A fighter posed by the scene (its own px); null as it stands. */
+  pose: (id: number, t: Thrown | null) => void;
   /** Each foe's height (page px). */
   tall: readonly number[];
   /** Each foe's feet on the screen as the camera first holds it. */
@@ -117,7 +131,7 @@ export interface FoePose {
   hid: boolean;
 }
 export interface BlowElement {
-  /** The colour of its light on the ground and along the struck, and whose its embers and smoke are (`Bits`: 0 fire, 1 ice, 2 the dawn, 3 lightning). */
+  /** The colour of its light on the ground and along the struck, and whose its embers and smoke are (`Bits`: 0 fire, 1 ice, 2 the dawn, 3 lightning, 4 the heath). */
   readonly glow: readonly [number, number, number];
   readonly edge: readonly [number, number, number, number];
   readonly cold: number;
@@ -127,7 +141,7 @@ export interface BlowElement {
   foe(i: number, m: Moment): FoePose;
   drop(): void;
 }
-const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): Mesh<Geometry, Shader>[] }>> = { fire: FireBlow, ice: IceBlow, dawn: DawnBlow, volt: VoltBlow };
+const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): (Mesh<Geometry, Shader> | Sprite)[] }>> = { fire: FireBlow, ice: IceBlow, dawn: DawnBlow, volt: VoltBlow, heath: HeathBlow };
 
 export const rnd = (n: number): number => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -184,8 +198,9 @@ export class Rehearsal {
   constructor(stage: Container, id: string, last: HTMLCanvasElement | null, copy: () => Sprite | null) {
     const [W, H] = screenSize();
     const kind = BLOWS[id].element;
-    const whole = (m: Mesh<Geometry, Shader>) => {
-      m.scale.set(W / 4, H / 4);
+    const whole = (m: Mesh<Geometry, Shader> | Sprite) => {
+      if (m instanceof Sprite) m.setSize(W, H);
+      else m.scale.set(W / 4, H / 4);
       return m;
     };
     this.left = [
@@ -271,7 +286,7 @@ export class BlowScene {
     this.dark = mesh(grid(22, 44), darkLook());
     const cover = e.last ? Math.max(W / e.last.width, H / e.last.height) : 1;
     this.s = {
-      spec, foes: e.foes, edges: e.edges, tall: this.copies.map((c) => (c ? c.tall * this.from.k : 60 * e.k)), on, row, W, H, k: e.k, zoom: this.cam.zoom, saver: e.saver,
+      spec, foes: e.foes, edges: e.edges, lane: e.lane, mended: e.mended, pose: e.pose, tall: this.copies.map((c) => (c ? c.tall * this.from.k : 60 * e.k)), on, row, W, H, k: e.k, zoom: this.cam.zoom, saver: e.saver,
       U: new Bits(e.saver ? 70 : 150), O: new Bits(e.saver ? 90 : 190), field: new Container(), cover: new Container(),
       last: e.last ? Texture.from(e.last) : null, fit: e.last ? [W / (e.last.width * cover), H / (e.last.height * cover)] : [1, 1],
     };

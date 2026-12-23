@@ -79,8 +79,8 @@ import { coneGround, foeMiddle, keptAim, SHAPE, strikeShape, type EidolonAim } f
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
-import { BLOWS } from './eidolonBlowRules';
-import { BlowScene, Rehearsal, REHEARSE_MS, warmBlow, type Thrown, type TileEdge } from './render/blowView';
+import { BLOWS, type LaneOnPage } from './eidolonBlowRules';
+import { BlowScene, Rehearsal, REHEARSE_MS, warmBlow, type Mended, type Thrown, type TileEdge } from './render/blowView';
 
 export interface EidolonCallOpts {
   meta: () => Meta;
@@ -260,6 +260,8 @@ interface Playing {
   beatsDone: number;
   /** The foes the strike struck (their ids), read from its events. */
   struck: number[];
+  /** DUCHESS-EIDOLON: the heroes it has given back to, and whether it raised them. */
+  mended: Map<number, boolean>;
   /** What it took from each (EIDOLON-RESTAGE: the blow after a film shows its own numbers). */
   took: Map<number, number>;
   /** Waiting for the strike's tick (the page steps one), and whether it has come. */
@@ -740,6 +742,10 @@ export class EidolonCall {
       p.struck = events.flatMap((e) => (e.kind === 'hit' && e.eidolon ? [e.to] : []));
       // (DUCHESS-EIDOLON: her first beat gives back to the heroes and strikes nobody: her blow is told on those the next will strike)
       if (!p.struck.length) p.struck = (b.eidolon?.next?.[0]?.foes ?? []).map((f) => f.id);
+      for (const e of events) {
+        if (e.kind === 'revive') p.mended.set(e.to, true);
+        else if (e.kind === 'heal' && !p.mended.has(e.to)) p.mended.set(e.to, false);
+      }
       this.tookOf(p, events);
       p.releasing = false;
       p.struckDone = true;
@@ -841,6 +847,12 @@ export class EidolonCall {
       const at = u && this.pageOf(u.u, u.v);
       return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive }] : [];
     });
+    // (the one raised first: its light is the first home)
+    const mended: Mended[] = BLOWS[p.e.id].element !== 'heath' ? [] : [...p.mended].sort((x, y) => Number(y[1]) - Number(x[1]) || x[0] - y[0]).slice(0, 6).flatMap(([id, risen]) => {
+      const u = byId.get(id);
+      const at = u && u.side === 'hero' && u.alive && this.pageOf(u.u, u.v);
+      return u && at ? [{ id, at, risen }] : [];
+    });
     const last = v && v.readyState >= 2 && v.videoWidth ? this.lasts.get(filmOf(p.e.id, p.m.BARS).file) ?? pictureOf(v) : null;
     this.blowId = p.e.id;
     this.blowAt = p.t;
@@ -848,14 +860,26 @@ export class EidolonCall {
     this.blowClock = this.blowAfter = 0;
     this.blowOn = new BlowScene({
       id: p.e.id, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers, edges: BLOWS[p.e.id].element === 'volt' ? this.edgesRound(foes.map((f) => byId.get(f.id)!)) : [],
+      lane: this.laneOnPage(strikeShape(b, p.e.id, this.aim).lane?.u ?? 0), mended,
       pose: (id, t) => this.opts.pose?.(id, t), copy: (id) => this.opts.copy?.(id) ?? null,
     });
     const shape = strikeShape(b, p.e.id, this.aim);
     // (what its element leaves on the ground: the cone's, scorched; or the ring's, iced over from its middle out)
     const c = shape.centre ?? shape.mid;
-    this.toBurn = BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
+    this.toBurn = BLOWS[p.e.id].ground === 'none' ? [] : BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
       : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 }))
         : foes.map((f) => byId.get(f.id)!).map((u) => ({ u: Math.round(u.u), v: Math.round(u.v), late: BLOWS[p.e.id].beats.SPENT * this.blowPace }));
+  }
+  /** DUCHESS-EIDOLON: her lane as it lies on the page: from the heroes' side to the foes'. */
+  private laneOnPage(u: number): LaneOnPage {
+    const b = this.b!, v = b.board.d - 1, w = b.board.w - 1, k = this.boardK();
+    const start = this.pageOf(u, v) ?? { x: 0, y: 0 }, far = this.pageOf(u, 0);
+    // (a tile's step told from the board's whole breadth, so that a hill at one end hardly tilts it)
+    const l = this.pageOf(0, v), r = this.pageOf(w, v);
+    return {
+      start, along: far ? { x: (far.x - start.x) / v, y: (far.y - start.y) / v } : { x: (TW / 2) * k, y: (-TH / 2) * k },
+      across: l && r ? { x: (r.x - l.x) / w, y: (r.y - l.y) / w } : { x: (TW / 2) * k, y: (TH / 2) * k },
+    };
   }
   /** The front edges of the tiles round these fighters, the nearest first. */
   private edgesRound(of: readonly { u: number; v: number }[]): TileEdge[] {
@@ -1045,7 +1069,7 @@ export class EidolonCall {
     this.front = el('div', 'ecBoard ecFront');
     L.append(dim, wash, this.board, shadow, fig, this.front, hornBlast, bars, name, say, flash, skip);
     this.p = {
-      e, m, first, t: 0, beats: beatTimes(m, CHOREO[e.id]?.length ?? 3), beatsDone: 0, struck: [], took: new Map(), releasing: false, waited: 0, struckDone: false, stopLeft: 0, shot: '', snapLeft: 0, calls,
+      e, m, first, t: 0, beats: beatTimes(m, CHOREO[e.id]?.length ?? 3), beatsDone: 0, struck: [], mended: new Map(), took: new Map(), releasing: false, waited: 0, struckDone: false, stopLeft: 0, shot: '', snapLeft: 0, calls,
       spec, src, ground, marks, exit, fig, shadow, wakeOwed: 0, built: false, runs: [],
       mon: null, monEl: null, breathEl: null, monAim: null, monFrom: null, monStand: null, buildT: asFilm ? m.BUILD : m.SPRITE, stage,
       epic: null, epicPace: full ? 1 : EPIC_SHORT,

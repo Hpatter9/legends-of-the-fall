@@ -44,24 +44,28 @@ describe('attack in-between frames', () => {
 
 // PIXEL-MOTION (docs/notes/pixel-motion.md)
 describe('fuller swings', () => {
-  const strips = [...readFileSync('src/render/swingArt.ts', 'utf8').matchAll(/^  (\w+): \{ url: \w+, strike: (\d+), before: (\d+), after: (\d+), x: (-?\d+), y: (-?\d+), w: (\d+), h: (\d+) \},$/gm)]
-    .map(([, sheet, ...n]) => { const [strike, before, after, x, y, w, h] = n.map(Number); return { sheet, strike, before, after, x, y, w, h }; });
+  const strips = [...readFileSync('src/render/swingArt.ts', 'utf8').matchAll(/^  (\w+): \{ url: \w+, strike: (\d+), key: (-?\d+), before: (\d+), after: (\d+), x: (-?\d+), y: (-?\d+), w: (\d+), h: (\d+) \},$/gm)]
+    .map(([, sheet, ...n]) => { const [strike, key, before, after, x, y, w, h] = n.map(Number); return { sheet, strike, key, before, after, x, y, w, h }; });
   const layouts = units as unknown as Record<string, { w: number; h: number; counts: Record<string, number> }>;
 
-  it('shows the strike key from the very moment it always came up, and past the blow', () => {
-    assert.equal(strips.length, 20);
+  it('shows the contact pose as the blow lands or the shot leaves, whatever the swing, and the wind-up until then', () => {
+    assert.equal(strips.length, 56);
     // (a summon is drawn from `summonArt.ts`'s sheet, not its `UNITS` one, and a thrall in the slain foe's: a strip for a sheet the board never draws is dead weight)
     const drawn = new Set(Object.values(UNITS).filter((u) => u.id !== 'thrall').flatMap((u) => [1, 2, 3].map((grade) => unitSheet(u.id, grade, u.side === 'hero'))));
-    for (const s of strips) assert.ok(drawn.has(s.sheet.replace(/_back$/, '')), `${s.sheet} is drawn on the board`);
     for (const s of strips) {
+      assert.ok(drawn.has(s.sheet.replace(/_back$/, '')), `${s.sheet} is drawn on the board`);
       const count = layouts[s.sheet].counts.attack;
-      // (the sim's own swing: the wind-up, then 250 ms, `battle.ts`)
-      for (const windup of [120, 280, 400, 500]) {
+      const at = s.strike / count;
+      assert.ok(at >= 0.4 && at <= 0.6 && s.key < count, s.sheet);
+      // (the sim's own swing: the wind-up, 0.4 of the attack and 400 ms at the most, 500 for a shot, then 250 ms: `battle.ts`)
+      for (const windup of [160, 220, 280, 400, 500]) {
         const ms = windup + 250;
-        const at = s.strike / count;
-        assert.ok(swingCell(at - 0.001, ms, count, s) >= 0, s.sheet);
-        for (const p of [at, at + 0.07, at + 0.149]) assert.equal(swingCell(p, ms, count, s), -1, s.sheet);
-        assert.ok(swingCell(at + 0.151, ms, count, s) >= s.before, s.sheet);
+        const blow = windup / ms;
+        const from = Math.min(at, blow - 0.02);
+        assert.ok(swingCell(from - 0.001, ms, count, s) >= 0, s.sheet);
+        for (const p of [from + 0.001, from + 0.149, blow]) assert.equal(swingCell(p, ms, count, s), -1, `${s.sheet} ${ms}`);
+        if (s.after) assert.ok(swingCell(0.9, ms, count, s) >= s.before, s.sheet);
+        else assert.equal(swingCell(1, ms, count, s), -1, s.sheet);
       }
     }
   });
@@ -77,7 +81,7 @@ describe('fuller swings', () => {
   it('every strip on disk is its cells side by side', () => {
     for (const s of strips) {
       const b = readFileSync(`src/art/swings/${s.sheet}.png`);
-      assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [s.w * (s.before + s.after), s.h], s.sheet);
+      assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [s.w * (s.before + s.after + (s.key < 0 ? 1 : 0)), s.h], s.sheet);
       assert.ok(s.y + s.h <= layouts[s.sheet].h, `${s.sheet}: nothing under the feet's line`);
     }
   });

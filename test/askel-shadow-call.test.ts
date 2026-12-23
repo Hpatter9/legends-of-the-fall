@@ -2,11 +2,18 @@
 // keeps, the strike on the cut back to the board, and the film kept to the call's clock.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { blowMs } from '../src/eidolonBlowRules';
 import { SHADOW_HORN, CALL_STYLE, SHADOW_FILMS, filmAt, filmOf, isShadow, shadowMoment } from '../src/eidolonShadowRules';
 import { duckOf, FIGHT_DUCKS, HUSH } from '../src/render/audioRules';
 import { callMs, CALL_OVER_MS, skipTarget } from '../src/eidolonRules';
+
+test('only the films the game plays are shipped: each file in callFilms belongs to an Eidolon, and none is left over', () => {
+  const played = Object.values(SHADOW_FILMS).flatMap(({ full, short }) => [`${full.file}.mp4`, `${short.file}.mp4`]).sort();
+  assert.deepEqual(readdirSync('src/callFilms').sort(), played);
+  // (told by their films by the owner's word)
+  for (const id of ['askel', 'nivra', 'voltara']) assert.ok(id in SHADOW_FILMS, id);
+});
 
 test("the film is the default, and plays only when it is in hand and wanted", () => {
   assert.equal(CALL_STYLE, 'film');

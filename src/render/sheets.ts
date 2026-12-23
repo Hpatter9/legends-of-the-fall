@@ -509,7 +509,7 @@ function loadSheet(id: string): Promise<void> {
     }
     const swingDrawing = await swingImg;
     const attack = frames.get(`${id}:attack`)!;
-    if (swing && swingDrawing) swings.set(attack, { strip: swing, cells: cellsOf(swingDrawing, swing, swing.before + swing.after, l, attack[0]) });
+    if (swing && swingDrawing) swings.set(attack, { strip: swing, cells: cellsOf(swingDrawing, swing, swing.before + swing.after + (swing.key < 0 ? 1 : 0), l, attack[0]) });
     images.set(id, img);
     tellLanded();
   })();
@@ -723,7 +723,8 @@ export function attackTexture(row: Texture[], progress: number, reduced: boolean
   const full = reduced ? undefined : swings.get(row);
   if (full) {
     const cell = swingCell(progress, ms, row.length, full.strip);
-    return cell < 0 ? row[full.strip.strike] : full.cells[cell];
+    if (cell >= 0) return full.cells[cell];
+    return full.strip.key < 0 ? full.cells[full.cells.length - 1] : row[full.strip.key];
   }
   if (reduced || attackTween(progress, row.length) < 0) return pose;
   const cached = attackTweens.get(pose);
