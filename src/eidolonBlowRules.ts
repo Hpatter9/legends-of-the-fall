@@ -58,7 +58,7 @@ export const BLOWS: Readonly<Record<string, BlowSpec>> = {
   voltara: { element: 'volt', beats: { OPEN: 260, HOLD: 1230, HOLD_MS: 90, SPENT: 1140, PASSED: 1540, BACK: 1800, LIGHT: 1820, END: 2280 }, hits: [0], tall: 0, over: 0.7, out: 60, up: 70, ground: 'scorch', sounds: [[{ cue: 'crackle', gain: 1, delay: 250 }, { cue: 'frostCrack', gain: 0.6, delay: 250 }, { cue: 'crackle', gain: 1.1, delay: 520 }, { cue: 'crackle', gain: 1.3, delay: 780 }, { cue: 'shadowHum', gain: 0.8, delay: 800 }, { cue: 'thunder', gain: 1.4, delay: 1110 }, { cue: 'ultImpact', gain: 1.2, delay: 1140 }, { cue: 'fireBoom', gain: 0.6, delay: 1145 }]] },
   // (the film's boulders go by us; the mountain comes down on them, its snow first; one blow, held a beat; the ground breaks out from it in a ring, and they are
   //  thrown, the highest those nearest; it falls to pieces, and its stones roll to a stop)
-  gorm: { element: 'stone', beats: { OPEN: 300, HOLD: 478, HOLD_MS: 90, SPENT: 470, PASSED: 1300, BACK: 1740, LIGHT: 1760, END: 2280 }, hits: [0], tall: 0, over: 0.7, out: 58, up: 74, ground: 'broken', sounds: [[{ cue: 'windGust', gain: 0.8 }, { cue: 'swingHeavy', gain: 0.8, delay: 250 }, { cue: 'bossImpact', gain: 0.5, delay: 470 }, { cue: 'slam', gain: 0.4, delay: 472 }, { cue: 'wallBreak', gain: 0.45, delay: 475 }, { cue: 'ultImpact', gain: 0.45, delay: 480 }, { cue: 'earthRumble', gain: 0.7, delay: 500 }, { cue: 'deathStone', gain: 0.7, delay: 900 }, { cue: 'deathStone', gain: 0.4, delay: 1250 }]] },
+  gorm: { element: 'stone', beats: { OPEN: 170, HOLD: 248, HOLD_MS: 90, SPENT: 240, PASSED: 1070, BACK: 1510, LIGHT: 1530, END: 2050 }, hits: [0], tall: 0, over: 0.7, out: 58, up: 74, ground: 'broken', sounds: [[{ cue: 'windGust', gain: 0.8 }, { cue: 'bossImpact', gain: 0.5, delay: 240 }, { cue: 'slam', gain: 0.4, delay: 242 }, { cue: 'wallBreak', gain: 0.45, delay: 245 }, { cue: 'ultImpact', gain: 0.45, delay: 250 }, { cue: 'earthRumble', gain: 0.7, delay: 270 }, { cue: 'deathStone', gain: 0.7, delay: 670 }, { cue: 'deathStone', gain: 0.4, delay: 1020 }]] },
 };
 /** The short call's blow: the same, this much of the time. */
 export const SHORT_PACE = 0.7;
@@ -166,6 +166,9 @@ export function stoneAt(ms: number, slow = 1): { out: number; up: number } {
   const hop = (a: number, b: number, h: number) => (t > a && t < b ? h * Math.sin(Math.PI * seg(t, a, b)) : 0);
   return { out: 0.7 * easeOut(seg(t, 0, 520)) + 0.3 * easeOut(seg(t, 200, 900)), up: hop(0, 380, 1) + hop(380, 560, 0.24) + hop(560, 670, 0.07) };
 }
+
+/** How far one standing at `x` on the screen goes when thrown `out` px (left: below 0): never nearer the screen's edges than `edge`, where it can be helped. */
+export const throwTo = (x: number, out: number, edge: number, W: number): number => clamp(x + out, edge, W - edge) - x;
 
 /** The order lightning goes through them: down on the highest, and from each to the nearest it has not touched. */
 export function chainOrder(at: readonly P[]): number[] {

@@ -3,7 +3,7 @@
 // beat; the ground breaks outwards from it in a ring, each tile's slab thrown up and settling; the struck are thrown out of it; the mountain falls to
 // pieces where it stands, and its stones roll to a stop in the dust.
 import { Mesh, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
-import { easeIn, easeInOut, easeOut, flown, quakeAt, seg, slabTilt, stoneAt, thrownAt } from '../eidolonBlowRules';
+import { easeIn, easeInOut, easeOut, flown, quakeAt, seg, slabTilt, stoneAt, throwTo, thrownAt } from '../eidolonBlowRules';
 import { slabShape } from './blowIce';
 import { f, kept, makeLook, mesh, setTex, vec, type Look } from './blowKit';
 import { rnd, type BlowElement, type BlowStage, type FoePose, type Moment } from './blowView';
@@ -127,13 +127,14 @@ export class StoneBlow implements BlowElement {
     if (this.last) {
       // (they were coming at us: they go on, and by)
       this.last.visible = t < b.OPEN + 20;
-      rubbleLook('last').u.uS = t / 1000;
-      rubbleLook('last').u.uFade = easeIn(seg(t, b.OPEN * 0.45, b.OPEN));
+      rubbleLook('last').u.uS = (t / 1000) * 1.7;
+      rubbleLook('last').u.uFade = easeIn(seg(t, b.OPEN * 0.4, b.OPEN));
     }
     if (this.peak) {
-      const down = easeIn(seg(t, b.OPEN * 0.45, this.land));
+      // (it is falling already behind them)
+      const down = seg(t, 0, this.land) ** 2;
       const top = m.page(0, -40).y - hy;
-      this.peak.visible = t > b.OPEN * 0.45 && age < 640 && !m.over;
+      this.peak.visible = age < 640 && !m.over;
       this.peak.position.set(hx + 26 * k * (1 - down), hy + 10 * k + (top - 10 * k) * (1 - down));
       this.peak.rotation = 0.16 * (1 - down) + 0.03;
       const l = rubbleLook('peak');
@@ -222,8 +223,8 @@ export class StoneBlow implements BlowElement {
     const age = flown(b, t, this.land + Math.min(110, d * 40));
     const thr = thrownAt(age, fo.felled);
     const away = x < this.heart.x - 4 * k ? -1 : 1;
-    const room = away > 0 ? s.W - 34 * k * s.zoom - s.on[i].x : s.on[i].x - 34 * k * s.zoom;
-    const px = (away * Math.min(s.spec.out, Math.max(8, room)) * thr.x) / s.zoom;
+    // (none is thrown off the screen: one at its edge, or past it, comes down inside it)
+    const px = (throwTo(s.on[i].x, away * s.spec.out, Math.max(30 * k, s.tall[i] * 0.62) * s.zoom * 1.05 + 4, s.W) * thr.x) / s.zoom;
     const lit = (age > 0 ? 0.55 + 0.35 * (1 - seg(age, 0, 500)) : 0.42 - 0.30 * seg(t, 0, this.land)) * (1 - seg(t, b.BACK, b.END));
     m.light(m.screen({ x: x + px * 0.6, y: y - 16 * k }), 92 * k * m.zoom, 0.55 * lit);
     // (in its shadow they are shapes; the blow shows them)

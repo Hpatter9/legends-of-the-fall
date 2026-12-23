@@ -6,26 +6,25 @@ it is Gorm's call in the game, switched on** (below). The other two stay in `doc
 | film (`gormnew-…`) | seconds | what happens |
 | --- | --- | --- |
 | `rise` | 8.95 | **The Mountain Stands Up.** Dusk, a camp on a ridge. Birds go up. From the plain, a hand comes out of the hillside, fingers apart, and plants itself; then the other; and the hill gets up, the fire waking in it. The camera climbs through cloud to his face; the eyes open; a held breath; the fist comes down, filling the sky over the men. Ends on his knuckles from edge to edge, fire between them |
-| `hammer` | 8.8 | **The Hammer Falls.** A mountain with snow on it. He rises behind it, his face over its peak, and his eyes open; he pulls it up, its roots hanging. He swings it round over a sea of cloud and tears a ring there. A held breath under it: its shadow comes over the men, snow and stones fall from it. It comes down snow first, and the ground comes on at us in a wave of boulders, which fills the picture |
+| `hammer` | 7.58 | **The Hammer Falls.** A mountain with snow on it. He rises behind it, his face over its peak, and his eyes open; he pulls it up, its roots hanging. He swings it round over a sea of cloud and tears a ring there. A held breath under it: its shadow comes over the men, snow and stones fall from it. It comes down snow first, and the ground comes on at us in a wave of boulders, which fills the picture |
 | `close` | 8.9 | **The Earth Closes.** An army files between two cliffs in the mist, and there is a face in the mist. It clears: the cliffs are his hands. A held breath; from among the men, the two walls come in from both sides; from far off, they shut. The air bends, dust runs along the ground, the trees on him are thrown off. Dust, silence; they open, and one green shoot stands in the gap. Ends on two dark walls with a gap of gold between |
 
 ## The Hammer Falls, in the game
 
-Gorm is told by it by his entry in `SHADOW_FILMS` (`src/eidolonShadowRules.ts`), as Askel, Nivra and Voltara are by theirs. `src/callFilms/gorm.mp4` (8.8 s, 1.8 MB) and
+Gorm is told by it by his entry in `SHADOW_FILMS` (`src/eidolonShadowRules.ts`), as Askel, Nivra and Voltara are by theirs. `src/callFilms/gorm.mp4` (7.58 s, 1.8 MB) and
 `gorm-short.mp4` (1.6 s, 0.6 MB: his eyes under it, it comes down, the blow, the whole film's own last pictures) are silent, made by `call.sh`; the page plays its own cues to them.
 
 - **The held breath**, changed as it went in: the mountain hangs over the army from his shoulder, its snow towards us; his arms go back with it by jerks, stones slide off
   his shoulders, and he turns his head and finds us.
-- **The landing** (`src/render/blowStone.ts`, `BLOWS.gorm`; 2.28 s, the short call's 1.6). The film's last boulders go on past us (to 300 ms). The mountain comes down among the struck, its
-  snow first, their light going as it nears, and lands at 470. One blow: held 90 ms; the ground splits; a ring goes out (`quakeAt`) and throws each tile's slab up, which settles
-  (`slabTilt`); the struck are thrown out of it, the nearest highest; the mountain falls to pieces where it stands and its stones roll to a stop (`stoneAt`), low dust and snow over
+- **The landing** (`src/render/blowStone.ts`, `BLOWS.gorm`; 2.05 s, the short call's 1.4). The film's last boulders go on past us (to 170 ms), the mountain already falling behind them, its
+  snow first, and it lands among the struck at 240: 0.77 s after its blow in the film (it was 2.2; the film's wave of stone was cut from 1.75 s to 0.53, the landing's fall from 0.47). One blow: held 90 ms; the ground splits; a ring goes out (`quakeAt`) and throws each tile's slab up, which settles
+  (`slabTilt`); the struck are thrown out of it, the nearest highest, none off the screen (`throwTo`); the mountain falls to pieces where it stands and its stones roll to a stop (`stoneAt`), low dust and snow over
   them. Then the light and the HUD, and the broken ground closing under the fight. No screen shake.
 - **What his strike does** in the sim (`eidolonShapes.ts`): one hit on every foe, harder for those on his line, who are launched for 1.2 s; and the heroes behind a guard and a
   shield. So the landing is one blow and a throw, and the heroes' stone skin shows as the light comes back.
 - **Its pieces** are one sheet, `src/art/eidolons/gorm-stones.webp` (1024 x 1408, 180 KB), rendered from the film's own mountain and stones: `node tools/eidolon-shadow/render.mjs
   --film gormnew-sheet --pieces x.png`, then saved as webp at quality 82. Fetched with his films when he is the Eidolon chosen; without it the landing plays with its cracks and the throw.
-- **His music alone** is ready as files of its own, its silences in them: `docs/samples/eidolon-calls-3/gorm-music.opus` and `gorm-music-short.opus` (`python3
-  tools/eidolon-shadow/sound.py gormnew-hammer --music x.opus`). They are not in the game yet.
+- **His music** is `src/audio/call/gorm.opus` and `gorm-short.opus`, cut and levelled with the others' by `python3 tools/eidolon-shadow/score.py gorm`.
 
 Checked in real fights, by his own switch, with `tools/askel-shadow-call/clip.mjs --pick gorm --own --check`: the strike lands on the cut and not before; the short call; a skip; a wave
 ended by the strike, its landing still seen whole; less motion (his old call, still); the old call when it is asked for; no tip over it. Also on the orcs, the undead and a boss's wave, at
@@ -33,7 +32,7 @@ ended by the strike, its landing still seen whole; less motion (his old call, st
 frames were 79 ms in the middle, Voltara's 86 in the same sitting; no shader is made and his sheet is not handed over during the call. Not measured on a real phone. Clips: `gorm-in-game.mp4`,
 `gorm-in-game-short.mp4`.
 
-What is weak: on a crowd standing wide the struck at the edges are thrown half off the screen; the heroes' "Stone skin" words can show dimly under the numbers; the tiles' slabs are grey
+What is weak: the heroes' "Stone skin" words can show dimly under the numbers; the tiles' slabs are grey
 stone on every land.
 
 ## How he is made
