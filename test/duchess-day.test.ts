@@ -4,18 +4,18 @@ import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
 import { addUnit, startBattle, stepBattle, type Battle } from '../src/sim/battle';
-import { DUCHESS_MEND, duchessLook, fallenForGood, goatMend, LOOK_LINES, lookLineDue, lookTold, worstHurt } from '../src/sim/duchessDay';
+import { COSTUMES_ANEW, costumesAnew, DUCHESS_MEND, duchessLook, fallenForGood, goatMend, LOOK_LINES, lookLineDue, lookTold, worstHurt } from '../src/sim/duchessDay';
 import { EIDOLON_IDS } from '../src/sim/eidolons';
 import { fightLives } from '../src/sim/lives';
 import { loadMeta, newMeta, saveMeta } from '../src/sim/meta';
 import { SEVENTH } from '../src/sim/seventh';
 import { bindEidolon } from '../src/sim/warHorn';
 import { ACHIEVEMENTS } from '../src/sim/achievements';
-import { COME_MS, COME_STEP_MS, DUCHESS_COSMETICS, goatFrame, hopLift, nearOf, newGoat, stepGoat, tapGoat, tapNudgeGoat } from '../src/render/duchessRules';
+import { COME_MS, COME_STEP_MS, DUCHESS_COSMETICS, goatFrame, hopLift, nearOf, newGoat, stepGoat, tapGoat, tapNudgeGoat, wornCostume } from '../src/render/duchessRules';
 
 const seventh = (t: TestContext) => {
   SEVENTH.on = true;
-  t.after(() => void (SEVENTH.on = false));
+  t.after(() => void (SEVENTH.on = true));
 };
 const boundTo = (n: number) => {
   const m = newMeta(3);
@@ -24,6 +24,7 @@ const boundTo = (n: number) => {
 };
 
 test('her look grows at two, four and six bound, never for her own binding, and is the first while her switch is off', (t) => {
+  SEVENTH.on = false;
   assert.equal(duchessLook(boundTo(6)), 1);
   assert.equal(lookLineDue(boundTo(6)), undefined);
   seventh(t);
@@ -52,6 +53,7 @@ test('each new look is told of once; a save that comes with six bound hears only
 });
 
 test('tapped, she comes nearer and never hops; a hammering finger is one call; called again she stays; off, she hops as before', (t) => {
+  SEVENTH.on = false;
   const old = newGoat(10);
   assert.ok(tapGoat(old, 100) && old.mode === 'hop' && hopLift(old, 300) > 0);
   seventh(t);
@@ -118,6 +120,7 @@ test('she stands beside a hero no life will raise, and not beside one that will 
 });
 
 test('the three earned hats: the same ids and the same ways to earn them, in other words while her switch is on', (t) => {
+  SEVENTH.on = false;
   const read = () => DUCHESS_COSMETICS.map((c) => c.name);
   const off = read();
   assert.ok(off.includes('Tiny Tin Crown') && off.includes('Wizard Hat') && off.includes('Archery Quiver'));
@@ -130,4 +133,27 @@ test('the three earned hats: the same ids and the same ways to earn them, in oth
   const by = (id: string) => DUCHESS_COSMETICS.find((c) => c.id === id)!;
   assert.ok(by('crown').unlocked({ duchessTaps: 5 }) && by('wizard').unlocked({ duchessLucky: true }) && by('quiver').unlocked({ duchessHay: true }));
   assert.ok(!by('crown').unlocked({ duchessTaps: 4 }) && !by('wizard').unlocked({}) && !by('quiver').unlocked({}));
+});
+
+test('one who owns any of her bought costumes is told once that they are being made anew; they stay owned, and are not worn meanwhile', (t) => {
+  const m: { costumesTold?: true } = {};
+  assert.equal(costumesAnew(m, () => false), undefined, 'none owned: nothing is said');
+  assert.equal(m.costumesTold, undefined);
+  assert.equal(costumesAnew(m, (e) => e === 'duchess_lantern'), COSTUMES_ANEW);
+  assert.equal(costumesAnew(m, () => true), undefined, 'once');
+  // (the mark outlives a save and a load)
+  const kept = new Map<string, string>();
+  const was = globalThis.localStorage;
+  const store = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) };
+  const meta = newMeta(1);
+  meta.costumesTold = true;
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: store });
+  t.after(() => Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: was }));
+  saveMeta(meta);
+  assert.equal(loadMeta(1).costumesTold, true);
+  assert.equal(wornCostume('regalia'), 'none');
+  assert.equal(wornCostume('quiver', { duchessHay: true }), 'quiver', 'what was earned is worn as ever');
+  SEVENTH.on = false;
+  t.after(() => void (SEVENTH.on = true));
+  assert.equal(costumesAnew({}, () => true), undefined);
 });

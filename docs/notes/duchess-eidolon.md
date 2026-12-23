@@ -1,7 +1,7 @@
 # DUCHESS-EIDOLON: Duchess, the seventh Eidolon
 
 The design is `docs/design/duchess-eidolon.md` (the owner's choice); the art prompts are `duchess-eidolon-art-prompts.md`. Everything here is behind one switch,
-**`SEVENTH`** (`src/sim/seventh.ts`), **off** until her art is in. Off, the game has six Eidolons and plays, saves and reads as it did. The tools
+**`SEVENTH`** (`src/sim/seventh.ts`), **on** since 0.810.0 (the owner's word, once her art and her film were in). Off, as the tests of the goat she was turn it, the game has six Eidolons and plays as it did. The tools
 turn it on with `?seventh` in the page's address (read only under automation).
 
 ## Stage 2: the call, "The Long Carry"
@@ -69,8 +69,9 @@ Reduced motion: the goat, then the beast, each held still where she stands; no r
 **The seventh place** (`seventhPlace` in `eidolonChainView.ts`) stands under the six in the Pact Gallery once the first Eidolon is bound: bare, "An empty place", and
 the count still reads "of 6". Bound, she lies in it and the count is seven. The quest log says nothing of her until the six are bound.
 
-**Saves:** `SAVE_FORMAT` is one higher while the switch is on, since an older version would drop her. With it off the number is as it was: no keep can hold her.
-As the switch goes on, `UPDATE_SAVE_FORMAT=1 npm test -- save-format` writes the list of names again (the test asks for it).
+**Saves:** `SAVE_FORMAT` is 2 from 0.810.0, since an older version would drop her from a keep. A keep with all six bound is offered her chain on the next visit to the Rookery. One that owns any of her
+three bought costumes is told so once, in one line (`costumesAnew`, `Meta.costumesTold`), keeps them, and finds them in Settings marked as being made anew. `node tools/duchess-eidolon/saves.mjs` checks
+these in the built page, a new save, Start over, and her films and paintings with no connection. Her old files (`src/art/duchess/goat.png`, the hats, the dressed sheets) stay for this one release.
 
 **Not needed:** a hoard for her in `relicSets.ts`. No run draws the hoards, and she has nothing timed for a bound echo to lengthen.
 

@@ -385,7 +385,8 @@ export function wornCostume(chosen: DuchessCosmeticId, meta?: { duchessTaps?: nu
   const c = DUCHESS_COSMETICS.find((x) => x.id === chosen);
   if (!c) return 'none';
   // (the free ones keep their old rule: chosen is worn; a bought one needs its entitlement)
-  return c.entitlement && !c.unlocked(meta) ? 'none' : chosen;
+  // (DUCHESS-EIDOLON: nor is one being made anew; the choice is kept for when it is back)
+  return c.entitlement && (SEVENTH.on || !c.unlocked(meta)) ? 'none' : chosen;
 }
 
 /** DUCHESS-EIDOLON: what each of the three earned things is among the painted ones (`art/duchess/keepsakes.webp`): the garland, the mourning ribbon, the iron bell. */

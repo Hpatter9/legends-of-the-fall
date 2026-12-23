@@ -8,12 +8,9 @@
 // unharmed. `test/save-format.test.ts` fails when a new name comes in without it. The keep carries it for the runs too: they are only ever
 // written beside a keep of the same version. Pure: no Pixi, no DOM.
 
-import { SEVENTH } from './seventh';
-
 /** The form this version writes. A keep with no number (every one before 0.804.0) is form 0, and reads as it always did. */
-// (DUCHESS-EIDOLON: a keep with the seventh Eidolon bound would lose her in a version before her: one more while her switch is on. Folded into the
-//  number when the switch goes)
-export const SAVE_FORMAT = 1 + (SEVENTH.on ? 1 : 0);
+// (2, 0.810.0: DUCHESS-EIDOLON, a keep with the seventh Eidolon bound would lose her in a version before her)
+export const SAVE_FORMAT = 2;
 
 /** The form a keep was written in: 0 when it says none, or nothing that reads as a number. */
 export function formatOf(keep: unknown): number {

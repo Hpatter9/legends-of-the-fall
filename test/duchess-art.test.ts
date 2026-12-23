@@ -39,9 +39,10 @@ test('what she wears is held inside every painted cel, never through the ground,
 });
 
 test('her costumes, painted on the old goat, are not sold once she is the seventh', (t) => {
-  t.after(() => void (SEVENTH.on = false));
+  t.after(() => void (SEVENTH.on = true));
   const hers = PRODUCTS.filter((i) => i.name.startsWith('Duchess: '));
   assert.equal(hers.length, 4);
+  SEVENTH.on = false;
   assert.ok(hers.every((i) => i.ready));
   SEVENTH.on = true;
   assert.ok(hers.every((i) => !i.ready));
@@ -49,7 +50,7 @@ test('her costumes, painted on the old goat, are not sold once she is the sevent
 
 test('her film has its landing: the first beat gives back and strikes nobody, and the call already says whom the next will strike', (t) => {
   SEVENTH.on = true;
-  t.after(() => void (SEVENTH.on = false));
+  t.after(() => void (SEVENTH.on = true));
   assert.equal(BLOWS.duchess.hits.length, 2);
   assert.ok(SHADOW_FILMS.duchess.full.hush[1] > SHADOW_FILMS.duchess.full.hush[0]);
   for (const f of [SHADOW_FILMS.duchess.full, SHADOW_FILMS.duchess.short]) assert.ok(f.cues.every(([at]) => at >= 0 && at < f.ms));

@@ -3,7 +3,6 @@
 // passes; and what she carries streams out behind her in pale lights, back to the heroes she has mended, one of them stopping at the one she raised. Heather, bone white and pale blue, the sun low behind.
 import { Matrix, Mesh, Rectangle, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
 import { easeIn, easeInOut, easeOut, heathLane, heathLights, seg, thrownAt, type HeathLane, type P } from '../eidolonBlowRules';
-import shape from '../art/eidolons/fx/blow-duchess.webp';
 import { f, kept, makeLook, mesh, NOISE, quad, setTex, vec, VERT, type Look } from './blowKit';
 import { rnd, type BlowElement, type BlowStage, type FoePose, type Moment } from './blowView';
 import { loadImage } from './loadImage';
@@ -37,9 +36,11 @@ const wallLook = (): Look => kept('heathwall', () => makeLook(VERT, WALL, { uT: 
 
 /** Her in the dust: four cels of her charge, small (`tools/duchess-eidolon/pack.py`); fetched as her film is. */
 const CELS = 4;
+/** (served with the Eidolons' other sheets, `build.mjs`) */
+const SHAPE = 'eidolons/fx/blow-duchess.webp';
 let cels: Texture[] | null = null;
 let coming: Promise<void> | null = null;
-export const loadHeathArt = (): Promise<void> => (coming ??= loadImage(shape).then((im) => {
+export const loadHeathArt = (): Promise<void> => (coming ??= loadImage(SHAPE).then((im) => {
   const { source } = Texture.from(im);
   const w = im.width / CELS;
   cels = Array.from({ length: CELS }, (_, i) => new Texture({ source, frame: new Rectangle(i * w, 0, w, im.height) }));

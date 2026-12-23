@@ -21,7 +21,7 @@ import { pageSheets } from '../src/eidolonWarmRules';
 
 const seventh = (t: TestContext) => {
   SEVENTH.on = true;
-  t.after(() => void (SEVENTH.on = false));
+  t.after(() => void (SEVENTH.on = true));
 };
 function arena(): Battle {
   const b = startBattle(3);
@@ -46,8 +46,10 @@ const fall = (b: Battle, u: Unit, at = b.t): void => {
   u.diedAt = at;
 };
 
-test('off, there are six: she is no Eidolon, cannot be bound, armed or offered, and a save that names her drops her', () => {
-  assert.equal(SEVENTH.on, false, 'off until her art is in');
+test('off, there are six: she is no Eidolon, cannot be bound, armed or offered, and a save that names her drops her', (t) => {
+  assert.equal(SEVENTH.on, true, 'on since 0.810.0');
+  SEVENTH.on = false;
+  t.after(() => void (SEVENTH.on = true));
   assert.deepEqual([...eidolonIds()], [...EIDOLON_IDS]);
   assert.equal(eidolonById('duchess'), undefined);
   const m: HornMeta = {};

@@ -10,7 +10,7 @@ import { finish, startStage } from '../src/sim/run';
 import { FIXED_PACKS, FORMER_PACKS, STARTER_HEROES } from '../src/sim/starter';
 // (KING-FIRST 4: the saves these name took one of the two former packs, still held by old saves (`FORMER_PACKS`); a chain's battle casts from
 // them and from the three groups now offered (`FIXED_PACKS`): docs/notes/king-first-art.md)
-import { EIDOLON_IDS } from '../src/sim/eidolons';
+import { EIDOLON_IDS, eidolonIds } from '../src/sim/eidolons';
 import { boundOf, chosenOf, bindEidolon } from '../src/sim/warHorn';
 import { castOf, CHAIN_BATTLES, QUEST_BATTLES, questBattleById } from '../src/sim/questBattles';
 import { canFightBattle, startQuestBattle } from '../src/sim/questRun';
@@ -162,11 +162,13 @@ test('one chain at a time: none is offered while one is going, nor before the on
   bindEidolon(m, 'gorm');
   assert.equal(offeredChain(m)?.id, 'vaelkhar', 'the other five bound: the capstone, Vaelkhar\'s (VAELKHAR-CHAIN)');
   bindEidolon(m, 'vaelkhar');
-  assert.equal(offeredChain(m), undefined, 'all six bound: nothing is left to offer');
+  assert.equal(offeredChain(m)?.id, 'duchess', 'all six bound: a light in the stable (DUCHESS-EIDOLON)');
+  bindEidolon(m, 'duchess');
+  assert.equal(offeredChain(m), undefined, 'all seven bound: nothing is left to offer');
   // (the dev flag binds every Eidolon: no chain is offered)
   const dev = packSave(4, 1);
   clear(dev, 'orcs');
-  for (const id of EIDOLON_IDS) bindEidolon(dev, id);
+  for (const id of eidolonIds()) bindEidolon(dev, id);
   assert.equal(offeredChain(dev), undefined);
 });
 
