@@ -253,7 +253,7 @@ import { TIRE_WORDS } from './sim/foesTire';
 import { lostToTime, reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
 import { lookSheet } from './render/awakenLook';
-import { allSheets, sheetMisses, behindLeft, behindPace, framesOf, hasSheet, loadBehind, needSheets, portrait, redressDuchess, sheetInfo, sheetsIn, warmPortraits, wholeFigure } from './render/sheets';
+import { allSheets, sheetMisses, behindLeft, behindPace, boardSources, framesOf, hasSheet, loadBehind, needSheets, portrait, redressDuchess, sheetInfo, sheetsIn, warmPortraits, wholeFigure } from './render/sheets';
 import { fightSheets, heroSheets } from './render/fightSheetRules';
 import { loadRuler } from './render/rulerArt';
 import { RULERS } from './rulerRules';
@@ -2039,7 +2039,7 @@ class Game {
       // (and the next wave's foes' sheets (a boss's among them, drawn for the first time in the deploy's first frame) kept ready, so they go
       // to the graphics card on the stand's still frames; the deploy's own fighters take them over: `syncSprites`)
       const foes = rehearsal.units.filter((u) => u.side === 'foe' && UNITS[u.def]).map((u) => formOf(UNITS[u.def], 1));
-      keepGroup('next', new Map(fighterSheets(foes, rearView, hasSheet).map((sh) => [sh, framesOf(sh, 'idle')[0].source])));
+      keepGroup('next', boardSources(fighterSheets(foes, rearView, hasSheet)));
     }
     this.survey = false;
   }
@@ -3342,7 +3342,7 @@ class Game {
     }
     // (EIDOLON-SMOOTH: the fighters' sheets, and their views from behind, are kept ready for the fight (`texReady.ts`): a fighter turning
     //  its back for the first time used to have that sheet handed to the graphics card in the middle of the fight)
-    keepGroup('fighter', new Map(fighterSheets([...this.sprites.values()].map((s) => s.own), rearView, hasSheet).map((sh) => [sh, framesOf(sh, 'idle')[0].source])));
+    keepGroup('fighter', boardSources(fighterSheets([...this.sprites.values()].map((s) => s.own), rearView, hasSheet)));
     // (MARCH-STUTTER 2: the next wave's foes' sheets kept ahead of it (`startWalk`) are the fighters' own now)
     if (all) keepGroup('next', new Map());
   }

@@ -8,9 +8,9 @@ import { blowMs } from './eidolonBlowRules';
 import type { MomentTimes } from './eidolonRules';
 import type { Cue } from './render/soundRules';
 
-/** Which call is played: today's, or the shadow play. */
+/** Which call is played: the old one, or the shadow play (on by the owner's word; an Eidolon with no film here keeps its old call). */
 export type CallStyle = 'now' | 'film';
-export const CALL_STYLE: CallStyle = 'now';
+export const CALL_STYLE: CallStyle = 'film';
 
 /** One cut of an Eidolon's film: its file, how long it runs, and its sounds by the film's own time (the film is silent, so its sounds keep to
  *  the player's sliders, and a phone never refuses to start it). */

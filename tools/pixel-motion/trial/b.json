@@ -1,0 +1,6 @@
+[["hb1","hero_res_barbarian",["walk",1],["attack",0],160,140,6,"side view facing right: the red-haired barbarian swings his axe up from guard to high behind his head, twisting back to wind up",21],
+["hb2","hero_res_barbarian",["attack",1],["attack",2],160,140,4,"side view facing right: he chops the axe in a fast wide arc over his head and down to the ground in front of him on the right",22],
+["hb3","hero_res_barbarian",["attack",3],["walk",1],160,140,6,"side view facing right: he heaves the axe up from the ground and returns to standing guard with the axe held across his body",23],
+["g1","hk_ghost",["idle",0],["attack",0],128,112,6,"side view facing right: the hooded wraith lifts both golden skeletal hands up above its hood, ragged cloak gathering",24],
+["g2","hk_ghost",["attack",0],["attack",1],128,112,4,"side view facing right: the wraith lunges, raking both hands down and forward to the right, cloak streaming out behind",25],
+["g3","hk_ghost",["attack",1],["idle",0],128,112,6,"side view facing right: the wraith draws back its hands and floats back to rest, cloak settling",26]]

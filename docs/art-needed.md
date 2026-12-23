@@ -20,6 +20,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
+| 1 | TWO-RULERS: the Ember Sovereign and the Starlit Empress, one person each | 2 | below, under TWO-RULERS | `art/two-rulers` | Each was painted as two different people. The owner's word: he is the older, bearded man of the Terrace and the battlefield; her hair is silver everywhere |
 | 3 | DUCHESS-COSTUMES 2: the Shop's three costumes on the new Duchess | 3 | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) (18 to 20) | `art/duchess-costumes-2` | The Regalia, the Knight and the Lantern, painted on the goat she used to be; until these land she goes without and the Shop does not sell them |
 
 Every other request has landed and is wired in (the last, the 45 newer royal spells, by KF-SPELLS). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
@@ -30,6 +31,41 @@ Every other request has landed and is wired in (the last, the 45 newer royal spe
 
 Every open request's prompts, in full, in the list's order. Each fenced block is one image: paste it to ChatGPT as it is, with the reference
 files it names attached. (The builders' notes keep the same prompts with their reasoning.)
+
+<!-- two-rulers -->
+### TWO-RULERS (`art/two-rulers`, files under `art-source/two-rulers/`)
+
+#### 1. The Ember Sovereign, for the story scenes and his badge (`ruler-ember_sovereign.png`, 1024 x 1536)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/two-rulers. Save as art-source/two-rulers/ruler-ember_sovereign.png, exactly 1024 x 1536
+px. A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: src/art/crown-terrace/ruler-ember_sovereign.webp (THE MAN: match his face, age, beard, hair, crown, armour and
+burning cloak exactly) and art-source/cine/ruler-ember_sovereign.png (only the pose, the framing and the finish; not this man's face).
+THE EMBER SOVEREIGN: the older king of the first reference, about sixty, broad and stern, with a full grey beard, long swept-back grey hair,
+a heavy brow and a weathered face. An iron crown tipped with small flames; dark iron armour with lines of molten gold; a ragged, feathered cloak
+whose edges burn like embers; a deep red tabard. Full length, head to boots, standing in the second picture's pose: his right hand resting on the
+hilt of his glowing greatsword, its point on the ground, his left arm raised and open towards the right, his face in three-quarter view
+looking right. Boots on a line 40 px above the bottom, the whole figure inside the canvas, nothing touching an edge. The face must be sharp and
+well lit: a round badge is cut from it.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, deep shadow, a clean silhouette. No text, no logo, no
+frame, no watermark; original work.
+```
+
+#### 2. The Starlit Empress, for the Crown Terrace (`terrace-ruler-starlit.png`, 1080 x 1410)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/two-rulers. Save as art-source/two-rulers/terrace-ruler-starlit.png, exactly 1080 x 1410
+px (three times the size of the picture it replaces). A fully transparent background (real alpha, no checkerboard), no ground, no cast shadow.
+References to open first: art-source/cosmetics/terrace-ruler-starlit.png (THE PICTURE TO REPAINT: the same pose, gown, staff, halo of
+stars, framing and place on the canvas) and art-source/cine/ruler-starlit_empress.png (her face and the silver of her hair).
+THE STARLIT EMPRESS: repaint the first picture with one change: her hair is SILVER, a pale, cool silver-white with soft lilac shadows, from root to
+tip, long and flowing as it is now, with small stars caught in it. No dark violet or black hair anywhere. Her face is the calm, grown woman's of
+the second reference. Everything else stays: the lavender and deep violet gown sewn with stars, the crescent crown, the ring of small stars
+behind her head, the tall staff with its ringed star, her bare arm held out to the right.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, a clean silhouette. No text, no logo, no frame, no
+watermark; original work.
+```
 
 <!-- duchess-eidolon -->
 ### DUCHESS-COSTUMES 2 (`art/duchess-costumes-2`, files under `art-source/duchess-eidolon/`; the reasoning in `docs/notes/duchess-eidolon-art-prompts.md`)
