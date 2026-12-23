@@ -102,19 +102,25 @@ void main(){
   // catches the light on its edges. Moss and grey and thin dawn gold; an ember lit in the hearts of some (`uCoal`), from the ground up. The courses
   // grind along each other when he moves (`uGrind`: how far; `uQuake`: how they tremble), and dawn after dawn goes over them (`uDawn`).
   gorm: `
-uniform float uCoal, uGrind, uQuake, uDawn, uGround;
+uniform float uCoal, uGrind, uQuake, uDawn, uGround, uPal;
 void main(){
   vec2 g = world(); float px = 1.0/uCam.z; float ch = uCell*0.60;
   vec2 q = g + vec2(0.0, 0.13*uCell*(vn(vec2(g.x*0.010, g.y*0.004)) - 0.5));
-  float row = floor(q.y/ch); float ry = q.y - row*ch; float x = q.x + uCell*(h1(vec2(row, 3.0))*1.7 + uGrind*(h1(vec2(row, 8.0)) - 0.5)*2.0) + uQuake*uCell*0.05*sin(uTime*47.0 + row*2.3);
+  if(uPal > 0.5) q.y += ch*(0.34*sin(q.y*0.0113) + 0.30*sin(q.y*0.0291 + 1.0)); float row = floor(q.y/ch); float ry = q.y - row*ch; float x = q.x + uCell*(h1(vec2(row, 3.0))*1.7 + uGrind*(h1(vec2(row, 8.0)) - 0.5)*2.0) + uQuake*uCell*0.05*sin(uTime*47.0 + row*2.3);
   float wide = uCell*(0.85 + 0.75*h1(vec2(row, 21.0))); float i0 = floor(x/wide), col0 = i0;
   float a = (i0 + 0.42*(h1(vec2(i0, row)) - 0.5))*wide, b = (i0 + 1.0 + 0.42*(h1(vec2(i0 + 1.0, row)) - 0.5))*wide;
   if(x < a){ col0 = i0 - 1.0; b = a; a = (col0 + 0.42*(h1(vec2(col0, row)) - 0.5))*wide; } else if(x > b){ col0 = i0 + 1.0; a = b; b = (col0 + 1.0 + 0.42*(h1(vec2(col0 + 1.0, row)) - 0.5))*wide; }
   vec2 id = vec2(col0, row); float s1 = (h1(vec2(col0, row) + 2.0) - 0.5)*0.22, s2 = (h1(vec2(col0 + 1.0, row) + 2.0) - 0.5)*0.22; vec2 lo = vec2(x - a + s1*(ry - ch*0.5), ry), hi = vec2(b - x - s2*(ry - ch*0.5), ch - ry);
-  float cut = uCell*(0.10 + 0.20*h1(id + 4.0)); vec2 cn = min(lo, hi); float bd = min(min(cn.x, cn.y), (cn.x + cn.y - cut)*0.707) - uCell*0.035*vn(g*6.0/uCell);
+  float cut = uCell*(uPal > 0.5 ? 0.03 + 0.13*h1(id + 4.0)*h1(id + 14.0) : 0.10 + 0.20*h1(id + 4.0)); vec2 cn = min(lo, hi); float bd = min(min(cn.x, cn.y), (cn.x + cn.y - cut)*0.707) - uCell*0.035*vn(g*6.0/uCell);
   float m = uLead*(0.8 + 0.5*vn(g*0.02)); vec2 mid = vec2(x - (a + b)*0.5, ry - ch*0.5); vec2 cw = vec2(q.x - mid.x, (row + 0.5)*ch); float r1 = h1(id + 3.7), r2 = h1(id + 11.3);
   vec3 tx = textureLod(uTexA, clamp((cw - uRect.xy)/uRect.zw, 0.01, 0.99), 1.5).rgb; float l = dot(tx, vec3(0.3, 0.59, 0.11));
   vec3 hue = r1 < 0.26 ? vec3(0.24, 0.33, 0.14) : r1 < 0.54 ? vec3(0.37, 0.42, 0.38) : r1 < 0.76 ? vec3(0.12, 0.23, 0.16) : r1 < 0.93 ? vec3(0.66, 0.62, 0.42) : vec3(0.50, 0.34, 0.13);
+  // (three more windows for his three attacks: 1 dusk over the hills, 2 the cold morning over the clouds, 3 a green valley)
+  if(uPal > 0.5) hue = uPal < 1.5 ? (r1 < 0.24 ? vec3(0.72, 0.30, 0.16) : r1 < 0.46 ? vec3(0.86, 0.50, 0.20) : r1 < 0.66 ? vec3(0.50, 0.17, 0.20) : r1 < 0.84 ? vec3(0.34, 0.17, 0.30) : vec3(0.96, 0.72, 0.34))
+    : uPal < 2.5 ? (r1 < 0.30 ? vec3(0.24, 0.36, 0.46) : r1 < 0.54 ? vec3(0.44, 0.54, 0.58) : r1 < 0.74 ? vec3(0.16, 0.26, 0.40) : r1 < 0.90 ? vec3(0.80, 0.72, 0.52) : vec3(0.88, 0.58, 0.30))
+    : (r1 < 0.30 ? vec3(0.26, 0.40, 0.14) : r1 < 0.52 ? vec3(0.44, 0.52, 0.20) : r1 < 0.72 ? vec3(0.12, 0.27, 0.17) : r1 < 0.90 ? vec3(0.76, 0.64, 0.26) : vec3(0.52, 0.42, 0.18));
+  if(uPal > 0.5){ // (the day's colours lie round the light: gold by it, and night at the far edges)
+    float away = clamp(length((g - uLight)*vec2(1.0, 0.8))/(uLightR*2.1), 0.0, 1.0); vec3 deep = uPal < 1.5 ? vec3(0.20, 0.10, 0.26) : uPal < 2.5 ? vec3(0.09, 0.15, 0.27) : vec3(0.06, 0.15, 0.10); vec3 warm = uPal < 1.5 ? vec3(1.0, 0.66, 0.30) : uPal < 2.5 ? vec3(0.95, 0.80, 0.52) : vec3(0.88, 0.74, 0.32); hue = mix(hue, warm, 0.55*(1.0 - smoothstep(0.0, 0.42, away))); hue = mix(hue, deep, 0.80*smoothstep(0.30, 1.0, away + 0.22*(r2 - 0.5))); }
   // (its face: a few flat breaks, and a chipped edge all round that takes the light)
   vec2 fid; vec3 fv = voro(vec2(x, q.y)/(uCell*0.46) + id*7.0, 0.5, fid); float facet = 0.80 + 0.42*(h1(fid + id) - 0.35); float chip = smoothstep(uCell*0.17, uCell*0.02, bd - m); vec2 dir = normalize(vec2(lo.x < hi.x ? -1.0 : 1.0, lo.y < hi.y ? -1.0 : 1.0)/(0.02*uCell + max(cn, 0.0)));
   float face = dot(dir, normalize(uLight - g + vec2(0.01))); vec3 L = lights(cw*0.65 + g*0.35);
