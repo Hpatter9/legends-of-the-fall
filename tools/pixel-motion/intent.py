@@ -1,6 +1,6 @@
 """What each attack is meant to be, in a line (docs/notes/pixel-motion.md prints it; `beats.py` lays each view beside it)."""
 INTENT = {
-  'hero_res_barbarian': 'Two-handed great axe: heaved up behind the head, chopped down through the foe to the ground, heaved back.',
+  'hero_res_barbarian': 'Two-handed great axe: heaved up behind the head, chopped down through the foe to the ground, dragged back low to guard.',
   'hero_res_paladin': 'Spiked mace, right hand: lifted overhead, smashed out and down in front of the shield, drawn back to his side.',
   'hero_res_inquisitor': 'Hand crossbow (range 3): levelled at the foe, shot, a short kick, level again.',
   'hero_res_cleric': 'Gold mace (range 2, a bolt of prayer): drawn back, pushed out at the foe, back to her side.',
@@ -8,7 +8,7 @@ INTENT = {
   'hero_res_mercenary': 'Longsword: raised behind the head, cut down and forward level through the foe, back to low guard.',
   'hero_res_ranger': 'Bow (range 5): arrow on the string, drawn to the cheek, loosed with the bow level, the hand comes down.',
   'hero_soldier': 'Longsword and shield: raised, brought down and thrust level into the foe, stepping in, back to guard.',
-  'hero_res_minotaur': 'Great double axe: heaved overhead, chopped down into the foe, heaved back across the body.',
+  'hero_res_minotaur': 'Great double axe: heaved overhead, chopped down into the foe, dragged back low to guard.',
   'hero_res_banneret': 'Banner lance (range 2): brought down level, thrust out at the foe, lifted upright.',
   'summon_wolf': 'A bite: crouches, springs, jaws on the foe, lands.',
   'summon_wolf_white': 'A bite: crouches, springs, jaws on the foe, lands.',

@@ -108,3 +108,9 @@ MEND[R+'ranger'] = {'bow': {0: ((109, 22), (106, 99), None, None), 1: ((105, 29)
     4: ((106, 25), (106, 90), (79, 54), None), 5: ((105, 29), (100, 101), None, None), 6: ((109, 22), (106, 99), None, None), -1: ((109, 25), (110, 90), None, None)}}
 MEND[R+'ranger_back'] = {'behind': True, 'bow': {0: ((105, 26), (100, 100), None, None), 1: ((105, 28), (103, 95), (84, 52), (120, 56)), 2: ((102, 22), (103, 95), (84, 48), (117, 55)),
     3: ((107, 28), (105, 85), (80, 50), (124, 50)), 4: ((105, 28), (103, 95), None, None), 5: ((105, 26), (100, 100), None, None), -1: ((110, 25), (108, 87), None, None)}}
+# The shield, which his contact pose was painted without, kept on his far arm behind the blow
+_shield = [(103, 55), (112, 62), (119, 72), (123, 82), (123, 111), (119, 112), (108, 104), (98, 94), (92, 84), (91, 76), (95, 66)]
+MEND[R+'paladin']['under'] = {-1: ('idle', 0, _shield, -14, 3), 6: ('idle', 0, _shield, -14, 3), 7: ('idle', 0, _shield, -10, 2)}
+# The great axes dragged back low from the ground to guard, never overhead a second time
+set_(R+'barbarian', after=['k3', 'trial/hb3:1', 'trial/hb1:2', 'trial/hb1:1']); set_(R+'barbarian_back', after=['c:1', 'a:1'])
+set_(R+'minotaur', after=['c:1', 'k3']); set_(R+'minotaur_back', after=['c:1', 'k3'])

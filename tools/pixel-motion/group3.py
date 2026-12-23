@@ -30,3 +30,16 @@ add(R+'arc_blade_back', B, {**s, 'a': (I0, K0, 4, s['a'][3]), 'c': (K2, I0, None
 add(R+'dread_pirate', F, three('the skeleton pirate in a green-plumed hat lifts his cutlass up behind him', 'he brings the cutlass over and forward to the right', 'he draws the cutlass back to low guard, green feather coat settling', mid=K1), RAISED)
 add(R+'dread_pirate_back', B, two('the skeleton pirate in a green-plumed hat lifts his cutlass from his side to point up to the right', 'he draws the cutlass back to low guard, green feather coat settling', start=K3, hit=K1), ['a', 'k1'])
 GROUP[R+'dread_pirate_back']['make']['c'][0] = K2
+
+# What is kept: white rings, flames and glows, a second lance, a lost blade or a hidden face left out, the painted keys in their place
+for s, before, after in [
+    ('warlock', ['a', 'k0', 'b:1', 'b:3', 'k1'], ['c:1-2', 'k3']), ('warlock_back', None, ['c:1-3', 'k3']), ('druid_back', None, ['c:1', 'k3']),
+    ('illusionist', ['k3', 'k0', 'k0', 'a:5'], ['c:4-5']), ('illusionist_back', ['k3', 'k0', 'k0', 'k1'], ['c:4-5']),
+    ('gunslinger_back', ['k0', 'a:2-5', 'k2'], None), ('shambler', ['a', 'k0', 'b:1-2', 'k1'], ['c:1-3', 'c:5']),
+    ('mummy', None, ['c:1-4']), ('mummy_back', ['k0', 'a:1', 'k0', 'a:2-3'], None), ('buccaneer', ['k0', 'a:1-4'], ['c:1', 'c:4-5']), ('buccaneer_back', None, ['c:3-5']), ('wolf_bard_back', None, ['c:1-2', 'k3']),
+    ('kraken', ['a:2-3', 'k0', 'b:1-2', 'k1'], ['c:1-2', 'k3']), ('kraken_back', ['a', 'k0', 'b:1-2', 'k1'], None), ('lancer', ['k0', 'a:1', 'k0'], ['k2', 'k0']),
+    ('arc_blade', ['a', 'k0', 'k1'], None), ('arc_blade_back', ['a', 'k0', 'b:1-2'], None), ('dread_pirate', ['a', 'k0', 'b:1', 'k1'], None)]:
+    g = GROUP[R+s]; g['before'] = before or g['before']; g['after'] = after or g['after']
+def made(sheet):
+    group2.GROUP[sheet] = GROUP[sheet]; out = group2.made(sheet); del group2.GROUP[sheet]; return out
+MEND = {R+s: {'tone': made(R+s)} for s in ('rifle_bot_back', 'reaper_back', 'dread_pirate_back')}

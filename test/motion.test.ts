@@ -44,21 +44,22 @@ describe('attack in-between frames', () => {
 
 // PIXEL-MOTION (docs/notes/pixel-motion.md)
 describe('fuller swings', () => {
-  const strips = [...readFileSync('src/render/swingArt.ts', 'utf8').matchAll(/^  (\w+): \{ url: \w+, strike: (\d+), key: (-?\d+), before: (\d+), after: (\d+), x: (-?\d+), y: (-?\d+), w: (\d+), h: (\d+) \},$/gm)]
+  const strips = [...readFileSync('src/render/swingArt.ts', 'utf8').matchAll(/^  (\w+): \{ url: \w+, strike: ([\d.]+), key: (-?\d+), before: (\d+), after: (\d+), x: (-?\d+), y: (-?\d+), w: (\d+), h: (\d+) \},$/gm)]
     .map(([, sheet, ...n]) => { const [strike, key, before, after, x, y, w, h] = n.map(Number); return { sheet, strike, key, before, after, x, y, w, h }; });
   const layouts = units as unknown as Record<string, { w: number; h: number; counts: Record<string, number> }>;
 
   it('shows the contact pose as the blow lands or the shot leaves, whatever the swing, and the wind-up until then', () => {
-    assert.equal(strips.length, 56);
+    assert.equal(strips.length, 86);
     // (a summon is drawn from `summonArt.ts`'s sheet, not its `UNITS` one, and a thrall in the slain foe's: a strip for a sheet the board never draws is dead weight)
     const drawn = new Set(Object.values(UNITS).filter((u) => u.id !== 'thrall').flatMap((u) => [1, 2, 3].map((grade) => unitSheet(u.id, grade, u.side === 'hero'))));
     for (const s of strips) {
       assert.ok(drawn.has(s.sheet.replace(/_back$/, '')), `${s.sheet} is drawn on the board`);
       const count = layouts[s.sheet].counts.attack;
       const at = s.strike / count;
-      assert.ok(at >= 0.4 && at <= 0.6 && s.key < count, s.sheet);
+      assert.ok(at >= 0.4 && at <= 0.65 && s.key < count, s.sheet);
       // (the sim's own swing: the wind-up, 0.4 of the attack and 400 ms at the most, 500 for a shot, then 250 ms: `battle.ts`)
-      for (const windup of [160, 220, 280, 400, 500]) {
+      // (a gun's flash waits for the shot itself, 500 ms into the longest swing)
+      for (const windup of at > 0.6 ? [500] : [160, 220, 280, 400, 500]) {
         const ms = windup + 250;
         const blow = windup / ms;
         const from = Math.min(at, blow - 0.02);
