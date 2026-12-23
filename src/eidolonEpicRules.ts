@@ -990,9 +990,9 @@ export interface DuchessGeo {
  *  so a board seen turned may put her lane's own end off it). */
 export function duchessGeo(near: P, far: P, W: number, H: number, foes?: P): DuchessGeo {
   const small = Math.round(figureSize(W, H) * 0.42);
-  const great = Math.round(Math.min(W * 0.84, H * 0.4));
-  // (room for the beast at her side of the screen, and her hooves clear of the hero rows under the board)
-  const stand = { x: clamp(near.x, W * 0.36, W * 0.64), y: clamp(near.y, H * 0.42, H * 0.58) };
+  const great = Math.round(Math.min(W * 0.78, H * 0.38));
+  // (room for the beast at her side of the screen, her horns and all that hangs in them clear of the bars over it, and her hooves of the hero rows under the board)
+  const stand = { x: clamp(near.x, W * 0.4, W * 0.6), y: clamp(near.y, Math.max(H * 0.42, great * 1.1 + H * 0.1), H * 0.58) };
   // (through the foes from where she stands, unless they are on top of her: then the lane's own way)
   const aim = foes && Math.hypot(foes.x - stand.x, foes.y - stand.y) > W * 0.15 ? foes : null;
   const dx = aim ? aim.x - stand.x : far.x - near.x;

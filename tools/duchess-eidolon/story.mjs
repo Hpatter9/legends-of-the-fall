@@ -91,7 +91,7 @@ await Promise.all([
       const c = g.meta.quests.chains.duchess;
       c.part = 1;
       (g.meta.quests.pieces ??= []).push('goatRing');
-      g.showPartDone({ chain: 'duchess', part: 0, piece: { id: 'goatRing', name: 'The Ring', lines: ['A thin gold ring on grey thread. It weighs almost nothing.', 'Hold it for long, and you find that you are thinking of someone.'], art: 'ironRing' } });
+      g.showPartDone({ chain: 'duchess', part: 0, piece: { id: 'goatRing', name: 'The Ring', lines: ['A thin gold ring on grey thread. It weighs almost nothing.', 'Hold it for long, and you find that you are thinking of someone.'], art: 'hay:0' } });
     });
     await shot(page, '05-done', 1500);
     await ctx.close();
