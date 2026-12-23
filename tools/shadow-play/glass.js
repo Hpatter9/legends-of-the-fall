@@ -27,7 +27,7 @@ uniform vec2 uLight, uLight2; uniform float uLightR, uLightI, uAmb, uLight2R, uL
 uniform vec3 uReveal; uniform vec4 uDark; uniform float uCrack, uStars;
 uniform vec4 uGrow, uGrow2; uniform vec3 uGrowCol; uniform float uGrowKind;
 uniform float uAurora; uniform vec3 uAur1, uAur2; uniform float uFlash; uniform vec3 uFlashCol;
-uniform vec4 uHole; uniform vec3 uHoleCol; uniform vec4 uDisc; uniform vec3 uDiscCol; uniform vec4 uRipple;
+uniform vec4 uBow; uniform vec4 uHole; uniform vec3 uHoleCol; uniform vec4 uDisc; uniform vec3 uDiscCol; uniform vec4 uRipple;
 out vec4 o;
 vec3 voro(vec2 x, out vec2 id){
   vec2 n = floor(x), f = fract(x); vec2 mg, mr; float md = 8.0;
@@ -63,7 +63,7 @@ float grow(vec2 g, vec4 f){
   vec2 id; vec3 v = voro((g + 26.0*vec2(n, 1.0 - n))/88.0 + 7.0, id); vec2 id2; vec3 v2 = voro(g/31.0 + 3.0, id2); return clamp(smoothstep(0.045, 0.0, v.z) + 0.6*smoothstep(0.06, 0.0, v2.z)*in2, 0.0, 1.0)*in1*f.w;
 }
 void main(){
-  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y), g = (p - 0.5*uRes)/uCam.z + uCam.xy; float px = 1.0/uCam.z;
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y), g = (p - 0.5*uRes)/uCam.z + uCam.xy; float bowed = 0.0; if(uBow.w > 0.0){ float bd = length(g - uBow.xy)/uBow.z; bowed = uBow.w*exp(-bd*bd*1.6); g = uBow.xy + (g - uBow.xy)*(1.0 - 0.55*bowed); } float px = 1.0/uCam.z;
   vec2 gw = g; if(uWarp > 0.0) gw += uWarp*(vec2(fbm(g*vec2(0.006, 0.003) + vec2(0.0, uTime*0.05)), fbm(g*0.005 + 9.0)) - 0.5)*vec2(1.6, 0.6);
   vec2 id, cw; float bd, inner; panes(gw, id, cw, bd, inner); float r1 = h1(id+3.7), r2 = h1(id+11.3), r3 = h1(id+29.1);
   vec2 uv = clamp((cw - uRect.xy)/uRect.zw, 0.01, 0.99); vec3 col = mix(textureLod(uTexA, uv, 1.5).rgb, textureLod(uTexB, uv, 1.5).rgb, smoothstep(r3-0.06, r3+0.06, uMix*1.12-0.06));
