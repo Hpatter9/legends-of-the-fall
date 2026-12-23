@@ -73,6 +73,9 @@ export function loadSting(id: StingId): Promise<AudioBuffer> {
   return decode((redoOf(id) ?? EPIC_MANIFEST[id]).file);
 }
 
+/** The music of a film an Eidolon's call plays, decoded (`filmScore.ts`). */
+export const loadScore = (film: string): Promise<AudioBuffer> => decode(`call/${film}.opus`);
+
 /* ------------------------------------------------------------------ which track for which mood */
 
 /** Where the player is, as the music hears it. */

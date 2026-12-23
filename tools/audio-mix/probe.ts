@@ -141,7 +141,7 @@ function buses(oc: BaseAudioContext) {
   const sfx = mk(SFX_LEVEL), ui = mk(UI_LEVEL), music = mk(MUSIC_LEVEL), ambience = mk(AMBIENCE_LEVEL);
   const show = new GainNode(oc, { gain: 1 });
   show.connect(sfx);
-  return { sfx, ui, music, show, ambience } as Record<'sfx' | 'ui' | 'music' | 'show' | 'ambience', GainNode>;
+  return { sfx, ui, music, show, ambience, score: mk(MUSIC_LEVEL) } as Record<'sfx' | 'ui' | 'music' | 'show' | 'ambience' | 'score', GainNode>;
 }
 
 /** The recordings, decoded once for every render. */

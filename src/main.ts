@@ -287,12 +287,13 @@ import { FPS, FrameGate, stageFps, stageRendering, stageRes } from './coolRules'
 import { coolFrames, watchBattery } from './cool';
 import { PageGoat } from './duchess';
 import { duchessFightSays, hideDuchessCard, showDuchessCard } from './duchessFightView';
+import { mayTeach, waitsForCall } from './callHoldRules';
 import type { DuchessWish } from './sim/duchessFight';
 import { Rng } from './sim/rng';
 import { endingQuip, foeThreatens, heroSays, initQuips, newQuipScene, revivedQuip } from './quips';
 import { closeCalls, ultimatesCast } from './render/quipRules';
 import { LOADING_TIPS, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN } from './quipData';
-import { hideQuip, reclearQuip, showQuip, type Anchor } from './quipView';
+import { hideQuip, muteQuips, reclearQuip, showQuip, type Anchor } from './quipView';
 import { fightToastTop, HORN_CORNER } from './hudClear';
 import { laySpellRow, watchSpellRow } from './spellRow';
 import { flairDelay, mergeFlairOf } from './mergeFlairRules';
@@ -669,7 +670,9 @@ class Game {
     settleTutorials(this.meta);
     // (LONG-ROAD 3: a page's advice waits for a hero's reveal, for a notice owed or up (QUIET-NOTICES: a relic's reveal among them) and for
     // any card on the screen, so it never opens over another)
-    bindTutorials(() => this.meta, () => saveMeta(this.meta), () => revealing() || this.notices.due || this.cardUp());
+    bindTutorials(() => this.meta, () => saveMeta(this.meta), () => revealing() || this.notices.due || this.cardUp() || this.eid.playing);
+    // (nothing is said over an Eidolon's call or its landing: `callHoldRules.ts`)
+    muteQuips(() => this.eid.playing);
     // (FIRST-STEPS: a new save is guided through its first run and the camp; a save from before that has played past its first run is not.
     // The old bubbles it says better stay quiet while it is on, the rest wait until its run's steps are over, and none shows beside a mark)
     settleFirstSteps(this.meta);
@@ -1699,6 +1702,11 @@ class Game {
       .catch(() => undefined)
       .then(() => void this.sceneHold--);
     return this.sceneChain;
+  }
+
+  /** Duchess has wandered on to the field: the first time, her cinematic, then her card. */
+  private greetDuchess(): void {
+    void this.queueScene({ kind: 'duchessJoins' }).then(() => showDuchessCard(() => $('panel').getBoundingClientRect().top));
   }
 
   /** A set's Last Oath goes off: its fuller cut-in the first time, a short one after, with the five who cast it. */
@@ -2809,12 +2817,13 @@ class Game {
     // a cut-in, the boss's card or a duel's walk-in)
     // (and the deploy screen's own, once a wave, as its deploy opens and nothing else is over it: Auto merge, Auto place, the trait perks)
     if (b.phase === 'deploy' && this.deployTipsFor !== b && !this.auto && !this.homeUp && !held && !this.intro) this.deployTips();
+    const teach = () => mayTeach({ held, boss: !!this.intro || !$('bossCard').hidden, ult: !!this.ultm.queue.current, call: this.eid.playing, taunt: this.taunts.busy });
     if (this.waveTips.length && b.phase === 'fight') {
       if (b.t > 0) this.waveTips = [];
-      else if (!held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showWaveTips();
+      else if (teach()) return this.showWaveTips();
     }
     // (DECREE-EXPLAIN: the first time a Decree fills in a fight the player plays, its card, the fight held: once a save, never over a show)
-    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && mayStopFight(this.meta, this.fightCards, 'decree') && !document.getElementById('coachCard') && !held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showDecreeCard(true);
+    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && mayStopFight(this.meta, this.fightCards, 'decree') && !document.getElementById('coachCard') && teach()) return this.showDecreeCard(true);
     // (EIDOLONS: the call's cinematic moves on in real time; it may outlast the fight its strike ended)
     // (FREEZE-FIX: no show outlives the fight. The owner's freeze was a wave's end waiting, 10 to 20 s or for good, on shows with
     // nothing left to strike: once the fight is over the call and the moment playing are cut to a second of aftermath at most, and
@@ -2860,6 +2869,8 @@ class Game {
       for (const e of due) {
         if (e.kind === 'phase' && b.units.some((u) => u.id === e.by && u.alive)) this.startPhase(e);
         else if (e.kind === 'bossSig') this.bossm.note(b, [e]);
+        else if (e.kind === 'duchess') this.greetDuchess();
+        else if (e.kind === 'comboCast' && b.combo) void this.playComboMega(b.combo.id);
       }
     }
     // (the Nemesis War: a taunt cut-in plays over the deploy, after the boss's card or a scene has had the screen)
@@ -2898,8 +2909,9 @@ class Game {
         // (a hero's ultimate fired: its moment begins, and the fight is held from the next tick (the full setting))
         if (fullScene(settings().ultFull, this.ultAutoOn()) && this.ultm.note(b, events, b.units.slice(born), before)) this.acc = 0;
         if (b.duel) this.duelShow.note(b, events);
-        // (EIDOLON-EPIC: nothing covers an Eidolon's call: a boss's signature cut-in and its change of form wait for the call to end)
-        if (this.eid.playing) this.afterCall.push(...events.filter((e) => (e.kind === 'bossSig' && e.phase === 'warn') || e.kind === 'phase'));
+        // (EIDOLON-EPIC: nothing covers an Eidolon's call: a boss's signature cut-in, its change of form, Duchess's card and
+        // a combo's cut-in wait for the call to end: `callHoldRules.ts`)
+        if (this.eid.playing) this.afterCall.push(...events.filter(waitsForCall));
         else this.bossm.note(b, events);
         if (this.eid.noteEvents(b, events)) this.acc = 0;
         for (const e of events) if (e.kind === 'ultLapse') this.hud.lapse(e.by);
@@ -2930,7 +2942,7 @@ class Game {
         // (phase 4: a duel lost or run out of time has the wave still to fight: the battle music plays on)
         if (end) endWave(b.duel && !end.won ? 'none' : endOfFight(this.run, end.won));
         // (Duchess has wandered on: the first time, her cinematic (not in an auto-replay), then her card; and her bubbles as she fights)
-        if (events.some((e) => e.kind === 'duchess')) void this.queueScene({ kind: 'duchessJoins' }).then(() => showDuchessCard(() => $('panel').getBoundingClientRect().top));
+        if (!this.eid.playing && events.some((e) => e.kind === 'duchess')) this.greetDuchess();
         if (this.b.duchess) duchessFightSays(b, events, () => this.anchorOfKind('duchess'));
         for (const e of events) {
           if (e.kind === 'phase') {
@@ -2946,7 +2958,7 @@ class Game {
           if (cast) {
             noteCombos(this.meta, b);
             // (and the Last Oath's cut-in, the fuller one the first time each set fires: the fight is held while it plays)
-            void this.playComboMega(b.combo.id);
+            if (!this.eid.playing) void this.playComboMega(b.combo.id);
           }
         }
         if (!this.auto) this.sayMoments(events);
@@ -4593,7 +4605,7 @@ class Game {
     }
     const run = this.run;
     const armyRun = run.mode?.kind === 'army' && !this.auto;
-    const held = this.sceneHold > 0 || this.hud.holding || this.eid.sheetOpen || this.duelShow.holding || !!this.ultm.queue.current || this.eid.long;
+    const held = this.sceneHold > 0 || this.hud.holding || this.eid.sheetOpen || this.duelShow.holding || !!this.ultm.queue.current || this.eid.playing;
     const busy = !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || !!this.duelWait || !!this.duelCard || this.chain.active || !!this.intro || this.paused === 'player' || this.waveTips.length > 0;
     const where = b.phase === 'deploy' ? 'deploy' : b.phase === 'fight' ? 'fight' : 'other';
     const placed = b.units.filter((u) => u.side === 'hero' && u.alive && u.tag !== undefined).length;

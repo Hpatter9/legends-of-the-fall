@@ -45,7 +45,9 @@ test('the first-time card is kept once a save, never due at a wave\'s deploy or 
 test('the fight raises it the first time the Decree is full, held, never in an auto-replay or over a show; a hold opens it and casts nothing', () => {
   const main = readFileSync('src/main.ts', 'utf8');
   // (FIRST-HOUR-2: and only over a fight with room for a card: in a save's first runs, one card a fight, `mayStopFight`)
-  assert.match(main, /b\.phase === 'fight' && !this\.auto && !this\.decreeCardUp && decreeReady\(b\) && !tutorialSeen\(this\.meta, DECREE_TUTORIAL\) && mayStopFight\(this\.meta, this\.fightCards, 'decree'\) && !document\.getElementById\('coachCard'\) && !held && !this\.intro && !this\.ultm\.queue\.current && !this\.eid\.long && !this\.taunts\.busy && \$\('bossCard'\)\.hidden\) return this\.showDecreeCard\(true\)/);
+  assert.match(main, /b\.phase === 'fight' && !this\.auto && !this\.decreeCardUp && decreeReady\(b\) && !tutorialSeen\(this\.meta, DECREE_TUTORIAL\) && mayStopFight\(this\.meta, this\.fightCards, 'decree'\) && !document\.getElementById\('coachCard'\) && teach\(\)\) return this\.showDecreeCard\(true\)/);
+  // (`callHoldRules.ts`, `test/call-hold.test.ts`: not over a scene, a boss's card, an ultimate, any Eidolon's call or a taunt)
+  assert.match(main, /const teach = \(\) => mayTeach\(\{ held, boss: !!this\.intro \|\| !\$\('bossCard'\)\.hidden, ult: !!this\.ultm\.queue\.current, call: this\.eid\.playing, taunt: this\.taunts\.busy \}\)/);
   assert.match(main, /if \(hold\) this\.pauseFight\('tips', false\);/);
   assert.match(main, /explainDecree: \(\) => this\.showDecreeCard\(false\)/);
   const fan = readFileSync('src/spellFan.ts', 'utf8');

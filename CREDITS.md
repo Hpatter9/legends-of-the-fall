@@ -973,7 +973,9 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   motion strips, the Summoner, the Alpha Werewolf, the werewolves, the Knight, the keep) before a wall of stained glass, its colours taken from the cutscene lands; what burns
   in a painting shines through the paper in its own colours. Their music is the game's own (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz,
   *Battle March* (OpenGameArt.org) and, in Nivra's, *Soliloquy* by Matthew Pablo, as credited under the music above; their effects are CC0-SOUNDS' recordings; their words are set in IM
-  Fell English and Cinzel Decorative. See `docs/notes/eidolon-shadow.md`.
+  Fell English and Cinzel Decorative. See `docs/notes/eidolon-shadow.md`. The music of the three attacks in the fight is six short files
+  of its own (`tools/eidolon-shadow/score.py`): `src/audio/call/askel*.opus` are cut from **The game's own music**, `src/audio/call/nivra*.opus` from **Soliloquy** and **Battle March**
+  (thinned and given an echo), and `src/audio/call/voltara*.opus` from **Battle March** and storm music of the game's own (`tools/eidolon-shadow/stems.mjs`).
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
 - **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`

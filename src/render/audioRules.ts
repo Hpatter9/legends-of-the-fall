@@ -108,10 +108,14 @@ export const DUCKS: Readonly<Record<string, DuckDepth>> = {
 /** The reasons that belong to a fight's own moments and are counted by hand (an eidolon's call): a fight starting or ending lets
  *  them go whatever their count, so a call begun twice and ended once can never leave the battle music held down. (The boss's
  *  card follows its element, `bindDuck`, so it cannot stick.) */
-export const FIGHT_DUCKS: readonly string[] = ['eidolon', 'ult', 'hush'];
+export const FIGHT_DUCKS: readonly string[] = ['eidolon', 'score', 'ult', 'hush'];
 /** ASKEL-SHADOW-CALL: the one reason that is no dip but silence: the music and the ambience let go altogether, for the held moment before a great
  *  sound (a breath drawn before the fire). It eases down and back at the dip's own pace, so there is no click; a few tenths of a second, never a state. */
 export const HUSH = 'hush';
+/** EIDOLON-CALLS: another music plays (a call's film has its own): no dip under a sound but one track giving way to another, as the loop does to a
+ *  fanfare, so it goes far below any dip in `DUCKS` (two tracks in two keys at once is only noise), and is never muffled. */
+export const SCORE = 'score';
+export const SCORE_DB = -20;
 
 /** A reason with no depth of its own. */
 export const DUCK_OTHER: DuckDepth = { db: -6, hz: 4000 };
@@ -124,6 +128,10 @@ export function duckOf(reasons: Iterable<string>): { gain: number; hz: number } 
   for (const r of reasons) {
     if (r === HUSH) {
       hush = true;
+      continue;
+    }
+    if (r === SCORE) {
+      db = Math.min(db, SCORE_DB);
       continue;
     }
     const d = DUCKS[r] ?? DUCK_OTHER;
