@@ -40,7 +40,7 @@ precision mediump float; in vec4 vC; out vec4 o; void main(){ o = vC; }`;
 /** The batch: `aP` kind, seed, heat, strength. 0 a flame standing on its foot; 1 an ember; 2 a soft light; 3 smoke; 4 the blow's ring; 5 a stretch of a wall of
  *  fire on its foot. Of ice: 6 a block standing on its foot (heat: how cracked), 7 a chip, 8 a crack along x (heat: how far it has run). 9 a bolt along x (heat: how far
  *  it has leapt). 10 a shaft of light standing on its foot; 11 a shadow lying along x from what throws it. `uCold` is whose light, smoke and embers they are: 0 fire's,
- *  1 ice's, 2 the dawn's, 3 lightning's, 4 a shadow's (lightning's, turned to violet). */
+ *  1 ice's, 2 the dawn's, 3 lightning's, 4 stone's (snow and dust), 5 a shadow's (lightning's, turned to violet). */
 const BITS_V = `
 in vec2 aPosition; in vec2 aUV; in vec4 aP; out vec2 vUV; out vec4 vP;
 uniform mat3 uProjectionMatrix; uniform mat3 uWorldTransformMatrix; uniform mat3 uTransformMatrix;
@@ -48,7 +48,7 @@ void main(){ vUV = aUV; vP = aP; gl_Position = vec4((uProjectionMatrix * uWorldT
 const BITS = `
 precision highp float; in vec2 vUV; in vec4 vP; out vec4 o; uniform float uT, uCold;
 ${NOISE}
-vec3 of(vec3 f, vec3 i, vec3 g, vec3 v){ return uCold < 0.5 ? f : uCold < 1.5 ? i : uCold < 2.5 ? g : uCold < 3.5 ? v : vec3(v.b*0.56, v.g*0.42, v.b); }
+vec3 of(vec3 f, vec3 i, vec3 g, vec3 v, vec3 s){ return uCold < 0.5 ? f : uCold < 1.5 ? i : uCold < 2.5 ? g : uCold < 3.5 ? v : uCold < 4.5 ? s : vec3(v.b*0.56, v.g*0.42, v.b); }
 float cell(vec2 p){ vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g = vec2(x,y); vec2 r = g + vec2(h1(i+g), h1(i+g+17.0)) - f; float d = dot(r,r); if(d < a){ b = a; a = d; } else if(d < b) b = d; } return sqrt(b) - sqrt(a); }
 void main(){
   float k = vP.x, a = 0.0; vec3 c = vec3(0.0); vec2 q = vUV*2.0-1.0; float add = 0.0;
@@ -57,9 +57,9 @@ void main(){
     float x = q.x + (n-0.5)*1.25*up; float wide = 0.62*(1.0-up*0.86)*smoothstep(0.0,0.14,up+0.06);
     float d = 1.0 - abs(x)/max(0.02,wide) - up*0.35 + (n-0.45)*1.1 + (n2-0.5)*0.35; d *= smoothstep(1.0,0.72,up);
     a = smoothstep(0.06,0.24,d)*vP.w; float h = clamp(d*0.75 + 0.30*(1.0-up) , 0.0, 1.0)*vP.z; h = mix(h, floor(h*6.0+0.5)/6.0, 0.5); c = fire(h); add = 0.35;
-  } else if(k < 1.5){ float r = length(q); a = smoothstep(1.0,0.15,r)*vP.w; c = of(fire(clamp(vP.z*(1.25-r*0.7),0.0,1.0)), mix(vec3(0.45,0.80,1.0), vec3(1.0), vP.z), mix(vec3(1.0,0.62,0.22), vec3(1.0,0.90,0.60), vP.z), mix(vec3(0.25,0.50,1.0), vec3(0.85,0.95,1.0), vP.z)); add = uCold > 0.5 && uCold < 1.5 ? 0.4 : 0.7; }
-  else if(k < 2.5){ float r = max(0.0, 1.0-length(q)); a = r*r*vP.w; c = of(mix(vec3(1.0,0.30,0.05), vec3(1.0,0.74,0.36), vP.z*r), mix(vec3(0.10,0.45,0.75), vec3(0.55,0.92,1.0), vP.z*r), mix(vec3(0.95,0.55,0.16), vec3(1.0,0.84,0.48), vP.z*r), mix(vec3(0.12,0.26,0.95), vec3(0.50,0.74,1.0), vP.z*r)); add = 1.0; }
-  else if(k < 3.5){ float n = fbm(q*1.6 + vec2(vP.y*9.0, uT*0.5)); float r = 1.0-length(q)+(n-0.5)*0.9; a = smoothstep(0.1,0.7,r)*vP.w; c = of(mix(vec3(0.05,0.03,0.03), vec3(0.42,0.13,0.05), vP.z*n), mix(vec3(0.35,0.58,0.70), vec3(0.86,0.97,1.0), vP.z*n), mix(vec3(0.45,0.30,0.14), vec3(0.95,0.76,0.42), vP.z*n), mix(vec3(0.05,0.07,0.16), vec3(0.22,0.32,0.62), vP.z*n)); add = 0.0; }
+  } else if(k < 1.5){ float r = length(q); a = smoothstep(1.0,0.15,r)*vP.w; c = of(fire(clamp(vP.z*(1.25-r*0.7),0.0,1.0)), mix(vec3(0.45,0.80,1.0), vec3(1.0), vP.z), mix(vec3(1.0,0.62,0.22), vec3(1.0,0.90,0.60), vP.z), mix(vec3(0.25,0.50,1.0), vec3(0.85,0.95,1.0), vP.z), mix(vec3(0.55,0.58,0.64), vec3(0.92,0.96,1.0), vP.z)); add = uCold > 0.5 && uCold < 1.5 ? 0.4 : 0.7; }
+  else if(k < 2.5){ float r = max(0.0, 1.0-length(q)); a = r*r*vP.w; c = of(mix(vec3(1.0,0.30,0.05), vec3(1.0,0.74,0.36), vP.z*r), mix(vec3(0.10,0.45,0.75), vec3(0.55,0.92,1.0), vP.z*r), mix(vec3(0.95,0.55,0.16), vec3(1.0,0.84,0.48), vP.z*r), mix(vec3(0.12,0.26,0.95), vec3(0.50,0.74,1.0), vP.z*r), mix(vec3(0.40,0.44,0.52), vec3(0.80,0.86,0.95), vP.z*r)); add = 1.0; }
+  else if(k < 3.5){ float n = fbm(q*1.6 + vec2(vP.y*9.0, uT*0.5)); float r = 1.0-length(q)+(n-0.5)*0.9; a = smoothstep(0.1,0.7,r)*vP.w; c = of(mix(vec3(0.05,0.03,0.03), vec3(0.42,0.13,0.05), vP.z*n), mix(vec3(0.35,0.58,0.70), vec3(0.86,0.97,1.0), vP.z*n), mix(vec3(0.45,0.30,0.14), vec3(0.95,0.76,0.42), vP.z*n), mix(vec3(0.05,0.07,0.16), vec3(0.22,0.32,0.62), vP.z*n), mix(vec3(0.24,0.23,0.23), vec3(0.72,0.74,0.78), vP.z*n)); add = 0.0; }
   else if(k > 5.5 && k < 6.5){ // (a rough block of clear ice: spires for a top, flat faces, a bright edge, and its cracks)
     float up = 1.0 - vUV.y; float s = floor(vUV.x*4.0 + vP.y*9.0); float top = 0.62 + 0.36*h1(vec2(s, vP.y*13.0)) - abs(fract(vUV.x*4.0 + vP.y*9.0) - 0.5)*0.36 - abs(q.x)*0.16; float side = 0.94 - 0.16*up + 0.05*(h1(vec2(floor(up*5.0), vP.y)) - 0.5);
     float in1 = min((top - up)*1.6, (side - abs(q.x))*0.9); a = smoothstep(0.0, 0.02, in1); float face = h1(vec2(s, floor(up*3.0 + h1(vec2(s,3.0))*2.0) + vP.y*7.0)); float rim = smoothstep(0.09, 0.0, in1);
@@ -77,7 +77,7 @@ void main(){
     a = smoothstep(1.0, 0.35, e)*st*(0.80 + 0.20*n)*smoothstep(0.0, 0.05, up)*(0.55 + 0.45*vUV.y)*vP.w; c = mix(vec3(0.98,0.66,0.26), vec3(1.0,0.90,0.62), vP.z*smoothstep(0.9, 0.0, e)*st); add = 0.55; }
   else if(k > 10.5){ float x = vUV.x; float w = mix(0.42, 0.95, x); float n = vn(vec2(x*5.0 + vP.y*9.0, 1.0)) - 0.5; a = smoothstep(w, w*0.55, abs(q.y + n*0.18))*smoothstep(1.0, 0.25, x)*smoothstep(0.0,0.03,x)*vP.w; c = vec3(0.035,0.016,0.010); add = 0.0; }
   else if(k > 7.5){ float x = vUV.x; float y = q.y + (vn(vec2(x*9.0 + vP.y*31.0, vP.y)) - 0.5)*1.1 + (vn(vec2(x*31.0, vP.y*5.0)) - 0.5)*0.35; float w = 0.09*(1.0 - 0.65*x) + 0.015; float l = smoothstep(w + 0.05, w*0.5, abs(y)); float lip = smoothstep(0.16, 0.05, abs(y - 0.10)); float on = smoothstep(vP.z, vP.z - 0.05, x); // (a split in the ice: dark, one lip of it lit)
-    a = max(l*0.92, lip*0.55)*on*vP.w; c = mix(vec3(0.80,0.96,1.0), vec3(0.02,0.12,0.20), l); add = 0.0; }
+    a = max(l*0.92, lip*0.55)*on*vP.w; c = uCold > 3.5 && uCold < 4.5 ? mix(vec3(0.62,0.55,0.47), vec3(0.030,0.024,0.022), l) : mix(vec3(0.80,0.96,1.0), vec3(0.02,0.12,0.20), l); add = 0.0; }
   else if(k > 4.5){
     float up = 1.0 - vUV.y, x = vUV.x*3.2 + vP.y*37.0; float tall = 0.16 + 0.95*vn(vec2(x*0.9, uT*0.9 + vP.y*5.0))*(0.55+0.65*vn(vec2(x*2.7 + 3.0, uT*1.7)));
     float lean = (vn(vec2(x*0.7, uT*0.8 - up*1.4)) - 0.5)*1.1*up; float n = fbm(vec2((x+lean)*2.1, vUV.y*3.0 + uT*3.1)); float n2 = vn(vec2((x+lean)*6.0, vUV.y*7.0 + uT*5.4));

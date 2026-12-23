@@ -968,12 +968,15 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   stained glass whose colours are taken from the cutscene lands. Their music is the game's own (EPIC-MUSIC); their effects are CC0-SOUNDS'
   recordings; their words are set in IM Fell English and Cinzel Decorative. See `docs/notes/shadow-play.md`.
 - **The Eidolons' films, shadow plays** (EIDOLON-SHADOW, `src/films/askel-*.mp4`, `src/films/nivra-*.mp4`,
-  `src/films/gorm-*.mp4`, `src/films/voltara-*.mp4`, `src/films/aurelan-*.mp4`, `src/films/vaelkhar-*.mp4`; and `src/callFilms/*.mp4`, Askel's, Nivra's and Voltara's attacks in the fight): in place of the Blender films of the same names. Drawn and lit by
+  `src/films/gorm-*.mp4`, `src/films/voltara-*.mp4`, `src/films/aurelan-*.mp4`, `src/films/vaelkhar-*.mp4`; and `src/callFilms/*.mp4`, Askel's, Nivra's, Voltara's and Gorm's attacks in the fight; and `src/art/eidolons/gorm-stones.webp`, the pieces of the last one's mountain, for its landing on the board): in place of the Blender films of the same names. Drawn and lit by
   the game's own code (`tools/eidolon-shadow/`): black paper cut from the game's own paintings and sheets (the Eidolon's own paintings and
   motion strips, the Summoner, the Alpha Werewolf, the werewolves, the Knight, the keep) before a wall of stained glass, its colours taken from the cutscene lands; what burns
   in a painting shines through the paper in its own colours. Their music is the game's own (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz,
   *Battle March* (OpenGameArt.org) and, in Nivra's, *Soliloquy* by Matthew Pablo, as credited under the music above; their effects are CC0-SOUNDS' recordings; their words are set in IM
-  Fell English and Cinzel Decorative. See `docs/notes/eidolon-shadow.md`.
+  Fell English and Cinzel Decorative. See `docs/notes/eidolon-shadow.md`. The music of the three attacks in the fight is six short files
+  of its own (`tools/eidolon-shadow/score.py`): `src/audio/call/askel*.opus` are cut from **The game's own music**, `src/audio/call/nivra*.opus` from **Soliloquy** and **Battle March**
+  (thinned and given an echo), and `src/audio/call/voltara*.opus` from **Battle March** and storm music of the game's own (`tools/eidolon-shadow/stems.mjs`);
+  `src/audio/call/gorm*.opus` from **Soliloquy** and **The game's own music** (`tools/eidolon-shadow/sound_gormnew.py`).
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
 - **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`

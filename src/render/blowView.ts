@@ -1,7 +1,7 @@
 // EIDOLON-RESTAGE (docs/notes/eidolon-restage.md): the blow a call's film comes back to, drawn by the board's own renderer in one layer over the
 // board, the HUD away. This is what every Eidolon's has: the film's own last picture handed to its element, which opens it; the dark and its
 // lights; the struck, drawn again over the element; the camera, the whole stage's, the fight's own standing still under it; the numbers. What
-// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`, `blowDawn.ts`, `blowVolt.ts`, `blowShadow.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
+// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`, `blowDawn.ts`, `blowVolt.ts`, `blowStone.ts`, `blowShadow.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
 // Eidolon's is a `BlowSpec`, and an element if there is none of its kind. Looks only: it reads the battle and never changes it.
 
 import { Container, Graphics, Mesh, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
@@ -11,6 +11,8 @@ import { FireBlow } from './blowFire';
 import { IceBlow } from './blowIce';
 import { DawnBlow } from './blowDawn';
 import { VoltBlow } from './blowVolt';
+import { StoneBlow } from './blowStone';
+import { loadStoneArt } from './stoneArt';
 import { SHADE, ShadowBlow } from './blowShadow';
 
 /** One edge of a tile's top. */
@@ -73,8 +75,8 @@ export interface BlowStage {
   U: Bits;
   O: Bits;
   field: Container;
-  /** Over the bodies, on the board. */
-  over: Container;
+  /** Pictures before the bodies. */
+  front: Container;
   cover: Container;
   /** A foe's own frame as its shadow, to be laid on the ground (null: no body to be had). */
   shade: (i: number) => { mesh: Mesh<Geometry, Shader>; look: Look; up: number; wide: number } | null;
@@ -122,7 +124,7 @@ export interface FoePose {
   hid: boolean;
 }
 export interface BlowElement {
-  /** The colour of its light on the ground and along the struck, and whose its embers and smoke are (`Bits`: 0 fire, 1 ice, 2 the dawn, 3 lightning, 4 shadow). */
+  /** The colour of its light on the ground and along the struck, and whose its embers and smoke are (`Bits`: 0 fire, 1 ice, 2 the dawn, 3 lightning, 4 stone, 5 shadow). */
   readonly glow: readonly [number, number, number];
   readonly edge: readonly [number, number, number, number];
   readonly cold: number;
@@ -132,7 +134,10 @@ export interface BlowElement {
   foe(i: number, m: Moment): FoePose;
   drop(): void;
 }
-const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): Mesh<Geometry, Shader>[] }>> = { fire: FireBlow, ice: IceBlow, dawn: DawnBlow, volt: VoltBlow, shadow: ShadowBlow };
+const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): Mesh<Geometry, Shader>[] }>> = { fire: FireBlow, ice: IceBlow, dawn: DawnBlow, volt: VoltBlow, stone: StoneBlow, shadow: ShadowBlow };
+
+/** The pictures an Eidolon's blow is drawn with, fetched as its films are (most have none but their film's own last picture). */
+export const loadBlowArt = (id: string): Promise<void> => (BLOWS[id]?.element === 'stone' ? loadStoneArt() : Promise.resolve());
 
 export const rnd = (n: number): number => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -277,7 +282,7 @@ export class BlowScene {
     const cover = e.last ? Math.max(W / e.last.width, H / e.last.height) : 1;
     this.s = {
       spec, foes: e.foes, edges: e.edges, tall: this.copies.map((c) => (c ? c.tall * this.from.k : 60 * e.k)), on, row, W, H, k: e.k, zoom: this.cam.zoom, saver: e.saver,
-      U: new Bits(e.saver ? 70 : 150), O: new Bits(e.saver ? 90 : 190), field: new Container(), over: new Container(), cover: new Container(),
+      U: new Bits(e.saver ? 70 : 150), O: new Bits(e.saver ? 90 : 190), field: new Container(), front: new Container(), cover: new Container(),
       shade: (i) => {
         const c = this.copies[i];
         return c && { ...c.again(SHADE, { uA: f(), uFar: f() }), up: c.up, wide: c.wide };
@@ -285,7 +290,7 @@ export class BlowScene {
       last: e.last ? Texture.from(e.last) : null, fit: e.last ? [W / (e.last.width * cover), H / (e.last.height * cover)] : [1, 1],
     };
     this.glass.addChild(this.words, this.s.cover);
-    this.root.addChild(this.dark, this.s.U.mesh, this.s.field, this.bodies, this.s.over, this.s.O.mesh, this.glass);
+    this.root.addChild(this.dark, this.s.U.mesh, this.s.field, this.bodies, this.s.front, this.s.O.mesh, this.glass);
     this.el = new ELEMENTS[spec.element](this.s);
     for (const c of this.copies) c?.lit(this.el.edge);
     this.root.eventMode = 'none';

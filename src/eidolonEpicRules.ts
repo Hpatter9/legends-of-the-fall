@@ -907,7 +907,8 @@ export function headGeo(mid: P, W: number, H: number, top?: number, view: Frame 
   if (top === undefined) return { at: { x: mid.x * 0.5 + W * 0.25, y: clamp(mid.y - H * 0.2, w * 0.3, H * 0.5) }, w };
   // (EIDOLON-EPIC 3: behind the field, beyond its far edge: his head wholly above `top`, the highest of his targets (page px, unframed),
   //  so he never covers one, and below the screen's top as `view` frames it; smaller if the room above them is short)
-  const y0 = -view.ty / view.zoom;
+  // (and below the black bar the call draws across the top, which cut his crown off: `.ecBars`)
+  const y0 = (H * 0.095 - view.ty) / view.zoom;
   const cx = (W / 2 - view.tx) / view.zoom;
   const room = Math.max((H * 0.12) / view.zoom, top - y0);
   const fit = Math.round(Math.min(w, room / (HEAD_SHARE * 1.08)));
@@ -921,14 +922,14 @@ export interface Frame {
   ty: number;
 }
 /** EIDOLON-EPIC 3: Vaelkhar's frame: pulled out over the whole battlefield (`pts`: every fighter's feet, page px), at most the whole picture,
- *  its far edge brought down to nearly half way down the screen so his head has the room behind it. The picture's own edge may
+ *  its far edge brought down past half way down the screen so his head has the room behind it. The picture's own edge may
  *  come into view: it is under his dark. */
 export function vaelkharFrame(pts: readonly P[], W: number, H: number): Frame {
   if (!pts.length) return { zoom: 1, tx: 0, ty: 0 };
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const top = H * 0.46, bottom = H * 0.82;
+  const top = H * 0.54, bottom = H * 0.84;
   const zoom = clamp(Math.min(1, (W * 0.9) / Math.max(1, x1 - x0 + W * 0.15), (bottom - top) / Math.max(1, y1 - y0)), 0.6, 1);
   return { zoom, tx: W / 2 - ((x0 + x1) / 2) * zoom, ty: top - y0 * zoom };
 }

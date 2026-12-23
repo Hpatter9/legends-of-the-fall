@@ -4,6 +4,7 @@
 //
 //   npm run web && node tools/eidolon-restage/film.mjs --style film|now|own --out <file.mp4>      (own: the Eidolon's own switch, as a player has it)
 //     [--stage 14] [--army orcs] [--size 393x852] [--short] [--reduced] [--saver] [--lead 700] [--tail 1500] [--fps 30] [--dpr 2] [--wait 3900]
+//     [--no-music: the Music slider at 0]
 //     [--skip 600,3000: a tap at those times of the call]
 //     [--film <file.mp4>: an Eidolon's landing under a film not chosen yet, its sounds left out]
 //     [--shots <dir> --every 200 --from 0 --most 16000]   photographs every so many ms instead (no sound, one device pixel), with the brightness of each
@@ -45,7 +46,7 @@ await page.clock.install({ time: new Date('2026-06-01T12:00:00') });
 const xpAt = (l) => Math.round(30 * (l - 1) * l * (l > 20 ? 4 : 1));
 const PARTY = ['knight', 'paladin', 'archer', 'wizard', 'cleric'];
 const castle = { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 };
-await page.addInitScript(([owned, xp, style, short, saver, pick, told, castle, SECS]) => {
+await page.addInitScript(([owned, xp, style, short, saver, pick, told, castle, SECS, quiet]) => {
   let z = 0x2545f491;
   Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
   // (the film's picture is set to the call's clock by hand, below)
@@ -65,8 +66,8 @@ await page.addInitScript(([owned, xp, style, short, saver, pick, told, castle, S
   localStorage.clear();
   localStorage.setItem('legends.meta', JSON.stringify(Object.assign({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'castle'], eidolons: { horn: 1000, bound: [pick], chosen: pick, confirmed: true, ...(short ? { seen: [pick] } : {}) } }, told)));
   localStorage.setItem('lotf-tips-off', '1');
-  localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}), ...(saver ? { saver: true } : {}) }));
-}, [PARTY, xpAt(40), STYLE, has('--short'), has('--saver'), PICK, settled({ castle }), castle, 75]);
+  localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}), ...(saver ? { saver: true } : {}), ...(quiet ? { music: 0 } : {}) }));
+}, [PARTY, xpAt(40), STYLE, has('--short'), has('--saver'), PICK, settled({ castle }), castle, 75, has('--no-music')]);
 await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
 await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
 await page.waitForTimeout(1200);

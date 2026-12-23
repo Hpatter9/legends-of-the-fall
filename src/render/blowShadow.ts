@@ -60,7 +60,7 @@ function askRise(): void {
 export class ShadowBlow implements BlowElement {
   readonly glow = [0.42, 0.16, 0.95] as const;
   readonly edge = [0.66, 0.38, 1, 0.22] as const;
-  readonly cold = 4;
+  readonly cold = 5;
   private doors: Mesh<Geometry, Shader> | null = null;
   private shades: ({ mesh: Mesh<Geometry, Shader>; look: Look; up: number; wide: number } | null)[];
   private box = new Container();
@@ -97,13 +97,13 @@ export class ShadowBlow implements BlowElement {
       const m1 = mesh(quad(0, -0.5, 1, 0.5), look);
       m1.visible = false;
       this.claws.push({ of, mesh: m1, look });
-      s.over.addChild(m1);
+      s.front.addChild(m1);
     }
     if (RISE) {
       this.him = new Sprite(RISE[0]);
       this.him.anchor.set(0.5, 0.95);
       this.him.visible = false;
-      s.over.addChild(this.him);
+      s.front.addChild(this.him);
     }
   }
 

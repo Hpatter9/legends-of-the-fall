@@ -111,8 +111,13 @@ function keepClear(left: number, top: number, w: number, h: number): { left: num
   return best;
 }
 
+/** Whether something has the screen that no bubble may lie over (an Eidolon's call and its landing): what would be said then is let go. */
+let muted: () => boolean = () => false;
+export const muteQuips = (when: () => boolean): void => void (muted = when);
+
 /** Show `text` over `at` (replacing any bubble already up). `who` names the speaker in small type above it; `goat` is Duchess's cream bubble. */
 export function showQuip(at: Anchor, text: string, opts: { who?: string; goat?: boolean; hold?: number } = {}): void {
+  if (muted()) return;
   const el = ensure();
   if (covered(at)) return;
   // (FIRST-STEPS: a coach mark of the guided run is up: its line is the one to read, so a hero's line is let go)

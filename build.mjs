@@ -334,6 +334,12 @@ if (existsSync('src/audio/redo')) {
     AUDIO_FILES.push(`audio/redo/${f}`);
   }
 }
+// (EIDOLON-CALLS: the music of the films an Eidolon's call plays, cut by tools/eidolon-shadow/score.py, served as audio/call/<film>.opus)
+mkdirSync(`${out}/audio/call`, { recursive: true });
+for (const f of readdirSync('src/audio/call').filter((f) => f.endsWith('.opus'))) {
+  copyFileSync(`src/audio/call/${f}`, `${out}/audio/call/${f}`);
+  AUDIO_FILES.push(`audio/call/${f}`);
+}
 // (the king's spells' sounds: rendered offline by tools/spell-sfx/ into src/sfx/*.opus, served as sfx/<name>.opus and cached with the
 // music; `spellBank.ts` loads them, and the old synthesised cues stand in if a browser cannot decode them)
 mkdirSync(`${out}/sfx`, { recursive: true });
