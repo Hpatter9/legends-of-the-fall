@@ -57,6 +57,19 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
       cues: [[0, 'shadowHum'], [5, 'earthRumble', 0.8], [330, 'cineWhoosh', 0.9], [335, 'windGust'], [420, 'frostCrack', 0.8], [720, 'swingHeavy', 0.9], [800, 'frostShatter'], [820, 'earthRumble'], [1080, 'frostShatter'], [1085, 'cineHit'], [1090, 'bossImpact'], [1260, 'frostShatter', 0.8]],
     },
   },
+  duchess: {
+    // (DUCHESS-EIDOLON, `tools/shadow-play/films/call-duchess`: the goat on the hill at dusk; what was lost comes up to her, five of it; the dark behind her stands up; a held breath, and
+    //  the bleat, once; her head goes down; and she runs, through the host, into the hearth's light)
+    full: {
+      file: 'duchess', ms: 8750, hush: [4200, 4550],
+      cues: [
+        [0, 'windGust', 0.5], [100, 'steps', 0.4], [720, 'holyChime', 0.35], [1010, 'rustle', 0.5], [1270, 'holyChime', 0.35], [1540, 'rustle', 0.5], [1800, 'holyChime', 0.4], [2050, 'earthRumble', 0.8], [2700, 'windGust', 0.7],
+        [3600, 'bossImpact', 0.5], [4550, 'greatHorn', 0.7], [4560, 'windGust', 0.9], [5600, 'rustle', 0.7], [5950, 'slam', 0.45],
+        [6300, 'earthRumble'], [6350, 'dash', 0.8], [6500, 'hitHeavy', 0.8], [6750, 'hitHeavy', 0.8], [7000, 'hitHeavy', 0.9], [7250, 'slam', 0.8], [7500, 'hitHeavy', 0.9], [7750, 'cineWhoosh'], [8000, 'fireWhoosh', 0.8], [8400, 'earthRumble', 0.7],
+      ],
+    },
+    short: { file: 'duchess-short', ms: 1600, cues: [[0, 'rustle', 0.7], [330, 'slam', 0.5], [460, 'earthRumble'], [470, 'hitHeavy', 0.9], [700, 'hitHeavy', 0.9], [780, 'cineWhoosh', 0.9], [860, 'fireWhoosh', 0.8]], hush: [0, 330] },
+  },
 };
 export const filmOf = (id: string, full: boolean): ShadowFilm => SHADOW_FILMS[id][full ? 'full' : 'short'];
 export const shadowUrl = (f: ShadowFilm): string => `films/call/${f.file}.mp4`;

@@ -55,6 +55,8 @@ export const BLOWS: Readonly<Record<string, BlowSpec>> = {
   // (the panes go dark and the wires last; a bolt comes down on one and goes round them, faster and faster, till they are one shaking web; one great strike lands
   //  among them, their outlines alight for a beat; and they are thrown, the current running out along the tiles)
   voltara: { element: 'volt', beats: { OPEN: 260, HOLD: 1230, HOLD_MS: 90, SPENT: 1140, PASSED: 1540, BACK: 1800, LIGHT: 1820, END: 2280 }, hits: [0], tall: 0, over: 0.7, out: 60, up: 70, ground: 'scorch', sounds: [[{ cue: 'crackle', gain: 1, delay: 250 }, { cue: 'frostCrack', gain: 0.6, delay: 250 }, { cue: 'crackle', gain: 1.1, delay: 520 }, { cue: 'crackle', gain: 1.3, delay: 780 }, { cue: 'shadowHum', gain: 0.8, delay: 800 }, { cue: 'thunder', gain: 1.4, delay: 1110 }, { cue: 'ultImpact', gain: 1.2, delay: 1140 }, { cue: 'fireBoom', gain: 0.6, delay: 1145 }]] },
+  // (DUCHESS-EIDOLON: the hearth's light draws in and stands over each; what the heroes had lost comes back to them on the cut, and where the light stands the second hit lands, she having gone by)
+  duchess: { element: 'dawn', beats: { OPEN: 560, HOLD: 2200, HOLD_MS: 0, SPENT: 860, PASSED: 1460, BACK: 1760, LIGHT: 1780, END: 2220 }, hits: [0, 860], tall: 0, over: 0.7, out: 40, up: 26, ground: 'scorch', sounds: [[{ cue: 'heal', gain: 1 }, { cue: 'holyChime', gain: 0.8 }], [{ cue: 'slam', gain: 1 }, { cue: 'ultImpact', gain: 1.1 }, { cue: 'earthRumble', gain: 0.8, delay: 60 }]] },
 };
 /** The short call's blow: the same, this much of the time. */
 export const SHORT_PACE = 0.7;

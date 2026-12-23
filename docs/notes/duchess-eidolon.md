@@ -79,11 +79,7 @@ the 95th, beside Gorm's 38 and 67 and Vaelkhar's 40 and 67; 26 pieces on the pag
 about 7 s after the horn in every Eidolon's measure alike, so it is not hers. A second run after the mist was cut from six pieces to four read 51 and 83 with the fight
 alone slower too (24 ms a frame, not 18): the machine, not the call. Not yet measured on a phone.
 
-### Stand-ins
-
-`tools/duchess-eidolon/stand_in.py` makes her figure, card and place from the Crown Terrace's old goat. The small goat is today's walking strip; the bleat is the great horn's
-sound; the mist and lights are drawn once in code. When the strips land: pack them (`tools/eidolon-epic/pack_strips.py`, frames of 384 to 288 px) and turn on `DUCHESS_STRIPS`.
-Effects of her own in Blender (mist, the lights, the bleat's ring) are still to be made: Blender is not in this container.
+Her art is the owner's now (see "Her art", below). The bleat is still the great horn's sound; the mist and the lights of today's call are drawn in code.
 
 ## Stage 3: "What the Goat Carries" and the Old Road
 
@@ -114,7 +110,7 @@ The seventh chain, in the chains' own machinery, behind the same switch. Its wor
 - `node tools/duchess-eidolon/story.mjs 393x852` walks the whole of it in the built page and photographs each step; it fails on a page error, a missing
   file, words off the page or a step that does not lead to the next. `test/duchess-chain.test.ts` holds the rules.
 
-Stand-ins until the art lands: the five things wear gear icons, and the dead are ordinary foes tinted grey.
+The dead on the Old Road are ordinary foes tinted grey.
 
 ## Stage 4: day to day
 
@@ -131,8 +127,7 @@ All behind the same switch; with it off she hops, kicks her cabbage and wears he
 - **The rare visit**: for that one wave she is the great beast (`BEAST` in `unitView.ts`): her size and colour only. Her odds, level and strength are untouched.
 - `node tools/duchess-eidolon/day.mjs 393x852` (`REDUCED=1`) checks and photographs each; `test/duchess-day.test.ts` holds the rules.
 
-Stand-ins: `tools/duchess-eidolon/looks.py` draws looks 2 to 4 from the goat of today (`goat-look-2.png` to `-4.png`); the things hung on her are a few pixels each; the beast is her fight sheet at
-twice its size. The Shop's three costumes are her old sheets, whatever her look, until they are redrawn.
+The Shop's three costumes are painted on the goat she used to be: once the switch is on she goes without them and they are not sold (`dressedOf`, `iapRules.ts`), until they are painted on her.
 
 ## Played through
 
@@ -140,3 +135,26 @@ twice its size. The Shop's three costumes are her old sheets, whatever her look,
 wave's count held to a second reading of the deed. Seeds 1 to 3: every deed counted as it was done, and she came in. The Ring took 1 run, the Letter 1, the Sword 1, the Crown 12 to 18 short
 ones, the Old Road 1 to 4 tries. **The Shoe asks the most: 5 or 6 runs** (5 to 9 when it asked for 3 lives or fewer). The strongest five clear Elite with 8 to 10 lives left and fall on Legendary, so sending them alone never did it in 40 runs;
 the way to it is to go short-handed, as its paper says. The Old Road lost is counted (`ChainState.lost`), and told in other words after the first time.
+
+## Her art
+
+The owner's seventeen paintings (`art-source/duchess-eidolon/`), cut and packed by `python3 tools/duchess-eidolon/pack.py` (numpy, scipy, Pillow). Every stand-in is gone.
+
+- **Mended in the packing:** the crown in the beast's fall (cels 2 and 3 of its last row) and a horn's tip in four frames of `motion-lower`, cut off and left in the next cel, are joined back
+  where their edges meet. The bowed cels (each look's last four), painted paler and with no dark outline, are brought to the tone, the spread and the outline of the standing ones; the collar was right
+  already. Her fight sheet is brought to her fourth look, which walks and stands for it on the board. No new art is needed for any of it.
+- **Loops and feet:** every painted hoof line is on one row; no seam of a loop differs more than about 1.4 times the frames beside it. Her legs go by the ground she covers (`STRIDE`), at the camp, on the map
+  and out on the field.
+- **Her four looks** are drawn by `src/duchessArt.ts` (one sheet of 24 cels each: walk, stand, lie down, bow), which cel by `goatCel` (`render/duchessRules.ts`): she goes down through the painted
+  cels and gets up through them backwards; standing about, she grazes by turns; at a vigil her head is down.
+- **What is hung on her:** the packer finds the collar in every cel (`src/duchessArtData.ts`); `src/duchessHungRules.ts` carries each thing there. The garland lies along the collar, the ribbon and
+  the bell hang, come round under her neck as she bows, and rest on the ground as she lies. `node tools/duchess-eidolon/hung.mjs` puts all of them in one picture.
+- **On the board** she is `duchess_grown` (the Old Road) and `duchess_beast` (the rare visit), at twice the board's density where the device has the memory.
+- **Size:** 3.4 MB in all, 1.5 MB of it the call's strips and figure.
+
+## Her call as a film
+
+`tools/shadow-play/films/call-duchess` (8.8 s) and `call-duchess-short` (1.6 s), in the shadow-play kit: `scenes.js` what is seen, `cast.js` her heath, her paper and the hearth's light. The goat on the
+hill at dusk; what was lost comes up out of the heather to her; the dark behind her stands up, and the horns are hung with it; one bleat; and she runs. The painting's own light shows through
+the paper (`lit`), so her coat is seen. `python3 tools/shadow-play/make.py film call-duchess`, then `sh tools/duchess-eidolon/call.sh` puts both, silent, into `src/callFilms/`; their sounds
+are the page's cues (`eidolonShadowRules.ts`), and her blow on the board is `BLOWS.duchess` (the light's, `blowDawn.ts`). It plays when `CALL_STYLE` is `film`, as the others' do; today's call is unchanged.

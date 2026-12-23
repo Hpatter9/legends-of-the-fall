@@ -25,9 +25,9 @@ export function hill(t, G, A) {
   if (t > GROW - 0.1) {
     const lights = lerp(0.3, 0.95, seg(t, GROW + 0.3, WHOLE)) * (1 - 0.35 * hush), up = 1 + 0.018 * hump(t, CRY - 0.15, CRY + 0.9);
     const put = (c, im) => { c.beginPath(); c.moveTo(-600, 1800); for (let x = -600; x <= 1300; x += 20) c.lineTo(x, top0 + 26 * Math.sin(x * 0.02 + t * 2) + 14 * Math.sin(x * 0.05 - t * 3)); c.lineTo(1300, 1800); c.clip(); c.translate(fx, fy); c.scale(S, S * up); c.drawImage(im, -564, -1100, 1152, 1152); };
-    if (low <= 0) lit(img.fig, img.figL, put, lights); else lit(img.lower, img.lowerL, (c, im) => drawFrame(c, im, 12, lowF, fx + 6, fy + 4, S * 1.38, false, 0.885), 0.9);
+    if (low <= 0) lit(img.fig, img.figL, put, lights); else lit(img.lower, img.lowerL, (c, im) => drawFrame(c, im, 12, lowF, fx + 2, fy + 4, S * 1.6, false, 0.885), 0.9);
     if (rise < 1) for (let i = 0; i < 13; i++) light(glow, -60 + i * 70 + 30 * Math.sin(t + i * 2), top0 + 16 * Math.sin(i * 1.9 + t * 2), 84, [0.5, 0.42, 0.5], 0.12 * Math.sin(PI * sat(rise * 1.02)), 1.7);
-    { const hung = (x, y) => [lerp(x, 276 + x * 0.32, low), lerp(y, -428 + (y + 850) * 0.6, low)]; [[-348, -830], [-259, -764], [341, -846], [-129, -865], [470, -818]].forEach(([x0, y0], i) => { const [x, y] = hung(x0, y0), on = out(seg(t, 2.95 + i * 0.2, 3.25 + i * 0.2)); if (on > 0) light(glow, fx + x * S, fy + y * S * up, 30 * (1 + 0.7 * hump(t, 2.95 + i * 0.2, 3.5 + i * 0.2) + 0.7 * hump(t, CRY - 0.1, CRY + 1)), LOST, 0.3 * on); });
+    { const hung = (x, y) => [lerp(x, 228 + x * 0.3, low), lerp(low > 0 ? y * 0.88 : y, -500 + (y + 850) * 0.6, low)]; [[-348, -830], [-259, -764], [341, -846], [-129, -865], [470, -818]].forEach(([x0, y0], i) => { const [x, y] = hung(x0, y0), on = out(seg(t, 2.95 + i * 0.2, 3.25 + i * 0.2)); if (on > 0) light(glow, fx + x * S, fy + y * S * up, 30 * (1 + 0.7 * hump(t, 2.95 + i * 0.2, 3.5 + i * 0.2) + 0.7 * hump(t, CRY - 0.1, CRY + 1)), LOST, 0.3 * on); });
       for (const [x, y] of [[-59, -880], [12, -900], [-190, -905], [300, -930], [420, -905]].map(([a, b]) => hung(a, b))) light(glow, fx + x * S, fy + y * S * up, 12, LOST, (0.6 + 0.3 * Math.sin(t * 3 + x)) * seg(t, 3.7, 4.1));
       if (low <= 0) light(glow, fx + 184 * S, fy - 924 * S * up, 9, [1, 0.66, 0.16], seg(t, 3.5, 3.8)); }
   }
@@ -48,7 +48,7 @@ export function run(t, G, A) {
   heath(G, A, tex, { glass: { uCam: cam, uRect: [-90 + way * 0.16, -150, 900, 1580], uLight: L, uLightR: 520, uLightI: 1.15 * breath(t) + 0.5 * near, uDisc: [L[0], L[1] - 20, 210, 0.5], uDiscCol: [1, 0.6, 0.26] }, air: { uLightS: toScreen(cam, L), uW: 0.7, uWind: [-5, -0.2], uFog: [0.55, 1, 0], uFogCol: [0.24, 0.1, 0.05] } }); camAll([360, 640, 1]);
   const g = (x) => 1040 - 14 * Math.sin((x + way) * 0.006) - 5 * Math.sin((x + way) * 0.027); far.fillStyle = '#000'; far.beginPath(); far.moveTo(-400, 1700); for (let x = -400; x <= 1200; x += 14) far.lineTo(x, 930 - 54 * Math.sin((x + way * 0.35) * 0.005)); far.lineTo(1200, 1700); far.fill();
   mid.fillStyle = '#000'; mid.beginPath(); mid.moveTo(-100, 1700); for (let x = -100; x <= 820; x += 10) mid.lineTo(x, g(x)); mid.lineTo(820, 1700); mid.fill();
-  const K = lerp(lerp(0.66, 0.92, io(seg(t, RUN + 0.1, NEAR))), 3.2, near), x = lerp(236, 300, io(seg(t, RUN, NEAR))) - 20 * near, y = lerp(1052, 1700, near) - 26 * hop * (1 - near), f = Math.floor(u * 24 + 1) % 12; const front = x + 270 * K;
+  const K = lerp(lerp(0.82, 1, io(seg(t, RUN + 0.1, NEAR))), 3.2, near), x = lerp(268, 312, io(seg(t, RUN, NEAR))) - 20 * near, y = lerp(1052, 1700, near) - 26 * hop * (1 - near), f = Math.floor(u * 24 + 1) % 12; const front = x + 270 * K;
   // (the fire's own light low on the hill before her, for the host to stand black against)
   light(glow, 610, g(610) - 96, 300, HEARTH, 0.5 * (1 - near), 1.4);
   // (the host before her: up and over)
