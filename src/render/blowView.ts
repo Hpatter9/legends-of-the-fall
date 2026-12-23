@@ -214,7 +214,9 @@ export const REHEARSE_MS = 1300;
 export class Rehearsal {
   private box = new Container();
   private left: (() => Container)[];
-  constructor(stage: Container, id: string, last: HTMLCanvasElement | null, copy: () => Sprite | null) {
+  /** (what is drawn once and kept until the strike has drawn its own like it) */
+  private kept = new Container();
+  constructor(stage: Container, id: string, last: HTMLCanvasElement | null, copy: () => Sprite | null, word: () => Container | null = () => null) {
     const [W, H] = screenSize();
     const kind = BLOWS[id].element;
     const whole = (m: Mesh<Geometry, Shader> | Sprite) => {
@@ -241,19 +243,27 @@ export class Rehearsal {
         const sp = copy();
         return sp ? new Body(sp).mesh : new Container();
       },
+      () => {
+        const w = word();
+        if (w) this.kept.addChild(w);
+        return new Container();
+      },
     ];
-    this.box.eventMode = 'none';
-    stage.addChild(this.box);
+    this.box.eventMode = this.kept.eventMode = 'none';
+    stage.addChild(this.box, this.kept);
   }
   step(): boolean {
+    if (this.box.destroyed) return false;
     for (const c of this.box.removeChildren()) c.destroy();
     const next = this.left.shift();
     if (next) this.box.addChild(next());
-    else this.drop();
-    return !!next;
+    // (its last step hides what is kept, and `drop` lets it go, once the strike has landed)
+    else this.kept.visible = false;
+    return !!next || this.kept.children.length > 0;
   }
   drop(): void {
     this.left = [];
+    if (!this.kept.destroyed) this.kept.destroy({ children: true });
     if (!this.box.destroyed) this.box.destroy({ children: true });
   }
 }

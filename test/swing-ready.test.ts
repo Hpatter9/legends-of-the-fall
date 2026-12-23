@@ -56,3 +56,13 @@ test('no cut of a sheet is left registered on a picture that lives for good (FIX
   assert.match(fx, /t\.source = Texture\.EMPTY\.source;\s+t\.update\(\);[\s\S]{0,220}Texture\.EMPTY\.source\.off\('resize', t\.update, t\);/);
   assert.match(readFileSync('src/render/boardLife.ts', 'utf8'), /if \(have\?\.\[0\]\?\.source === lifeSheet\.source\) return have;/, 'the board\'s creatures are cut once');
 });
+
+test('the fight writes its numbers and words in styles it keeps, so words alike are drawn once', () => {
+  const fx = readFileSync('src/render/fx.ts', 'utf8');
+  const texts = fx.match(/new Text\(\{[\s\S]*?\}\)/g) ?? [];
+  assert.ok(texts.length >= 2);
+  assert.equal((fx.match(/new Text\(/g) ?? []).length, (fx.match(/style: styleOf\(/g) ?? []).length, 'a text with a style of its own');
+  assert.doesNotMatch(fx, /\btxt\.style\b/, 'a kept style is never changed');
+  // (each Eidolon's word over the heroes is one the fight has)
+  for (const [, what] of /RIDER_WORDS[^{]*\{([^}]*)\}/.exec(fx)![1].matchAll(/: '(\w+)'/g)) assert.match(fx, new RegExp(`${what}: '`), what);
+});

@@ -3,7 +3,7 @@
 // frame and the two after it, by name, the middle of the runs; the longest frame's work from the strike to a second on; and the memory
 // before the call, half way through its film, and some seconds after it: the browser's own processes, the pictures on the graphics card, the
 // films' players alive and the pictures kept of them.
-//   npm run web && node tools/eidolon-restage/join.mjs [--pick askel] [--runs 5] [--cpu 4] [--short] [--style film] [--shots <dir>]
+//   npm run web && node tools/eidolon-restage/join.mjs [--pick askel] [--runs 5] [--cpu 4] [--short] [--style film] [--shots <dir>] [--bare]
 //   --end: the strike ends the wave (the page behind it settles too); else its foes outlive it.
 //   --late: a trace of the longest frame from 150 ms after the strike on: how long it was, how long of that the page's thread ran, and what was in it.
 //   ROOT=<another build> for the "before"; ROOT=out/web-plain with --profile names the functions inside the strike's frame and the cut's.
@@ -11,6 +11,8 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { settled } from '../lib/settledSave.mjs';
 import { serve, launch, opt, args, mid } from '../fix-speed/lib.mjs';
 const PICK = opt('--pick', 'askel'), RUNS = Number(opt('--runs', 5)), CPU = Number(opt('--cpu', 4)), SHORT = args.includes('--short'), STYLE = opt('--style', 'film'), LATE = args.includes('--late'), PROFILE = args.includes('--profile') || LATE, SHOTS = opt('--shots', '');
+// (--bare: no memory read and no rubbish collected by force, which also throws compiled code away just before the strike: for a page's first call)
+const BARE = args.includes('--bare');
 const END = args.includes('--end');
 const srv = serve();
 const browser = await launch();
@@ -123,14 +125,14 @@ for (let i = 0; i < RUNS; i++) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   await page.evaluate(() => { const g = window.__game; for (const u of g.b.units) { u.maxHp *= 50; u.hp = window.__end && u.side === 'foe' ? 1 : u.maxHp; } document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))); window.__work.length = 0; });
   await page.waitForTimeout(600);
-  const before = i === 0 || i === RUNS - 1 ? await held() : null;
+  const before = !BARE && (i === 0 || i === RUNS - 1) ? await held() : null;
   await page.evaluate(() => { document.getElementById('bossCard')?.click(); document.querySelector('.ehFight')?.click(); });
   await page.waitForTimeout(700);
   await page.evaluate((id) => document.querySelector(`.hfNode[data-id='${id}']`)?.click(), PICK);
   await page.waitForFunction(() => !!window.__game.eid.p, null, { timeout: 15000 });
   const strike = await page.evaluate(() => window.__game.eid.p.m.STRIKE);
   await page.waitForFunction((at) => !window.__game.eid.p || window.__game.eid.p.t > at, strike * 0.5, { timeout: 30000, polling: 30 });
-  const during = i === 0 || i === RUNS - 1 ? await held() : null;
+  const during = !BARE && (i === 0 || i === RUNS - 1) ? await held() : null;
   await page.waitForFunction((at) => !window.__game.eid.p || window.__game.eid.p.t > at, strike - 350, { timeout: 30000, polling: 16 });
   const events = [];
   const take = (d) => events.push(...d.value);

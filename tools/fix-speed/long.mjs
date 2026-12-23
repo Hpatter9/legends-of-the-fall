@@ -13,7 +13,7 @@ const units = readFileSync('src/sim/units.ts', 'utf8');
 const list = (name) => [...(units.match(new RegExp(`export const ${name}[^=]*= \\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'([A-Za-z]+)'/g)].map((m) => m[1]);
 const HEROES = [...new Set([...list('HEROES'), ...list('ALL_HEROES')])];
 const ARMIES = ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems'];
-const EIDOLONS = ['askel', 'nivra', 'voltara', 'gorm'];
+const EIDOLONS = ['askel', 'nivra', 'voltara', 'gorm', 'duchess', 'aurelan', 'vaelkhar'];
 const { page, cdp, errors } = await phone(browser, { extra: { unlocked: HEROES, party: HEROES.slice(0, 5), xp: Object.fromEntries(HEROES.map((k) => [k, 180000])), ultAuto: true, eidolons: { horn: 1000, bound: EIDOLONS, chosen: 'askel', confirmed: true } } });
 if (IPHONE) await page.addInitScript(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' }); });
 await page.addInitScript(() => {
