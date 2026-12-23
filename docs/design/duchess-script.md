@@ -119,7 +119,11 @@ does not, the words will bear another goal of the same meaning. What the deed mu
 >
 > "It was sixty years ago," she says. "It was the same goat. I have told people that. They say that goats do not live so long."
 
-**The deed**: Clear an army with 3 lives or fewer left *(almost nothing left, and go on)*
+**The deed**: Clear an army with 5 lives or fewer left *(little left, and go on)*
+
+**Under it, on its paper**
+
+> It is not won by the strong. Go out with fewer than five heroes, and come home.
 
 > That winter there were eleven people left who could stand. They carried water to the rest. She remembers the sound of the buckets.
 
@@ -288,6 +292,10 @@ are not wicked. Nobody grieved for them, so nobody ever gave them to her, and th
 > Her knees went, a little below the top. They carried her home, all of them together. It was the first time that anyone had carried her.
 >
 > In the morning she was at the gate again.
+
+*Every loss after the first:*
+
+> They carried her home again. In the morning she was at the gate, waiting.
 
 **At the top** *(the story after. The heroes are on their knees with weariness. It is almost light. The dead have stopped a stone's throw down the road, and
 stand there.)*

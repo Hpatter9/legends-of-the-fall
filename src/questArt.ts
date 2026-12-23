@@ -16,6 +16,8 @@ import pilgrimFace from './art/quests/pilgrim-face.png';
 import messengerFace from './art/quests/messenger-face.png';
 import hunterFace from './art/quests/hunter-face.png';
 import duchessFace from './art/quests/duchess-face.png';
+import duchessPainted from './art/duchess/face.webp';
+import { SEVENTH } from './sim/seventh';
 import shepherdFace from './art/quests/shepherd-face.png';
 import gaolerFace from './art/quests/gaoler-face.png';
 import smithFace from './art/quests/smith-face.png';
@@ -54,7 +56,8 @@ export const FACES: Record<GiverId, string> = {
   patron: gwenFace,
   ruler: messengerFace,
   spoils: spoilsFace,
-  duchess: duchessFace,
+  // (DUCHESS-EIDOLON: her own face, the owner's painting, once her switch is on)
+  get duchess() { return SEVENTH.on ? duchessPainted : duchessFace; },
   // Painted hero-tale tellers, imported by tools/quest-givers/import.py.
   shepherd: shepherdFace,
   gaoler: gaolerFace,

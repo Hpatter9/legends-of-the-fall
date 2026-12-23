@@ -8,7 +8,7 @@ import type { BattleEvent } from './sim/battle';
  */
 
 /** What a fight told that has a card, a banner or a cut-in of its own, to be shown once the call is over. */
-export const waitsForCall = (e: BattleEvent): boolean => (e.kind === 'bossSig' && e.phase === 'warn') || e.kind === 'phase' || e.kind === 'duchess' || e.kind === 'comboCast';
+export const waitsForCall = (e: BattleEvent): boolean => (e.kind === 'bossSig' && e.phase === 'warn') || e.kind === 'phase' || e.kind === 'duchess' || e.kind === 'comboCast' || e.kind === 'climb';
 
 /** What may have the screen in a fight. */
 export interface FightScreen {

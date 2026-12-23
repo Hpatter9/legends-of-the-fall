@@ -5,6 +5,7 @@
 //   npm run web && node tools/eidolon-restage/film.mjs --style film|now|own --out <file.mp4>      (own: the Eidolon's own switch, as a player has it)
 //     [--stage 14] [--army orcs] [--size 393x852] [--short] [--reduced] [--saver] [--lead 700] [--tail 1500] [--fps 30] [--dpr 2] [--wait 3900]
 //     [--no-music: the Music slider at 0]
+//     (`QUERY='?seventh=1' ... --pick duchess`: the seventh, while her switch is off: DUCHESS-EIDOLON)
 //     [--skip 600,3000: a tap at those times of the call]
 //     [--film <file.mp4>: an Eidolon's landing under a film not chosen yet, its sounds left out]
 //     [--shots <dir> --every 200 --from 0 --most 16000]   photographs every so many ms instead (no sound, one device pixel), with the brightness of each
@@ -68,7 +69,7 @@ await page.addInitScript(([owned, xp, style, short, saver, pick, told, castle, S
   localStorage.setItem('lotf-tips-off', '1');
   localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}), ...(saver ? { saver: true } : {}), ...(quiet ? { music: 0 } : {}) }));
 }, [PARTY, xpAt(40), STYLE, has('--short'), has('--saver'), PICK, settled({ castle }), castle, 75, has('--no-music')]);
-await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
+await page.goto(`http://localhost:${PORT}/${process.env.QUERY ?? ''}`, { timeout: 240000 });
 await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
 await page.waitForTimeout(1200);
 await page.evaluate(() => document.getElementById('tipSkip')?.click());

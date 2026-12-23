@@ -69,7 +69,7 @@ const NOT_A_MENU: Record<string, string> = {
   '.shopView': 'the Shop page', '.stallView': 'Hester’s Stall, a page', '#stage': 'the board’s canvas', '#sky': 'the sky behind the board',
   '#loading': 'the loading screen', '#turnUp': 'the ask to hold the phone upright', '#coach': 'the guided run’s pointer layer',
   '#filmHost': 'an Eidolon’s film', '.filmClear': 'a film’s last picture, fading off what comes after it', '#bossCard': 'a boss’s walk-in, a cut-in', '.beLayer': 'a boss’s entrance', '.bmLayer': 'a boss’s moment',
-  '.dsVeil': 'a duel’s walk-in', '.ecLayer': 'an Eidolon’s call', '.tcLayer': 'a nemesis’s taunt, a cut-in', '.umLayer': 'an ultimate’s show',
+  '.dsVeil': 'a duel’s walk-in', '.ecLayer': 'an Eidolon’s call', '.dbMoment': 'the goat’s bow, a wordless moment after a binding', '.tcLayer': 'a nemesis’s taunt, a cut-in', '.umLayer': 'an ultimate’s show',
   '.umVeil': 'the dim under an ultimate’s show', '.pcVeil': 'a painted film’s fade', '.plVeil': 'the shade over the War Council’s land',
   '.fhFx': 'the fight HUD’s effects', '.rsLayer': 'the plates over heroes who rose', '.hfLayer': 'the War Horn’s fan', '.sfNodes': 'the spell fan’s nodes',
   '.qbSheet': 'a quest’s paper read on the board, the owner’s painting',

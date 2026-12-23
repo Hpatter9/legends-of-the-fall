@@ -9,6 +9,8 @@
 
 import { say, tell, wide, type CastMember, type Scene } from './sceneKit';
 import type { Goal, Need, Reward } from './questData';
+import { DUCHESS_CHAIN } from './duchessChain';
+import { SEVENTH } from './seventh';
 
 /** A piece of an Eidolon's pact: found by a chain's part, set on the altar at the binding. `art` names a painted gear icon the piece's
  *  sigil borrows until the pieces are painted (`src/art/gear/`). */
@@ -34,6 +36,14 @@ export interface ChainPart {
   piece: PieceDef;
   /** Paid the moment the part is done (the design: a bronze chest a part). */
   reward: Reward;
+  /** DUCHESS-EIDOLON, a part given by no one: the thing found as it opens, whose it was, and what is told as it closes. */
+  found?: readonly string[];
+  whose?: readonly string[];
+  handIn?: readonly string[];
+  /** A line under the goal, where the way to it is not plain. */
+  hint?: string;
+  /** Its count is of different heroes, not of waves: each who fights a wave its goal counts, once (`ChainState.roll`). */
+  roll?: true;
 }
 
 /** What opens a chain (beside the chain before it bound): a quest need. */
@@ -74,6 +84,8 @@ export interface ChainDef {
   binding?: readonly BindingBeat[];
   /** The Sanctum plaque's words while the chain waits to be heard (missing: the Summoner looks up from the altar). */
   call?: { title: string; line: string };
+  /** DUCHESS-EIDOLON: no one gives it, and nobody is bound at its end: its cards tell what happened and ask nothing. */
+  noGiver?: true;
 }
 
 const party = (i: number, x: number, more: Partial<CastMember> = {}): CastMember => ({ role: `party:${i}`, x, facing: 'right', ...more });
@@ -894,12 +906,18 @@ export const CHAINS: readonly ChainDef[] = [
  *  say so (Vaelkhar's name all five). */
 export const opensWith = (c: ChainDef): string => `${c.opensWords}${c.order > 1 && c.opens.kind !== 'bound' ? ' and the Eidolon before it bound' : ''}`;
 
-const BY_ID = new Map(CHAINS.map((c) => [c.id, c]));
-export const chainById = (id: string): ChainDef | undefined => BY_ID.get(id);
+const SEVEN: readonly ChainDef[] = [...CHAINS, DUCHESS_CHAIN];
+/** DUCHESS-EIDOLON: the chains the game has now: the six, and Duchess's while her switch is on. */
+export const chains = (): readonly ChainDef[] => (SEVENTH.on ? SEVEN : CHAINS);
+/** Whether a chain is still a secret of the six being bound: Duchess's, until then. */
+export const hiddenChain = (c: ChainDef, sixDone: boolean): boolean => c === DUCHESS_CHAIN && !sixDone;
+export const chainById = (id: string): ChainDef | undefined => chains().find((c) => c.id === id);
 /** The chain that binds an Eidolon. */
-export const chainOfEidolon = (eidolon: string): ChainDef | undefined => CHAINS.find((c) => c.eidolon === eidolon);
+export const chainOfEidolon = (eidolon: string): ChainDef | undefined => chains().find((c) => c.eidolon === eidolon);
 /** Every piece of every chain written, by id. */
 export const PIECES: ReadonlyMap<string, PieceDef> = new Map(CHAINS.flatMap((c) => c.parts.map((p) => [p.piece.id, p.piece] as const)));
+/** Every piece a save may hold: Duchess's five too, whether or not her switch is on (a save never loses one). */
+const HELD: ReadonlySet<string> = new Set(SEVEN.flatMap((c) => c.parts.map((p) => p.piece.id)));
 
 /* ------------------------------------------------------------------ the save */
 
@@ -914,6 +932,10 @@ export interface ChainState {
   /** EIDOLON-TRIAL: the trial against the Eidolon won (only once every piece is in). */
   trialWon?: boolean;
   bound?: boolean;
+  /** The heroes counted so far by a part that counts heroes (`ChainPart.roll`). */
+  roll?: string[];
+  /** DUCHESS-EIDOLON: how many times its last step has been lost (the Old Road's words are others after the first). */
+  lost?: number;
 }
 
 /** The chains' state read from a save, safely: chains no longer in the game dropped, parts and counts kept in range, pieces only those
@@ -933,11 +955,15 @@ export function readChainState(raw: { chains?: unknown; pieces?: unknown }): { c
       const need = c.parts[part]?.goal.n ?? 0;
       const all = part >= c.parts.length;
       chains[id] = { part, progress: Math.max(0, Math.min(need, Math.floor(Number(r.progress) || 0))), ...(r.trialWon === true && all ? { trialWon: true } : {}), ...(r.bound && all ? { bound: true } : {}) };
+      const roll = c.parts[part]?.roll && Array.isArray(r.roll) ? [...new Set(r.roll.filter((k): k is string => typeof k === 'string'))] : [];
+      const lost = Math.floor(Number(r.lost) || 0);
+      if (lost > 0 && all) chains[id].lost = lost;
+      if (roll.length) Object.assign(chains[id], { roll, progress: Math.min(need, roll.length) });
     }
     if (Object.keys(chains).length) out.chains = chains;
   }
   if (Array.isArray(raw.pieces)) {
-    const pieces = [...new Set(raw.pieces.filter((p): p is string => typeof p === 'string' && PIECES.has(p)))];
+    const pieces = [...new Set(raw.pieces.filter((p): p is string => typeof p === 'string' && HELD.has(p)))];
     if (pieces.length) out.pieces = pieces;
   }
   return out;

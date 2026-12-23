@@ -32,6 +32,10 @@ import wolfGrey from '../art/units/wolf_grey.png';
 import wolfBlack from '../art/units/wolf_black.png';
 // (Duchess the goat, when she joins a fight: `sim/duchessFight.ts`, `tools/duchess/compose-duchess.py`)
 import duchessGoat from '../art/units/duchess_goat.png';
+import duchessGrown from '../art/units/duchess_grown.webp';
+import duchessBeast from '../art/units/duchess_beast.webp';
+import duchessGrownBig from '../art/duchess/board-grown.webp';
+import duchessBeastBig from '../art/duchess/board-beast.webp';
 import werewolfBlack from '../art/units/werewolf_black.png';
 import werewolfRed from '../art/units/werewolf_red.png';
 import werewolfWhite from '../art/units/werewolf_white.png';
@@ -286,6 +290,8 @@ const URLS: Record<string, string> = {
   wolf_grey: wolfGrey,
   wolf_black: wolfBlack,
   duchess_goat: duchessGoat,
+  duchess_grown: duchessGrown,
+  duchess_beast: duchessBeast,
   werewolf_black: werewolfBlack,
   werewolf_red: werewolfRed,
   werewolf_white: werewolfWhite,
@@ -473,9 +479,10 @@ function loadSheet(id: string): Promise<void> {
     // (FOE-HIRES-WIRE: a foe whose sheet was painted again at twice the pixel density draws its frames on the board from that picture, at a
     // resolution of two, so every frame, size and box keeps the old sheet's units and the foe stands as large as before, sharper. The page's
     // own picture (`images`: the codex, the cards, the party line) stays the old sheet. A painting that will not load leaves the old sheet)
-    const hires = FOE_HIRES[id];
+    const cells = FOE_HIRES[id];
+    const hires = cells ? FOE_HIRES_URLS[id] : DUCHESS_BIG[id];
     // (IPHONE-MEMORY: not on a device short of memory: the 1x sheet, a quarter of the memory)
-    const hiresUrl = hires && hiresFoes(memoryLow()) ? FOE_HIRES_URLS[id] : undefined;
+    const hiresUrl = hires && hiresFoes(memoryLow()) ? hires : undefined;
     const [img, basicDrawing, alternateDrawing, big] = await Promise.all([loadImage(URLS[id]), primary, alternate, hiresUrl ? loadImage(hiresUrl).catch(() => undefined) : undefined]);
     // (COSMETICS: Duchess's battle sheet in the costume she wears, `redressDuchess` when it changes)
     const base = big ? new Texture({ source: new ImageSource({ resource: big, resolution: FOE_HIRES_DENSITY }) }) : Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
@@ -483,7 +490,7 @@ function loadSheet(id: string): Promise<void> {
     l.rows.forEach((row, r) => {
       const list: Texture[] = [];
       for (let i = 0; i < l.counts[row]; i++) {
-        const [cx, cy] = big && hires ? hiresCel(hires, row, i) : [i % l.perRow, r + Math.floor(i / l.perRow)];
+        const [cx, cy] = big && cells ? hiresCel(cells, row, i) : [i % l.perRow, r + Math.floor(i / l.perRow)];
         list.push(new Texture({ source: base.source, frame: new Rectangle(cx * l.w, cy * l.h, l.w, l.h) }));
       }
       frames.set(`${id}:${row}`, list);
@@ -512,6 +519,8 @@ function loadSheet(id: string): Promise<void> {
 }
 
 const DUCHESS_SHEET = 'duchess_goat';
+/** DUCHESS-EIDOLON: her paintings on the board at twice its density, laid out as their small sheets are (`tools/duchess-eidolon/pack.py`). */
+const DUCHESS_BIG: Readonly<Record<string, string>> = { duchess_grown: duchessGrownBig, duchess_beast: duchessBeastBig };
 /** COSMETICS: Duchess's costume changed: her battle sheet is made again (a fight already on the board keeps hers until the next). */
 export function redressDuchess(): void {
   if (!images.has(DUCHESS_SHEET) || loading.has(DUCHESS_SHEET)) return;

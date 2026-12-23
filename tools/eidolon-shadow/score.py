@@ -1,8 +1,8 @@
 """EIDOLON-CALLS: the music of the films an Eidolon's call plays in the fight, alone, with none of the film's other sounds: the page plays those itself,
 as cues (`src/eidolonShadowRules.ts`), so nothing is heard twice. Each a small file in src/audio/call/, named as its film, cut from the same table the film's own
-sound was (`sound_calls.py`). The first cuts of Askel's and Nivra's short calls were silent, so theirs are cut here, from the last of the long ones' music.
+sound was (`sound_calls.py`, `sound_gormnew.py`; Duchess's, `tools/shadow-play/films/call-duchess*/film.json`). The first cuts of Askel's and Nivra's short calls were silent, so theirs are cut here, from the last of the long ones' music.
     node tools/eidolon-shadow/stems.mjs; python3 tools/eidolon-shadow/score.py [gorm]"""
-import os, re, subprocess, sys
+import json, os, re, subprocess, sys
 import sound
 from sound import COLD, FILMS, HEAVY, HUSH, ROOT, TONES
 
@@ -10,12 +10,20 @@ OUT = os.path.join(ROOT, 'src/audio/call')
 LOUD = -18.0          # (every music file of the game's: tools/epic-music/level.mjs)
 MOST = -15.5          # (and no moment of it louder than this: Voltara's drums fall with her thunder, and the two together ran past full)
 # (the file, the film whose music it is, its length in the game)
-WHOLE = (('askel', 'askel-calllong', 8.6), ('nivra', 'nivracall-a', 8.55), ('voltara', 'voltstorm-walk', 9.0), ('gorm', 'gormnew-hammer', 7.58))
+def kit(film):
+    """A film's music from the other kit's own table."""
+    with open(os.path.join(ROOT, 'tools/shadow-play/films', film, 'film.json')) as f:
+        return [(m[0] + '.opus', *m[1:]) for m in json.load(f)['music']]
+
+
+FILMS['call-duchess'] = (8.9, kit('call-duchess'), [])
+WHOLE = (('askel', 'askel-calllong', 8.6), ('nivra', 'nivracall-a', 8.55), ('voltara', 'voltstorm-walk', 9.0), ('gorm', 'gormnew-hammer', 7.58), ('duchess', 'call-duchess', 8.85))
 SHORT = (
     ('askel-short', [('boss.opus', 8.0, 0.42, 1.18, 0.75, 0.03, 0.2)], '', 1.6, 'askel'),
     ('nivra-short', [('spire.opus', 24.0, 0.33, 1.22, 0.45, 0.05, 0.2)], COLD, 1.55, 'nivra'),
     ('voltara-short', FILMS['voltstorm-walkshort'][1], TONES.get('voltstorm-walkshort', ''), 1.58, 'voltara'),
     ('gorm-short', FILMS['gormnew-hammershort'][1], HEAVY, 1.58, 'gorm'),
+    ('duchess-short', kit('call-duchess-short'), '', 1.6, 'duchess'),
 )
 
 

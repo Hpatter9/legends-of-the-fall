@@ -21,6 +21,7 @@ import { twistBoard, type TwistFx } from './twists';
 import { firstStep, walkFrom, type Walk } from './path';
 import { mixSeed, Rng } from './rng';
 import { duchessDue, joinDuchess, type DuchessWish } from './duchessFight';
+import { climbOn, type Climb, type ClimbBeat } from './climb';
 import { applyRules, endBy, joinGuest, ruleEnd, spareIds, type QuestRules } from './questRules';
 import { FOE_BANDS, isBoss } from './foes';
 import { arenaSpots } from './arenaDeploy';
@@ -249,6 +250,8 @@ export interface Unit {
   pv?: UnitPv;
   /** KING-FIRST 9: a rally's own multiplier, when a passive's is not the usual (`RALLY_MULT`). */
   rallyMult?: number;
+  /** DUCHESS-EIDOLON, looks only: one of the dead on the Old Road, drawn grey (`questRules.ts` `ashen`). */
+  ashen?: true;
   /** TEN-LIVES: a hero a life has just raised takes no hurt until this time (`lives.ts`). */
   safeUntil?: number;
   /** TEN-LIVES: how many times a life has raised this hero in this fight (it fell each time, for the tallies and a flawless wave). */
@@ -418,6 +421,8 @@ export type BattleEvent =
   | { kind: 'ultQueued'; by: number }
   /** Duchess the goat has wandered on to fight for the heroes (`duchessFight.ts`). */
   | { kind: 'duchess'; by: number }
+  /** DUCHESS-EIDOLON: a moment of the walk up the hill (`climb.ts`), each once a wave. */
+  | { kind: 'climb'; by: number; what: ClimbBeat }
   | { kind: 'ultLapse'; by: number }
   /** The ruler's Decree was cast (KING-SPELLS batch 2, `decrees.ts`): its name for the banner, the spell whose look it borrows. */
   | { kind: 'decree'; id: string; look: SpellId }
@@ -587,6 +592,8 @@ export interface Battle {
   /** QUESTS-3 (Q5): a quest battle's own rules (`questRules.ts`) and the id of the guest it asks the heroes to protect; unset in every other fight. */
   rules?: QuestRules;
   guard?: number;
+  /** DUCHESS-EIDOLON: that guest walks up the field and must reach the top (`climb.ts`). */
+  climb?: Climb;
   /** The units a quest battle's spare rule asks to leave standing (their ids, found as the fight begins). */
   spared?: number[];
   /** BOSS-BIG (`bossAttacks.ts`): the bosses' signature attacks winding up (their tiles marked), each boss's own clock for them, and how
@@ -1683,6 +1690,8 @@ export function kiteStep(b: Battle, me: Unit, def: UnitDef, foes: readonly Unit[
 }
 
 function decide(b: Battle, me: Unit, rng: Rng, out: BattleEvent[]): void {
+  // (DUCHESS-EIDOLON: the one who climbs walks, and never fights: `climb.ts`)
+  if (b.climb && me.id === b.guard) return climbOn(b, me, out);
   // (the Nemesis War, phase 3: a nemesis under a fifth of its health may break off and run for its own back row, `nemFlees`)
   // (never in a duel: its timeout is the nemesis's escape, phase 4)
   if (me.nem && !b.duel && nemFlees(b, me)) return runOff(b, me, out);

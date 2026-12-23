@@ -14,6 +14,7 @@ import {
   goatFrame,
   GOAT_SPEED,
   hopLift,
+  nearOf,
   newDuchessBattleState,
   newGoat,
   resetDuchessBattle,
@@ -36,11 +37,15 @@ import goatHalfUrl from './art/duchess/goat-half.png';
 // (ROUND4-WIRE: the painted Wizard Hat and Archery Quiver register their drawer with `drawDuchessCosmetic`)
 import './duchessHats';
 import { FPS, FrameGate } from './coolRules';
+import { drawDuchess, warmDuchess } from './duchessArt';
+import { DUCHESS_CEL } from './duchessArtData';
+import { SEVENTH } from './sim/seventh';
 
 const CSS = `
 .duchess { position: fixed; z-index: 3; width: 48px; height: 48px; touch-action: manipulation; image-rendering: pixelated; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .duchess[hidden] { display: none; }
 .duchess canvas { display: block; width: 48px; height: 48px; image-rendering: pixelated; }
+.duchess.painted, .duchess.painted canvas { image-rendering: auto; }
 `;
 
 let sheet: HTMLImageElement | null = null;
@@ -59,6 +64,26 @@ export interface GoatSpot {
   bottom: number;
   /** Which way she faces when she is still. */
   face: 1 | -1;
+}
+
+/** DUCHESS-EIDOLON: she is asked to walk out on to the field: to a hurt hero, or to one who has fallen for good. `at` is read each frame (the camera moves), her feet's
+ *  place on the page; she walks for `walkMs`, `arrive` is called once, and she stays `stayMs` (Infinity: until the next fight) unless `over` says it is done with. */
+export interface Errand {
+  kind: 'mend' | 'vigil';
+  at: () => { x: number; y: number } | null;
+  walkMs: number;
+  stayMs: number;
+  arrive?: () => void;
+  over?: () => boolean;
+}
+interface OnErrand extends Errand {
+  t0: number;
+  /** Where she set out from, and where she was last seen to be going. */
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  arrived?: number;
+  /** On her way back to the page's edge since then. */
+  back?: number;
 }
 
 /** A goat on the page. `place` is read each frame (the panel may move) and she stays in her spot, chewing. She hops only when tapped, and speaks when tapped
@@ -84,6 +109,10 @@ export class PageGoat {
   /** Tactical effect fired on tap once per battle (startle or cabbage). */
   onLuckyBleat?: (effect: LuckyBleatEffect) => void;
   private arrived = false;
+  /** DUCHESS-EIDOLON: tapped in a fight, once: she goes to the hero worst hurt. Returns whether anyone was. */
+  onMend?: () => boolean;
+  private errand: OnErrand | null = null;
+  private feet = { x: 0, y: 0 };
 
   constructor(private place: () => GoatSpot | null) {
     if (!document.getElementById('duchessStyle')) {
@@ -96,8 +125,7 @@ export class PageGoat {
     this.root.hidden = true;
     this.root.setAttribute('role', 'img');
     this.root.setAttribute('aria-label', 'Duchess the goat');
-    this.canvas.width = FRAME;
-    this.canvas.height = FRAME;
+    this.canvas.width = this.canvas.height = FRAME;
     this.root.append(this.canvas);
     this.g = newGoat(FRAME / 2);
     this.g.face = 1;
@@ -110,6 +138,7 @@ export class PageGoat {
 
   /** A fight is set up: she visits one in four or five, wanders in a few seconds on, stays a while and wanders off (`render/duchessRules.ts`). */
   newFight(): void {
+    this.errand = null;
     resetDuchessBattle(this.battleState);
     this.planned = true;
     this.arrived = false;
@@ -135,6 +164,44 @@ export class PageGoat {
   stayAway(): void {
     this.planned = true;
     this.plan = null;
+    this.errand = null;
+  }
+
+  /** What she is out on the field for, if she is. */
+  get out(): Errand['kind'] | null {
+    return this.errand && !this.errand.back ? this.errand.kind : null;
+  }
+
+  /** She walks out on to the field, from the page's edge or from where she stands (and is on the page for it, whether or not this fight has a visit from her). */
+  goTo(e: Errand): void {
+    const to = e.at();
+    const spot = this.place();
+    if (!to || !spot || this.root.hidden) return;
+    const here = this.errand || (this.present() && this.root.style.visibility === 'visible');
+    this.errand = { ...e, t0: performance.now(), from: here ? { ...this.feet } : { x: -30, y: spot.bottom }, to };
+    this.wake();
+  }
+
+  /** One frame of her errand: where her feet are now, or null once she is back. */
+  private onErrand(now: number, spot: GoatSpot): { x: number; y: number; walking: boolean; face: 1 | -1 } | null {
+    const e = this.errand!;
+    e.to = e.at() ?? e.to;
+    const home = { x: this.present() ? spot.left + 24 : -30, y: spot.bottom };
+    if (!e.back && e.arrived === undefined) {
+      const k = this.reduced ? 1 : Math.min(1, (now - e.t0) / e.walkMs);
+      if (k >= 1) {
+        e.arrived = now;
+        e.arrive?.();
+      }
+      return { x: e.from.x + (e.to.x - e.from.x) * k, y: e.from.y + (e.to.y - e.from.y) * k, walking: k < 1, face: e.to.x >= e.from.x ? 1 : -1 };
+    }
+    if (!e.back) {
+      if (now - e.arrived! < e.stayMs && !e.over?.()) return { ...e.to, walking: false, face: -1 };
+      e.back = now;
+    }
+    const k = this.reduced ? 1 : Math.min(1, (now - e.back) / e.walkMs);
+    if (k >= 1) return (this.errand = null);
+    return { x: e.to.x + (home.x - e.to.x) * k, y: e.to.y + (home.y - e.to.y) * k, walking: true, face: -1 };
   }
 
   /** Whether she is on the page just now (not away, not still to arrive). */
@@ -154,6 +221,12 @@ export class PageGoat {
       this.sleep = 0;
       return;
     }
+    // (her paintings are drawn at three pixels to one of her box, as a phone shows them)
+    if (SEVENTH.on && this.canvas.width !== DUCHESS_CEL) {
+      this.canvas.width = this.canvas.height = DUCHESS_CEL;
+      this.root.classList.add('painted');
+      warmDuchess();
+    }
     void goatSheet().then(() => {
       if (!this.raf && !this.root.hidden) this.raf = requestAnimationFrame((t) => this.frame(t));
     });
@@ -168,7 +241,10 @@ export class PageGoat {
       countDuchessTap(tapped);
       saveMeta(tapped);
     }
-    if (this.onLuckyBleat) {
+    if (SEVENTH.on) {
+      // (the once is kept for when there is somebody to go to)
+      if (!this.battleState.luckyBleatUsed && this.onMend?.()) this.battleState.luckyBleatUsed = true;
+    } else if (this.onLuckyBleat) {
       const effect = triggerLuckyBleat(this.battleState, this.rand);
       if (effect) this.onLuckyBleat(effect);
     }
@@ -191,7 +267,7 @@ export class PageGoat {
   /** Victory fanfare plays: she hops onto a rock / takes a celebratory hop with a quip. */
   victory(): void {
     if (this.root.hidden || !this.present()) return;
-    tapGoat(this.g, performance.now() - this.t0);
+    if (!SEVENTH.on) tapGoat(this.g, performance.now() - this.t0);
     const r = this.root.getBoundingClientRect();
     goatSays('won', { x: r.left + r.width / 2, y: r.top + 12 });
   }
@@ -203,7 +279,7 @@ export class PageGoat {
     if (!this.gate.pass(t, FPS.full)) return;
     // (RELEASE-FIXES-2: away, she draws nothing: her loop sleeps until she wanders in, or stops for the fight if she is not coming; it ran
     // every frame of the three fights in four she does not visit)
-    if (this.planned) {
+    if (this.planned && !this.errand) {
       const wait = untilVisit(this.plan, performance.now() - this.planAt);
       if (wait !== 0) {
         this.root.style.visibility = 'hidden';
@@ -215,6 +291,10 @@ export class PageGoat {
       }
     }
     const spot = this.place();
+    if (spot && this.errand) {
+      const out = this.onErrand(performance.now(), spot);
+      if (out) return this.paintOut(out, t, spot.bottom + 4);
+    }
     const visit = this.planned ? visitAt(this.plan, performance.now() - this.planAt) : { phase: 'here' as const, k: 1 };
     this.root.style.visibility = spot && visit.phase !== 'away' ? 'visible' : 'hidden';
     if (!spot || visit.phase === 'away') return;
@@ -225,9 +305,12 @@ export class PageGoat {
     // (walking in or out she slides along the page's edge, a whole pixel at a time, her legs going)
     const walking = visit.phase === 'in' || visit.phase === 'out';
     const slide = walking ? Math.round(-(spot.left + 48) * (1 - visit.k)) : 0;
-    this.root.style.left = `${spot.left + slide}px`;
-    this.root.style.top = `${spot.bottom - 48}px`;
     const now = t - this.t0;
+    // (DUCHESS-EIDOLON: tapped, she comes nearer: a few steps in from the edge)
+    const near = this.reduced ? 0 : Math.round(nearOf(this.g, now) * 14);
+    this.feet = { x: spot.left + slide + near + 24, y: spot.bottom };
+    this.root.style.left = `${spot.left + slide + near}px`;
+    this.root.style.top = `${spot.bottom - 48}px`;
     // (she stays by her spot: she turns now and then, chews, and hops when asked; a hop ends by itself)
     if (walking) {
       this.g.mode = 'walk';
@@ -243,12 +326,38 @@ export class PageGoat {
     }
     const lift = Math.round(hopLift(this.g, now));
     const bob = chewBob(this.g, now, this.reduced);
+    this.paint(-lift + bob, now);
+  }
+
+  /** Out on the field: she stands on the board, and her legs go as she walks it. */
+  private paintOut(at: { x: number; y: number; walking: boolean; face: 1 | -1 }, t: number, floor: number): void {
+    const was = this.feet;
+    this.feet = { x: at.x, y: at.y };
+    // (never over the hero rows, when the camera has the field's near edge under them)
+    this.root.style.visibility = at.y <= floor ? 'visible' : 'hidden';
+    this.root.style.left = `${Math.round(at.x - 24)}px`;
+    this.root.style.top = `${Math.round(at.y - 48)}px`;
+    if (this.g.mode !== 'come') this.g.mode = at.walking ? 'walk' : 'graze';
+    // (her legs go by the ground she covers, and she stands quite still beside the fallen, her head down)
+    if (at.walking) this.g.steps += Math.min(4, Math.hypot(at.x - was.x, at.y - was.y));
+    else if (this.errand?.kind === 'vigil' && this.g.mode !== 'come') this.g.mode = 'nibble';
+    this.g.face = at.face;
+    // (she stands quite still beside the fallen)
+    this.paint(0, t - this.t0);
+    if (this.g.mode === 'come' && nearOf(this.g, t - this.t0) >= 1) this.g.mode = 'graze';
+  }
+
+  private paint(dy: number, now: number): void {
     const ctx = this.canvas.getContext('2d')!;
+    if (SEVENTH.on) {
+      const px = this.canvas.width;
+      ctx.clearRect(0, 0, px, px);
+      return drawDuchess(ctx, this.g, now, px / 2, px, px, this.reduced);
+    }
     ctx.clearRect(0, 0, FRAME, FRAME);
     ctx.imageSmoothingEnabled = false;
-    const dy = -lift + bob;
     if (sheet) {
-      ctx.drawImage(sheet, goatFrame(this.g) * FRAME, 0, FRAME, FRAME, 0, dy, FRAME, FRAME);
+      ctx.drawImage(sheet, goatFrame(this.g, now) * FRAME, 0, FRAME, FRAME, 0, dy, FRAME, FRAME);
       drawDuchessCosmetic(ctx, settings().duchessHat, 0, dy, 1, this.g.face, 0);
     }
   }

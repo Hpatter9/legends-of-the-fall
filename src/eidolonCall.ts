@@ -97,6 +97,8 @@ export interface EidolonCallOpts {
   /** EIDOLON-EPIC: a point of the ground on the page (client px), fractional tiles and off the board too, at the nearest tile's height. */
   ground?: (u: number, v: number) => { x: number; y: number } | null;
   /** After the strike: a hero's reaction line (the page shows it as a quip from a hero standing). */
+  /** A call has begun, by its Eidolon. */
+  begun?: (id: string) => void;
   cheer?: (b: Battle, text: string) => void;
   /** The board's picture (the page's canvas): the cinematic's camera frames it (a scale about a point), and puts it back after. */
   stage?: () => HTMLElement | null;
@@ -743,6 +745,8 @@ export class EidolonCall {
     }
     if (events.some((e) => e.kind === 'eidolon' && e.phase === 'call')) {
       p.struck = events.flatMap((e) => (e.kind === 'hit' && e.eidolon ? [e.to] : []));
+      // (DUCHESS-EIDOLON: her first beat gives back to the heroes and strikes nobody: her blow is told on those the next will strike)
+      if (!p.struck.length) p.struck = (b.eidolon?.next?.[0]?.foes ?? []).map((f) => f.id);
       this.tookOf(p, events);
       p.releasing = false;
       p.struckDone = true;
@@ -941,6 +945,8 @@ export class EidolonCall {
   private glowHex = '#ffd66e';
 
   private start(e: Eidolon, first: boolean): void {
+    // (DUCHESS-EIDOLON: the page's own goat goes from its edge when it is Duchess who is called)
+    this.opts.begun?.(e.id);
     // (ULT-CAMERA: the picture's place on the page is read afresh for each call)
     this.stageAt0 = null;
     // (ULT-EPIC 2: in full it is this Eidolon's own length, 4 to 10 s by its weight; with Auto on, the short call)
@@ -1020,7 +1026,9 @@ export class EidolonCall {
     const [fx, fy] = EYES[e.id] ?? [0.5, 0.4];
     face.style.objectPosition = `${fx * 100}% ${fy * 100}%`;
     const said = el('p');
-    said.append(el('b', '', e.name), document.createTextNode(`“${lineOf(e, first, calls)}”`));
+    // (DUCHESS-EIDOLON: she only bleats: what is heard as she comes is told, in plain italics)
+    if (e.told) said.append(el('i', 'ecTold', lineOf(e, first, calls)));
+    else said.append(el('b', '', e.name), document.createTextNode(`“${lineOf(e, first, calls)}”`));
     say.append(face, said);
     const hornBlast = el('div', 'ecHorn');
     hornBlast.append(el('i', 'ecCone'), img(URL_OF('horn-blast'), 'ecHornArt'), el('i', 'ecRing'));
@@ -1574,7 +1582,7 @@ export class EidolonCall {
       let spots: ({ unit: number } | { u: number; v: number })[] =
         plan === 'foes' ? p.struck.map((unit) => ({ unit })) : plan.map(([x, y]) => ({ u: Math.round(x * (b.board.w - 1)), v: Math.round(y * (b.board.d - 1)) }));
       if (!spots.length) spots = [{ u: Math.floor(b.board.w / 2), v: Math.floor(b.board.d * 0.3) }];
-      fx.ultImpact(b, p.e.element, spots.slice(0, saver ? 2 : 5));
+      fx.ultImpact(b, p.e.element === 'spirit' ? 'light' : p.e.element, spots.slice(0, saver ? 2 : 5));
       if (i === 0) {
         fx.hitStop(p.m.HIT_STOP);
         fx.rumble(this.reduced || !settings().shake ? 0 : p.m.SHAKE * (p.stage ? BLOW_FEEL.shake : STRIKE_FX[p.e.id]?.sig.shake.amp ?? 1));
@@ -2326,6 +2334,8 @@ export class EidolonCall {
     const b = this.b;
     // (EIDOLON-EPIC 3: Vaelkhar pulls out over the whole battlefield, heroes and foes, its far edge brought down for his head behind it)
     if (p.e.id === 'vaelkhar' && b) return vaelkharFrame(b.units.filter((u) => u.alive).map((u) => this.pageOf(u.u, u.v)).filter((x): x is { x: number; y: number } => !!x), innerWidth, innerHeight);
+    // (DUCHESS-EIDOLON: she runs from the heroes' side through the whole board: the fight's own view, which shows both)
+    if (p.e.id === 'duchess') return { zoom: 1, tx: 0, ty: 0 };
     const pts = (b?.units.filter((u) => u.side === 'foe' && u.alive) ?? []).map((u) => this.pageOf(u.u, u.v)).filter((x): x is { x: number; y: number } => !!x);
     const shape = b ? strikeShape(b, p.e.id, this.aim) : null;
     const apex = shape?.apex && this.pageOf(shape.apex.u, shape.apex.v);

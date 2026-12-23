@@ -89,5 +89,6 @@ python3 tools/shadow-play/make.py mend  orcs-warlord 3.5 5    # only those secon
 | the-ending | 0; nine lights; 5; 5; 5 | dawn; the ruler's own | sparks, fireflies | lights going out, bells | the sun is a window, seen from inside |
 | king-gilded_necromancer | 2 courses, in a barrow | grave green, gold | dust, eyes | a descent, a roll called | the lights in the dark are the men |
 | king-rose_duchess | 6 a maze | grey, and one red | petals | walls shut and open | the red runs through the window |
+| call-duchess, call-duchess-short | 0 long, leaning shards | dusk plum, heather, one hearth | fireflies, wind in the heather | what was lost is hung on a horn, and lit; a held breath; a charge, beside us and then at us | the dark behind the goat is her |
 | king-storm_corsair | 3 scales | storm teal; moor, snow, fire; morning | rain, snow | a coin turning | the moon is the coin |
 | king-moon_oracle | 5 an astrolabe | lilac, foxfire, black, dawn | motes | rings turning, lines drawn | the stars draw the dream, and are wrong |

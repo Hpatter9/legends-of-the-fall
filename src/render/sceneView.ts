@@ -26,6 +26,8 @@ import { actorsAt, cameraAt, keepInside, lineNow, lineStart, lookAt, next, shotL
 import { barsOf, blipsBetween, cutVeil, emphasis, frame, HIT_CUTS, outVeil, PORTRAIT_ANGLES, pressOf, sharpScale, typedCount, typeLength, VOICE_CUE, weightOf, type Aim, type Voice } from './cineShots';
 import { duck, endScene, play, playScene } from './sound';
 import { goatSheet } from '../duchess';
+import { duchessStrip } from '../duchessArt';
+import { SEVENTH } from '../sim/seventh';
 import { costumeNow, dressWalk } from '../duchessDress';
 import { AwakenAura } from './awakenAura';
 import { FRAME as GOAT_FRAME } from './duchessRules';
@@ -170,7 +172,7 @@ const goatFrames = (): Promise<Texture[]> => {
   if (goat && goatDressed !== costume) goat = null;
   goatDressed = costume;
   return (goat ??= goatSheet().then(async (img) => {
-    const base = Texture.from(await dressWalk(img, costume));
+    const base = Texture.from((SEVENTH.on && (await duchessStrip())) || (await dressWalk(img, costume)));
     return Array.from({ length: 6 }, (_, i) => new Texture({ source: base.source, frame: new Rectangle(i * GOAT_FRAME, 0, GOAT_FRAME, GOAT_FRAME) }));
   }));
 };
