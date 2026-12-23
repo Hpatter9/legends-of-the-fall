@@ -11,10 +11,56 @@ with it (`boardSources`), so a first swing never waits.
 **Take the sheet the board draws**: `unitSheet`, never `UNITS`' own (a summon has its own, `summonArt.ts`, and a Blood Thrall wears the slain foe's). A
 test holds every strip to one. Three made for the old wolves and ghost are `UNUSED` in `group1.py`.
 
-**The rule** (`swingCell` in `motionRules.ts`): the strike key is the sheet's own cel, up at the very moment it always was
-(`strike / count` of the swing); the made cells share the time before it and after it. A cell shows for 33 ms of the fight or more, so a
-quick swing skips some and none is longer. The sim, `sheets.json`, sizes and feet are untouched (each cell is trimmed on to the sheet's own cel).
+## An attack makes sense first, and is smooth second
+
+The owner: "make sure the attack animations make sense for what they're supposed to be doing". With no effects drawn, an attack reads as the thing the
+hero does, in four beats: ready, wind-up, contact (or release) at the blow, recovery. A melee weapon is in the foe's place as the blow lands, never
+overhead; an arrow is on the string, drawn to the cheek and gone at the release, the bow level; a caster gathers and pushes at the foe; the rear view does
+what the front does. `tools/pixel-motion/intent.py` has a line of intent for each, written before it is made, and `beats.py out.png group1` lays the four
+beats of every view beside it.
+
+| Who | What the attack is |
+| --- | --- |
+| `hero_res_barbarian` | Two-handed great axe: heaved up behind the head, chopped down through the foe to the ground, heaved back. |
+| `hero_res_paladin` | Spiked mace, right hand: lifted overhead, smashed out and down in front of the shield, drawn back to his side. |
+| `hero_res_inquisitor` | Hand crossbow (range 3): levelled at the foe, shot, a short kick, level again. |
+| `hero_res_cleric` | Gold mace (range 2, a bolt of prayer): drawn back, pushed out at the foe, back to her side. |
+| `hero_res_beastmaster` | Whip: whirled up behind her, cracked out straight at the foe, gathered in. |
+| `hero_res_mercenary` | Longsword: raised behind the head, cut down and forward level through the foe, back to low guard. |
+| `hero_res_ranger` | Bow (range 5): arrow on the string, drawn to the cheek, loosed with the bow level, the hand comes down. |
+| `hero_soldier` | Longsword and shield: raised, brought down and thrust level into the foe, stepping in, back to guard. |
+| `hero_res_minotaur` | Great double axe: heaved overhead, chopped down into the foe, heaved back across the body. |
+| `hero_res_banneret` | Banner lance (range 2): brought down level, thrust out at the foe, lifted upright. |
+| `summon_wolf` | A bite: crouches, springs, jaws on the foe, lands. |
+| `summon_wolf_white` | A bite: crouches, springs, jaws on the foe, lands. |
+| `summon_direwolf` | A bite: crouches, springs, jaws on the foe, lands. |
+| `summon_wraith` | Scythe: drawn back, raised high, reaped down and forward through the foe. |
+| `hero_res_samurai` | Katana: raised overhead, cut down and forward through the foe, back to low guard. |
+| `hero_res_kunoichi` | Two daggers: coils, steps in and stabs straight into the foe, draws back. |
+| `hero_samurai_archer` | Longbow (range 5): nocks, draws to the cheek, looses with the bow level, the hand comes down. |
+| `hero_res_wizard` | Flame staff (range, fire): the staff gathers behind, the open hand throws the fire at the foe, the staff comes down. |
+| `hero_res_peasant` | Spear: point kept on the foe, drawn back, jabbed out level, back to guard. |
+| `hero_res_ninja_monk` | Fists: fist cocked, punched straight into the foe, a front kick after. |
+| `hero_res_wanderer` | A flask (range, fire): lifted over the shoulder, thrown at the foe, the arm follows, back to the staff. |
+| `hero_res_lightning_mage` | Crystal staff (range, bolt): gathered, pushed up and out at the foe, lowered. |
+| `hero_res_kitsune` | Fan: drawn in, swept out across the foe, drawn back. |
+| `hero_res_karasu` | Curved sword: raised with the wings open, cut forward and down through the foe, back to low guard. |
+| `hero_res_yamabushi` | Leaf fan: raised behind the head, swept out at the foe, drawn in. |
+| `hero_res_werewolf` | Claws: one lifted high, raked forward and down through the foe, back to a crouch. |
+| `hero_res_werewolf_brute` | Claws: one great hand lifted, driven out into the foe with the whole body, drawn back. |
+| `hero_res_satyr` | Hooves: the knee comes up, a kick straight into the foe, the hoof down. |
+| `hero_res_gorgon` | Long staff (range, bolt): upright, tipped forward to point at the foe, back upright. |
+| `hero_res_samurai_commander` | Katana: raised, brought down, thrust level into the foe, back to low guard. |
+
+**The rule** (`swingCell` in `motionRules.ts`): the contact pose comes up at half of the swing, as the sheet's third key always did, and is held until
+the blow has landed; for a swing so quick that the blow comes first (the Kunoichi), just ahead of the blow. The made cells share the time before and after.
+A cell shows for 33 ms of the fight or more, so a quick swing skips some and none is longer. The sim, `sheets.json`, sizes and feet are untouched.
 Reduced motion, a strip that will not load and every other sheet draw as before.
+
+**Contact poses that are not the painted third key**, where that one was wrong: the Paladin (both views: the mace out at the foe, from his second attack), the
+Knight (front: his thrust, painted fourth and shown after the blow until now; rear: the same key with arm and sword turned level, `k3@37`), the Barbarian
+from behind (the axe down, painted fourth), the wraith (the scythe down, painted fifth), Karasu from the front (his cut, painted second), and the Archer
+and Ranger (arrow gone, string straight: `bow` and `unstring` in `MEND` draw and clear them).
 
 ## The next group
 

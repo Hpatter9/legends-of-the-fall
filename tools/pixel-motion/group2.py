@@ -72,3 +72,16 @@ def made(sheet):
     return out
 MEND = {s: {'tone': made(s)} for s in (R+'werewolf_back', R+'kunoichi_back', 'hero_samurai_archer_back', R+'kitsune', R+'kitsune_back')}
 PEEL = {R+'werewolf_brute_back'}
+
+# MAKE SENSE: contact at the blow, the arrow gone at the release (group1.py says how)
+GROUP['summon_wraith'].update(strike=3, key=4)
+GROUP['hero_samurai_archer'].update(hit='c:1', after=['c:2-5'])
+GROUP['hero_samurai_archer_back'].update(before=['k0', 'a', 'k2'], key=1, after=['c:3-5'])
+MEND['hero_samurai_archer_back'] = {'tone': made('hero_samurai_archer_back')}
+GROUP[R+'kitsune'].update(before=['k0', 'a:1-2']); GROUP[R+'werewolf_back'].update(before=['a:1-3']); GROUP[R+'wanderer'].update(after=['c:2-5'])
+GROUP[R+'karasu'].update(before=['a:1', 'a:3', 'k0', 'b:1-2'], key=1, after=['k2', 'k3'])
+for s in (R+'werewolf_back', R+'kitsune'): MEND[s] = {'tone': made(s)}
+GROUP['hero_samurai_archer'].update(after=['c:2-4'])
+b = len(GROUP['hero_samurai_archer']['before']) + 4   # (the wind-up is `a`'s five cells and the drawn key)
+MEND['hero_samurai_archer'] = {'unstring': {-1: [(84, 8, 103, 28), (80, 58, 104, 88)], b: [(84, 8, 103, 28), (80, 58, 102, 88)], b + 1: [(86, 9, 105, 30)], b + 2: [(82, 10, 100, 58)]},
+    'bow': {-1: ((104, 7), (107, 90), None, None), b: ((104, 6), (104, 90), None, None), b + 1: ((106, 8), (100, 88), None, None), b + 2: ((101, 9), (97, 83), None, None)}}

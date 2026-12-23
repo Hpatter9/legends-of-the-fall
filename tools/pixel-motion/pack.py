@@ -55,12 +55,22 @@ def clean(im, pal, peel=False):
     lab, sizes = parts(on); on = lab == int(np.argmax(sizes))
     o = np.zeros_like(a); o[ys, xs, :3] = pal[near]; o[..., 3] = np.where(on, 255, 0); o[~on] = 0
     return Image.fromarray(o)
+TURNS = {}  # (a sheet's arm and weapon, for a key turned: its shoulder, and the box it lies in, in the cel's pixels)
+def painted(name): return name[0] in 'kj' and name[1:2].isdigit()
+def turn(im, deg, at, M):
+    """The arm and the weapon of a painted key turned about the shoulder, each pixel taken whole."""
+    (px, py), (x0, y0, x1, y1) = at; box = (x0 + M, y0 + M, x1 + M, y1 + M); arm = Image.new('RGBA', im.size); arm.paste(im.crop(box), box[:2])
+    out = im.copy(); out.paste((0, 0, 0, 0), box); arm = arm.rotate(-deg, Image.Resampling.NEAREST, center=(px + M, py + M)); under = Image.new('RGBA', im.size); under.alpha_composite(arm); under.alpha_composite(out)
+    return under
 PADS = {}   # (each sheet's canvas margin, its group's `PAD`)
 def cells(sheet, names, pal, peel=False):
     d = run.L[sheet]; w, h = d['w'], d['h']; M = 24; out = []   # (a margin round the cel: an axe swung high leaves it)
     for name in names:
-        if name[0] == 'k':
-            out.append(run.cel(sheet, 'attack', int(name[1:]), w + 2*M, h + M + 4).crop((0, 0, w + 2*M, h + M))); continue
+        if painted(name):
+            key, _, deg = name.partition('@')   # ('k2' the attack row's key 2, 'j2' the second attack's, 'k3@37' with its arm turned 37 degrees down)
+            cel = run.cel(sheet, 'attack' if key[0] == 'k' else 'attack2', int(key[1:]), w + 2*M, h + M + 4).crop((0, 0, w + 2*M, h + M))
+            if deg: cel = turn(cel, float(deg), TURNS[sheet], M)
+            out.append(cel); continue
         name, _, span = name.partition(':')
         im = Image.open(f'{S}/{name}.png' if '/' in name else f'{S}/raw/{sheet}.{name}.png').convert('RGBA')
         H = im.height; W = {112: 128, 140: 160}[H] if '/' in name else canvas(sheet, PADS.get(sheet, 16))[0]   # (the trial's two canvases, or the maker's)
@@ -76,6 +86,22 @@ def mend(cs, m, M, key):
     """A group's mends by hand (`MEND`)."""
     for i, boxes in m.get('wipe', {}).items():
         for a, b, c, d in boxes: cs[i].paste((0, 0, 0, 0), (a + M, b + M, c + M + 1, d + M + 1))
+    # `unstring`: boxes where a hair-thin painted line (a string still drawn after the shot) is taken off
+    for i, boxes in m.get('unstring', {}).items():
+        a = np.array(cs[i]); on = a[..., 3] > 0; near = sum(np.roll(np.roll(on, y, 0), x, 1).astype(int) for y in (-1, 0, 1) for x in (-1, 0, 1)); box = np.zeros(on.shape, bool)
+        for x0, y0, x1, y1 in boxes: box[y0 + M:y1 + M, x0 + M:x1 + M] = True
+        for _ in range(3): a[on & box & (near <= 4)] = 0; on = a[..., 3] > 0; near = sum(np.roll(np.roll(on, y, 0), x, 1).astype(int) for y in (-1, 0, 1) for x in (-1, 0, 1)); near[near > 2] = 9
+        cs[i] = Image.fromarray(a)
+    # `bow`: a string from tip to tip (through the drawing hand, or straight once loosed) and an arrow on it, where the made cells lost them;
+    # behind the figure for one seen from behind
+    for i, (top, foot, hand, head) in m.get('bow', {}).items():
+        lay = Image.new('RGBA', cs[i].size); g = ImageDraw.Draw(lay); at = lambda q: (q[0] + M, q[1] + M)
+        g.line([at(top), at(hand), at(foot)] if hand else [at(top), at(foot)], fill=(196, 178, 142, 255))
+        if head:
+            (hx, hy), (tx, ty) = at(hand), at(head); g.line([(hx, hy), (tx, ty)], fill=(122, 78, 40, 255)); g.line([(hx, hy + 1), (tx, ty + 1)], fill=(58, 34, 20, 255))
+            g.line([(tx, ty), (tx + 3, ty)], fill=(226, 230, 236, 255)); g.line([(tx, ty + 1), (tx + 2, ty + 1)], fill=(150, 156, 168, 255)); g.line([(hx + 1, hy - 1), (hx + 4, hy - 1)], fill=(238, 232, 220, 255))
+        if m.get('behind'): lay.alpha_composite(cs[i]); cs[i] = lay
+        else: cs[i] = cs[i].copy(); cs[i].alpha_composite(lay)
     for i, shapes in m.get('gild', {}).items():
         a = np.array(cs[i]); on = Image.new('L', cs[i].size); g = ImageDraw.Draw(on)
         for s in shapes: g.polygon([(x + M, y + M) for x, y in s], fill=1)
@@ -126,10 +152,13 @@ def pack(sheet, names, file, pal, peel=False, m=None, strike=0):
     return {'x': box[0] - M, 'y': box[1] - M, 'w': w, 'h': h}, len(cs), cs
 def one(g, sheet):
     """One sheet cleaned and packed (each in a process of its own: the cleaning is slow)."""
-    G = importlib.import_module(g); c = G.GROUP[sheet]; PADS[sheet] = getattr(G, 'PAD', 16); pal = colours(sheet)
-    count = lambda x: 1 if x[0] == 'k' else len(cells(sheet, [x], pal)[0])
-    box, n, cs = pack(sheet, c['before'] + c['after'], sheet, pal, sheet in getattr(G, 'PEEL', ()), getattr(G, 'MEND', {}).get(sheet), c['strike']); before = sum(count(x) for x in c['before'])
-    return sheet, c, box, n, before, cs[:before] + cells(sheet, ['k%d' % c['strike']], pal)[0] + cs[before:], suspects(sheet, cs)
+    G = importlib.import_module(g); c = G.GROUP[sheet]; PADS[sheet] = getattr(G, 'PAD', 16); TURNS.update(getattr(G, 'TURNS', {})); pal = colours(sheet)
+    count = lambda x: 1 if painted(x) else len(cells(sheet, [x], pal)[0])
+    # (`hit`: a contact pose of our own, packed last, where the painted third key does not show the blow landing or the shot leaving)
+    names = c['before'] + c['after'] + ([c['hit']] if 'hit' in c else [])
+    box, n, cs = pack(sheet, names, sheet, pal, sheet in getattr(G, 'PEEL', ()), getattr(G, 'MEND', {}).get(sheet), c['strike']); before = sum(count(x) for x in c['before'])
+    notes = suspects(sheet, cs); hit = [cs.pop()] if 'hit' in c else cells(sheet, ['k%d' % c.get('key', c['strike'])], pal)[0]
+    return sheet, c, box, len(cs), before, cs[:before] + hit + cs[before:], notes
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); args = [a for a in sys.argv[1:] if a != '--check']; look = None
     if '--look' in args: i = args.index('--look'); look = args[i+1]; del args[i:i+2]
@@ -138,15 +167,15 @@ if __name__ == '__main__':
     with ProcessPoolExecutor() as ex: done = list(ex.map(one, *zip(*jobs)))
     for sheet, c, box, n, before, line, notes in done:
         var = ''.join(p.capitalize() for p in sheet.split('_')); imp.append(f"import {var} from '../art/swings/{sheet}.png';")
-        sw.append(f"  {sheet}: {{ url: {var}, strike: {c['strike']}, before: {before}, after: {n - before}, x: {box['x']}, y: {box['y']}, w: {box['w']}, h: {box['h']} }},")
-        kb += os.path.getsize(f'{OUT}/{sheet}.png') / 1024; mb += box['w'] * box['h'] * n * 4 / 2**20; shown.append((sheet, line))
+        sw.append(f"  {sheet}: {{ url: {var}, strike: {c['strike']}, key: {-1 if 'hit' in c else c.get('key', c['strike'])}, before: {before}, after: {n - before}, x: {box['x']}, y: {box['y']}, w: {box['w']}, h: {box['h']} }},")
+        kb += os.path.getsize(f'{OUT}/{sheet}.png') / 1024; mb += box['w'] * box['h'] * (n + ('hit' in c)) * 4 / 2**20; shown.append((sheet, line))
         if '--check' in sys.argv: print(*notes, sep='\n', end='\n' if notes else '')
     open(ROOT + '/src/render/swingArt.ts', 'w').write('\n'.join([
         '// PIXEL-MOTION: written by `python3 tools/pixel-motion/pack.py`, never by hand (docs/notes/pixel-motion.md).', *imp, '',
         '/** A box in the sheet\'s cel: where the strip\'s cells lie on it (they may reach past its edges, as a high axe does). */',
         'export interface CellBox { url: string; x: number; y: number; w: number; h: number }',
-        '/** A sheet\'s fuller attack: the cells before its strike key (`strike`, the sheet\'s own cel) and after it. */',
-        'export interface SwingStrip extends CellBox { strike: number; before: number; after: number }',
+        '/** A sheet\'s fuller attack: the cells before its contact pose and after it. `strike`: the place in the row (of its painted keys) the contact comes up at;\n * `key`: which painted key it is, or -1 for the strip\'s own last cell. */',
+        'export interface SwingStrip extends CellBox { strike: number; key: number; before: number; after: number }',
         'export const SWINGS: Record<string, SwingStrip | undefined> = {', *sw, '};', '']))
     print(f'{len(sw)} swings: {kb:.0f} KB, {mb:.1f} MB on the card')
     if look:

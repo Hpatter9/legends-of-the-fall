@@ -606,5 +606,17 @@
 {
 "job": "hero_res_gorgon_back/a",
 "cost": 2.0
+},
+{
+"job": "hero_res_paladin_back/down",
+"cost": 3.0
+},
+{
+"job": "hero_soldier_back/cut",
+"cost": 4.0
+},
+{
+"job": "hero_res_paladin/down",
+"cost": 3.0
 }
 ]
