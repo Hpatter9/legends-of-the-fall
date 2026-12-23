@@ -166,5 +166,6 @@ strikes nobody, so the blow on the board is told on those the next beat will str
 the sim struck (`laneOnPage`, `heathLane`), her horned shape in it (four small cels of her charge, `fx/blow-duchess.webp`), the low sun's warmth following on the ground. Each foe is knocked to its own
 side as the wall reaches it; her second hit is dealt just before the nearest is reached (`hits`), so that who falls is known. What she carried goes back in pale lights to the heroes she mended
 (`Playing.mended`, `heathLights`), home as the camera is; the one she raised lies until its light comes, and gets up in it. 2.26 s. To look at it: `QUERY='?seventh=1' node tools/eidolon-restage/film.mjs
---style film --pick duchess --hurt --short --shots <dir> --every 66 --from 1300`. **Its cost**, each moment drawn nine times over and the middle taken (`COST=1` with the same words, 25 moments, two
-runs each, software drawing): 40 ms a picture on the mean where the light she borrowed from Aurelan took 50, its dearest 49 against 62.
+--style film --pick duchess --hurt --short --shots <dir> --every 66 --from 1300`. **Its cost**, each moment drawn nine times over and the middle taken (`COST=1` with the same words, 25 moments,
+software drawing), beside the light she had borrowed from Aurelan in the same sitting: 40 ms a picture against 50 over two runs, and, finished, 45 against 46 in a third; its dearest moment
+under the other's each time (53 against 58 in the last).
