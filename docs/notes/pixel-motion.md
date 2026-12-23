@@ -110,7 +110,8 @@ A gun's contact (`strike` 2.6) waits for the shot itself, so its painted flash c
 **Contact poses that are not the painted third key**, where that one was wrong: the Paladin (both views: the mace out at the foe, from his second attack), the
 Knight (front: his thrust, painted fourth and shown after the blow until now; rear: the same key with arm and sword turned level, `k3@37`), the Barbarian
 from behind (the axe down, painted fourth), the wraith (the scythe down, painted fifth), Karasu from the front (his cut, painted second), the Kitsune from behind (the fan out, painted first), and the Lancer (his
-lance out, painted second), the Gunslinger (the flash, painted second), and the Archer and Ranger (both views: arrow gone, string straight: `bow` and `unstring` in `MEND` draw and clear them).
+lance out, painted second), the Gunslinger (the flash, painted second), the Rifle Bot
+from behind (his rifle turned level, the front view's flash), and the Archer and Ranger (both views: arrow gone, string straight: `bow` and `unstring` in `MEND` draw and clear them).
 
 ## The next group
 
@@ -127,8 +128,9 @@ What was learnt: asking for "no trails" brings white trails, so say nothing of t
 A figure turned away loses which side the weapon is on: say "on his right side". `PEEL` takes swipes off a sheet drawn with a dark outline.
 A painted effect in a key (a flash, a flame) is drawn on into the cells beside it as rings and blobs: ask from keys without one, and leave the key itself in.
 Say the thing plainly ("a short thin stick", not a wand; "plain dark round hat"): a magic word draws magic. A floating halo is kept by `LOOSE`.
+All of it cost 805 generations (`spent.json`): 139 the first group, 666 the rest, second tries included. A second try is saved under a name of its own.
 All of it cost 799 generations (`spent.json`): 139 the first group, 660 the rest, second tries included. A second try is saved under a name of its own.
 
-**Where the raw cells are.** The cells as they were drawn (27 MB) are kept on the branch `claude/pixel-motion` (`tools/pixel-motion/raw/`, commit 640ce946), not on
+**Where the raw cells are.** The cells as they were drawn (27 MB) are kept on the branch `claude/pixel-motion` (`tools/pixel-motion/raw/`, commit 16c68c64), not on
 main: the game never reads them. To pack a strip again: `git checkout origin/claude/pixel-motion -- tools/pixel-motion/raw`, then `pack.py`.
 Never delete that branch: each cell was paid for.

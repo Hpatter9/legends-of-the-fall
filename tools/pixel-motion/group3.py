@@ -54,3 +54,10 @@ for s, v in ((R+'illusionist', F), (R+'illusionist_back', B)):
 redo(R+'arc_blade', 'cut2', K0, K2, 4, F + 'the armoured swordsman brings his solid blue crystal sword over and forward until it points level to the right, the blade keeping its straight shape')
 GROUP[R+'lancer'].update(before=['k0', 'couch2:1-3'], after=['back2:1', 'k0']); GROUP[R+'arc_blade'].update(before=['a', 'k0', 'cut2:1', 'cut2:3'])
 GROUP[R+'illusionist'].update(before=['k0', 'dart2:1-3'], after=['back2:1-3']); GROUP[R+'illusionist_back'].update(before=['k0', 'dart2:1-3'], after=['back2:1', 'back2:3'])
+for s, v in ((R+'time_witch', F), (R+'time_witch_back', B)):
+    redo(s, 'cast2', K0, K2, 6, v + 'the witch in a wide starry hat holds her hourglass staff close, free hand folded in against her chest, gathering herself, and only at the end lifts the staff and throws her open hand out to the right')
+GROUP[R+'time_witch'].update(before=['k3', 'k3', 'cast2:1', 'cast2:1', 'cast2:2', 'cast2:3']); GROUP[R+'time_witch_back'].update(before=['k3', 'k3', 'k3', 'a:1', 'a:2'])
+# From behind the painted rifle points up: turned level for the shot, with the flash of the front view's
+TURNS = {R+'rifle_bot_back': ((84, 42), (83, 20, 118, 50))}
+GROUP[R+'rifle_bot_back'].update(before=['a:1-3', 'k2', 'k2@13', 'k2@26'], hit='k2@26', strike=2.6, after=['k2@26', 'k2@13', 'c:3-5'])
+MEND[R+'rifle_bot_back'] = {'tone': made(R+'rifle_bot_back'), 'under': {-1: ('attack', 2, [(104, 28), (139, 28), (139, 60), (104, 60)], 13, -5, R+'rifle_bot')}}

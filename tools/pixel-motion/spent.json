@@ -1590,5 +1590,13 @@
 {
 "job": "hero_res_seraph/sweep2",
 "cost": 2.0
+},
+{
+"job": "hero_res_time_witch_back/cast2",
+"cost": 3.0
+},
+{
+"job": "hero_res_time_witch/cast2",
+"cost": 3.0
 }
 ]
