@@ -3,11 +3,13 @@
 
 import { dressBattle } from '../duchessDress';
 import { SOFT } from './softCanvas';
+import { decodeApart } from './decodeApart';
+import { whenHanded } from './texReady';
 import { idleBoxOf } from './idleBoxRules';
 import { CanvasSource, ImageSource, Rectangle, Texture, type TextureSource } from 'pixi.js';
 import { loadRulers } from './rulerArt';
 import { loadImage } from './loadImage';
-import { attackTween, swingCell } from './motionRules';
+import { attackTween, easedFrames, swingCell } from './motionRules';
 import { SWINGS, type CellBox, type SwingStrip } from './swingArt';
 import { attackInbetweenUrls } from './attackInbetweenArt';
 import { FOE_HIRES, FOE_HIRES_DENSITY, hiresCel } from './foeHiresData';
@@ -727,9 +729,13 @@ export function attackTexture(row: Texture[], progress: number, reduced: boolean
     return full.strip.key < 0 ? full.cells[full.cells.length - 1] : row[full.strip.key];
   }
   if (reduced || attackTween(progress, row.length) < 0) return pose;
-  const cached = attackTweens.get(pose);
-  if (cached) return cached;
+  return attackTweens.get(pose) ?? easedPose(row, frame);
+}
 
+/** The eased frame between a pose and the next, made and kept (`attackTexture`). Drawing from the sheet decodes its whole picture there and
+ *  then if the browser has let it go: some 60 ms of a slow phone, so it is made ahead (`easeNext`). */
+function easedPose(row: Texture[], frame: number, pic?: ImageBitmap): Texture {
+  const pose = row[frame];
   // (FOE-HIRES-WIRE: a frame's place is in the sheet's units; its picture may hold `res` pixels to each, as a foe painted again does)
   const res = pose.source.resolution || 1;
   const width = Math.round(pose.frame.width * res);
@@ -741,7 +747,7 @@ export function attackTexture(row: Texture[], progress: number, reduced: boolean
   if (!g) return pose;
   const draw = (texture: Texture) => {
     const { x, y } = texture.frame;
-    g.drawImage(texture.source.resource, x * res, y * res, width, height, 0, 0, width, height);
+    g.drawImage(pic ?? texture.source.resource, x * res, y * res, width, height, 0, 0, width, height);
   };
   draw(pose);
   const from = attackCentre(g, width, height);
@@ -761,6 +767,57 @@ export function attackTexture(row: Texture[], progress: number, reduced: boolean
   attackTweens.set(pose, tween);
   return tween;
 }
+
+/** SWING-READY (docs/notes/swing-ready.md): the eased frames a sheet's attacks will ask for and has not got: [row, frame]. */
+function easesOwed(sheet: string): [Texture[], number][] {
+  const out: [Texture[], number][] = [];
+  for (const name of ['attack', 'attack2'] as const) {
+    const row = frames.get(`${sheet}:${name}`);
+    if (!row || swings.get(row)) continue;
+    for (const f of easedFrames(row.length)) if (!attackTweens.has(row[f])) out.push([row, f]);
+  }
+  return out;
+}
+const easing = new Map<string, ImageBitmap | null | 'decoding'>();
+// (a fighter's sheet handed to the graphics card has its picture in hand, decoded: its eased frames are made from it there and then)
+whenHanded((sheet) => {
+  for (const [row, f] of easesOwed(sheet)) easedPose(row, f);
+});
+/** Make the eased frames of the next of these sheets that is owed any, ahead of the fight's first swings: for a sheet on the graphics card
+ *  before it was asked for its frames. Its picture is decoded apart first; one sheet at a time, so no more than one is held for it. Called on
+ *  frames nobody watches closely (a still deploy, under a call's film). Answers whether anything is still owed. */
+export function easeNext(sheets: readonly string[]): boolean {
+  // (a picture decoded for a fighter no longer on the board is given back: the fight ended first)
+  for (const [id, pic] of easing) {
+    if (sheets.includes(id) || pic === 'decoding') continue;
+    pic?.close();
+    easing.delete(id);
+  }
+  for (const sheet of sheets) {
+    const owed = easesOwed(sheet);
+    if (!owed.length) continue;
+    const pic = easing.get(sheet);
+    if (pic === 'decoding') return true;
+    if (pic !== undefined) {
+      for (const [row, f] of owed) easedPose(row, f, pic ?? undefined);
+      pic?.close();
+      easing.delete(sheet);
+      return true;
+    }
+    const own = owed[0][0][0].source.resource;
+    if (!(own instanceof HTMLImageElement)) {
+      for (const [row, f] of owed) easedPose(row, f);
+      return true;
+    }
+    easing.set(sheet, 'decoding');
+    void decodeApart(own).then((p) => easing.set(sheet, p));
+    // (its own turn may come only after its fighter has gone: swept on the next call, or as the board is left, with no sheets named)
+    return true;
+  }
+  return false;
+}
+/** For the tools: how many eased frames these sheets are still owed. */
+export const easesLeft = (sheets: Iterable<string>): number => [...sheets].reduce((n, s) => n + easesOwed(s).length, 0);
 
 /** Whether a sheet's figures face right as drawn (so a mirror is needed to face left). */
 export const facesRightOf = (sheet: string) => LAYOUT[sheet].facesRight !== false;

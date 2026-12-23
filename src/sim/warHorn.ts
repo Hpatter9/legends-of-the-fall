@@ -12,7 +12,7 @@
 //
 // Pure rules: no Pixi, no DOM, no randomness.
 
-import type { Battle } from './battle';
+import type { Battle, BattleEvent } from './battle';
 import { isBoss } from './foes';
 import { eidolonIds } from './eidolons';
 
@@ -119,8 +119,7 @@ export function addHorn(m: HornMeta, gain: number): HornAdd {
   return { added: fill - before, fill, filled: before < HORN_FULL && fill >= HORN_FULL, wasFull: before >= HORN_FULL };
 }
 
-/** Blow the full horn (the page does, the moment the fight accepts the call, and saves at once, so quitting mid-fight cannot keep a full
- *  horn and a struck boss): it empties. False (nothing changes) unless it is ready. */
+/** The full horn is spent: it empties. False (nothing changes) unless it is ready. */
 export function blowHorn(m: HornMeta): boolean {
   if (!hornReady(m)) return false;
   const e = m.eidolons!;
@@ -155,5 +154,14 @@ export function bindEidolon(m: HornMeta, id: string): boolean {
 export function noteSeen(m: HornMeta, id: string): void {
   const e = (m.eidolons ??= { horn: 0 });
   if (!(e.seen ??= []).includes(id)) e.seen.push(id);
+}
+/** FIX-RUNS (the owner's call): a tick's events: the horn is spent as the Eidolon's strike lands, not as it is blown (the page saves at once, so
+ *  leaving after it cannot keep a full horn and a struck boss). Until then the save holds it as it was, and the Eidolon's first call as not yet seen:
+ *  a page that closes under the film, before the blow, has the wave fought again from its beginning with the horn full. True when it was spent. */
+export function strikeLanded(m: HornMeta, events: readonly BattleEvent[]): boolean {
+  const e = events.find((x): x is Extract<BattleEvent, { kind: 'eidolon' }> => x.kind === 'eidolon' && x.phase === 'call');
+  if (!e || !blowHorn(m)) return false;
+  noteSeen(m, e.id);
+  return true;
 }
 export const seenCall = (m: HornMeta, id: string): boolean => !!m.eidolons?.seen?.includes(id);

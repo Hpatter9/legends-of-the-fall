@@ -112,6 +112,8 @@ function drop(a: number): void {
     for (const t of FRAMES.get(key) ?? []) {
       t.source = Texture.EMPTY.source;
       t.update();
+      // (FIX-SPEED 3: and not registered on it, which lives for good and would hold every frame ever given up: it never changes size)
+      Texture.EMPTY.source.off('resize', t.update, t);
     }
     FRAMES.delete(key);
   }

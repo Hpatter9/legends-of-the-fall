@@ -37,10 +37,17 @@ export async function loadLifeArt(): Promise<void> {
   if (!Object.keys(cells).length || lifeSheet) return;
   lifeSheet = Texture.from(await loadImage(lifeUrl));
 }
+// (FIX-SPEED 3: cut once a creature and kept: a cut stays registered on its sheet for as long as the sheet is there, so cut afresh for each board
+//  they were never given back)
+const PAINTED = new Map<string, Texture[]>();
 const paintedOf = (kind: string): Texture[] | null => {
   if (!lifeSheet || !(`${kind === 'bird' ? 'crow' : kind}0` in cells)) return null;
   const name = kind === 'bird' ? 'crow' : kind;
-  return Array.from({ length: 8 }, (_, k) => cells[`${name}${k}`]).filter(Boolean).map(([x, y, w, h]) => new Texture({ source: lifeSheet!.source, frame: new Rectangle(x, y, w, h) }));
+  const have = PAINTED.get(name);
+  if (have?.[0]?.source === lifeSheet.source) return have;
+  const cut = Array.from({ length: 8 }, (_, k) => cells[`${name}${k}`]).filter(Boolean).map(([x, y, w, h]) => new Texture({ source: lifeSheet!.source, frame: new Rectangle(x, y, w, h) }));
+  PAINTED.set(name, cut);
+  return cut;
 };
 
 /** The colour of a snare's mark on the fighter it holds (rope). */

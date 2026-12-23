@@ -27,6 +27,30 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.814.0',
+    date: '2026-12-23',
+    title: 'Swifter Blades',
+    notes: ['The first blow after an Eidolon\'s strike lands more smoothly: fighters\' pictures are made ready ahead of time.', 'Three small leaks of memory are mended, for long sittings.', 'The game is about 7 MB smaller: old paintings it no longer uses are left out.'],
+  },
+  {
+    version: '0.813.0',
+    date: '2026-12-23',
+    title: 'Steady Under the Horn',
+    notes: ['Fixed: opening Settings while an Eidolon\'s film was held could leave the game stuck behind it.', 'An Eidolon\'s film and its music now stop while the fight is paused.', 'If the game closes before an Eidolon strikes, the War Horn is full again when you fight that wave anew.', 'Damage numbers now appear as the weapon lands.', 'Tapping several times to skip a film no longer opens a hero\'s stats behind it.'],
+  },
+  {
+    version: '0.812.0',
+    date: '2026-12-23',
+    title: 'The Black Sun',
+    notes: ['Vaelkhar\'s call is a stained-glass film: the sun goes black, and it is his eye.', 'On the battlefield his chains rise under every foe he strikes, and the fallen are hauled down through the ground.', 'On Auto he has a short version of his own.', 'The hint for a trait\'s next step now names it and says what it does.', 'A card found in the middle of an automatic run now waits for you at the camp.'],
+  },
+  {
+    version: '0.811.0',
+    date: '2026-12-23',
+    title: 'The Rose Window',
+    notes: ['Aurelan\'s call is a stained-glass film: the hill the host marches over wakes, and is a lion.', 'When he strikes, his window falls across the battlefield, and his light comes down on every hero he heals.', 'On Auto he has a short version of his own.', 'On the Old Road and in the Long Barn there is only ever one Duchess.', 'The horn cannot call Duchess to a road she is already walking.'],
+  },
+  {
     version: '0.810.0',
     date: '2026-12-23',
     title: 'What the Goat Carries',

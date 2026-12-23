@@ -29,13 +29,14 @@ the orcs, spread wide), `film-short.mp4`, `nivra.mp4`, `nivra-short.mp4`, and `t
 | 1200 on | the numbers, after |
 | 1780 to 2240 | back to the fight, frost on the tiles, melting |
 
-## Aurelan's, waiting for a film; and Voltara's, in the game
+## Aurelan's and Voltara's, in the game
 
 An Eidolon with no film in `SHADOW_FILMS` keeps today's call. Voltara's landing is unchanged from how it was built: it opens the film's own last picture, so its lines meet.
 
 - **Aurelan, light** (`render/blowDawn.ts`). The gold glass draws in to a column over each foe (to 560 ms) and what is left is a shaft of light on it in the
   dark. They stand black in it, their shadows growing long towards us. From 920 they burn away from their edges inwards, and go up the shaft as motes; the numbers
-  after; one left standing is itself again. Pale gold, never white.
+  after; one left standing is itself again. Pale gold, never white. With his film (`eidolon-calls-5.md`) came two things more: the colours of his window lie on
+  the ground and slide over the tiles, away from him, and as the camera goes back a shaft of light comes down on each hero he has mended, one after another (`healedAt`).
 - **Gorm, stone** (`render/blowStone.ts`), in the game: `eidolon-calls-3.md`.
 - **Voltara, lightning** (`render/blowVolt.ts`). The panes go dark first and the wires last (to 320 ms). From 260 a bolt comes down on the highest of them and goes round
   them again and again, each leap sooner than the last and forking thicker (`chainOrder`, `leaps`), with no lull however few they are, till they are one blazing web that
@@ -152,5 +153,5 @@ in Nivra's.
 - Nivra's shards are flat pieces, and for a moment a few stand close about her numbers.
 - Her blocks of ice stand a little to one side of the largest foes.
 - The offline list now carries about 7.2 MB of these films.
-- Aurelan's landing has not been through `clip.mjs --check` (it needs his film); neither his nor Voltara's has been measured for smoothness. In their clips: 1 (Aurelan) and 2 (Voltara) flashes at
+- Aurelan's landing has since been through `clip.mjs --check` and measured beside Voltara's (`eidolon-calls-5.md`). In their clips: 1 (Aurelan) and 2 (Voltara) flashes at
   most in any second, no sample at full.
