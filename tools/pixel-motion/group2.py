@@ -85,3 +85,12 @@ GROUP['hero_samurai_archer'].update(after=['c:2-4'])
 b = len(GROUP['hero_samurai_archer']['before']) + 4   # (the wind-up is `a`'s five cells and the drawn key)
 MEND['hero_samurai_archer'] = {'unstring': {-1: [(84, 8, 103, 28), (80, 58, 104, 88)], b: [(84, 8, 103, 28), (80, 58, 102, 88)], b + 1: [(86, 9, 105, 30)], b + 2: [(82, 10, 100, 58)]},
     'bow': {-1: ((104, 7), (107, 90), None, None), b: ((104, 6), (104, 90), None, None), b + 1: ((106, 8), (100, 88), None, None), b + 2: ((101, 9), (97, 83), None, None)}}
+# From behind she nocks, draws (the string runs back behind her to the cheek) and looses; the cells with her bow arm folded are left out
+GROUP['hero_samurai_archer_back'].update(before=['k0', 'a:1', 'k1', 'k2'], hit='k1', after=['c:3', 'c:5', 'k0'])
+MEND['hero_samurai_archer_back'] = {'tone': made('hero_samurai_archer_back'), 'behind': True, 'wipe': {4: [(100, 38, 112, 40)], 5: [(97, 38, 112, 40)]}, 'bow': {
+    0: ((98, 3), (106, 84), None, None), 1: ((96, 3), (105, 77), (88, 50), (118, 49)), 2: ((104, 3), (112, 74), (90, 42), (124, 39)), 3: ((101, 3), (105, 74), (80, 37), (124, 34)),
+    4: ((104, 5), (106, 78), None, None), 5: ((102, 3), (106, 78), None, None), 6: ((98, 3), (106, 84), None, None), -1: ((104, 3), (112, 74), None, None)}}
+# The fan drawn in, then swept out at shoulder height; the Commander straight from overhead to the thrust at the chest
+GROUP[R+'kitsune_back'].update(before=['a:3-5', 'k2', 'c:2'], key=0, after=['c:4', 'c:1', 'k2'])
+MEND[R+'kitsune_back'] = {'tone': made(R+'kitsune_back')}
+GROUP[R+'samurai_commander'].update(before=['a:1-2', 'k0', 'b:1-2'])
