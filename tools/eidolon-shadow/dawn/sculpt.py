@@ -84,7 +84,7 @@ def skull(p0):
     a = np.stack([np.maximum(z - 0.066 + 0.036, 0), np.maximum(np.abs(y + 0.018) - 0.060 + 0.036, 0), np.maximum(np.abs(x - 0.205) - 0.085 + 0.036, 0)], -1); d = smin(d, np.linalg.norm(a, axis=-1) - 0.036, 0.026)      # the muzzle, short and square
     d = smin(d, ell(q, V(0.128, -0.004, 0.064), V(0.066, 0.048, 0.032), -0.10, 0.45), 0.040)            # (no hollow between cheek and muzzle)
     d = smin(d, ell(q, V(0.250, -0.030, 0.037), V(0.050, 0.052, 0.044), -0.05, 0.20), 0.012)           # the lip's two pads
-    d = smin(d, ell(sl(0.30, 0.056), V(0.120, 0.101, 0.056), V(0.056, 0.021, 0.040), -0.34, 0.50), 0.036)      # the heavy brow
+    d = smin(d, ell(sl(0.30, 0.056), V(0.112, 0.107, 0.056), V(0.062, 0.0170, 0.044), -0.34, 0.50), 0.040)      # the heavy brow
     d = smin(d, ell(q, V(0.135, 0.030, 0.078), V(0.048, 0.015, 0.020), -0.30, 0.55), 0.022)            # under the eye
     d = smax(d, -ell(sl(0.36, 0.074), V(0.150, 0.0690, 0.080), V(0.047, 0.0125, 0.034), -0.42, 0.72), 0.005)   # the eye's own slit, its inner corner low
     nz = ell(q, V(0.286, 0.050, 0), V(0.020, 0.019, 0.044), -0.35); nz = smin(nz, ell(q, V(0.291, 0.040, 0.027), V(0.015, 0.016, 0.018)), 0.010); nz = smin(nz, ell(q, V(0.294, 0.020, 0), V(0.012, 0.026, 0.013)), 0.010); d = smin(d, nz, 0.005)      # the nose: a wide flat T
