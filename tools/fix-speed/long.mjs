@@ -3,10 +3,10 @@
 // the WebGL draws skipped (the pictures are still handed over and counted). After every fifth wave and at each camp, rubbish collected first, it keeps
 // what the page holds: the JavaScript heap, elements and listeners, pictures on the graphics card, bitmaps alive, films' players, canvases, and
 // the browser's own processes. The camps are the ones to compare: whatever climbs from camp to camp and does not come back is kept for good.
-//   npm run web && node tools/fix-speed/long.mjs [--minutes 60] [--runs 1] [--same] [--iphone] [--json out.json]     ROOT=<another build>
+//   npm run web && node tools/fix-speed/long.mjs [--minutes 60] [--runs 1] [--same] [--waves 15] [--snap] [--iphone] [--json out.json]     ROOT=<another build>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { serve, launch, phone, save, opt, args, MB } from './lib.mjs';
-const MINUTES = Number(opt('--minutes', 0)), RUNS = Number(opt('--runs', 1)), SAME = args.includes('--same'), IPHONE = args.includes('--iphone');
+const MINUTES = Number(opt('--minutes', 0)), RUNS = Number(opt('--runs', 1)), SAME = args.includes('--same'), IPHONE = args.includes('--iphone'), WAVES = Number(opt('--waves', 15)), SNAP = args.includes('--snap');
 const srv = serve();
 const browser = await launch();
 const units = readFileSync('src/sim/units.ts', 'utf8');
@@ -60,6 +60,31 @@ const tabs = async () => {
 };
 await tabs();
 await sample('camp, start');
+/** `--snap`: what the heap holds by kind of object, and one way each kind is reached, after the second run and the last: what grew is printed. */
+const snap = async () => {
+  let text = '';
+  const on = (e) => (text += e.chunk);
+  for (let i = 0; i < 3; i++) await cdp.send('HeapProfiler.collectGarbage');
+  cdp.on('HeapProfiler.addHeapSnapshotChunk', on);
+  await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+  cdp.off('HeapProfiler.addHeapSnapshotChunk', on);
+  const h = JSON.parse(text), M = h.snapshot.meta, F = M.node_fields, f = F.length, E = M.edge_fields.length;
+  const [iT, iN, iS, iC] = ['type', 'name', 'self_size', 'edge_count'].map((k) => F.indexOf(k)), T = M.node_types[0], ET = M.edge_types[0];
+  const kind = (i) => { const t = T[h.nodes[i + iT]]; return /string|number/.test(t) ? `(${t})` : `${t}:${String(h.strings[h.nodes[i + iN]]).slice(0, 50)}`; };
+  const by = new Map(), from = new Map();
+  let e = 0;
+  for (let i = 0; i < h.nodes.length; i += f) {
+    const k = kind(i), b = by.get(k) ?? { n: 0, b: 0 };
+    b.n++; b.b += h.nodes[i + iS]; by.set(k, b);
+    for (let j = 0; j < h.nodes[i + iC]; j++, e += E) {
+      const t = ET[h.edges[e]]; if (t === 'weak' || t === 'internal') continue;
+      const to = kind(h.edges[e + 2]), name = t === 'element' ? '[]' : String(h.strings[h.edges[e + 1]]).slice(0, 30), w = `${k}.${name}`;
+      const m = from.get(to) ?? new Map(); m.set(w, (m.get(w) ?? 0) + 1); from.set(to, m);
+    }
+  }
+  return { by, from };
+};
+let snapA = null;
 let calls = 0;
 const until = (Date.now() + MINUTES * 60000);
 for (let run = 1; MINUTES ? Date.now() < until : run <= RUNS; run++) {
@@ -74,7 +99,7 @@ for (let run = 1; MINUTES ? Date.now() < until : run <= RUNS; run++) {
     g.home.go(() => g.startRun(r));
   }, [party, ARMIES[k % ARMIES.length], 1000 + k, stage]);
   await start(1);
-  for (let wave = 1; wave <= 15; wave++) {
+  for (let wave = 1; wave <= WAVES; wave++) {
     await page.waitForFunction(() => window.__game.b.phase === 'deploy' && !window.__game.homeUp && !document.getElementById('loading'), null, { timeout: 60000 }).catch(() => {});
     await page.evaluate(() => { const g = window.__game; g.autoArrange(true); document.getElementById('bossCard')?.click(); Object.assign(g.meta.eidolons, { horn: 1000, confirmed: true }); });
     await page.waitForTimeout(700);
@@ -113,12 +138,22 @@ for (let run = 1; MINUTES ? Date.now() < until : run <= RUNS; run++) {
       if (at === 'over') break;
     }
     if (wave % 5 === 0) await sample(`run ${run}, wave ${wave}`);
-    if (!next && wave < 15) await start(wave + 1);
+    if (!next && wave < WAVES) await start(wave + 1);
   }
   await page.evaluate(() => { const g = window.__game; for (const el of document.querySelectorAll('.rvRow button:last-child')) el.click(); g.closeResult?.(); g.run.over = true; for (const k of ['legends.run']) localStorage.removeItem(k); g.home.open(); });
   await page.waitForTimeout(1000);
   await tabs();
   await sample(`camp after run ${run}, ${calls} calls`);
+  if (SNAP && run === 2) snapA = await snap();
+  if (SNAP && run === RUNS) {
+    const b = await snap();
+    const grew = [...b.by].map(([k, v]) => ({ k, n: v.n - (snapA.by.get(k)?.n ?? 0), b: v.b - (snapA.by.get(k)?.b ?? 0) })).sort((x, y) => y.b - x.b).slice(0, 26);
+    for (const g of grew) {
+      const was = snapA.from.get(g.k) ?? new Map();
+      const by = [...(b.from.get(g.k) ?? [])].map(([w, n]) => [w, n - (was.get(w) ?? 0)]).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([w, n]) => `${w} +${n}`);
+      console.log(`GREW ${(g.b / 1024).toFixed(0)} KB, ${g.n} x ${g.k}   from ${by.join(' | ')}`);
+    }
+  }
 }
 if (opt('--json', '')) writeFileSync(opt('--json', ''), JSON.stringify(rows, null, 1));
 console.log('page errors', errors.length, errors.slice(0, 3).join(' | '));

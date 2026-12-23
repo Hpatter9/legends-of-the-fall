@@ -50,3 +50,9 @@ test('every bitmap made for a hand-over is closed, and the sheet keeps its own p
   assert.match(ease, /if \(sheets\.includes\(id\) \|\| pic === 'decoding'\) continue;\s+pic\?\.close\(\);\s+easing\.delete\(id\);/);
   assert.equal(readFileSync('src/main.ts', 'utf8').match(/easeNext\(\[\]\)/g)?.length, 2, 'swept as the board is left, and again at the camp');
 });
+
+test('no cut of a sheet is left registered on a picture that lives for good (FIX-SPEED 3: an hour of play kept thousands)', () => {
+  const fx = readFileSync('src/render/blenderFxArt.ts', 'utf8');
+  assert.match(fx, /t\.source = Texture\.EMPTY\.source;\s+t\.update\(\);[\s\S]{0,220}Texture\.EMPTY\.source\.off\('resize', t\.update, t\);/);
+  assert.match(readFileSync('src/render/boardLife.ts', 'utf8'), /if \(have\?\.\[0\]\?\.source === lifeSheet\.source\) return have;/, 'the board\'s creatures are cut once');
+});

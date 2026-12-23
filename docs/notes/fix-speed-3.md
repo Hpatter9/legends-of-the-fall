@@ -1,0 +1,76 @@
+# FIX-SPEED 3: 0.810.0 on a phone
+
+0.809.0 and 0.810.0 brought 138 attack strips, films for five Eidolons' calls with their landings, their music, and Duchess as the seventh.
+Measured against 0.808.0, on this machine at CPU x4, one build at a time in turn, the middle of three. No real phone was measured.
+
+## Where it was worse, and what was done
+
+- **A fight's first seconds.** Work past 50 ms a frame in the first fight after a cold start: 2,920 ms on 0.808.0, 3,297 on 0.810.0. A boss at x2:
+  2,398, then 2,720. Now 2,224 and 1,894 (`swing-ready.md`).
+- **A wave won on a call's strike.** Duchess's word on a win asked where she stood on that very frame: 46 to 66 ms with Gorm. Asked once the frame
+  is drawn now (`Duchess.saysSoon`), as her other words are.
+
+## Where it was not
+
+The calls told as films, each in its own fight, the wave ending on the strike (`tools/eidolon-restage/join.mjs`), ms of the page's own work:
+
+| | Start, longest frame: 0.810.0 / now | Strike and cut together | Landing, longest frame |
+|---|---|---|---|
+| Askel | 43 / 50 | 116 / 116 | 56 / 44 |
+| Nivra | 36 / 48 | 110 / 81 | 57 / 52 |
+| Voltara | 43 / 39 | 109 / 80 | 54 / 54 |
+| Gorm | 40 / 43 | 114 / 109 | 51 / 63 |
+| Duchess | 37 / 41 | 75 / 67 | 40 / 39 |
+
+No shader is built during any of them. 0.808.0 played another kind of call, so it is not set beside them.
+
+The screens (`tools/fix-speed/tabs.mjs`), the browser's long tasks in the 2.5 s after the tap, first opening, 0.808.0 / 0.810.0 / now: the camp 680 / 533 / 648 ms, the War
+Room 2,162 / 2,194 / 2,192, the Pact Gallery with seven 141 / 154 / 188. Level, within this machine's scatter. The War Room's first opening still has one frame of about a
+second and a half, as it had.
+
+## Size
+
+| | 0.808.0 | 0.810.0 | now |
+|---|---|---|---|
+| The whole game, each content once (an installed game keeps it all) | 474.1 MB | 488.3 | 481.1 |
+| A new player, to the title | 21.8 MB | 22.0 | 22.0 |
+| A mid-game save, to the camp | 73.3 MB | 66.7 | 66.7 |
+| ... and all that comes behind it | 147.7 MB | 152.5 | 152.5 |
+
+The two releases added 6.8 MB of call films, 3.6 MB of attack strips, 1.8 MB of Eidolons' effects and cards, 1.5 MB of Duchess's looks and sheets and 0.35 MB of the calls' music.
+
+**What shipped and nothing asked for**, 7.6 MB, is left out of the build now (`tools/unshipped.mjs`, held by `test/unshipped.test.ts`; the paintings stay in the
+repository): the crown terrace's buildings and 65 of its 70 heroes (6.2 MB), the Armies page's old backdrop `war-room.png` (1.2 MB), `ic-stone.png`, the Calamity's rift, Hester's
+sign and seven skill books.
+
+Kept, and worth a word from whoever owns it: the old goat (her sheet, her walk, her costumes' sheets, two hats: some 0.26 MB) is drawn only with `SEVENTH` off. It can go with
+that switch. Every film in `src/films/` has a rule that plays it.
+
+## Memory
+
+`tools/fix-speed/long.mjs`: whole army runs of fifteen waves with the horn blown in four, a different army and party each, the camp and its pages between; on a real
+clock at x2, rubbish collected before each reading.
+
+**One run of fifteen waves with four calls**, 0.810.0 and now alike: the heap 27 to 59 MB, the graphics card 237 MB, decoded bitmaps 36 MB at the camp before and after, no
+film's player left. As an iPhone, at the camp after it, 0.808.0 and now: the card 158 and 167 MB, bitmaps 33 and 34, canvases 130 and 139, the heap 57 and 55.
+
+**An hour in one page** (nineteen runs, 76 calls):
+
+| At the camp | after 1 run | 5 | 10 | 15 | 19 |
+|---|---|---|---|---|---|
+| Decoded bitmaps | 36 MB | 36 | 36 | 36 | 36 |
+| The graphics card | 237 MB | 272 | 251 | 273 | 282 |
+| Canvases | 140 MB | 164 | 188 | 202 | 210 |
+| The heap | 59 MB | 70 | 106 | 116 | 133 |
+| The page's own process | 1,310 MB | 1,456 | 1,627 | 1,600 | 1,614 |
+
+The page levels off after some ten runs, once every army and most heroes have been met. What is met for the first time stays: a hero's portraits and cut-outs, an army's pictures.
+
+**What grew and was never given back**, found by playing one same run over and over: the heap gained about 3 MB a run, and 2 on 0.808.0. Mended:
+
+- the frames of an effect atlas given up stayed registered on the renderer's empty picture (CAMP-REST gives them up at every camp, so it had made this faster);
+- the board's painted creatures were cut from their sheet afresh for every board, and each cut stayed registered on the sheet;
+- and this pass's own, before it went out: a sheet decoded for a fighter whose fight ended first (`swing-ready.md`).
+
+Some 2,000 cuts were kept in five short runs, and none now. The hour above was played before the first two were mended. What still grows is the browser's compiled code, and the renderer's own list, which keeps an
+empty place for every picture it has ever held: a few hundred kilobytes, not ours.
