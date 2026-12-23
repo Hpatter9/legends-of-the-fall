@@ -50,6 +50,8 @@ export interface Thrown {
 }
 export interface BlowEnv {
   id: string;
+  /** Its blow as this call plays it (`blowOf`). */
+  spec: BlowSpec;
   stage: Container;
   /** The board's world on the stage. */
   world: Container;
@@ -278,7 +280,7 @@ export class BlowScene {
   private owed = true;
 
   constructor(private e: BlowEnv) {
-    const spec = (this.spec = BLOWS[e.id] ?? BLOWS.askel);
+    const spec = (this.spec = e.spec);
     const [W, H] = screenSize();
     this.from = { x: e.world.x, y: e.world.y, k: e.world.scale.x };
     this.bodies.position.set(this.from.x, this.from.y);

@@ -39,7 +39,7 @@ precision mediump float; in vec4 vC; out vec4 o; void main(){ o = vC; }`;
 
 /** The batch: `aP` kind, seed, heat, strength. 0 a flame standing on its foot; 1 an ember; 2 a soft light; 3 smoke; 4 the blow's ring; 5 a stretch of a wall of
  *  fire on its foot. Of ice: 6 a block standing on its foot (heat: how cracked), 7 a chip, 8 a crack along x (heat: how far it has run). 9 a bolt along x (heat: how far
- *  it has leapt). 10 a shaft of light standing on its foot; 11 a shadow lying along x from what throws it. 12 a torn sprig of heather along x; 13 a chain along x, its seed how many times as long as it is thick (below nothing: no hook at its end). `uCold` is whose light, smoke and embers they are: 0 fire's,
+ *  it has leapt). 10 a shaft of light standing on its foot; 11 a shadow lying along x from what throws it. 12 a torn sprig of heather along x; 13 a chain along x, its seed how many times as long as it is thick (below nothing: no hook at its end); 14 a tear in the ground with light in it (heat: how bright); 15 a hand reaching up, black, standing on its wrist. `uCold` is whose light, smoke and embers they are: 0 fire's,
  *  1 ice's, 2 the dawn's, 3 lightning's, 4 stone's (snow and dust), 5 the heath's (its embers from heather through pale blue to bone, its light from pale blue to the low sun's by their heat), 6 the black sun's (lightning's, turned to violet). */
 const BITS_V = `
 in vec2 aPosition; in vec2 aUV; in vec4 aP; out vec2 vUV; out vec4 vP;
@@ -75,6 +75,15 @@ void main(){
   else if(k > 9.5 && k < 10.5){ // (wider at its foot; streaks and dust in it; it dies upwards and into the ground)
     float up = 1.0 - vUV.y; float w = 0.52 + 0.30*vUV.y; float e = abs(q.x)/w; float st = 0.62 + 0.38*vn(vec2(q.x*7.0/w + vP.y*17.0, vP.y*9.0 + uT*0.25)); float n = vn(vec2(q.x*3.0 + vP.y, vUV.y*5.0 - uT*0.9));
     a = smoothstep(1.0, 0.35, e)*st*(0.80 + 0.20*n)*smoothstep(0.0, 0.05, up)*(0.55 + 0.45*vUV.y)*vP.w; c = mix(vec3(0.98,0.66,0.26), vec3(1.0,0.90,0.62), vP.z*smoothstep(0.9, 0.0, e)*st); add = 0.55; }
+  else if(k > 14.5){ // (a forearm, a palm, four fingers and a thumb, spread and bent; its edge lit from below)
+    vec2 p = vec2(q.x, 1.0 - 2.0*vUV.y); p.x += 0.10*sin(p.y*2.0 + vP.y); float d = max(abs(p.x + 0.04*p.y) - (0.17 - 0.03*p.y), p.y + 0.15); d = min(d, length((p - vec2(0.0, -0.02))*vec2(1.0, 0.85)) - 0.27);
+    for(int i=0;i<4;i++){ float f = float(i) - 1.5; vec2 a = vec2(f*0.13, 0.12), b = a + vec2(f*0.13, 0.40 - 0.05*f*f), e = b + vec2(f*0.05 - 0.03, 0.20 + 0.10*sin(uT*9.0 + f + vP.y)); vec2 u = b - a, v = e - b; float h1_ = clamp(dot(p - a, u)/dot(u, u), 0.0, 1.0), h2_ = clamp(dot(p - b, v)/dot(v, v), 0.0, 1.0); d = min(d, min(length(p - a - u*h1_) - 0.066, length(p - b - v*h2_) - 0.050)); }
+    { vec2 a = vec2(-0.20, -0.06), u = vec2(-0.26, 0.24); float h = clamp(dot(p - a, u)/dot(u, u), 0.0, 1.0); d = min(d, length(p - a - u*h) - 0.065); }
+    a = smoothstep(0.025, -0.01, d)*vP.w; c = mix(vec3(0.022, 0.010, 0.045), vec3(0.72, 0.42, 1.0), smoothstep(-0.055, 0.0, d)*(0.35 + 0.65*vUV.y)*vP.z); add = 0.0; }
+  else if(k > 13.5){ // (ragged at its edge, alight in it, and full of light that a figure over it is black against)
+    float r = length(q); vec2 dn = q/max(r, 0.001); float e = 0.66 + 0.62*(vn(dn*1.7 + vP.y*13.0) - 0.5) + 0.34*(vn(dn*5.5 + vP.y*31.0) - 0.5); float d = e - r; float in1 = smoothstep(-0.02, 0.03, d);
+    vec3 deep = mix(vec3(0.24, 0.05, 0.70), vec3(0.62, 0.36, 1.0), smoothstep(0.55, 0.0, length(q - vec2(0.0, 0.15)))*vP.z); deep *= 0.55 + 0.8*fbm(q*2.6 + vP.y*9.0 + vec2(uT*0.5, -uT*0.8)); float rim = smoothstep(0.11, 0.0, abs(d)); c = mix(deep*(0.55 + 0.65*vP.z), vec3(0.94, 0.78, 1.0), rim*0.7); float out1 = 0.5*exp(-max(-d, 0.0)*9.0)*(1.0 - in1)*smoothstep(1.0, 0.8, r);
+    a = max(in1, out1)*vP.w; add = 0.55; }
   else if(k > 12.5){ // (links turned face and edge about; heat: how it glows)
     float L = abs(vP.y), X = (1.0 - vUV.x)*L, Y = vUV.y - 0.5; float hook = vP.y > 0.0 ? 1.0 : 0.0, cut = smoothstep(0.75*hook - 0.02, 0.75*hook + 0.02, X);
     float r1 = mod(X + 0.62, 1.24) - 0.62, r2 = mod(X, 1.24) - 0.62; float ring = abs(length(vec2(r1/0.50, Y/0.27)) - 1.0)*0.24 - 0.075, bar = max(abs(r2) - 0.36, abs(Y) - 0.065); float d = mix(9.0, min(ring, bar), cut);
@@ -117,7 +126,7 @@ void main(){
   if(uLine > 0.0){ // (its whole outline alight)
     float l2 = min(1.0, max(round2, 1.0 - min(al(vec2(0.0,1.0)), al(vec2(0.0,-1.0)))) + 0.55*(1.0 - min(min(al(vec2(-2.5,0.0)), al(vec2(2.5,0.0))), min(al(vec2(0.0,-2.5)), al(vec2(0.0,2.5))))));
     c = mix(c, mix(e3, vec3(1.0), 0.55), l2*uLine); }
-  if(uCut < 5.0) c = mix(c, mix(e3, vec3(1.0), 0.4), 0.9*smoothstep(4.0*uPx.y, 0.0, uCut - vUV.y));   // (where the ground takes it, alight)
+  if(uCut < 5.0) c = mix(c, mix(e3, vec3(1.0), 0.4), 0.35*smoothstep(5.0*uPx.y, 0.0, uCut - vUV.y));   // (where the ground takes it, alight)
   if(uGone > 0.0){ // (how deep inside the figure this is, felt for all round at two distances)
     float in1 = 0.0; for(int i=0;i<8;i++){ float g = float(i)*0.7854; vec2 d = vec2(cos(g), sin(g)); in1 += 0.6*al(d*4.0) + 0.4*al(d*10.0); } in1 /= 8.0;
     float d = in1*0.72 + 0.28*fbm(vUV/uPx*0.13); float g = uGone*1.08; float stay = smoothstep(g - 0.02, g + 0.02, d); float hot = smoothstep(g + 0.13, g, d); c = mix(c, mix(e3, vec3(1.0,0.95,0.80), 0.4), hot); a *= stay; }

@@ -24,7 +24,7 @@ let bad = '';
 page.on('console', (m) => { if (!/404/.test(m.text()) && m.type() === 'error') console.log('[page]', m.text()); });
 page.on('pageerror', (e) => { bad = e.message; console.error('[page error]', e.message); });
 const film = arg('film');
-await page.goto(`http://localhost:${server.address().port}/film.html?film=${film}`);
+await page.goto(`http://localhost:${server.address().port}${arg('page', '/film.html')}?film=${film}`);
 await page.waitForFunction('window.ready === true', null, { timeout: 60000 }).catch(() => { console.error('not ready', bad); process.exit(1); });
 const { fps, total } = await page.evaluate('({ fps: FILM.fps, total: FILM.total })');
 const grab = async (t) => Buffer.from((await page.evaluate((tt) => window.FILM.frame(tt), t)).split(',')[1], 'base64');

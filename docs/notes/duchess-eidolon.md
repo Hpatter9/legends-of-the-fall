@@ -125,7 +125,8 @@ All behind the same switch; with it off she hops, kicks her cabbage and wears he
 - **The vigil**: a hero no life will raise is stood beside until the fight ends (`fallenForGood`, `PageGoat.goTo`). Looks only. Not on the Old Road, nor in a fight she is in.
 - **What is hung on her**: the tin crown, the wizard's hat and the quiver are a garland of thyme, a mourning ribbon and an iron bell (`hung` in `duchessRules.ts`): the same ids, earned the
   same ways, so nothing is lost, and the three achievements say so too.
-- **The rare visit**: for that one wave she is the great beast (`BEAST` in `unitView.ts`): her size and colour only. Her odds, level and strength are untouched.
+- **Her great form on the board** (`GREAT` in `seventh.ts`, the owner's yes to it): the rare visit, the Long Barn and Under the Courtyard draw her small until she has come in, in her own story, so
+  nothing gives her away; after it she is the great beast there. Her size and colour only. Her odds, level and strength are untouched.
 - `node tools/duchess-eidolon/day.mjs 393x852` (`REDUCED=1`) checks and photographs each; `test/duchess-day.test.ts` holds the rules.
 
 The Shop's three costumes are painted on the goat she used to be: once the switch is on she goes without them and they are not sold (`dressedOf`, `iapRules.ts`), until they are painted on her.
@@ -144,6 +145,9 @@ Found by it in 0.810.0 and mended:
 - **Two of her.** On the Old Road and in the Long Barn she is on the field as a guest, which only joins as the fight begins, and the goat at the page's edge asked only after her rare visit: one fight in
   four or five she walked in at the edge as well. `onTheField` (`duchessDay.ts`) asks of both, from the moment the fight is set up.
 - **The horn on her own road.** Walked again with her bound, the Old Road let the horn call her to where she was walking. Her node is shut there: "She is here already".
+
+- **A piece found under an auto-replay** (any Eidolon's chain) had no card at all. It is owed now (`oweFound` in `noticeRules.ts`), kept on the device, and its cards come at the camp once the replay is over and
+  no other card is up.
 
 ## Her art
 

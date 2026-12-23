@@ -1,9 +1,9 @@
 // EIDOLON-RESTAGE: the Black Sun on the board (`blowView.ts` the scene, `blowKit.ts` what it is drawn with). The film's last picture is the light in his opening claw: it burns away from
 // its own middle, and the board is behind it, dark, his black sun standing over the far edge, each of the struck a black figure on a little lit ground with its shadow thrown at us. His
 // chains spring out of the ground under them, one, three, then all, and pull tight. A held breath; then the light goes out of everything into one point, and those who have
-// fallen are dragged down through the tiles with it. Those who live are wrenched to their knees, and let go. The day comes back from the middle outwards. Looks only.
+// fallen are hauled down through a tear each, lit from under them, their hands last. Those who live are wrenched to their knees, and let go. The day comes back from the middle outwards. Looks only.
 import { Mesh, Texture, type Geometry, type Shader } from 'pixi.js';
-import { chainsAt, easeIn, easeInOut, easeOut, ECLIPSE, sunkAt, seg, type P } from '../eidolonBlowRules';
+import { BLOWS, chainsAt, easeIn, easeInOut, easeOut, handsAt, sunkAt, seg, type EclipseTimes, type P } from '../eidolonBlowRules';
 import { f, kept, makeLook, mesh, NOISE, quad, setTex, vec, VERT, type Look } from './blowKit';
 import { rnd, type BlowElement, type BlowStage, type FoePose, type Moment } from './blowView';
 
@@ -42,7 +42,7 @@ void main(){
 const pullLook = (): Look => kept('eclipsepull', () => makeLook(VERT, PULL, { uK: f(0.01), uP: f(0.01), uT: f() }));
 
 /** The kind of a chain in the batch (`Bits`): its seed is how many times as long as it is thick (below nothing: no hook at its end). */
-const CHAIN = 13;
+const CHAIN = 13, TEAR = 14, HAND = 15;
 
 export class EclipseBlow implements BlowElement {
   /** (his violet, and none of it in the day that comes back) */
@@ -55,12 +55,14 @@ export class EclipseBlow implements BlowElement {
   /** The middle of the struck (page px), where it is all drawn in to; and when each one's chains come up. */
   private mid: P;
   private at: number[];
+  private e: EclipseTimes;
 
   static warm(): Mesh<Geometry, Shader>[] {
     return [mesh(quad(0, 0, 4, 4), clawLook()), mesh(quad(0, 0, 4, 4), sunLook()), mesh(quad(0, 0, 4, 4), pullLook())];
   }
 
   constructor(private s: BlowStage) {
+    this.e = s.spec.eclipse ?? BLOWS.vaelkhar.eclipse!;
     if (s.last) {
       const l = clawLook();
       setTex(l, s.last);
@@ -74,7 +76,7 @@ export class EclipseBlow implements BlowElement {
     const of = held.length ? held : s.foes;
     const n = Math.max(1, of.length);
     this.mid = { x: of.reduce((a, x) => a + x.at.x, 0) / n, y: of.reduce((a, x) => a + x.at.y, 0) / n - 20 * s.k };
-    this.at = chainsAt(s.foes.map((x) => x.at), this.mid);
+    this.at = chainsAt(s.foes.map((x) => x.at), this.mid, this.e);
     this.sun = mesh(quad(-0.5, -0.5, 0.5, 0.5), sunLook());
     this.pull = mesh(quad(-0.5, -0.5, 0.5, 0.5), pullLook());
     s.field.addChild(this.sun);
@@ -82,7 +84,7 @@ export class EclipseBlow implements BlowElement {
   }
 
   numberAt(): number {
-    return ECLIPSE.BLOW + 20;
+    return this.e.BLOW + 20;
   }
 
   frame(m: Moment): void {
@@ -95,7 +97,7 @@ export class EclipseBlow implements BlowElement {
       clawLook().u.uS = q * (0.55 + 0.45 * q);
     }
     // (his sun over the far edge; it is drawn in with the rest)
-    const drag = seg(t, ECLIPSE.DRAG, ECLIPSE.BLOW), gone = easeIn(drag);
+    const drag = seg(t, this.e.DRAG, this.e.DRAG + 0.8 * (this.e.BLOW - this.e.DRAG)), gone = easeInOut(drag);
     const wide = (W * 0.86) / m.zoom, at = m.page(W / 2, H * 0.135), to = { x: at.x + (mid.x - at.x) * gone, y: at.y + (mid.y - at.y) * gone };
     const u = sunLook().u;
     u.uR = 0.36;
@@ -105,8 +107,8 @@ export class EclipseBlow implements BlowElement {
     this.sun.position.set(to.x, to.y);
     this.sun.scale.set(wide * (1 - gone));
     const p = pullLook().u;
-    const point = seg(t, ECLIPSE.DRAG + 80, ECLIPSE.BLOW - 40) * (1 - easeInOut(seg(t, ECLIPSE.DAY, ECLIPSE.DAY + 160)));
-    p.uK = easeInOut(drag) * (1 - seg(t, ECLIPSE.BLOW, ECLIPSE.BLOW + 90));
+    const point = (0.55 * seg(t, this.e.DRAG + 80, this.e.GONE) + 0.45 * seg(t, this.e.SEAL - 60, this.e.BLOW)) * (1 - easeInOut(seg(t, this.e.DAY, this.e.DAY + 160)));
+    p.uK = 0.8 * easeInOut(drag) * (1 - seg(t, this.e.BLOW, this.e.BLOW + 90));
     p.uP = point;
     p.uT = T;
     this.pull.visible = !m.over && (point > 0.01 || (p.uK as number) > 0.01);
@@ -114,7 +116,7 @@ export class EclipseBlow implements BlowElement {
     this.pull.position.set(mid.x, mid.y);
     this.pull.scale.set(w, w);
     // (the day, from the middle outwards)
-    const day = seg(t, ECLIPSE.DAY, s.spec.beats.LIGHT);
+    const day = seg(t, this.e.DAY, s.spec.beats.LIGHT);
     [0.42, 0.16, 0.95].forEach((v, i) => (this.glow[i] = v * (1 - Math.min(1, day * 3))));
     if (day > 0) m.light(m.screen(mid), H * (0.04 + 1.5 * easeInOut(day)), 2.4 * Math.min(1, day * 4));
     // (what is left of the light, on the far ground under his sun)
@@ -132,21 +134,36 @@ export class EclipseBlow implements BlowElement {
     const { U, O, k } = s;
     const { x, y } = fo.at, h = Math.max(46 * k, s.tall[i]);
     const T0 = this.at[i];
-    const lit = seg(t, 40, 240) * (1 - easeIn(seg(t, ECLIPSE.DRAG, ECLIPSE.BLOW - 40)));
-    const down = fo.felled ? sunkAt(t) : 0;
-    const freed = seg(t, ECLIPSE.BLOW + 30, ECLIPSE.BLOW + 200);
-    const tight = seg(t, ECLIPSE.TIGHT, ECLIPSE.TIGHT + 70);
+    const { e } = this;
+    const lit = seg(t, 40, 240) * (1 - easeInOut(seg(t, fo.felled ? e.DRAG : e.GONE, fo.felled ? e.DRAG + 0.5 * (e.GONE - e.DRAG) : e.BLOW)));
+    const down = fo.felled ? sunkAt(t, e) : 0;
+    const freed = seg(t, this.e.BLOW + 30, this.e.BLOW + 200);
+    const tight = seg(t, this.e.TIGHT, this.e.TIGHT + 70);
     // (one who lives goes to its knees; a boss will not, and strains)
-    const knees = fo.felled ? 0 : (fo.boss ? 0.3 : 1) * easeOut(tight) * (1 - easeInOut(seg(t, ECLIPSE.BLOW + 90, ECLIPSE.BLOW + 420)));
-    const age = t - T0, jolt = Math.max(Math.max(0, 1 - Math.abs(age - 70) / 110), t > ECLIPSE.TIGHT ? Math.max(0, 1 - (t - ECLIPSE.TIGHT) / 150) : 0);
-    const strain = t > ECLIPSE.TIGHT && t < ECLIPSE.BLOW ? (fo.boss ? 2.2 : 1) * Math.sin(m.T * 46 + i * 2) * 1.1 * k : 0;
+    const knees = fo.felled ? 0 : (fo.boss ? 0.3 : 1) * easeOut(tight) * (1 - easeInOut(seg(t, this.e.BLOW + 90, this.e.BLOW + 420)));
+    const age = t - T0, jolt = Math.max(Math.max(0, 1 - Math.abs(age - 70) / 110), t > this.e.TIGHT ? Math.max(0, 1 - (t - this.e.TIGHT) / 150) : 0);
+    const strain = t > this.e.TIGHT && t < this.e.BLOW ? (fo.boss ? 2.2 : 1) * Math.sin(m.T * 46 + i * 2) * 1.1 * k : 0;
     if (!m.over) {
       // (the ground it stands on, a little lit from behind; its shadow, long, towards us)
       const side = Math.max(-1, Math.min(1, (s.on[i].x / s.W) * 2 - 1)), lean = Math.PI / 2 - 0.55 * side, long = h * (1.5 + 0.5 * seg(t, 120, 700)) * (1 - 0.35 * knees);
       U.put(2, x, y, h * 2.5, h * 1.15, i, 0.4, 0.42 * lit);
       U.put(11, x + (Math.cos(lean) * long) / 2, y + (Math.sin(lean) * long * 0.62) / 2, long, h * 0.5, i, 1, 0.95 * lit, false, Math.atan2(Math.sin(lean) * 0.62, Math.cos(lean)));
       m.light(m.screen({ x, y: y - 6 * k }), h * 1.5 * m.zoom, 0.72 * lit);
-      const there = seg(age, 0, 30) * (fo.felled ? 1 - seg(t, ECLIPSE.BLOW - 50, ECLIPSE.BLOW) : 1 - freed);
+      // (the tear it goes down through: ripped open as they drag, the light standing up out of it behind it; its hands at the edge, the last of it; and closed)
+      if (fo.felled) {
+        const open = easeOut(seg(t, e.DRAG - 90, e.DRAG + 60)) * (1 - easeIn(seg(t, e.GONE, e.SEAL))), wide = Math.max(74 * k, h * 1.35);
+        if (open > 0.01) {
+          U.put(2, x, y - h * 0.34, h * 2.0 * open, h * 2.0, i, 0.6, 0.6 * open);
+          U.put(TEAR, x, y, wide * (0.35 + 0.65 * open), wide * 0.5 * open, rnd(i + 3), 0.9, Math.min(1, open * 3));
+          m.light(m.screen({ x, y: y - 8 * k }), wide * 1.15 * m.zoom, 0.62 * open);
+        }
+        const slid = handsAt(t, e), hands = seg(down, 0.62, 0.78);
+        if (hands > 0 && slid < 1) for (const side of [-1, 1]) {
+          const big = Math.max(17 * k, h * 0.30), up = big * (0.25 + 0.75 * hands) * (1 - slid);
+          O.put(HAND, x + side * h * (0.20 - 0.06 * slid) + 1.2 * k * Math.sin(m.T * 31 + side + i), y + 3 * k, side * big * 1.05, up, rnd(i * 2 + side), 0.9, Math.min(1, hands * 2), true, side * 0.16);
+        }
+      }
+      const there = seg(age, 0, 30) * (fo.felled ? 1 - seg(t, e.GONE - 60, e.GONE) : 1 - freed);
       if (there > 0.01 && s.on[i].x > -40 && s.on[i].x < s.W + 40) {
         const all: [number, number, number][] = [[-0.62, -0.17, 0.60], [0.60, 0.15, 0.42], [-0.95, -0.10, 0.86], [0.98, 0.12, 0.80], [0.1, 0.02, 0.24]];
         const n = fo.boss ? (s.saver ? 3 : 5) : s.saver ? 1 : 2;
@@ -158,7 +175,7 @@ export class EclipseBlow implements BlowElement {
           if (grow <= 0) return;
           U.put(2, a.x, a.y, 54 * k, 26 * k, j, 0.8, there * (0.16 + 0.34 * jolt));
           const slack = (1 - tight) * (1 - 0.6 * grow), hum = jolt * 4 * k * Math.sin(t * 0.13 + j * 2 + i);
-          const ex = a.x + (c.x - a.x) * grow, ey = a.y + (c.y - a.y) * grow, dx = ex - a.x, dy = ey - a.y, len = Math.max(fat, Math.hypot(dx, dy)), heat = Math.max(0.04, 0.5 * jolt, 0.42 * seg(t, ECLIPSE.DRAG - 60, ECLIPSE.DRAG + 120));
+          const ex = a.x + (c.x - a.x) * grow, ey = a.y + (c.y - a.y) * grow, dx = ex - a.x, dy = ey - a.y, len = Math.max(fat, Math.hypot(dx, dy)), heat = Math.max(0.04, 0.5 * jolt, 0.42 * seg(t, this.e.DRAG - 60, this.e.DRAG + 120));
           const off = slack * len * 0.16 + hum;
           if (Math.abs(off) < 0.8 * k) O.put(CHAIN, (a.x + ex) / 2, (a.y + ey) / 2, len, fat, len / fat, heat, there, false, Math.atan2(dy, dx));
           else {
@@ -173,11 +190,11 @@ export class EclipseBlow implements BlowElement {
         });
       }
     }
-    const black = seg(t, 0, 90) * (fo.felled ? 1 : 1 - easeInOut(seg(t, ECLIPSE.DAY + 60, ECLIPSE.DAY + 420)));
+    const black = seg(t, 0, 90) * (fo.felled ? 1 : 1 - easeInOut(seg(t, this.e.DAY + 60, this.e.DAY + 420)));
     const back = s.spec.beats.PASSED + 160;
     return {
-      x: strain + jolt * 2.4 * k * Math.sin(t * 0.09 + i), lift: 0, sunk: down * h, rot: 0.13 * knees * (i % 2 ? 1 : -1), size: 1, sx: 1 + 0.05 * knees - 0.45 * down, sy: 1 - 0.27 * knees,
-      hot: black, ice: 0, rim: 0.45 + 0.4 * lit + 0.15 * jolt, alpha: fo.felled ? (down >= 0.995 ? 0 : 1) : 1 - seg(t, back, back + 100), fall: 0, hid: fo.felled || t < back,
+      x: strain + jolt * 2.4 * k * Math.sin(t * 0.09 + i), lift: 0, sunk: down * h, rot: 0.13 * knees * (i % 2 ? 1 : -1), size: 1, sx: 1 + 0.05 * knees - 0.22 * down, sy: 1 - 0.27 * knees,
+      hot: black, ice: 0, rim: fo.felled ? 0.55 + 0.3 * lit + 0.15 * jolt : 0.45 + 0.4 * lit + 0.15 * jolt, alpha: fo.felled ? (down >= 0.995 ? 0 : 1) : 1 - seg(t, back, back + 100), fall: 0, hid: fo.felled || t < back,
     };
   }
 

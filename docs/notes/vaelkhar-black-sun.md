@@ -26,19 +26,21 @@ The mountains are a real range (`prep_range.py`), broken into thirty pieces (`PI
   `sh tools/eidolon-shadow/call.sh blacksun-call 9.8 1650 vaelkhar` and `... blacksun-short 1.5834 2700 vaelkhar-short`.
 - **The music**: `python3 tools/eidolon-shadow/score.py vaelkhar`, from his own theme (`villain`) over the slow piano his quest films begin on, nothing in it from 7.62 to 8.14 s.
 - **The sounds** are the rough cut's own, at their own speeds and the implosion's backwards (`rate` in `SHADOW_FILMS`). None that begins before the quiet lasts into it: where one would have, its speed was raised.
-- **The landing** (`src/render/blowEclipse.ts`, 2.3 s, its times `ECLIPSE`): the film's last picture burns away from the light in it; the board dark under his sun, the struck black on a little lit ground, their
-  shadows towards us; chains under the one nearest the middle, the next three, then all; tight at 0.64 s, when the strike's second hit is dealt, so that who falls is known; a held breath; from 0.8 s all of it
-  into one point, the fallen through tears laid under them alone; the numbers at 1.18 s; the day from the middle outwards. The living are pressed to their knees and let go; a boss (`isBoss`) has
-  five chains and strains. On the battery saver a foe has one chain, a boss three.
+- **The landing** (`src/render/blowEclipse.ts`): the film's last picture burns away from the light in it; the board dark under his sun, the struck black on a little lit ground, their shadows towards us;
+  chains under the one nearest the middle, the next three, then all; they pull tight as the strike's second hit is dealt, so that who falls is known; a held breath; his sun and the light go into one
+  point, and under each of the fallen a tear opens, full of light, and hauls it down in three pulls, its hands last, and closes; the numbers; the day from the middle outwards. The living are pressed
+  to their knees and let go; a boss (`isBoss`) has five chains and strains. On the battery saver a foe has one chain, a boss three.
+- **Its times** are his own (`EclipseTimes`): the whole call's landing is 3.1 s (the owner's side asked for 0.8 s more, so that each catch can be counted and the hauling is seen), by `BlowSpec.whole` and
+  `blowOf(id, full)`; the short call's is as long as every other's. The other Eidolons' are untouched.
 - **Reduced motion** keeps the older call. No shake.
 
 ## Checked
 
-- Real fights with the game's own sound: 393x852 against a boss wave, and the short call against the undead (samples in `docs/samples/vaelkhar-black-sun/`); photographs of the landing at 360x780 and 412x915 on the
+- Real fights with the game's own sound: 393x852 against a boss wave, another where every foe falls, and the short call against the undead (samples in `docs/samples/vaelkhar-black-sun/`); photographs of the landing at 360x780 and 412x915 on the
   autumn hills, in a wood and on snow, a boss wave among them. No page errors.
 - `clip.mjs --pick vaelkhar --check`: whole, skipped, a wave ended by the strike, reduced motion, no tip or card over it: no faults. The build's offline list holds both films and both music files.
 - One flash at most in the worst second of the whole call; -18 LUFS; the quiet is silent.
-- Smoothness on this throttled machine, one sitting, two runs each, the film and its landing: a frame 87 and 92 ms on average, 89 and 94 for Voltara's; the worst 367 and 350 against 417 and 383. No real phone was measured.
+- Smoothness on this throttled machine, one sitting, two runs each, the film and its landing: a frame 89 and 87 ms on average, 85 and 100 for Voltara's; the worst 517 and 417 against 383 and 417. No real phone was measured.
 
 ## Weak
 
