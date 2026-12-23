@@ -36,6 +36,7 @@ An Eidolon with no film in `SHADOW_FILMS` keeps today's call. Voltara's landing 
 - **Aurelan, light** (`render/blowDawn.ts`). The gold glass draws in to a column over each foe (to 560 ms) and what is left is a shaft of light on it in the
   dark. They stand black in it, their shadows growing long towards us. From 920 they burn away from their edges inwards, and go up the shaft as motes; the numbers
   after; one left standing is itself again. Pale gold, never white.
+- **Gorm, stone** (`render/blowStone.ts`), in the game: `eidolon-calls-3.md`.
 - **Voltara, lightning** (`render/blowVolt.ts`). The panes go dark first and the wires last (to 320 ms). From 260 a bolt comes down on the highest of them and goes round
   them again and again, each leap sooner than the last and forking thicker (`chainOrder`, `leaps`), with no lull however few they are, till they are one blazing web that
   shakes. At 1140 one great strike from the top of the picture lands among them; they hang in it, each outline alight blue-white, until 1320, and are thrown; the

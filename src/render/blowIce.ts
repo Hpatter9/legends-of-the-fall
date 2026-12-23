@@ -157,7 +157,7 @@ export class IceBlow implements BlowElement {
 }
 
 /** The slabs as one shape: each a fan about its middle, carrying where it is cut from the picture and how far each point is from its edge. */
-function slabShape(slabs: readonly (readonly (readonly [number, number])[])[], W: number, H: number, fit: readonly [number, number]): Geometry {
+export function slabShape(slabs: readonly (readonly (readonly [number, number])[])[], W: number, H: number, fit: readonly [number, number]): Geometry {
   const data: number[] = [];
   // (the picture covers the screen, its middle on the screen's)
   const px = (u: number, v: number) => ({ x: (0.5 + (u - 0.5) / fit[0]) * W, y: (0.5 + (v - 0.5) / fit[1]) * H, u, v });

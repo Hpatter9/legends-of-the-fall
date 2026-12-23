@@ -94,3 +94,21 @@ MEND['hero_samurai_archer_back'] = {'tone': made('hero_samurai_archer_back'), 'b
 GROUP[R+'kitsune_back'].update(before=['a:3-5', 'k2', 'c:2'], key=0, after=['c:4', 'c:1', 'k2'])
 MEND[R+'kitsune_back'] = {'tone': made(R+'kitsune_back')}
 GROUP[R+'samurai_commander'].update(before=['a:1-2', 'k0', 'b:1-2'])
+
+# DRAWN AGAIN (the owner: "yes, redo the drawings that came out wrong, within the 750 limit"), under names of their own beside the first tries
+def redo(sheet, seg, first, last, n, words): GROUP[sheet]['make'][seg] = [first, last, n, words + END]
+for s, v in ((R+'peasant', F), (R+'peasant_back', B)):
+    redo(s, 'pull', K0, K1, 4, v + 'the straw-hatted spearman pulls his spear straight back past his hip, elbow behind him, the spear point staying on the right')
+    redo(s, 'lunge', K2, K0, 8, v + 'the straw-hatted spearman lunges far forward, arms fully stretched out, body leaning behind the spear, the spear level and reaching far out to the right, holds it, then steps back to guard, the spear point staying on the right')
+redo(R+'lightning_mage', 'cast2', K0, K2, 6, F + 'the sorceress in a purple witch hat draws her crystal staff in close to her chest, then pushes it up and forward to the right with her open hand reaching out, her hat stays on, same height')
+redo(R+'ninja_monk', 'punch2', K0, K2, 6, F + 'the tanned bald monk draws his fist back beside his hip, then punches it straight out to the right, same skin colour')
+redo(R+'ninja_monk_back', 'punch2', K0, K2, 6, 'seen from behind, only the back of his bald head shows, never his face: the monk draws his elbow back, then punches his fist out to the right')
+redo(R+'werewolf_back', 'down2', K2, K3, 4, B + 'the white werewolf lowers his arm to his side and crouches, bushy tail still')
+redo('hero_samurai_archer_back', 'draw2', K0, K2, 6, B + 'the archer sets an arrow on the string, lifts the bow level and pulls the string back to her cheek, her right elbow drawn far back behind her')
+for s, v in ((R+'wizard', F), (R+'wizard_back', B)):
+    redo(s, 'cast2', K0, K2, 6, v + 'the red-robed wizard hugs his flame-tipped staff close, his other hand held in against his chest, gathering himself, and only at the end lifts the staff and thrusts his open hand out to the right')
+for s in (R+'peasant', R+'peasant_back'):
+    GROUP[s].update(before=['k0', 'pull:3', 'pull:3', 'k1'], hit='lunge:2', after=['lunge:4', 'lunge:6-7']); MEND[s] = {'shift': {3: 4, -1: 9, 4: 7, 5: 3}}
+GROUP[R+'lightning_mage'].update(before=['cast2:1-5']); GROUP[R+'werewolf_back'].update(after=['down2']); MEND[R+'werewolf_back'] = {'tone': made(R+'werewolf_back')}
+GROUP[R+'ninja_monk'].update(before=['k0', 'k0', 'punch2:1', 'k1']); GROUP[R+'ninja_monk_back'].update(before=['k0', 'punch2:1', 'punch2:5', 'k1'])
+GROUP[R+'wizard'].update(before=['cast2:1-5']); GROUP[R+'wizard_back'].update(before=['cast2:1', 'cast2:1', 'cast2:2', 'cast2:3'])

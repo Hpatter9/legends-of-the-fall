@@ -31,7 +31,7 @@ export interface BlowBeats {
 }
 export interface BlowSpec {
   /** What it is drawn as (`render/blowView.ts`: one file an element). */
-  element: 'fire' | 'ice' | 'dawn' | 'volt';
+  element: 'fire' | 'ice' | 'dawn' | 'volt' | 'stone' | 'heath';
   beats: BlowBeats;
   /** When each of the strike's hits lands (ms): the first on the cut; a strike of two has its second where this blow bursts. */
   hits: readonly number[];
@@ -41,8 +41,9 @@ export interface BlowSpec {
   /** How far a foe is thrown, and how high (px of the screen). */
   out: number;
   up: number;
-  /** What lies on the ground after: which tiles are the strike's own shape (`eidolonCall.ts`); of a strike with no shape on the ground, those the struck stood on. */
-  ground: 'scorch' | 'ice';
+  /** What lies on the ground after: which tiles are the strike's own shape (`eidolonCall.ts`); of a strike with no shape on the ground, those the struck stood on; 'broken': a ring round
+   *  their middle. */
+  ground: 'scorch' | 'ice' | 'broken' | 'none';
   /** The sounds of each hit, and how loud: as the film ends its own roar has died to half, so the first is what is heard (nothing passes full: measured). */
   sounds: readonly (readonly { cue: Cue; gain: number; delay?: number }[])[];
 }
@@ -54,7 +55,13 @@ export const BLOWS: Readonly<Record<string, BlowSpec>> = {
   aurelan: { element: 'dawn', beats: { OPEN: 560, HOLD: 2200, HOLD_MS: 0, SPENT: 920, PASSED: 1480, BACK: 1760, LIGHT: 1780, END: 2220 }, hits: [0], tall: 0, over: 0.7, out: 0, up: 12, ground: 'scorch', sounds: [[{ cue: 'holyChime', gain: 0.9 }, { cue: 'riseSummon', gain: 0.6, delay: 200 }, { cue: 'deathLight', gain: 0.9, delay: 900 }, { cue: 'ultImpact', gain: 1, delay: 920 }]] },
   // (the panes go dark and the wires last; a bolt comes down on one and goes round them, faster and faster, till they are one shaking web; one great strike lands
   //  among them, their outlines alight for a beat; and they are thrown, the current running out along the tiles)
-  voltara: { element: 'volt', beats: { OPEN: 260, HOLD: 1230, HOLD_MS: 90, SPENT: 1140, PASSED: 1540, BACK: 1800, LIGHT: 1820, END: 2280 }, hits: [0], tall: 0, over: 0.7, out: 60, up: 70, ground: 'scorch', sounds: [[{ cue: 'crackle', gain: 1, delay: 250 }, { cue: 'frostCrack', gain: 0.6, delay: 250 }, { cue: 'crackle', gain: 1.1, delay: 520 }, { cue: 'crackle', gain: 1.3, delay: 780 }, { cue: 'shadowHum', gain: 0.8, delay: 800 }, { cue: 'thunder', gain: 1.4, delay: 1110 }, { cue: 'ultImpact', gain: 1.2, delay: 1140 }, { cue: 'fireBoom', gain: 0.6, delay: 1145 }]] },
+  voltara: { element: 'volt', beats: { OPEN: 260, HOLD: 1230, HOLD_MS: 90, SPENT: 1140, PASSED: 1540, BACK: 1800, LIGHT: 1820, END: 2280 }, hits: [0], tall: 0, over: 0.7, out: 60, up: 70, ground: 'scorch', sounds: [[{ cue: 'crackle', gain: 1, delay: 250 }, { cue: 'frostCrack', gain: 0.6, delay: 250 }, { cue: 'crackle', gain: 1.1, delay: 520 }, { cue: 'crackle', gain: 1.3, delay: 780 }, { cue: 'shadowHum', gain: 0.8, delay: 800 }, { cue: 'thunder', gain: 1.2, delay: 1110 }, { cue: 'ultImpact', gain: 1.05, delay: 1140 }, { cue: 'fireBoom', gain: 0.6, delay: 1145 }]] },
+  // (the film's boulders go by us; the mountain comes down on them, its snow first; one blow, held a beat; the ground breaks out from it in a ring, and they are
+  //  thrown, the highest those nearest; it falls to pieces, and its stones roll to a stop)
+  gorm: { element: 'stone', beats: { OPEN: 170, HOLD: 248, HOLD_MS: 90, SPENT: 240, PASSED: 1070, BACK: 1510, LIGHT: 1530, END: 2050 }, hits: [0], tall: 0, over: 0.7, out: 58, up: 74, ground: 'broken', sounds: [[{ cue: 'windGust', gain: 0.8 }, { cue: 'bossImpact', gain: 0.5, delay: 240 }, { cue: 'slam', gain: 0.4, delay: 242 }, { cue: 'wallBreak', gain: 0.45, delay: 245 }, { cue: 'ultImpact', gain: 0.45, delay: 250 }, { cue: 'earthRumble', gain: 0.7, delay: 270 }, { cue: 'deathStone', gain: 0.7, delay: 670 }, { cue: 'deathStone', gain: 0.4, delay: 1020 }]] },
+  // (DUCHESS-EIDOLON: the hearth's light is blown away down her lane, and she comes behind it: a wall of dust and torn heather, the struck knocked aside; and what she carries goes back
+  //  in pale lights to the heroes she mended. Her second hit is dealt just before the wall is on the nearest of them, so that who falls is known)
+  duchess: { element: 'heath', beats: { OPEN: 440, HOLD: 2200, HOLD_MS: 0, SPENT: 900, PASSED: 1000, BACK: 1300, LIGHT: 1800, END: 2260 }, hits: [0, 200], tall: 0, over: 0.7, out: 58, up: 52, ground: 'none', sounds: [[{ cue: 'windGust', gain: 0.9 }, { cue: 'earthRumble', gain: 0.8 }], [{ cue: 'slam', gain: 1, delay: 90 }, { cue: 'hitHeavy', gain: 1, delay: 140 }, { cue: 'ultImpact', gain: 0.9, delay: 260 }, { cue: 'rustle', gain: 0.8, delay: 500 }, { cue: 'holyChime', gain: 0.7, delay: 1330 }, { cue: 'heal', gain: 0.9, delay: 1420 }]] },
 };
 /** The short call's blow: the same, this much of the time. */
 export const SHORT_PACE = 0.7;
@@ -131,6 +138,56 @@ export function camAt(on: Cam, b: BlowBeats, t: number, W: number, H: number): C
 /** How dark the board is (0 to 1). */
 export const darkAt = (b: BlowBeats, t: number): number => 1 - easeInOut(seg(t, b.LIGHT, b.END));
 
+/** DUCHESS-EIDOLON: her lane on the page: its near end, one tile further along it and one tile across it. */
+export interface LaneOnPage {
+  start: P;
+  along: P;
+  across: P;
+}
+/** Her wall's run: along `way` (a unit of the page) from `from` to `to` px past the lane's near end, between `t0` and `t1`; `half` how many tiles it reaches to either side; when it takes each foe,
+ *  and which way that one is knocked (`k` how hard: those at its edges less). */
+export interface HeathLane {
+  start: P;
+  way: P;
+  across: P;
+  from: number;
+  to: number;
+  half: number;
+  t0: number;
+  t1: number;
+  taken: number[];
+  aside: { x: number; y: number; k: number }[];
+}
+export function heathLane(foes: readonly P[], lane: LaneOnPage, b: BlowBeats, k: number): HeathLane {
+  const long = Math.hypot(lane.along.x, lane.along.y) || 1;
+  const way = { x: lane.along.x / long, y: lane.along.y / long }, A = lane.across;
+  const wide = Math.hypot(A.x, A.y) || 1;
+  // (each foe's place as so far along the lane and so many tiles to its side)
+  const det = way.x * A.y - way.y * A.x || 1;
+  const in2 = foes.map((p) => {
+    const dx = p.x - lane.start.x, dy = p.y - lane.start.y;
+    return { s: (dx * A.y - dy * A.x) / det, c: (way.x * dy - way.y * dx) / det };
+  });
+  const ss = in2.length ? in2.map((q) => q.s) : [0];
+  const from = Math.min(...ss) - 95 * k, to = Math.max(...ss) + 110 * k;
+  const t0 = 180, t1 = b.SPENT;
+  const half = clamp(Math.max(0, ...in2.map((q) => Math.abs(q.c))) + 1.4, 2.2, 4.6);
+  return {
+    start: lane.start, way, across: A, from, to, half, t0, t1,
+    taken: in2.map((q) => Math.max(b.OPEN * 0.6, t0 + ((q.s - from) / (to - from)) * (t1 - t0))),
+    aside: in2.map((q, i) => {
+      const side = Math.abs(q.c) < 0.35 ? (i % 2 ? 1 : -1) : Math.sign(q.c);
+      const x = (A.x / wide) * side * 0.86 + way.x * 0.5, y = (A.y / wide) * side * 0.86 + way.y * 0.5, h = Math.hypot(x, y) || 1;
+      return { x: x / h, y: y / h, k: 1 - 0.45 * seg(Math.abs(q.c), 1.4, 4) };
+    }),
+  };
+}
+/** When each of her lights leaves her and when it settles: one for each hero mended (three with nobody to mend), all home before the fight has run far, the camera back by then to see it. */
+export function heathLights(of: number, b: BlowBeats): { off: number; on: number }[] {
+  const n = of || 3, gap = Math.min(90, 420 / n);
+  return Array.from({ length: n }, (_, i) => ({ off: 330 + i * Math.min(100, 480 / n), on: b.BACK + 330 + i * gap }));
+}
+
 /** When the river takes each foe (ms): as the tear reaches it, from the left; and when it has left it. */
 export const takenAt = (b: BlowBeats, sx: number, W: number): number => b.OPEN * (0.13 + 0.57 * clamp(sx / W));
 export const passedAt = (b: BlowBeats, sx: number, W: number): number => lerp(b.SPENT, b.PASSED, clamp(sx / W));
@@ -144,6 +201,27 @@ export function thrownAt(ms: number, felled: boolean): { x: number; lift: number
   if (felled) return { x: out, lift, rot: 0.7 * easeOut(seg(ms, 40, 620)) };
   return { x: 0.55 * out * (1 - easeInOut(seg(ms, 700, 1150))), lift: lift * 0.4, rot: 0.42 * Math.sin(Math.PI * seg(ms, 0, 800)) };
 }
+
+/** Stone: how long after the blow its ring reaches the ground `d` tiles off (ms). */
+export const quakeAt = (d: number): number => 26 + d * 74;
+/** A tile's slab `ms` after the ring has reached it, `d` tiles from the blow: how steeply it stands (0 to 1) and how high it is thrown (0 to 1); down again, a little
+ *  askew, and still. The nearer the steeper. */
+export function slabTilt(ms: number, d: number): { tilt: number; lift: number } {
+  if (ms <= 0) return { tilt: 0, lift: 0 };
+  const near = clamp(1.1 - 0.26 * d, 0.2, 1);
+  const up = easeOut(seg(ms, 0, 130)), down = easeIn(seg(ms, 150, 480));
+  const rock = 0.16 * Math.sin(Math.PI * seg(ms, 480, 640));
+  return { tilt: near * (up * (1 - 0.82 * down) + rock), lift: near * (Math.sin(Math.PI * seg(ms, 0, 420)) + 0.14 * Math.sin(Math.PI * seg(ms, 420, 560))) };
+}
+/** A stone `ms` after it was thrown: how far out it is (of its whole way), and how high; it bounces twice, rolls and stops. `slow`: how long it takes (1: 800 ms). */
+export function stoneAt(ms: number, slow = 1): { out: number; up: number } {
+  const t = Math.max(0, ms) / slow;
+  const hop = (a: number, b: number, h: number) => (t > a && t < b ? h * Math.sin(Math.PI * seg(t, a, b)) : 0);
+  return { out: 0.7 * easeOut(seg(t, 0, 520)) + 0.3 * easeOut(seg(t, 200, 900)), up: hop(0, 380, 1) + hop(380, 560, 0.24) + hop(560, 670, 0.07) };
+}
+
+/** How far one standing at `x` on the screen goes when thrown `out` px (left: below 0): never nearer the screen's edges than `edge`, where it can be helped. */
+export const throwTo = (x: number, out: number, edge: number, W: number): number => clamp(x + out, edge, W - edge) - x;
 
 /** The order lightning goes through them: down on the highest, and from each to the nearest it has not touched. */
 export function chainOrder(at: readonly P[]): number[] {

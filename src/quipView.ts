@@ -77,7 +77,7 @@ const KEEP_CLEAR = [
  *  a wave's card): a speaker under one of them is out of sight, and its line is let go rather than laid over the layer. The starter pick is
  *  where its own speakers stand, so it is not one. */
 // (the bubble stands over the standard menus' veil, z 95, so a speaker on the starter pick is heard; one under any other layer is not)
-const COVERS = '.omVeil:not(#starter), #hmSheet, #hmSub, #settings, #gacha, #party, #result';
+const COVERS = '.dbMoment, .omVeil:not(#starter), #hmSheet, #hmSub, #settings, #gacha, #party, #result';
 /** Whether the speaker at `at` is hidden under an open layer. */
 function covered(at: Anchor): boolean {
   if (at.x < 0 || at.y < 0 || at.x > innerWidth || at.y > innerHeight) return false;
@@ -111,12 +111,17 @@ function keepClear(left: number, top: number, w: number, h: number): { left: num
   return best;
 }
 
-/** Show `text` over `at` (replacing any bubble already up). `who` names the speaker in small type above it; `goat` is Duchess's cream bubble. */
-export function showQuip(at: Anchor, text: string, opts: { who?: string; goat?: boolean; hold?: number } = {}): void {
+/** Whether something has the screen that no bubble may lie over (an Eidolon's call and its landing): what would be said then is let go. */
+let muted: () => boolean = () => false;
+export const muteQuips = (when: () => boolean): void => void (muted = when);
+
+/** Show `text` over `at` (replacing any bubble already up). `who` names the speaker in small type above it; `goat` is Duchess's cream bubble. Returns whether it is up. */
+export function showQuip(at: Anchor, text: string, opts: { who?: string; goat?: boolean; hold?: number } = {}): boolean {
+  if (muted()) return false;
   const el = ensure();
-  if (covered(at)) return;
+  if (covered(at)) return false;
   // (FIRST-STEPS: a coach mark of the guided run is up: its line is the one to read, so a hero's line is let go)
-  if (document.getElementById('coachCard')) return;
+  if (document.getElementById('coachCard')) return false;
   window.clearTimeout(hideTimer);
   window.clearTimeout(offTimer);
   el.replaceChildren();
@@ -134,7 +139,7 @@ export function showQuip(at: Anchor, text: string, opts: { who?: string; goat?: 
   const spot = keepClear(left, above ? at.y - r.height - 10 : at.y + 14, r.width, r.height);
   if (!spot) {
     el.classList.remove('on');
-    return;
+    return false;
   }
   el.style.left = `${Math.round(spot.left)}px`;
   el.style.top = `${Math.round(spot.top)}px`;
@@ -145,6 +150,7 @@ export function showQuip(at: Anchor, text: string, opts: { who?: string; goat?: 
     el.classList.remove('on');
     el.classList.add('off');
   }, Math.max(opts.hold ?? 0, quipHold(text)));
+  return true;
 }
 
 /** COMBAT-HUD: the bubble showing (or fading), set clear again of the HUD as it now stands (a line said at the deploy stays up as the fight's spell row

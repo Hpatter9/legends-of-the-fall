@@ -17,9 +17,9 @@ export const FADE_S = 1.2;
 /* -------------------------------------------------------------- the buses */
 
 /** The names of the buses a sound can be sent to. `show` is the summoning show's, inside `sfx`. */
-export type BusName = 'music' | 'sfx' | 'ui' | 'ambience' | 'show';
+export type BusName = 'music' | 'sfx' | 'ui' | 'ambience' | 'show' | 'score';
 
-type BusParams = Record<'music' | 'sfx' | 'ui' | 'ambience' | 'show' | 'master', SchedulableParam>;
+type BusParams = Record<'music' | 'sfx' | 'ui' | 'ambience' | 'show' | 'score' | 'master', SchedulableParam>;
 
 /** Moves a gain to `to` over `seconds` on the equal-power curve (`fadeCurve`), from wherever it is now (so a fade cut short by
  *  the next one carries on from where it got to, with no jump). A browser that refuses the curve gets a plain glide. */
@@ -62,7 +62,7 @@ export class BusMixer extends AudioProcessor<BusParams & { duck: SchedulablePara
 
   constructor(ctx: BaseAudioContext) {
     const mk = () => new GainNode(ctx, { gain: 1 });
-    const buses = { music: mk(), sfx: mk(), ui: mk(), ambience: mk(), show: mk() };
+    const buses = { music: mk(), sfx: mk(), ui: mk(), ambience: mk(), show: mk(), score: mk() };
     const master = mk();
     // (the bed, music and ambience together, passes a high-pass, one ducker (a low-pass and a gain moved together) and its limiter)
     const bed = mk();
@@ -78,6 +78,7 @@ export class BusMixer extends AudioProcessor<BusParams & { duck: SchedulablePara
         ui: param({ default: 1, bind: buses.ui.gain }),
         ambience: param({ default: 1, bind: buses.ambience.gain }),
         show: param({ default: 1, bind: buses.show.gain }),
+        score: param({ default: 1, bind: buses.score.gain }),
         master: param({ default: 1, bind: master.gain }),
         duck: param({ default: 1, bind: duckGain.gain }),
         duckHz: param({ default: OPEN_HZ, bind: duckLp.frequency }),
@@ -92,6 +93,8 @@ export class BusMixer extends AudioProcessor<BusParams & { duck: SchedulablePara
     buses.music.connect(bed);
     buses.ambience.connect(bed);
     bed.connect(bedHp).connect(duckLp).connect(duckGain).connect(bedLimit.input);
+    // (EIDOLON-CALLS: a call's film has music of its own: the music's level and limiter, but past the ducker, which holds the battle's track down under it)
+    buses.score.connect(bedLimit.input);
     bedLimit.output.connect(master);
     master.connect(fallback.input);
     fallback.output.connect(ctx.destination);

@@ -14,7 +14,7 @@ import { ARMIES } from '../src/sim/armies';
 import { SPELLS } from '../src/sim/spells';
 import { KEPT_IDS } from '../src/sim/keptRelics';
 import { RELICS } from '../src/sim/relics';
-import { EIDOLON_IDS } from '../src/sim/eidolons';
+import { eidolonIds } from '../src/sim/eidolons';
 import { REMEDY_IDS } from '../src/sim/remedies';
 
 const memory = (at: Record<string, string> = {}) => {
@@ -117,7 +117,7 @@ test('a new name a keep can hold comes with the number raised (UPDATE_SAVE_FORMA
   const AT = 'test/fixtures/save-format.json';
   const names: Record<string, string[]> = {
     heroes: [...ALL_HEROES], buildings: [...BUILDING_IDS, ...ROOM_BUILDING_IDS, ...GATE_BUILDING_IDS], armies: ARMIES.map((a) => a.id), spells: Object.keys(SPELLS),
-    keptRelics: [...KEPT_IDS], boons: Object.keys(RELICS), eidolons: [...EIDOLON_IDS], remedies: [...REMEDY_IDS],
+    keptRelics: [...KEPT_IDS], boons: Object.keys(RELICS), eidolons: [...eidolonIds()], remedies: [...REMEDY_IDS],
   };
   let kept: { format: number; names: Record<string, string[]> } | null = null;
   try {

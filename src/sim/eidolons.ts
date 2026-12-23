@@ -17,16 +17,21 @@
 
 import { nemStrike } from './nemesisTraits';
 import type { Battle, BattleEvent, Unit } from './battle';
+import { SEVENTH } from './seventh';
 import { isBoss } from './foes';
 import { ELITE_FOES } from './eliteFoes';
-import { blindFor, burnFor, chillFor, freezeFor, stunFor, weakFor } from './ailments';
+import { UNITS } from './units';
+import { blindFor, burnFor, chillFor, cleanse, freezeFor, stunFor, weakFor } from './ailments';
 import { atkOf } from './battle';
 import { riderLong } from './relicFight';
+import { fallenHeroes, raiseFree } from './lives';
 import { heraldOf } from './statRest';
 import { coneGround, EIDOLON_SHAPES, burnCentres, strikeShape, type EidolonAim, type ShapeHit } from './eidolonShapes';
 
+export { SEVENTH };
+
 /** An Eidolon's element (the names the page's effects use: `fxRules.ts` `Element`). */
-export type EidolonElement = 'fire' | 'ice' | 'light' | 'lightning' | 'earth' | 'dark';
+export type EidolonElement = 'fire' | 'ice' | 'light' | 'lightning' | 'earth' | 'dark' | 'spirit';
 
 export interface Eidolon {
   id: string;
@@ -42,6 +47,8 @@ export interface Eidolon {
   /** The line it says the first time it answers, and the ones it says after (in turn), as it arrives. */
   line: string;
   lines: readonly string[];
+  /** DUCHESS-EIDOLON: it does not speak: its lines are what is heard, told and never quoted. */
+  told?: true;
 }
 
 /** The six, easiest to win first (the owner's picks). */
@@ -114,8 +121,27 @@ export const EIDOLONS: readonly Eidolon[] = [
   },
 ];
 
+/** The seventh: Duchess, the goat of the keep, who carried its dead and its grief over the hill before there were walls. She only bleats. */
+export const DUCHESS_EIDOLON: Eidolon = {
+  id: 'duchess',
+  name: 'Duchess',
+  title: 'the Burden-Bearer',
+  element: 'spirit',
+  attack: 'The Long Carry',
+  beats: ['The bells stop', 'She takes it from them', 'She lowers her head', 'All of it, at once'],
+  rider: 'Lifts every ailment from your heroes, raises one who is down for no life, and gives back 40% of the health they have lost. What she takes falls on the foes: the worse things are, the harder she strikes',
+  told: true,
+  line: 'Every bell in the keep has stopped.',
+  lines: ['A low bleat. The windows hum.', 'It smells of thyme.', 'She has come up beside them.'],
+};
+const ALL_SEVEN: readonly Eidolon[] = [...EIDOLONS, DUCHESS_EIDOLON];
+
+/** The Eidolons the game has now: the six, and Duchess while her switch is on. */
+export const eidolons = (): readonly Eidolon[] => (SEVENTH.on ? ALL_SEVEN : EIDOLONS);
+export const eidolonIds = (): readonly string[] => eidolons().map((e) => e.id);
+/** The six's ids (what a keep could hold before the seventh). */
 export const EIDOLON_IDS: readonly string[] = EIDOLONS.map((e) => e.id);
-export const eidolonById = (id: string | undefined): Eidolon | undefined => EIDOLONS.find((e) => e.id === id);
+export const eidolonById = (id: string | undefined): Eidolon | undefined => eidolons().find((e) => e.id === id);
 /** "Askel, the Cinderhound". */
 export const eidolonFullName = (e: Eidolon): string => `${e.name}, ${e.title}`;
 
@@ -156,6 +182,10 @@ export const EFFECT = {
   SHIELD_MS: 10000,
   /** Vaelkhar: no rider; his strike's shares this much the larger (an ordinary foe falls to any), and the Heart's gift on top. */
   MIGHT: 1.2,
+  /** Duchess, before her strike: every hero standing gets back this share of the health it has lost, and the hero longest down stands up at this
+   *  share of its health, for no life. (Every ailment on the heroes is lifted too.) */
+  CARRY_HEAL: 0.4,
+  CARRY_RISE: 0.5,
 };
 
 /** The multiple on an Eidolon's strike shares: Vaelkhar's might (a tenth more with the Heart's gift, VAELKHAR-HEART), else 1. */
@@ -232,11 +262,14 @@ export function strikeEidolon(b: Battle, out: BattleEvent[], aim?: EidolonAim, i
   if (!e || b.phase !== 'fight' || b.eidolon!.called !== undefined) return false;
   b.eidolon!.called = b.t;
   out.push({ kind: 'eidolon', id: e.id, phase: 'call' });
+  // (DUCHESS-EIDOLON: what the heroes have lost is weighed first, then taken off them; her strike lands on the next tick, `strikeShape`)
+  const lost = e.id === 'duchess' ? lostShare(b) : 0;
+  if (e.id === 'duchess') carry(b, out);
   // (the foes on the board now, in a fixed order; those still to come (a queue, a wave's later spawns) are not touched)
   const foes = b.units.filter((x) => x.alive && x.side === 'foe').sort((x, y) => x.id - y.id);
   if (EIDOLON_SHAPES.on) {
     // (EIDOLON-EPIC: the strike's own shape: the first hit now, any more one a tick after another, the rider after the last)
-    const shape = strikeShape(b, e.id, aim);
+    const shape = strikeShape(b, e.id, aim, lost);
     b.eidolon!.as = Object.fromEntries(foes.map((f) => [f.id, struckAs(b, f)]));
     b.eidolon!.holds = shape.holds;
     if (shape.apex && shape.dir !== undefined) b.eidolon!.scorched = coneGround(b, shape.apex, shape.dir, shape.half ?? 30, foes);
@@ -252,6 +285,26 @@ export function strikeEidolon(b: Battle, out: BattleEvent[], aim?: EidolonAim, i
   effect(b, e, foes, out);
   out.push({ kind: 'eidolon', id: e.id, phase: 'done' });
   return true;
+}
+
+/** Duchess: the share of its health the party has lost, 0 (whole) to 1 (nearly beaten): a fallen hero has lost all of it. */
+export function lostShare(b: Battle): number {
+  const party = [...heroesOf(b).filter((h) => h.owner === undefined && !UNITS[h.def]?.summon), ...fallenHeroes(b)];
+  const max = party.reduce((a, h) => a + h.maxHp, 0);
+  return max > 0 ? 1 - party.reduce((a, h) => a + (h.alive ? Math.min(h.hp, h.maxHp) : 0), 0) / max : 0;
+}
+
+/** Duchess takes the heroes' burdens: every ailment lifted, a share of the health lost given back, and the hero longest down on its feet. */
+function carry(b: Battle, out: BattleEvent[]): void {
+  const down = fallenHeroes(b).sort((x, y) => (x.diedAt ?? 0) - (y.diedAt ?? 0) || x.id - y.id)[0];
+  for (const h of heroesOf(b)) {
+    cleanse(b, h);
+    const amount = Math.round((h.maxHp - h.hp) * EFFECT.CARRY_HEAL);
+    if (amount <= 0) continue;
+    h.hp += amount;
+    out.push({ kind: 'heal', to: h.id, amount, by: EIDOLON_BY });
+  }
+  if (down) raiseFree(b, down, EFFECT.CARRY_RISE, out);
 }
 
 /** EIDOLON-EPIC: one hit of a shaped strike: each foe named takes its multiplier on the share it is struck as (counted at the call). */
@@ -352,6 +405,9 @@ function effect(b: Battle, e: Eidolon, struck: readonly Unit[], out: BattleEvent
         if (!h.shield || h.shield.until <= b.t || h.shield.hp < hp) h.shield = { hp, until: b.t + ms(EFFECT.SHIELD_MS) };
         out.push({ kind: 'mark', to: h.id, by: EIDOLON_BY, what: 'eidolonSkin', ms: ms(EFFECT.GUARD_MS) });
       }
+      break;
+    case 'duchess':
+      // (hers is done before the strike, `carry`)
       break;
     case 'vaelkhar':
       // (no rider of his own: his might is in the strike, `mightOf`, and his chains' hold is laid in `finishStrike`; each foe he burnt

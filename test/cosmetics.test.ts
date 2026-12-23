@@ -1,4 +1,5 @@
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
+import { SEVENTH } from '../src/sim/seventh';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -20,6 +21,12 @@ const own = (ents: string[]): void => {
 const none = (): void => void delete (globalThis as { localStorage?: unknown }).localStorage;
 
 
+// (DUCHESS-EIDOLON: the goat she was, whose files stay for this release: her hop, her Lucky Bleat, her haystack and her bought costumes, with the switch off)
+const before = (t: TestContext): void => {
+  SEVENTH.on = false;
+  t.after(() => void (SEVENTH.on = true));
+};
+
 test('each bought costume is owned by its entitlement alone, never by play', () => {
   for (const id of PAID_COSTUMES) {
     const c = DUCHESS_COSMETICS.find((x) => x.id === id)!;
@@ -35,7 +42,8 @@ test('each bought costume is owned by its entitlement alone, never by play', () 
   assert.equal(DUCHESS_COSMETICS.find((c) => c.id === 'crown')!.entitlement, undefined);
 });
 
-test('a costume is worn only while it is hers: a refund takes it off by itself; none is always there', () => {
+test('a costume is worn only while it is hers: a refund takes it off by itself; none is always there', (t) => {
+  before(t);
   own(['duchess_knight']);
   assert.equal(wornCostume('knight'), 'knight');
   assert.equal(wornCostume('regalia'), 'none');
@@ -67,7 +75,8 @@ test('the Shop sells Starfall, and each of Duchess’s costumes and her wardrobe
   for (const p of PRODUCTS.filter((x) => x.kind === 'cosmetic')) assert.ok(!p.stones && !p.crowns && !p.tomes, p.id);
 });
 
-test('a costume with no dressed sheet is drawn in her plain sheets: nothing is laid over her', () => {
+test('a costume with no dressed sheet is drawn in her plain sheets: nothing is laid over her', (t) => {
+  before(t);
   for (const c of PAID_COSTUMES) {
     assert.equal(dressedOf(c, 'walk'), DRESSED[c]?.walk);
     assert.equal(dressedOf(c, 'battle'), DRESSED[c]?.battle);
@@ -83,7 +92,8 @@ test('a costume with no dressed sheet is drawn in her plain sheets: nothing is l
   assert.ok(!existsSync('src/art/duchess/costumes-walk.png') && !existsSync('src/art/duchess/costumes-battle.png'));
 });
 
-test('each costume is whole dressed sheets on her own sheets\u2019 layouts, each walk frame facing as hers does, and all are sold', () => {
+test('each costume is whole dressed sheets on her own sheets\u2019 layouts, each walk frame facing as hers does, and all are sold', (t) => {
+  before(t);
   const mask = (path: string): void => assert.ok(existsSync(path), path);
   for (const c of PAID_COSTUMES) {
     assert.ok(DRESSED[c]?.walk && DRESSED[c]?.battle, c);

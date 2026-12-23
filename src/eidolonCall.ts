@@ -70,7 +70,7 @@ import { at as tileTop, depth as tileDepth, TH, TW } from './render/iso';
 import { tileAt } from './sim/board';
 import { GroundSheet, groundDecal, groundFrames, loadGroundSheet, type GroundTile } from './render/groundSheet';
 import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pillarMs, riseIn, risePass, scorchFrame, sigilEnd, sigilFrame, sigilSpot, stageBudget, STAGED, wavePlan, WAVE_MS, type StagedLook, type StageTile, type WaveTile } from './eidolonStage';
-import { play, playAll, duck } from './render/sound';
+import { play, playAll, duck, scoreAt, scoreOff, warmScore } from './render/sound';
 import { HUSH } from './render/audioRules';
 import { EpicRun, warmFigure } from './eidolonEpic';
 import { EPIC_GROUND, iceFrame, ringTiles, EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
@@ -79,8 +79,10 @@ import { coneGround, foeMiddle, keptAim, SHAPE, strikeShape, type EidolonAim } f
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
-import { BLOWS } from './eidolonBlowRules';
-import { BlowScene, Rehearsal, REHEARSE_MS, warmBlow, type Thrown, type TileEdge } from './render/blowView';
+import { BLOWS, quakeAt, type LaneOnPage } from './eidolonBlowRules';
+import { hideDuchessCard } from './duchessFightView';
+import { hideQuip } from './quipView';
+import { BlowScene, loadBlowArt, Rehearsal, REHEARSE_MS, warmBlow, type Mended, type Thrown, type TileEdge } from './render/blowView';
 
 export interface EidolonCallOpts {
   meta: () => Meta;
@@ -95,6 +97,8 @@ export interface EidolonCallOpts {
   /** EIDOLON-EPIC: a point of the ground on the page (client px), fractional tiles and off the board too, at the nearest tile's height. */
   ground?: (u: number, v: number) => { x: number; y: number } | null;
   /** After the strike: a hero's reaction line (the page shows it as a quip from a hero standing). */
+  /** A call has begun, by its Eidolon. */
+  begun?: (id: string) => void;
   cheer?: (b: Battle, text: string) => void;
   /** The board's picture (the page's canvas): the cinematic's camera frames it (a scale about a point), and puts it back after. */
   stage?: () => HTMLElement | null;
@@ -258,6 +262,8 @@ interface Playing {
   beatsDone: number;
   /** The foes the strike struck (their ids), read from its events. */
   struck: number[];
+  /** DUCHESS-EIDOLON: the heroes it has given back to, and whether it raised them. */
+  mended: Map<number, boolean>;
   /** What it took from each (EIDOLON-RESTAGE: the blow after a film shows its own numbers). */
   took: Map<number, number>;
   /** Waiting for the strike's tick (the page steps one), and whether it has come. */
@@ -405,6 +411,8 @@ export class EidolonCall {
     if (trial) (SHADOW_FILMS as Record<string, typeof trial>)[id] = trial;
     if (!(id in SHADOW_FILMS)) return false;
     const cuts = [filmOf(id, true), filmOf(id, false)];
+    // (its music beside it, never waited for)
+    for (const f of cuts) if (!trial) warmScore(f.file);
     await Promise.all(cuts.map(async (f) => {
       if (this.films.has(f.file) || this.filmsAsked.has(f.file)) return;
       this.filmsAsked.add(f.file);
@@ -459,7 +467,10 @@ export class EidolonCall {
     }
     for (const sh of groundSheets(id)) done.push(loadGroundSheet(sh));
     // (EIDOLON-RESTAGE: the shaders of the blow its film comes back to)
-    if (this.style === 'film' && id in SHADOW_FILMS && this.opts.pixi) warmBlow(id, this.opts.pixi().stage);
+    if (this.style === 'film' && id in SHADOW_FILMS && this.opts.pixi) {
+      warmBlow(id, this.opts.pixi().stage);
+      done.push(loadBlowArt(id));
+    }
     // (EIDOLON-EPIC: the stand-in creature's painting brought down to its size once, as soon as it is decoded)
     if (isEpic(id)) {
       // (and each of its effect sheets drawn once, small, so its first real draw mid-call does not pay to bring the picture up)
@@ -736,6 +747,12 @@ export class EidolonCall {
     }
     if (events.some((e) => e.kind === 'eidolon' && e.phase === 'call')) {
       p.struck = events.flatMap((e) => (e.kind === 'hit' && e.eidolon ? [e.to] : []));
+      // (DUCHESS-EIDOLON: her first beat gives back to the heroes and strikes nobody: her blow is told on those the next will strike)
+      if (!p.struck.length) p.struck = (b.eidolon?.next?.[0]?.foes ?? []).map((f) => f.id);
+      for (const e of events) {
+        if (e.kind === 'revive') p.mended.set(e.to, true);
+        else if (e.kind === 'heal' && !p.mended.has(e.to)) p.mended.set(e.to, false);
+      }
       this.tookOf(p, events);
       p.releasing = false;
       p.struckDone = true;
@@ -837,21 +854,40 @@ export class EidolonCall {
       const at = u && this.pageOf(u.u, u.v);
       return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive }] : [];
     });
+    // (the one raised first: its light is the first home)
+    const mended: Mended[] = BLOWS[p.e.id].element !== 'heath' ? [] : [...p.mended].sort((x, y) => Number(y[1]) - Number(x[1]) || x[0] - y[0]).slice(0, 6).flatMap(([id, risen]) => {
+      const u = byId.get(id);
+      const at = u && u.side === 'hero' && u.alive && this.pageOf(u.u, u.v);
+      return u && at ? [{ id, at, risen }] : [];
+    });
     const last = v && v.readyState >= 2 && v.videoWidth ? this.lasts.get(filmOf(p.e.id, p.m.BARS).file) ?? pictureOf(v) : null;
     this.blowId = p.e.id;
     this.blowAt = p.t;
     this.blowPace = (p.m.RESUME - p.m.STRIKE) / BLOWS[p.e.id].beats.END;
     this.blowClock = this.blowAfter = 0;
     this.blowOn = new BlowScene({
-      id: p.e.id, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers, edges: BLOWS[p.e.id].element === 'volt' ? this.edgesRound(foes.map((f) => byId.get(f.id)!)) : [],
+      id: p.e.id, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers, edges: BLOWS[p.e.id].element === 'volt' || BLOWS[p.e.id].element === 'stone' ? this.edgesRound(foes.map((f) => byId.get(f.id)!)) : [],
+      lane: this.laneOnPage(strikeShape(b, p.e.id, this.aim).lane?.u ?? 0), mended,
       pose: (id, t) => this.opts.pose?.(id, t), copy: (id) => this.opts.copy?.(id) ?? null,
     });
     const shape = strikeShape(b, p.e.id, this.aim);
     // (what its element leaves on the ground: the cone's, scorched; or the ring's, iced over from its middle out)
     const c = shape.centre ?? shape.mid;
-    this.toBurn = BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
+    this.toBurn = BLOWS[p.e.id].ground === 'none' ? [] : BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
+      : BLOWS[p.e.id].ground === 'broken' ? ringTiles(b.board, Math.round(shape.mid.u), Math.round(shape.mid.v), 2).map((t) => ({ u: t.u, v: t.v, late: (BLOWS[p.e.id].beats.HOLD + BLOWS[p.e.id].beats.HOLD_MS + quakeAt(t.d)) * this.blowPace }))
       : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 }))
         : foes.map((f) => byId.get(f.id)!).map((u) => ({ u: Math.round(u.u), v: Math.round(u.v), late: BLOWS[p.e.id].beats.SPENT * this.blowPace }));
+  }
+  /** DUCHESS-EIDOLON: her lane as it lies on the page: from the heroes' side to the foes'. */
+  private laneOnPage(u: number): LaneOnPage {
+    const b = this.b!, v = b.board.d - 1, w = b.board.w - 1, k = this.boardK();
+    const start = this.pageOf(u, v) ?? { x: 0, y: 0 }, far = this.pageOf(u, 0);
+    // (a tile's step told from the board's whole breadth, so that a hill at one end hardly tilts it)
+    const l = this.pageOf(0, v), r = this.pageOf(w, v);
+    return {
+      start, along: far ? { x: (far.x - start.x) / v, y: (far.y - start.y) / v } : { x: (TW / 2) * k, y: (-TH / 2) * k },
+      across: l && r ? { x: (r.x - l.x) / w, y: (r.y - l.y) / w } : { x: (TW / 2) * k, y: (TH / 2) * k },
+    };
   }
   /** The front edges of the tiles round these fighters, the nearest first. */
   private edgesRound(of: readonly { u: number; v: number }[]): TileEdge[] {
@@ -933,6 +969,8 @@ export class EidolonCall {
   private glowHex = '#ffd66e';
 
   private start(e: Eidolon, first: boolean): void {
+    // (DUCHESS-EIDOLON: the page's own goat goes from its edge when it is Duchess who is called)
+    this.opts.begun?.(e.id);
     // (ULT-CAMERA: the picture's place on the page is read afresh for each call)
     this.stageAt0 = null;
     // (ULT-EPIC 2: in full it is this Eidolon's own length, 4 to 10 s by its weight; with Auto on, the short call)
@@ -1012,7 +1050,9 @@ export class EidolonCall {
     const [fx, fy] = EYES[e.id] ?? [0.5, 0.4];
     face.style.objectPosition = `${fx * 100}% ${fy * 100}%`;
     const said = el('p');
-    said.append(el('b', '', e.name), document.createTextNode(`“${lineOf(e, first, calls)}”`));
+    // (DUCHESS-EIDOLON: she only bleats: what is heard as she comes is told, in plain italics)
+    if (e.told) said.append(el('i', 'ecTold', lineOf(e, first, calls)));
+    else said.append(el('b', '', e.name), document.createTextNode(`“${lineOf(e, first, calls)}”`));
     say.append(face, said);
     const hornBlast = el('div', 'ecHorn');
     hornBlast.append(el('i', 'ecCone'), img(URL_OF('horn-blast'), 'ecHornArt'), el('i', 'ecRing'));
@@ -1037,7 +1077,7 @@ export class EidolonCall {
     this.front = el('div', 'ecBoard ecFront');
     L.append(dim, wash, this.board, shadow, fig, this.front, hornBlast, bars, name, say, flash, skip);
     this.p = {
-      e, m, first, t: 0, beats: beatTimes(m, CHOREO[e.id]?.length ?? 3), beatsDone: 0, struck: [], took: new Map(), releasing: false, waited: 0, struckDone: false, stopLeft: 0, shot: '', snapLeft: 0, calls,
+      e, m, first, t: 0, beats: beatTimes(m, CHOREO[e.id]?.length ?? 3), beatsDone: 0, struck: [], mended: new Map(), took: new Map(), releasing: false, waited: 0, struckDone: false, stopLeft: 0, shot: '', snapLeft: 0, calls,
       spec, src, ground, marks, exit, fig, shadow, wakeOwed: 0, built: false, runs: [],
       mon: null, monEl: null, breathEl: null, monAim: null, monFrom: null, monStand: null, buildT: asFilm ? m.BUILD : m.SPRITE, stage,
       epic: null, epicPace: full ? 1 : EPIC_SHORT,
@@ -1086,6 +1126,9 @@ export class EidolonCall {
       }
       Object.assign(this.p, { mon, monEl: d, breathEl, buildT: buildAt(m, true) });
     }
+    // (a bubble or Duchess's card already up goes as the horn sounds: nothing lies over a call, `callHoldRules.ts`)
+    hideQuip();
+    hideDuchessCard();
     duck(true, 'eidolon');
     if (m.HORN < m.PASS) play('horn');
     play('riseSummon');
@@ -1135,7 +1178,8 @@ export class EidolonCall {
       if (pixi) this.rehearsal = new Rehearsal(pixi.stage, p.e.id, this.lasts.get(filmOf(p.e.id, p.m.BARS).file) ?? null, () => (foe && this.opts.copy?.(foe.id)) || null);
     }
     if (this.rehearsal && !this.rehearsal.step()) this.rehearsal = null;
-    const { cues, hush } = filmOf(p.e.id, p.m.BARS);
+    const { file, cues, hush } = filmOf(p.e.id, p.m.BARS);
+    if (v.style.visibility === 'visible') scoreAt(file, at);
     this.hush(p, at * 1000 >= hush[0] && at * 1000 < hush[1]);
     while (p.filmCues < cues.length && cues[p.filmCues][0] <= at * 1000) {
       const [when, cue, gain] = cues[p.filmCues++];
@@ -1150,6 +1194,7 @@ export class EidolonCall {
   }
   private dropFilm(p: Playing): void {
     this.hush(p, false);
+    scoreOff();
     this.rehearsal?.drop();
     this.rehearsal = null;
     const v = p.film;
@@ -1221,7 +1266,10 @@ export class EidolonCall {
       this.pieceClock += Math.min(dt, 250);
       this.cc.draw(this.pieceClock);
     }
-    if (paused) p?.film?.pause();
+    if (paused && p?.film) {
+      p.film.pause();
+      scoreOff();
+    }
     if (!p || paused) return;
     let step = Math.min(dt, 120);
     // (the freeze on the first blow: everything of the cinematic stands still)
@@ -1558,7 +1606,7 @@ export class EidolonCall {
       let spots: ({ unit: number } | { u: number; v: number })[] =
         plan === 'foes' ? p.struck.map((unit) => ({ unit })) : plan.map(([x, y]) => ({ u: Math.round(x * (b.board.w - 1)), v: Math.round(y * (b.board.d - 1)) }));
       if (!spots.length) spots = [{ u: Math.floor(b.board.w / 2), v: Math.floor(b.board.d * 0.3) }];
-      fx.ultImpact(b, p.e.element, spots.slice(0, saver ? 2 : 5));
+      fx.ultImpact(b, p.e.element === 'spirit' ? 'light' : p.e.element, spots.slice(0, saver ? 2 : 5));
       if (i === 0) {
         fx.hitStop(p.m.HIT_STOP);
         fx.rumble(this.reduced || !settings().shake ? 0 : p.m.SHAKE * (p.stage ? BLOW_FEEL.shake : STRIKE_FX[p.e.id]?.sig.shake.amp ?? 1));
@@ -2291,8 +2339,8 @@ export class EidolonCall {
       // (EIDOLON-EPIC 3: as Vaelkhar's dark lifts, the camera eases back to the fight's own view, so the picture's edge never shows in the day)
       if (p.e.id === 'vaelkhar' && shot === 'after') return this.applyFrame({ zoom: 1, tx: 0, ty: 0 }, ms ?? 1300);
       const travel = !p.strikeFrame;
-      p.strikeFrame ??= this.epicFrame(p);
-      return this.applyFrame(p.strikeFrame, ms ?? (travel ? 700 : 300), !travel);
+      if (travel) this.cc.cover((p.strikeFrame = this.epicFrame(p)));
+      return this.applyFrame(p.strikeFrame!, ms ?? (travel ? 700 : 300), !travel);
     }
     // (ASKEL-SHADOW-CALL: under the film, and in the blow after it, whose camera is its own: `render/blowView.ts`)
     if (p.asFilm) return;
@@ -2310,6 +2358,8 @@ export class EidolonCall {
     const b = this.b;
     // (EIDOLON-EPIC 3: Vaelkhar pulls out over the whole battlefield, heroes and foes, its far edge brought down for his head behind it)
     if (p.e.id === 'vaelkhar' && b) return vaelkharFrame(b.units.filter((u) => u.alive).map((u) => this.pageOf(u.u, u.v)).filter((x): x is { x: number; y: number } => !!x), innerWidth, innerHeight);
+    // (DUCHESS-EIDOLON: she runs from the heroes' side through the whole board: the fight's own view, which shows both)
+    if (p.e.id === 'duchess') return { zoom: 1, tx: 0, ty: 0 };
     const pts = (b?.units.filter((u) => u.side === 'foe' && u.alive) ?? []).map((u) => this.pageOf(u.u, u.v)).filter((x): x is { x: number; y: number } => !!x);
     const shape = b ? strikeShape(b, p.e.id, this.aim) : null;
     const apex = shape?.apex && this.pageOf(shape.apex.u, shape.apex.v);

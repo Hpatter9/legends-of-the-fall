@@ -57,9 +57,37 @@ ends on is nearly still for its last half second.
 
 The owner chose it, and it is Voltara's call, on by her entry in `SHADOW_FILMS` (`src/eidolonShadowRules.ts`), as Askel's and Nivra's are. `src/callFilms/voltara.mp4` (9.0 s, 1.8 MB) and `voltara-short.mp4`
 (1.6 s, 0.6 MB: the storm in her hand, the hand shut on it, the throw, the web; its last pictures are the whole film's own) are silent, made by `call.sh`; the page plays
-its own cues to them, so the drums and strings of the film with sound are not heard in the game. The Storm Engine and the Loom stay in `docs/samples/` on this branch.
+its own cues to them, and the film's drums and strings beside them ("The films' music", below). The Storm Engine and the Loom stay in `docs/samples/` on this branch.
 
 Checked in real fights at 393x852, as a player has it: the strike lands on the cut; at the cut the picture changes by 0.1 of 255, then her landing (`blowVolt.ts`, as it was)
 puts the panes out and the wires last; full, short, skipped in each, a wave ended by the strike, less motion (the still call), a phone short of memory, and the server
 gone. Flashes, film to landing: 2 in the worst second. Stacked at first as in the film, her cues clipped at the third step and the throw; eased, nothing is at full. Clips:
 `docs/samples/eidolon-calls-3/voltara-in-game.mp4` and `-short`. If a call comes before her films have been fetched it is her old call.
+
+## The films' music, in the game
+
+The films were chosen with their drums and strings, and in the game only the cues were heard. Each film's music is now a small file of its own, `src/audio/call/<film>.opus`: the
+music alone, none of the film's other sounds, which the page still plays itself. The six come to 233 KB: Askel 70 and 11, Nivra 58 and 12, Voltara 73 and 10.
+
+- **What could be made again.** The three whole films' music, and Voltara's short one: `tools/eidolon-shadow/score.py` cuts them from the tables the films' own sound was mixed from
+  (`sound_calls.py`), with their silences. Askel's and Nivra's short cuts were only ever silent, so there was nothing to make again: theirs is new, the roar of Askel's own long
+  music and the cold strings of Nivra's.
+- **Gorm and Duchess**, added with their films: 54 and 6 KB, 48 and 13 (the ten are 355 KB). Both had music, whole and short, and it is cut from their own tables (`sound_gormnew.py`, his slower and
+  lower as in his film; `tools/shadow-play/films/call-duchess*/film.json`).
+- **Three recordings the films ask for** (`wallBreak`, `gateHit`, `fuse`) were on the list of cues nothing calls, so they were never loaded and the synth stood in for them. They are loaded now, and
+  the test reads the films' tables too.
+- **How it plays** (`src/render/filmScore.ts`, `scoreAt` in `sound.ts`). Asked every frame the film's picture is up. It begins where the film is, and is taken up again only if the two
+  stand more than 0.15 s apart. Not decoded yet, it joins late; missing, it is not heard; the film waits for neither. A skip, the strike or a held fight lets it go in a tenth of a second. It is
+  on the Music slider and silent with the music or the sound off.
+- **The battle's track** goes down 20 dB under it (`SCORE` in `audioRules.ts`) and comes back under the landing. That is further than any dip in `DUCKS`, whose -9 dB floor is for music under
+  a sound: here one music gives way to another, and two in two keys at once is only noise. The film's music has a bus past the ducker, or its own silence and its own dip would hold it down.
+
+Measured in real fights with the game's own sound (`tools/eidolon-restage/film.mjs`, `--skip`, `--no-music`), all three, whole and short: the music is found within a hundredth of a second of
+the film's cut, it stops with a skip, it is gone with the music off, and nothing runs past full (Voltara's third step did at first, so no music is louder than -15.5 LUFS at any moment). Measured, never heard.
+
+## Nothing over a call
+
+A tip came up as Askel's and Nivra's strikes landed. Tips, and every other card, cut-in and speech bubble that is not a warning, now wait from the horn to the end of the landing, for the short
+calls too (`src/callHoldRules.ts`): a page's tutorial, a wave's tips, the Decree's first card, the coach's marks, Duchess's arrival, a combo's cut-in, and a boss's signature and change of form
+(which waited already). A bubble is not said later, as it is only true of its moment. What warns still shows: a life spent, and the foes tiring.
+`node tools/askel-shadow-call/clip.mjs --own --check cards` (and `tip`) tries them in a real fight.

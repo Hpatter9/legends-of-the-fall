@@ -4,7 +4,7 @@
 // the sums). A canvas lies in the call's layer where its pieces' elements lay, among the few elements that stay (the lights that are
 // blended with the board, the gradients, the words), so what covers what is as it was; a piece that must be covered ends a canvas and
 // the next takes a new one. The page works out no style for a piece, and lays out nothing.
-import { canvasScale, sameCanvas, tintMatrix, tintPixels } from './callPieceRules';
+import { canvasBox, canvasScale, sameCanvas, tintMatrix, tintPixels } from './callPieceRules';
 
 /* ------------------------------------------------------------------ the pictures, held decoded */
 
@@ -212,13 +212,44 @@ export class CallCanvas {
   private scale = 1;
   private w = 0;
   private h = 0;
+  /** Where the canvases' top left corner lies in their host (page px): the screen's own, or further out (`cover`). */
+  private x0 = 0;
+  private y0 = 0;
+  private saver = false;
 
   /** Begin a call: the canvases of the last are taken back, and the page's size and the canvases' sharpness read. */
   begin(saver: boolean): void {
     this.drop();
     this.w = innerWidth;
     this.h = innerHeight;
+    this.x0 = this.y0 = 0;
+    this.saver = saver;
     this.scale = canvasScale(devicePixelRatio, saver);
+  }
+
+  /** The camera is to hold the host in this frame (a page point p seen at p * zoom + (tx, ty)): the canvases take in all of the page it
+   *  shows. A frame pulled out, or slid down, shows ground outside the screen's own box, and what stood there was cut off (all of Vaelkhar). */
+  cover(f: { zoom: number; tx: number; ty: number }): void {
+    const box = canvasBox(f, innerWidth, innerHeight);
+    if (box.x === this.x0 && box.y === this.y0 && box.w === this.w && box.h === this.h) return;
+    this.x0 = box.x;
+    this.y0 = box.y;
+    this.w = box.w;
+    this.h = box.h;
+    // (no more pixels than a third over the screen's own: a wider box is seen smaller, so it stays as sharp)
+    this.scale = canvasScale(devicePixelRatio, this.saver) * Math.min(1, Math.sqrt((1.34 * innerWidth * innerHeight) / (box.w * box.h)));
+    for (const l of this.layers) {
+      l.el.width = l.el.height = 0;
+      this.place(l.el);
+    }
+  }
+
+  private place(el: HTMLCanvasElement): void {
+    const own = !this.x0 && !this.y0 && this.w === innerWidth && this.h === innerHeight;
+    el.style.left = own ? '' : `${this.x0}px`;
+    el.style.top = own ? '' : `${this.y0}px`;
+    el.style.width = own ? '' : `${this.w}px`;
+    el.style.height = own ? '' : `${this.h}px`;
   }
 
   /** Take every canvas away (their elements are kept, to be used again). */
@@ -243,6 +274,7 @@ export class CallCanvas {
     // (it takes its pixels when it first has a piece to show, and gives them back when it has none: `draw`)
     el.width = el.height = 0;
     el.style.display = 'none';
+    this.place(el);
     const l: Layer = { el, ctx: el.getContext('2d')!, pieces: [], host, shown: false };
     this.layers.push(l);
     return l;
@@ -305,7 +337,7 @@ export class CallCanvas {
         const iw = (img as HTMLImageElement).naturalWidth || (img as HTMLCanvasElement).width;
         const ih = (img as HTMLImageElement).naturalHeight || (img as HTMLCanvasElement).height;
         const fw = iw / k.cols, fh = ih / (k.rows ?? 1);
-        c.setTransform(S, 0, 0, S, at.x * S, at.y * S);
+        c.setTransform(S, 0, 0, S, (at.x - this.x0) * S, (at.y - this.y0) * S);
         if (at.rot) c.rotate(at.rot);
         const sc = at.scale ?? 1;
         const sx = sc * (at.sx ?? 1);

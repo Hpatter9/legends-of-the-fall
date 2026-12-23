@@ -35,7 +35,7 @@ import { dailyTheme, themeGoalText, themePool } from './dailyThemes';
 import { logWave, noteQuests, offerAfterFight, questFightOf, type FightExtra } from './quests';
 import { noteBattleWon } from './questRun';
 import { payTrialShards } from './mythicEcho';
-import { noteChains } from './eidolonChains';
+import { noteChains, noteStepLost } from './eidolonChains';
 
 export const SCORE_STAGE = 100;
 export const SCORE_STAR = 10;
@@ -257,6 +257,8 @@ export function settleRun(m: Meta, run: Run, fight: { won: boolean; stage: numbe
   // `readyQuests`; a boss won may turn up spoils on the quest board)
   // (FIX-RULES: and the wave is written into the run's record, so a clear asked for a certain way is held to every wave of it)
   const qf = logWave(run, questFightOf(ctx, { stats: fight.stats, ults: fight.ults }));
+  // (DUCHESS-EIDOLON: the Old Road lost: told in other words after the first time)
+  if (run.mode?.kind === 'quest' && run.over && !run.cleared && fight.battle) noteStepLost(m, run.mode.quest);
   // (a replay of a quest battle already won is practice: it counts for nothing)
   if (!(run.mode?.kind === 'quest' && run.mode.practice)) {
     noteQuests(m, qf);

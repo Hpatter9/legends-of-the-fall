@@ -4,6 +4,10 @@
 //
 //   npm run web && node tools/eidolon-restage/film.mjs --style film|now|own --out <file.mp4>      (own: the Eidolon's own switch, as a player has it)
 //     [--stage 14] [--army orcs] [--size 393x852] [--short] [--reduced] [--saver] [--lead 700] [--tail 1500] [--fps 30] [--dpr 2] [--wait 3900]
+//     [--no-music: the Music slider at 0]
+//     (`QUERY='?seventh=1' ... --pick duchess`: the seventh, while her switch is off: DUCHESS-EIDOLON)
+//     (`COST=1 ... --shots <dir>`: the cost of drawing each of those moments, instead of its photograph)
+//     [--hurt: the party at half its health and one fallen, before the call (Duchess mends them)]
 //     [--skip 600,3000: a tap at those times of the call]
 //     [--film <file.mp4>: an Eidolon's landing under a film not chosen yet, its sounds left out]
 //     [--shots <dir> --every 200 --from 0 --most 16000]   photographs every so many ms instead (no sound, one device pixel), with the brightness of each
@@ -41,11 +45,13 @@ const page = await ctx.newPage();
 let errors = 0;
 page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.stack ?? e.message); });
 page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/ReadPixels|willReadFreq|Service Worker/.test(m.text())) console.log('page:', m.text().slice(0, 400)); });
+await page.addInitScript(() => { const real = performance.now.bind(performance); window.__now = real; });
+const costs = [];
 await page.clock.install({ time: new Date('2026-06-01T12:00:00') });
 const xpAt = (l) => Math.round(30 * (l - 1) * l * (l > 20 ? 4 : 1));
 const PARTY = ['knight', 'paladin', 'archer', 'wizard', 'cleric'];
 const castle = { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 };
-await page.addInitScript(([owned, xp, style, short, saver, pick, told, castle, SECS]) => {
+await page.addInitScript(([owned, xp, style, short, saver, pick, told, castle, SECS, quiet]) => {
   let z = 0x2545f491;
   Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
   // (the film's picture is set to the call's clock by hand, below)
@@ -65,9 +71,9 @@ await page.addInitScript(([owned, xp, style, short, saver, pick, told, castle, S
   localStorage.clear();
   localStorage.setItem('legends.meta', JSON.stringify(Object.assign({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'castle'], eidolons: { horn: 1000, bound: [pick], chosen: pick, confirmed: true, ...(short ? { seen: [pick] } : {}) } }, told)));
   localStorage.setItem('lotf-tips-off', '1');
-  localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}), ...(saver ? { saver: true } : {}) }));
-}, [PARTY, xpAt(40), STYLE, has('--short'), has('--saver'), PICK, settled({ castle }), castle, 75]);
-await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
+  localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}), ...(saver ? { saver: true } : {}), ...(quiet ? { music: 0 } : {}) }));
+}, [PARTY, xpAt(40), STYLE, has('--short'), has('--saver'), PICK, settled({ castle }), castle, 75, has('--no-music')]);
+await page.goto(`http://localhost:${PORT}/${process.env.QUERY ?? ''}`, { timeout: 240000 });
 await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
 await page.waitForTimeout(1200);
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
@@ -147,6 +153,8 @@ const frame = async (name) => {
     if (i % 100 === 0) { console.log('a seek asked again at', at); await page.evaluate((x) => { const v = document.querySelector('.ecFilm:not([data-gone])'); if (v) v.currentTime = x + 0.001; }, at); }
     await new Promise((ok) => setTimeout(ok, 10));
   }
+  // (`COST=1`: what the board's picture costs to draw at this moment, the middle of nine drawings, ms)
+  if (SHOTS && process.env.COST) return void costs.push([Number(name), await page.evaluate(() => { const { app } = window.__game, gl = app.renderer.gl, px = new Uint8Array(4), all = []; for (let i = 0; i < 9; i++) { const t = window.__now(); app.renderer.render(app.stage); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); all.push(window.__now() - t); } return all.sort((x, y) => x - y)[4]; })]);
   if (SHOTS) return void (await page.screenshot({ path: `${SHOTS}/${String(name).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 88 }));
   const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
   if (!ff.stdin.write(buf)) await new Promise((ok) => ff.stdin.once('drain', ok));
@@ -156,6 +164,8 @@ for (let t = 0; t < LEAD; t += MS) { await tick(MS); await frame(n++); }
 // (the horn, and its fan: the one bound Eidolon picked)
 await page.evaluate(() => document.querySelector('.ehFight').click());
 await page.evaluate((id) => document.querySelector(`.hfLayer.hfOpen .hfNode[data-id="${id}"]`)?.click(), PICK);
+// (`--hurt`: the party has lost half its health, and one has fallen: what Duchess mends)
+if (has('--hurt')) await page.evaluate(() => { const b = window.__game.b; b.units.filter((u) => u.side === 'hero').forEach((u, i) => { u.hp = i === 2 ? 0 : Math.round(u.maxHp * 0.5); if (i === 2) { u.alive = false; u.diedAt = b.t; } }); });
 let begun = -1, over = -1;
 for (let t = 0; (begun < 0 ? t < 12000 : t - begun < MOST) && (over < 0 || over < TAIL); t += MS) {
   // (the pick waits on its pictures, which come in the machine's time, not the film's)
@@ -195,5 +205,6 @@ if (!SHOTS) {
 }
 if (has('--dom')) console.log(await page.evaluate(() => { const o = (e) => `${e.tagName}#${e.id}.${String(e.className?.baseVal ?? e.className).slice(0, 40)}`; return [...document.body.children].map(o).join('\n') + '\nPANEL\n' + [...document.getElementById('panel').children].map(o).join('\n'); }));
 console.log('ok', STYLE, n, 'frames;', JSON.stringify(await page.evaluate(() => ({ phase: window.__game.b.phase, foes: window.__game.b.units.filter((u) => u.side === 'foe' && u.alive).length, away: document.body.classList.contains('eidAway') }))), 'page errors:', errors);
+if (costs.length) console.log('cost', (costs.reduce((x, [, ms]) => x + ms, 0) / costs.length).toFixed(1), 'ms a picture on the mean; the dearest', Math.max(...costs.map(([, ms]) => ms)).toFixed(1), '|', costs.map(([at, ms]) => `${at}:${ms.toFixed(0)}`).join(' '));
 await browser.close();
 srv.close();

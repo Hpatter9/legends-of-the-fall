@@ -19,6 +19,8 @@ d = json.load(open('src/art/units/sheets.json'))
 def strike(k):
     L = d[k]
     path = f'src/art/units/{k}.png'
+    if not os.path.exists(path):
+        path = f'src/art/units/{k}.webp'
     if 'attack' not in L['rows'] or not L['counts'].get('attack') or not os.path.exists(path):
         return None
     im = Image.open(path).convert('RGBA')

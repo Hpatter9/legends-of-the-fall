@@ -229,6 +229,14 @@ export function tintPixels(px: Uint8ClampedArray | number[], m: Matrix): void {
  *  pieces are fire, smoke and light, and a canvas the size of a 3x screen is nine times a page's pixels to fill on every frame. */
 export const canvasScale = (dpr: number, saver: boolean): number => Math.max(1, Math.min(dpr || 1, saver ? 1.5 : 2));
 
+/** The box a call's canvases cover, in their host's own page px: the screen's, and all that the camera's frame shows of the page besides
+ *  (a page point p is seen at p * zoom + (tx, ty)). */
+export function canvasBox(f: { zoom: number; tx: number; ty: number }, W: number, H: number): { x: number; y: number; w: number; h: number } {
+  const x = Math.min(0, Math.floor(-f.tx / f.zoom)) || 0;
+  const y = Math.min(0, Math.floor(-f.ty / f.zoom)) || 0;
+  return { x, y, w: Math.max(W, Math.ceil((W - f.tx) / f.zoom)) - x, h: Math.max(H, Math.ceil((H - f.ty) / f.zoom)) - y };
+}
+
 /** Whether a new piece may go on the last canvas in a host, given what the page put after that canvas: yes when nothing did, or only
  *  lights did (the screen-blended glows and soft clouds, which stay over the strips); a piece that must be covered (`breaker`: the
  *  great burst) ends the canvas, and the next piece takes a new one over it. */
