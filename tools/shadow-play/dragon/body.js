@@ -120,7 +120,7 @@ void main(){
   else if(vK == 10){ float a = fb(vUV*vec2(0.55, 0.5)), b = fb(vUV*vec2(1.7, 0.9) + 5.0); N = normalize(N + T*(a - 0.5)*1.1 + B*(b - 0.5)*1.3); alb = vec3(0.030, 0.012, 0.022)*(0.3 + 1.3*b); spec = 1.5*b; gloss = 34.0; occ = 1.0 - 0.75*smoothstep(3.0, 16.0, vUV.x); }
   if(vK == 3){ float sl = smoothstep(0.05, 0.16, abs(vUV.x - 0.12)); vec3 e = uEyeCol*(0.55 + 0.9*exp(-3.0*dot(vUV, vUV)))*mix(1.0, sl, 0.9)*uBlink; oC = vec4(e, 1.0); return; }
   if(vK == 8){ oC = vec4(uEyeCol*vec3(0.9, 0.62, 0.35)*(0.35 + 0.5*pow(max(dot(N, E), 0.0), 2.0))*uBlink, 1.0); return; }
-  if(vK == 5){ if(abs(dot(normalize(vN), E)) < 0.42) discard; float f = 0.25 + 1.2*fb(vec2(vUV.x*5.0 - uTime*7.0, vUV.y*4.0)); oC = vec4(mix(uFire*vec3(0.7, 0.6, 0.8), vec3(0.95, 0.72, 1.0), sat01((uHeat*0.8*f - 0.35)*(1.2 - 0.5*vUV.x)))*uHeat*f*0.95, 1.0); return; }
+  if(vK == 5){ if(abs(dot(normalize(vN), E)) < 0.42) discard; float f = 0.25 + 1.2*fb(vec2(vUV.x*5.0 - uTime*7.0, vUV.y*4.0)); oC = vec4(mix(uFire*vec3(0.7, 0.6, 0.8), vec3(0.95, 0.72, 1.0), sat01((uHeat*0.8*f - 0.35)*(1.2 - 0.5*vUV.x)))*uHeat*f*0.95*(1.0 - 0.9*pow(abs(2.0*vUV.y - 1.0), 3.0)), 1.0); return; }
   vec3 back = vec3(0.0);
   if(vK == 2){ // (the leather of the wing: folds, veins, and what light there is behind it)
     float u = vUV.x, v = vUV.y, m = 4.0*v*(1.0 - v), id = vM.y, ta = vM.z; float lea = fb(vec2(u*2.4 + id*9.0, v*8.0)), tat = fb(vec2(u*1.8 + id*3.0, v*7.0 + id*5.0)); if(ta > 0.94 - 0.24*smoothstep(0.42, 0.7, tat)) discard; if(ta > 0.55 && ns(vec2(u*1.7 + id*7.0, v*5.0 + id)) > 0.90 + 0.05*(1.0 - ta)) discard;
