@@ -69,6 +69,7 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
       ],
     },
     short: { file: 'duchess-short', ms: 1600, cues: [[0, 'earthRumble'], [20, 'dash', 0.8], [180, 'hitHeavy', 0.8], [420, 'slam', 0.6], [680, 'hitHeavy', 0.9], [750, 'cineWhoosh', 0.9], [900, 'fireWhoosh', 0.8]], hush: [0, 420] },
+  },
   voltara: {
     // (the Lightning Walks: she stands in the cloud far off; three steps, each a leg of cloud with a bolt for its bone, each nearer, the third over us; the
     //  storm drawn up into her hand; the hand shut on it, and nothing; the throw; and every wire of the window burning)

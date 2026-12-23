@@ -13,9 +13,10 @@ const GONE = `
 precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uTex; uniform float uS; uniform vec2 uFit, uDir;
 ${NOISE}
 void main(){
-  vec2 p = vec2(vUV.x*0.5, vUV.y); float n = vn(p*vec2(7.0,9.0) - uDir*uS*3.0), n2 = vn(p*25.0 - uDir*uS*7.0); float g = dot(vUV - 0.5, uDir)*0.80 + 0.5 + (n - 0.5)*0.42 + (n2 - 0.5)*0.12;
-  float e = uS*1.7 - 0.36; float a = smoothstep(e - 0.05, e + 0.05, g); if(a < 0.01){ o = vec4(0.0); return; }
-  vec3 c = texture(uTex, 0.5 + (vUV - uDir*0.16*uS - 0.5)*uFit*(1.0 - 0.12*uS)).rgb; float dust = smoothstep(e + 0.34, e, g);
+  // (away from its edge it is the picture as it is, or nothing: worked out no further there)
+  float g = dot(vUV - 0.5, uDir)*0.80 + 0.5, e = uS*1.7 - 0.36; if(g < e - 0.34){ o = vec4(0.0); return; }
+  float a = 1.0, dust = 0.0, n = 0.5; if(g < e + 0.64){ vec2 p = vec2(vUV.x*0.5, vUV.y); n = vn(p*vec2(7.0,9.0) - uDir*uS*3.0); g += (n - 0.5)*0.42 + (vn(p*25.0 - uDir*uS*7.0) - 0.5)*0.12; a = smoothstep(e - 0.05, e + 0.05, g); if(a < 0.01){ o = vec4(0.0); return; } dust = smoothstep(e + 0.34, e, g); }
+  vec3 c = texture(uTex, 0.5 + (vUV - uDir*0.16*uS - 0.5)*uFit*(1.0 - 0.12*uS)).rgb;
   c = mix(c, mix(vec3(0.46,0.33,0.44), vec3(0.96,0.90,0.82), n), dust*0.85); o = vec4(c*a, a);
 }`;
 /** The wall: along x from one side of it to the other, standing on its foot (y 1), its crest rolling over. */
@@ -23,10 +24,10 @@ const WALL = `
 precision highp float; in vec2 vUV; out vec4 o; uniform float uT, uA, uSpan;
 ${NOISE}
 void main(){
-  float up = 1.0 - vUV.y, x = vUV.x*uSpan; float ends = smoothstep(0.0,0.24,vUV.x)*smoothstep(1.0,0.76,vUV.x);
-  float n = fbm(vec2(x*1.15 + up*0.6, up*1.9 + uT*1.9)); float roll = vn(vec2(x*2.7 - uT*0.5, up*4.2 + uT*3.4));
-  float top = (0.42 + 0.44*vn(vec2(x*0.9, uT*0.8)))*(0.35 + 0.65*ends); float d = top - up + (n - 0.5)*0.62 + (roll - 0.5)*0.24;
-  float a = smoothstep(0.0, 0.30, d)*ends*smoothstep(0.0, 0.10, up)*uA; if(a < 0.01){ o = vec4(0.0); return; }
+  float up = 1.0 - vUV.y, x = vUV.x*uSpan; float ends = smoothstep(0.0,0.38,vUV.x)*smoothstep(1.0,0.62,vUV.x);
+  float top = (0.55 + 0.42*vn(vec2(x*0.7, uT*0.8)))*(0.35 + 0.65*ends) - 0.45*(1.0 - ends); if(ends < 0.01 || up > top + 0.40){ o = vec4(0.0); return; }
+  float n = fbm(vec2(x*0.9 + up*0.6, up*1.9 + uT*1.9)); float roll = vn(vec2(x*2.3 - uT*0.5, up*4.4 + uT*3.4)); float d = top - up + (n - 0.5)*0.62 + (roll - 0.5)*0.24;
+  float a = smoothstep(0.0, 0.20, d)*ends*smoothstep(0.0, 0.10, up)*uA; if(a < 0.01){ o = vec4(0.0); return; }
   // (bone white along the crest, heather and earth under it, the low sun coming through its foot)
   float crest = smoothstep(0.42, 0.04, d); vec3 c = mix(vec3(0.24,0.17,0.25), vec3(0.62,0.52,0.60), n*1.2); c = mix(c, vec3(0.95,0.93,0.92), crest*(0.35 + 0.65*roll)); c += vec3(0.42,0.22,0.08)*(1.0 - up)*(1.0 - up)*n*ends;
   o = vec4(min(c, 1.0)*a, a);
@@ -84,7 +85,8 @@ export class HeathBlow implements BlowElement {
       this.gone.scale.set(s.W, s.H);
       s.cover.addChild(this.gone);
     }
-    wallLook().u.uSpan = l.half * 1.9;
+    // (its dust as wide as it is high, however the lane lies)
+    wallLook().u.uSpan = (Math.hypot(l.across.x, l.across.y) * l.half * 2) / (58 * s.k);
     this.walls = [0, 1].map(() => mesh(quad(0, 0, 1, 1), wallLook()));
     const c = herCels();
     if (c) {
@@ -116,7 +118,7 @@ export class HeathBlow implements BlowElement {
       goneLook().u.uS = q;
     }
     // (the sun, low, where she came from)
-    const sun = m.night * (0.5 + 0.5 * easeOut(seg(t, 0, 400)));
+    const sun = m.night * (0.5 + 0.5 * easeOut(seg(t, 0, 400))) * (1 - seg(t, l.t0 + 200, l.t0 + 420));
     const low = this.at(l.t0, 0, 40 * k);
     U.put(2, low.x, low.y - 30 * k, 420 * k, 190 * k, 1, 1, 0.5 * sun);
     m.light(m.screen({ x: low.x, y: low.y - 20 * k }), 270 * k * m.zoom, 0.55 * sun);
@@ -128,7 +130,7 @@ export class HeathBlow implements BlowElement {
     this.walls.forEach((q, n) => {
       q.visible = run > 0.01;
       if (!q.visible) return;
-      const c = this.at(t, 0, n * 62 * k), half = l.half * (n ? 0.92 : 1) * (n ? -1 : 1), high = (n ? 118 : 88) * k * (0.6 + 0.4 * run);
+      const c = this.at(t, 0, n * 62 * k), half = l.half * (n ? 0.92 : 1) * (n ? -1 : 1), high = (n ? 138 : 108) * k * (0.6 + 0.4 * run);
       q.setFromMatrix(new Matrix(l.across.x * half * 2, l.across.y * half * 2, 0, high, c.x - l.across.x * half, c.y - l.across.y * half - high + 10 * k));
     });
     if (this.her) {
@@ -144,16 +146,19 @@ export class HeathBlow implements BlowElement {
       }
     }
     const front = this.at(t);
-    m.light(m.screen({ x: front.x, y: front.y - 30 * k }), 200 * k * m.zoom, 0.85 * run);
+    m.light(m.screen({ x: front.x, y: front.y - 30 * k }), 220 * k * m.zoom, 0.9 * run);
+    // (its light comes along the ground behind her, warm through the dust)
+    const warm = this.at(t, 0, 90 * k);
+    U.put(2, warm.x, warm.y - 34 * k, 330 * k, 170 * k, 2, 1, 0.8 * run);
     // (the dust she leaves lying along the lane, thinning; the sprigs and petals torn up at the wall's foot, falling behind it)
     const lie = (1 - easeInOut(seg(t, b.PASSED, b.LIGHT + 200))) * seg(t, l.t0, l.t0 + 200);
-    for (let i = 0; i < (s.saver ? 5 : 9) && lie > 0; i++) {
-      const at0 = l.t0 + ((i + 0.5) / 9) * (l.t1 - l.t0);
+    for (let i = 0; i < (s.saver ? 4 : 5) && lie > 0; i++) {
+      const at0 = l.t0 + ((i + 0.5) / 5) * (l.t1 - l.t0);
       const q = this.at(at0, (rnd(i + 4) - 0.5) * l.half);
       const old = seg(t, at0, at0 + 160);
-      U.put(3, q.x, q.y - 12 * k, (130 + 50 * rnd(i)) * k, 62 * k, i, 0.75, 0.34 * old * lie);
+      U.put(3, q.x, q.y - 12 * k, (190 + 50 * rnd(i)) * k, 84 * k, i, 0.8, 0.5 * old * lie);
     }
-    for (let i = 0; i < (s.saver ? 12 : 26) && !m.over; i++) {
+    for (let i = 0; i < (s.saver ? 10 : 20) && !m.over; i++) {
       const at0 = l.t0 + rnd(i + 40) * (l.t1 - l.t0) * 0.96, q = seg(t, at0, at0 + 620);
       if (q <= 0 || q >= 1) continue;
       const c = this.at(at0 + 240 * easeOut(q), (rnd(i + 12) * 2 - 1) * l.half * 0.8);
@@ -162,9 +167,9 @@ export class HeathBlow implements BlowElement {
       else O.put(1, c.x, y, 6 * k, 6 * k, i, 0.12, a);
     }
     // (its foot, before those it reaches)
-    for (let i = 0; i < (s.saver ? 4 : 8) && run > 0.01; i++) {
-      const c = this.at(t, ((i + 0.5) / 8 * 2 - 1) * l.half * 0.8, -14 * k);
-      O.put(3, c.x + 8 * k * Math.sin(T * 5 + i), c.y - 8 * k, (96 + 40 * rnd(i)) * k, (44 + 16 * rnd(i + 2)) * k, i + 0.3 * T, 1, 0.42 * run);
+    for (let i = 0; i < (s.saver ? 3 : 5) && run > 0.01; i++) {
+      const c = this.at(t, ((i + 0.5) / 5 * 2 - 1) * l.half * 0.8, -14 * k);
+      O.put(3, c.x + 8 * k * Math.sin(T * 5 + i), c.y - 8 * k, (96 + 40 * rnd(i)) * k, (44 + 16 * rnd(i + 2)) * k, i + 0.3 * T, 1, 0.55 * run);
     }
     this.carried(m);
   }
@@ -197,9 +202,9 @@ export class HeathBlow implements BlowElement {
       // (it settles: a glow about the feet and a few motes up; over the one she raised, a tall pale light it gets up in)
       const age = t - on, left = seg(age, 0, 90) * (1 - easeInOut(seg(age, 220, h.risen ? 1000 : 640)));
       if (left > 0) {
-        U.put(2, h.at.x, h.at.y - 6 * k, (h.risen ? 170 : 120) * k, (h.risen ? 84 : 60) * k, i, 0, 0.8 * left);
-        O.put(2, h.at.x, h.at.y - 30 * k, 74 * k, 100 * k, i, 0, 0.4 * left);
-        if (h.risen) U.put(10, h.at.x, h.at.y + 4 * k, 74 * k, 210 * k, 0.3, 0.8, 0.6 * left, true);
+        U.put(2, h.at.x, h.at.y - 6 * k, (h.risen ? 170 : 120) * k, (h.risen ? 84 : 60) * k, i, 0, (h.risen ? 0.62 : 0.4) * left);
+        O.put(2, h.at.x, h.at.y - 30 * k, 60 * k, 84 * k, i, 0, (h.risen ? 0.26 : 0.14) * left);
+        if (h.risen) U.put(10, h.at.x, h.at.y + 4 * k, 70 * k, 230 * k, 0.3, 0.5, 0.5 * left, true);
         m.light(m.screen({ x: h.at.x, y: h.at.y - 24 * k }), 96 * k * m.zoom, 0.9 * left);
         for (let j = 0; j < 4; j++) O.put(1, h.at.x + (rnd(i * 7 + j) - 0.5) * 44 * k, h.at.y - (8 + age * 0.06 * (0.6 + rnd(j + i))) * k, 5 * k, 5 * k, j, 0.6, left);
       }

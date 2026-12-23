@@ -6,7 +6,7 @@ import { goatCel, HOLD, type Goat } from '../src/render/duchessRules';
 import { hungAt, HUNG_FIT } from '../src/duchessHungRules';
 import { SEVENTH } from '../src/sim/seventh';
 import { PRODUCTS } from '../src/iapRules';
-import { BLOWS } from '../src/eidolonBlowRules';
+import { BLOWS, heathLane, heathLights } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { bareBoard } from './bare';
 import { addUnit, startBattle, stepBattle } from '../src/sim/battle';
@@ -74,4 +74,23 @@ test('her film has its landing: the first beat gives back and strikes nobody, an
     return;
   }
   assert.fail('she was never called');
+});
+
+test('her wall goes down the lane from the heroes to the foes: the nearest taken first, each knocked to its own side, all known before it is on them', () => {
+  const b = BLOWS.duchess.beats;
+  // (a lane going up the page to the right, a tile across it going down to the right)
+  const lane = { start: { x: 40, y: 500 }, along: { x: 28, y: -14 }, across: { x: 28, y: 14 } };
+  const on = (v: number, c: number) => ({ x: 40 + 28 * v + 28 * c, y: 500 - 14 * v + 14 * c });
+  const l = heathLane([on(5, 0), on(7, 1), on(9, -1), on(8, 5)], lane, b, 1);
+  assert.ok(l.taken[0] < l.taken[1] && l.taken[1] < l.taken[3] && l.taken[3] < l.taken[2]);
+  assert.ok(l.taken.every((t) => t > BLOWS.duchess.hits[1] && t <= b.SPENT), 'who falls is known by then');
+  assert.ok(l.aside[1].y > 0 && l.aside[2].y < 0, 'to the side it stands on');
+  assert.ok(l.aside[3].k < l.aside[1].k, 'at the edge of it, less');
+  for (const a of l.aside) assert.ok(Math.abs(Math.hypot(a.x, a.y) - 1) < 1e-9);
+  assert.ok(heathLane([], lane, b, 1).half > 0, 'nobody to strike');
+  for (const n of [0, 1, 5, 6]) {
+    const li = heathLights(n, b);
+    assert.equal(li.length, n || 3);
+    assert.ok(li.every((q) => q.off >= l.t0 && q.off < b.PASSED && q.on > b.BACK && q.on < b.END), 'each leaves her in the dust and is home before the fight runs');
+  }
 });
