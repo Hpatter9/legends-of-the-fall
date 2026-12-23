@@ -845,6 +845,11 @@ export class EidolonCall {
   get staged(): boolean {
     return !!this.p?.asFilm;
   }
+  /** SWING-READY: a film covers the board, its blow not being made ready yet: work done now is seen by nobody. */
+  get covered(): boolean {
+    const p = this.p;
+    return !!p?.film && !p.rehearsed && p.film.style.visibility === 'visible';
+  }
   /** How long the page's result waits for a film's blow that ended the fight to be seen (ms; 0: not at all). */
   get blowWait(): number {
     return this.blowEnded ? this.blowLeft : 0;
