@@ -1,0 +1,36 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:Cinzel;font-weight:700;src:url(/out/web/fonts/cinzel-decorative-latin-700-normal.woff2)}
+@font-face{font-family:Aleg;font-weight:400;src:url(/out/web/fonts/alegreya-sans-latin-400-normal.woff2)}
+@font-face{font-family:Aleg;font-weight:700;src:url(/out/web/fonts/alegreya-sans-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}body{width:393px;height:852px;position:relative;overflow:hidden;background:#14110f;font:400 13px Aleg;color:#e9dfc6}
+.top{position:absolute;left:0;top:0;width:393px;z-index:9}.tabs{position:absolute;left:0;bottom:0;width:393px;z-index:9}
+#p{position:absolute;left:0;top:85px;width:393px;height:699px;overflow:hidden}
+.a{position:absolute}.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+h2{position:absolute;left:12px;top:9px;font:400 21px Georgia,'Times New Roman',serif;color:#f3e6bf;text-shadow:0 1px 3px #000;letter-spacing:.02em}h2 small{font:400 12.5px Aleg;color:#e1d8c0;margin-left:8px}
+.chips{position:absolute;left:10px;right:10px;display:flex;gap:6px}.chip{display:flex;align-items:center;gap:5px;height:32px;padding:0 11px;border:1px solid #9c8454;border-radius:4px;background:linear-gradient(#25271f,#171812);font:700 13px Aleg;color:#e6dcc4;box-shadow:inset 0 0 0 2px #0006}.chip.on{background:linear-gradient(#3e5a3a,#23402a);border-color:#d5bb7c;color:#fff3cf}.chip img{height:16px}
+.sig{display:inline-block;background:url(/src/art/release/class-sigils.webp);background-size:1300% 100%;flex:none}
+.spr{position:absolute;image-rendering:auto;filter:drop-shadow(0 2px 1px #0008)}
+.nm{position:absolute;text-align:center;font:700 13px Georgia,serif;color:#fff6dc;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 2px #000;line-height:1.05;white-space:nowrap}.nm small{display:block;font:700 11.5px Aleg;color:#d9e6ff}.nm img{height:10px;vertical-align:-1px}
+.up{position:absolute;width:19px;height:19px;border-radius:50%;background:#1c1a12e6;border:1px solid #d5bb7c;display:grid;place-items:center}.up img{height:11px}
+.pips{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;font:700 13px Aleg;color:#f0e2ba;text-shadow:0 1px 2px #000}.pips i{width:8px;height:8px;border-radius:50%;border:1px solid #d5bb7c;background:#0008}.pips i.on{background:#f1cf74}
+.card{position:absolute;border:1px solid #d5bb7c;border-radius:3px;background:linear-gradient(#efe2bd,#d9c592);color:#33230f;text-align:center;box-shadow:0 2px 4px #0009;font:700 12px Georgia,serif;line-height:1.1}
+.frame{position:absolute;border:3px solid #c39a45;border-radius:3px;background:#201a14;box-shadow:0 0 0 1px #4a3515,inset 0 0 0 1px #3c2a10,0 3px 7px #000a;overflow:hidden}
+.btn{position:absolute;height:46px;border:3px double #d5bb7c;border-radius:4px;background:linear-gradient(#4a6b48,#1e402b);font:700 16px Cinzel;color:#fff2cc;display:grid;place-items:center;text-shadow:0 1px 2px #000}
+.bar{height:6px;background:#0007;border:1px solid #6b572f;border-radius:3px;overflow:hidden}.bar b{display:block;height:100%;background:linear-gradient(#ffe08a,#cf9b35)}
+</style><div id=p></div><img class=top src=/hs/top.png><img class=tabs src=/hs/tabs.png>
+<script type=module>
+const Q=new URLSearchParams(location.search),opt=Q.get('o'),view=Q.get('v');const D=await(await fetch('/hs/data.json')).json(),I=D.info,p=document.getElementById('p');
+const n=view==='far'?45:6,sec=k=>I[k].secret;const early=D.kinds.filter(k=>!sec(k)),owned=(n===6?D.kinds.slice(0,6):[...D.kinds.slice(0,6),...early.filter(k=>D.kinds.indexOf(k)>5),...D.kinds.filter(sec)].slice(0,45)),not=[...early,...D.kinds.filter(sec)].filter(k=>!owned.includes(k));
+const lv=k=>Math.max(2,(n===6?7:58)-owned.indexOf(k)),stars=k=>n===6?(owned.indexOf(k)<1?1:0):Math.max(0,5-Math.floor(owned.indexOf(k)/8)),canUp=k=>n===6?[0,3].includes(owned.indexOf(k)):owned.indexOf(k)%8===2,ups=owned.filter(canUp).length;
+const U=(n)=>`/src/art/ui/sweep/${n}`;const S=x=>`<img src="${U('star.webp')}">`.repeat(x);
+const sig=(c,s,x='')=>{const i=D.order.indexOf(c);return `<span class=sig style="width:${s}px;height:${s}px;background-position:${i/12*100}% 0;${x}"></span>`};
+const add=h=>p.insertAdjacentHTML('beforeend',h);const bg=(u,x='')=>add(`<div class=bg style="background-image:url(${u});${x}"></div>`);
+const spr=(k,x,y,h,max=999,x2='')=>{const s=D.strips[k];const sc=Math.min(h/Math.max(s.h,72),max/s.w),w=s.w*sc,hh=s.h*sc;return `<img class=spr src="${s.url}" style="left:${x-w/2}px;top:${y-hh}px;width:${w}px;height:${hh}px;${x2}">`};
+const nm=(k,x,y,o={})=>`<div class=nm style="left:${x-60}px;top:${y}px;width:120px;${o.st??''}">${I[k].name}${o.lv===0?'':`<small>Lv ${lv(k)} ${stars(k)&&o.stars!==0?(stars(k)>2?`<span style="margin-left:3px">${S(1)}${stars(k)}</span>`:S(stars(k))):''}</small>`}</div>`;
+const up=(k,x,y)=>canUp(k)?`<div class=up style="left:${x}px;top:${y}px"><img src="${U('upgrade.webp')}"></div>`:'';
+const head=(t,s)=>add(`<h2>${t}<small>${s??`${owned.length} of 70 heroes`}</small></h2>`);
+const chips=(y,on=0,ex='')=>add(`<div class=chips style="top:${y}px"><span class="chip ${on===0?'on':''}">All</span><span class="chip ${on===1?'on':''}"><img src="${U('upgrade.webp')}">Can rank up ${ups}</span><span class=chip>By class</span>${ex}</div>`);
+const pips=(y,of,at,w='')=>add(`<div class=pips style="top:${y}px">${w?`<span>${w}</span>`:''}${Array.from({length:of},(_,i)=>`<i class="${i===at?'on':''}"></i>`).join('')}</div>`);
+const {default:draw}=await import('/hs/opts.js');draw({view,opt,n,D,I,p,owned,not,lv,stars,canUp,ups,S,U,sig,add,bg,spr,nm,up,head,chips,pips,sec});
+await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>console.log('LOST '+i.src))));window.ready=1;
+</script>

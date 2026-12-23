@@ -1,0 +1,6 @@
+import { createServer } from 'node:http'; import { readFileSync, existsSync } from 'node:fs'; import { playwright, chromiumPath } from '/home/user/legends-of-the-fall/tools/hero-field/lib.mjs';
+const R='/home/user/legends-of-the-fall',H='/tmp/claude-0/s/730637371981/scratchpad',O=R+'/docs/samples/heroes-options/';
+const s=createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=u.startsWith('/hs/')?H+u:R+u;if(!existsSync(f)){console.log('404',u);r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('png')?'image/png':'font/woff2'});r.end(readFileSync(f));}).listen(0);
+const b=await playwright.chromium.launch({executablePath:chromiumPath()});
+for(const [o,n] of [['A','a-great-hall'],['B','b-portrait-gallery'],['C','c-muster'],['D','d-plain-alone'],['all','all-four']]){const c=await b.newContext({viewport:{width:1300,height:900},deviceScaleFactor:o==='all'?1.5:2});const p=await c.newPage();await p.goto(`http://localhost:${s.address().port}/hs/sheet.html?o=${o}`);await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));});await p.locator('body').screenshot({path:O+n+'.jpg',type:'jpeg',quality:88});await c.close();}
+await b.close();s.close();

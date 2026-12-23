@@ -1,0 +1,13 @@
+import { serve, openGame, toField, playwright, chromiumPath, midSave, heroKinds } from '/home/user/legends-of-the-fall/tools/hero-field/lib.mjs';
+import { writeFileSync } from 'node:fs'; import { createRequire } from 'node:module'; import * as esbuild from 'esbuild';
+const S='/tmp/claude-0/s/730637371981/scratchpad/hs/'; const kinds=heroKinds();
+esbuild.buildSync({stdin:{contents:"export {classOf} from './src/sim/armyWeakness';export {traitById} from './src/sim/traits';export {heroName} from './src/sim/heroNames';export {CLASS_SIGIL_ORDER} from './src/classSigilOrder';export {isSecret} from './src/sim/secretHeroes';export {UNITS} from './src/sim/units';export {pleasReceived} from './src/ravenWords';export {needOf} from './src/sim/unlock'",resolveDir:'.',loader:'ts'},bundle:true,platform:'node',format:'cjs',outfile:S+'d.cjs',logLevel:'error',loader:{'.png':'empty','.webp':'empty','.opus':'empty','.css':'empty','.mp4':'empty','.woff2':'empty'}});
+const d=createRequire(import.meta.url)(S+'d.cjs');
+const server=serve(), port=server.address().port; const b=await playwright.chromium.launch({executablePath:chromiumPath(),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const s=midSave(); s.unlocked=kinds; s.xp=Object.fromEntries(kinds.map((k,i)=>[k,30*(70-i)*(71-i)]));
+const {page}=await openGame(b,port,{width:393,height:852,scale:2,save:s}); await toField(page);
+const strips=await page.evaluate(async()=>{const f=window.__game.home.tavern,out={}; for(let x=0;x<=f.w;x+=180){f.cam.x=x;f.cam.y=f.h/2;f.dirty=true;f.kick?.();try{f.paintOnce()}catch(e){} await new Promise(r=>setTimeout(r,350));}
+ for(const h of f.heroes){const st=f.strips.get(h.sheet); if(!st) continue; const c=document.createElement('canvas');c.width=st.box.w;c.height=st.box.h;c.getContext('2d').drawImage(st.pic,0,0,st.box.w,st.box.h,0,0,st.box.w,st.box.h); out[h.kind]={w:st.box.w,h:st.box.h,url:c.toDataURL()};} return {out,sample:JSON.stringify(f.heroes[0])};});
+const m=midSave(), info=Object.fromEntries(kinds.map(k=>[k,{name:d.heroName(k),cls:d.classOf(k),clsName:d.traitById(d.classOf(k)??'')?.name,secret:d.isSecret({...m,unlocked:[]},k),title:d.UNITS[k]?.name,role:d.UNITS[k]?.role}]));
+writeFileSync(S+'data.json',JSON.stringify({kinds,info,strips:strips.out,order:d.CLASS_SIGIL_ORDER})); console.log(Object.keys(strips.out).length,strips.sample.slice(0,300),d.CLASS_SIGIL_ORDER.join(' '),'need',d.needOf(m),d.pleasReceived(3,10)); const by={}; for(const k of kinds)(by[info[k].clsName]??=[]).push(info[k].name+(info[k].secret?'*':'')); console.log(by);
+await b.close(); server.close();
