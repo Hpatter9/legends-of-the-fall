@@ -64,7 +64,7 @@ import { defaultPick, fanNodes, READY_WAIT_MS, WARM_AFTER_MS } from './hornFanRu
 import { bakeBright, bakeGlow, CallCanvas, holdImage } from './callCanvas';
 import { boulderPiece, chipPiece, driftPiece, emberPiece, flarePiece, fxPiece, glowBakes, markPiece, pillarGlow, stagePieces, stageScale, wakePiece, type CallEnv } from './callPieces';
 import { faultLine, fxBudget, FX_CELL, jagged, pillarOrder, RING, spreadShocks, STRIKE_FX, type FxStrip, type StrikeLook } from './eidolonFx';
-import type { Fx } from './render/fx';
+import { riderWord, type Fx } from './render/fx';
 import type { Container, Sprite as GroundSprite } from 'pixi.js';
 import { at as tileTop, depth as tileDepth, TH, TW } from './render/iso';
 import { tileAt } from './sim/board';
@@ -1191,9 +1191,12 @@ export class EidolonCall {
       p.rehearsed = true;
       const pixi = this.opts.pixi?.();
       const foe = this.b?.units.find((u) => u.side === 'foe' && u.alive);
-      if (pixi) this.rehearsal = new Rehearsal(pixi.stage, p.e.id, this.lasts.get(filmOf(p.e.id, p.m.BARS).file) ?? null, () => (foe && this.opts.copy?.(foe.id)) || null);
+      if (pixi) this.rehearsal = new Rehearsal(pixi.stage, p.e.id, this.lasts.get(filmOf(p.e.id, p.m.BARS).file) ?? null, () => (foe && this.opts.copy?.(foe.id)) || null, () => riderWord(p.e.id));
     }
-    if (this.rehearsal && !this.rehearsal.step()) this.rehearsal = null;
+    if (this.rehearsal && !this.rehearsal.step()) {
+      this.rehearsal.drop();
+      this.rehearsal = null;
+    }
     const { file, cues, hush } = filmOf(p.e.id, p.m.BARS);
     if (v.style.visibility === 'visible') scoreAt(file, at);
     this.hush(p, at * 1000 >= hush[0] && at * 1000 < hush[1]);

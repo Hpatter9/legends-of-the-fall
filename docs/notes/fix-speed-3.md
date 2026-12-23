@@ -31,6 +31,36 @@ The screens (`tools/fix-speed/tabs.mjs`), the browser's long tasks in the 2.5 s 
 Room 2,162 / 2,194 / 2,192, the Pact Gallery with seven 141 / 154 / 188. Level, within this machine's scatter. The War Room's first opening still has one frame of about a
 second and a half, as it had.
 
+## After 0.813.0
+
+**A page's first call** costs more than those after it, and it is the one a player mostly sees; the table above is the middle of several in one page.
+Whole calls on a boss's wave, six struck, ms of the page's own work, the middle of three pages (`join.mjs --bare`, which forces no
+rubbish collection: that threw compiled code away just before the strike and made a first call look twice as dear):
+
+| | Start | Strike and cut together: first call / second | Landing, longest frame: first / second |
+|---|---|---|---|
+| Gorm | 31 | 148 / 68 | 71 / 33 |
+| Aurelan | 29 | 101 / 54 | 42 / 38 |
+| Vaelkhar | 27 | 97 / 69 | 50 / 54 |
+| Gorm, short | 34 | 142 / 95 | 70 / 46 |
+| Aurelan, short | 32 | 109 / 50 | 45 / 32 |
+| Vaelkhar, short | 30 | 125 / 75 | 73 / 42 |
+
+No shader is built in any: the eclipse's three are among those rehearsed under the film, and its chains, tears and hands are drawn by the common one.
+Vaelkhar's told on nine, a boss's extra chains among them (`--crowd 9`), against his six, the middle of nine calls each with another page running: strike
+and cut 67 and 64, the landing's longest 59 and 53, an ordinary frame of it 25 and 22. (What the graphics card pays for the eclipse cannot be read here: this
+machine has none.)
+Gorm's strike frame has "Stone skin" over each hero struck in: it was drawn afresh for each, there and then. It is drawn once now, under the film
+(`riderWord` in `render/fx.ts`), and all the fight's numbers and words share their styles (`styleOf`), so those alike are drawn once. His whole
+frame is no quicker by any measure that repeats: what is left is spread thin over the game's own frame.
+
+**The War Room's first opening** held one frame of over a second: both paintings decoded on the page's thread, the table laid, every piece drawn. The
+table is laid while the camp is idle now, a step to a turn, its paintings decoded apart (`layTable` in `warTableView.ts`), and afresh after each run, as it
+is let go when the home screen closes. Its pieces are decoded apart too, and the first picture waits for them (1.2 s at the most) so all come together. The
+longest task, CPU x4, the middle of three: 1,240 ms, now 161; tapped as the camp comes up, 1,190 and 243 (`tools/fix-speed/warroom.mjs`,
+`--soon`, `--camp`). The picture is the same to the pixel. The camp holds the laid table (14 MB) from a few seconds after it opens, where it held it
+from the first visit to the War Room.
+
 ## Size
 
 | | 0.808.0 | 0.810.0 | now |
@@ -76,5 +106,29 @@ The page levels off after some ten runs, once every army and most heroes have be
 - the board's painted creatures were cut from their sheet afresh for every board, and each cut stayed registered on the sheet;
 - and this pass's own, before it went out: a sheet decoded for a fighter whose fight ended first (`swing-ready.md`).
 
-Some 2,000 cuts were kept in five short runs, and none now. The hour above was played before the first two were mended. What still grows is the browser's compiled code, and the renderer's own list, which keeps an
-empty place for every picture it has ever held: a few hundred kilobytes, not ours.
+Some 2,000 cuts were kept in five short runs, and none now. The hour above was played before the first two were mended.
+
+**The 2 MB a run still left** was three things, found by two snapshots of the heap set side by side (`long.mjs --same --snap`: what grew, and what holds it):
+
+- the measuring itself: the tool kept a weak reference to every canvas ever made. It sweeps them now;
+- the renderer's drawing batches: each has a table of where a picture lies in it, and kept a slot for every picture it had ever held, a megabyte
+  a run. Mended in `src/render/pixiMend.ts`;
+- shapes taken down with their parents (`destroy({ children: true })`), whose lines and triangles the renderer kept: some 450 a run. Mended there too.
+  `test/pixi-mend.test.ts` fails if a new version of the renderer no longer has what the mends take hold of.
+
+One same run of ten waves four times over, the heap at each camp: 41.5, 42.6, 42.9, 43.6 MB, where with the shapes mended and not the tables it was 43.1, 45.7, 47.1, 48.9.
+What is left, some 0.7 MB a run and falling, is the browser's own compiled code.
+
+**The hour again on 0.813.0**, all seven Eidolons called, twenty-one runs and 84 calls, before the renderer's two mends and after them:
+
+| At the camp | after 1 run | 5 | 10 | 15 | 21 |
+|---|---|---|---|---|---|
+| The heap, before | 55 MB | 72 | 97 | 113 | 148 |
+| The heap, now | 43 MB | 50 | 53 | 56 | 58 |
+| The page's own process, before | 1,349 MB | 1,516 | 1,605 | 1,649 | 1,748 |
+| The page's own process, now | 1,311 MB | 1,497 | 1,582 | 1,650 | 1,662 |
+| Canvases, now | 154 MB | 187 | 205 | 222 | 237 |
+
+Decoded bitmaps are 42 MB at every camp and no film's player is left. The canvases still grow as before: each hero and army met for the first time leaves its
+cut-outs. As an iPhone, the camp after one run, 0.813.0 without this work and with it: the heap 60 and 44 MB, the card 167 and 167, bitmaps 39 and 39 (at the most
+134 and 140, one run of each), canvases 151 and 151.
