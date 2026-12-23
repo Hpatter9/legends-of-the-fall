@@ -74,7 +74,7 @@ import { play, playAll, duck } from './render/sound';
 import { HUSH } from './render/audioRules';
 import { EpicRun, warmFigure } from './eidolonEpic';
 import { EPIC_GROUND, iceFrame, ringTiles, EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
-import { FILM_DRIFT, filmAt, filmOf, isShadow, SHADOW_FILMS, shadowMoment, shadowUrl, styleOf, type CallStyle } from './eidolonShadowRules';
+import { CALL_STYLE, FILM_DRIFT, filmAt, filmOf, isShadow, SHADOW_FILMS, shadowMoment, shadowUrl, type CallStyle } from './eidolonShadowRules';
 import { coneGround, foeMiddle, keptAim, SHAPE, strikeShape, type EidolonAim } from './sim/eidolonShapes';
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
@@ -390,9 +390,9 @@ export class EidolonCall {
   /** EIDOLON-HORN: the Eidolon whose own trial this fight is (it cannot answer there). */
   private trialOf: string | undefined;
 
-  /** ASKEL-SHADOW-CALL: which call a tool has asked for, for every Eidolon (null: each its own, `styleOf`), and the films already fetched, each
+  /** ASKEL-SHADOW-CALL: which call is played (today's, unless the owner's comparison asks for the other), and the films already fetched, each
    *  held whole as a blob, so a call never waits on one and Safari will play it offline (`eidolonFilm.ts`). */
-  style: CallStyle | null = null;
+  style: CallStyle = CALL_STYLE;
   private readonly films = new Map<string, string>();
   private readonly filmsAsked = new Set<string>();
   /** Fetch an Eidolon's film ahead of its call; resolves true once it is in hand. */
@@ -431,7 +431,7 @@ export class EidolonCall {
   private readonly decoded = new Map<string, Promise<unknown>>();
   private warm(id: string | null | undefined, full = true): void {
     if (!id) return;
-    if (styleOf(id, this.style) === 'film') void this.warmShadow(id);
+    if (this.style === 'film') void this.warmShadow(id);
     if (warmDueOf(id, this.warmed)) {
       this.warmed.add(id);
       const mon = MONS[id];
@@ -459,7 +459,7 @@ export class EidolonCall {
     }
     for (const sh of groundSheets(id)) done.push(loadGroundSheet(sh));
     // (EIDOLON-RESTAGE: the shaders of the blow its film comes back to)
-    if (styleOf(id, this.style) === 'film' && id in SHADOW_FILMS && this.opts.pixi) warmBlow(id, this.opts.pixi().stage);
+    if (this.style === 'film' && id in SHADOW_FILMS && this.opts.pixi) warmBlow(id, this.opts.pixi().stage);
     // (EIDOLON-EPIC: the stand-in creature's painting brought down to its size once, as soon as it is decoded)
     if (isEpic(id)) {
       // (and each of its effect sheets drawn once, small, so its first real draw mid-call does not pay to bring the picture up)
@@ -593,7 +593,7 @@ export class EidolonCall {
     const nodes = fanNodes(boundOf(m), b.eidolon?.id, this.trialOf);
     this.fan.show(nodes);
     // (EIDOLON-RESTAGE: the HUD is made ready to slide while the fan is up)
-    document.body.classList.toggle('eidSoon', nodes.some((n) => !n.why && styleOf(n.id, this.style) === 'film'));
+    document.body.classList.toggle('eidSoon', this.style === 'film');
     // (each node's sheets fetched and decoded once the burst has played, so the burst is not kept waiting on them)
     setTimeout(() => {
       if (this.fan.open) for (const n of nodes) if (!n.why) this.warm(n.id, false);
@@ -938,7 +938,7 @@ export class EidolonCall {
     // (ULT-EPIC 2: in full it is this Eidolon's own length, 4 to 10 s by its weight; with Auto on, the short call)
     const full = first || (settings().eidolonFull && !this.opts.auto?.());
     // (ASKEL-SHADOW-CALL: told as a film, it has none of the show on the board but its blow)
-    const asFilm = isShadow(styleOf(e.id, this.style), e.id, e.id in SHADOW_FILMS && this.films.has(filmOf(e.id, full).file), this.reduced);
+    const asFilm = isShadow(this.style, e.id, e.id in SHADOW_FILMS && this.films.has(filmOf(e.id, full).file), this.reduced);
     const epic = isEpic(e.id) && !asFilm;
     const m = (asFilm && shadowMoment(e.id, full)) || (epic && epicMoment(e.id, !full)) || momentOf(first, settings().eidolonFull, e.id, !!this.opts.auto?.());
     this.longCall = !!m.BARS;

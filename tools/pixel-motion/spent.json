@@ -1,0 +1,258 @@
+[
+{
+"job": "wolf_black/b",
+"cost": 1.0
+},
+{
+"job": "wolf_black/c",
+"cost": 2.0
+},
+{
+"job": "wolf_black/a",
+"cost": 1.0
+},
+{
+"job": "hero_res_paladin_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_inquisitor/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_paladin_back/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_barbarian_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_barbarian_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_barbarian_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_paladin/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_paladin_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_paladin/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_paladin/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_inquisitor_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_cleric/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_beastmaster/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_cleric_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_cleric_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_inquisitor/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_inquisitor_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_cleric/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_cleric/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_cleric_back/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_beastmaster/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_beastmaster_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_beastmaster_back/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_beastmaster_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_mercenary/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_beastmaster/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_mercenary/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_mercenary_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_mercenary/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_ranger_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_mercenary_back/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_mercenary_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_ranger/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_ranger/c",
+"cost": 3.0
+},
+{
+"job": "hero_soldier/c",
+"cost": 2.0
+},
+{
+"job": "hero_soldier/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_ranger_back/c",
+"cost": 3.0
+},
+{
+"job": "hero_soldier/b",
+"cost": 2.0
+},
+{
+"job": "hero_soldier_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_soldier_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_soldier_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_minotaur/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_minotaur/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_minotaur/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_minotaur_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_minotaur_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_banneret/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_minotaur_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_banneret/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_banneret_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_banneret/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_banneret_back/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_banneret_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_cleric/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_barbarian_back/c",
+"cost": 2.0
+},
+{
+"job": "hero_res_cleric_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_banneret/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_barbarian_back/a",
+"cost": 2.0
+},
+{
+"job": "hero_res_barbarian_back/b",
+"cost": 2.0
+},
+{
+"job": "hero_res_mercenary_back/c",
+"cost": 3.0
+},
+{
+"job": "hero_res_paladin/b",
+"cost": 2.0
+}
+]

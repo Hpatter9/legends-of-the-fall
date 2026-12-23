@@ -1,20 +1,16 @@
 // ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): an Eidolon's whole attack told as a shadow play. The horn is blown, the fight is covered by a
 // short full-screen film of the attack in the Eidolon's own stained glass (`src/callFilms/<id>.mp4`, drawn by tools/eidolon-shadow), and
-// the board comes back on the blow, its foes struck and burning. The owner switches it on an Eidolon at a time (`FILMED`: Voltara's Lightning
-// Walks so far); the others keep today's call (`CALL_STYLE`). Looks only: the film never touches the fight; the call's clock lets the strike through at
-// `STRIKE` as it always has. Pure: no DOM, no Pixi, so the tests read it.
+// the board comes back on the blow, its foes struck and burning. On by the owner's word for each Eidolon with a film here (Askel, Nivra,
+// and Voltara's Lightning Walks); the others keep their old call. Looks only: the film never touches the fight; the call's clock lets the strike
+// through at `STRIKE` as it always has. Pure: no DOM, no Pixi, so the tests read it.
 
 import { blowMs } from './eidolonBlowRules';
 import type { MomentTimes } from './eidolonRules';
 import type { Cue } from './render/soundRules';
 
-/** Which call is played: today's, or the shadow play. */
+/** Which call is played: the old one, or the shadow play (on by the owner's word; an Eidolon with no film here keeps its old call). */
 export type CallStyle = 'now' | 'film';
-export const CALL_STYLE: CallStyle = 'now';
-/** The Eidolons whose calls are told by their films whatever `CALL_STYLE` says: the owner's word, one at a time. */
-export const FILMED: ReadonlySet<string> = new Set(['voltara']);
-/** How this Eidolon's call is told. `asked`: the filming tools' own wish, over both (null: none). */
-export const styleOf = (id: string, asked: CallStyle | null = null): CallStyle => asked ?? (FILMED.has(id) ? 'film' : CALL_STYLE);
+export const CALL_STYLE: CallStyle = 'film';
 
 /** One cut of an Eidolon's film: its file, how long it runs, and its sounds by the film's own time (the film is silent, so its sounds keep to
  *  the player's sliders, and a phone never refuses to start it). */

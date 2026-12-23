@@ -1,0 +1,5 @@
+[["g_idle","hk_ghost",["idle",0],["idle",0],128,112,8,"side view facing right: the hooded wraith hovers in place, bobbing gently, the ragged hem of its cloak rippling in a slow wind. Seamless loop",31],
+["w_idle","wolf_grey",["idle",0],["idle",0],128,112,8,"side view facing right: the wolf stands panting, chest breathing, tail swaying slowly, paws planted. Seamless loop",32],
+["w_run","wolf_grey",["walk",0],["walk",0],128,112,8,"side view facing right: the wolf runs in place at a steady lope, all four legs cycling, tail streaming. Seamless run loop",33],
+["g_die","hk_ghost",["idle",0],null,128,112,10,"side view facing right: the wraith arches back, its cloak collapses empty and crumbles to dark rags on the ground",34],
+["hb_once","hero_res_barbarian",["walk",1],["walk",1],160,140,16,"side view facing right: the red-haired barbarian swings his great axe up behind his head, twists, chops it down hard to the ground in front of him on the right, then heaves it back up to guard. Feet planted",35]]

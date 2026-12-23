@@ -18,7 +18,9 @@ Terrace, the six battlefield strips (idle from both sides, cast, kneel, revive, 
 - Nothing of his is left that only new art would mend.
 
 **The other nine rulers** were set side by side too (`docs/samples/art-22/ten-rulers.jpg`: the story figure, the Terrace, the atlas, the field).
-Seven are one person throughout. Two, both sold in the Shop, are not, and are **waiting for the owner's word**; nothing was changed or asked for:
+Seven are one person throughout. Two, both sold in the Shop, are not. The owner's word (2026-12-23): the Ember Sovereign is the **older, bearded** man, the Starlit
+Empress's hair is **silver**. Their two paintings are asked for in `docs/art-needed.md` (TWO-RULERS); when his lands, his badge (`rulers/ember_sovereign-head.webp`) is cut
+again and his ending film's silhouette is looked at for a beard:
 
 - **The Ember Sovereign** is two men, as the Iron Stag was: young, dark-skinned and clean-shaven in the story scenes and on the badge; an old
   man with a grey beard on the Terrace, in the atlas and on the battlefield.

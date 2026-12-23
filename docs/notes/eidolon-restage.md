@@ -4,8 +4,7 @@ The owner: "what can we do for the eidolon summon and attack animations? i feel 
 chose the third, the attack as a shadow-play film (`askel-shadow-call.md`), and this branch's blow on the board as what the film comes back
 to. The other two, a restaged call and a stained-glass entrance, are in this branch's history (5937eb0e) and no longer in the code.
 
-**Switched on an Eidolon at a time.** `CALL_STYLE` in `src/eidolonShadowRules.ts` is `'now'`, today's call, for all of them; `FILMED` beside it names those the owner
-has switched to their films: Voltara (the Lightning Walks, `eidolon-calls.md`). `styleOf` answers for each; a tool may ask for either over both (`EidolonCall.style`).
+**On since 0.809.0** (the owner's word): one switch, `CALL_STYLE` in `src/eidolonShadowRules.ts`, is `'film'`; `'now'` is the old calls. An Eidolon with no entry in `SHADOW_FILMS` keeps its old call.
 
 Clips in `docs/samples/eidolon-restage/`, each with a sheet: `askel-wolves.mp4` (his film and its blow, on the Beasts' wolves), `film.mp4` (the same on
 the orcs, spread wide), `film-short.mp4`, `nivra.mp4`, `nivra-short.mp4`, and `today.mp4` for the call as it is.

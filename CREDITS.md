@@ -1022,5 +1022,8 @@ No new art; each is credited with the painting it is cut from:
   portrait and its awakened painting (the anime hero gallery, above) by `tools/owner-list-d/cut.py` (`docs/notes/owner-list-d.md`).
 - **The foes' painted faces** (`src/art/foe-faces/*.webp`): cut from the cutscene paintings (above) by `tools/foe-hires/faces.py`
   (`docs/notes/foe-hires.md`), with the ones the art consistency passes painted (below them).
+- **The fuller attacks** (`src/art/swings/`): the movement between the game's own painted attack poses,
+  generated with PixelLab (`/animate-with-text-v3`, our cels as the first and last frame), cleaned and brought to each sheet's own
+  colours by `tools/pixel-motion/pack.py` (`docs/notes/pixel-motion.md`).
 - **The heroes' attack in-betweens** (`src/art/attack-inbetweens/`): the packed strips of the attack in-betweens credited under
   Awakened hero equipment, above (`tools/attack-redraw/pack-hero-inbetweens.py`, `register-inbetweens.py`).

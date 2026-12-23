@@ -4,7 +4,7 @@ The owner's choice of three new ways to show an Eidolon's call in the fight ("i 
 Askel alone. The horn is blown; the fight is covered by a film of eight and a half seconds in his own glass, with his fire breath at its heart; the board comes
 back out of the fire, with the foes struck and burning.
 
-**It is off** until the owner has seen it. `EidolonCall.style` is `'now'` (`CALL_STYLE` in `src/eidolonShadowRules.ts`); `'film'` plays this one. Nothing in
+**It is on** since 0.809.0. `EidolonCall.style` is `'film'` (`CALL_STYLE` in `src/eidolonShadowRules.ts`); `'now'` plays the old one. Nothing in
 `src/sim` changed for it.
 
 **The full call now plays the longer film** (`askel-long` in `eidolon-calls.md`, 8.6 s, the owner's ask that a long call last at least 8), which ends on the same last
