@@ -45,4 +45,8 @@ test('every bitmap made for a hand-over is closed, and the sheet keeps its own p
   const src = readFileSync('src/render/texReady.ts', 'utf8');
   assert.match(src, /finally \{\s+source\.resource = own;\s+pic\.close\(\);/);
   assert.match(src, /a\.pic\?\.close\(\);\s+AHEAD\.delete\(id\);/, 'one no longer wanted too');
+  // (an hour's play found these held for good: decoded for a fighter whose fight had ended first)
+  const ease = readFileSync('src/render/sheets.ts', 'utf8');
+  assert.match(ease, /if \(sheets\.includes\(id\) \|\| pic === 'decoding'\) continue;\s+pic\?\.close\(\);\s+easing\.delete\(id\);/);
+  assert.equal(readFileSync('src/main.ts', 'utf8').match(/easeNext\(\[\]\)/g)?.length, 2, 'swept as the board is left, and again at the camp');
 });

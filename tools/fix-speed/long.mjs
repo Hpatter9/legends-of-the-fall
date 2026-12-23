@@ -48,6 +48,8 @@ const sample = async (label) => {
   console.log(JSON.stringify(row));
 };
 await page.goto(`http://localhost:${srv.port()}/?nocool`, { timeout: 240000 });
+// (an iPhone is told of the Home Screen over the loading card: closed)
+if (IPHONE) for (let i = 0; i < 40; i++) { await page.waitForTimeout(500); if (await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^\s*Close\s*$/.test(x.textContent ?? '') && x.offsetParent); b?.click(); return !!b; })) break; }
 await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('loading') && (window.__sheets?.().behind ?? 0) === 0, null, { timeout: 240000 });
 const tabs = async () => {
   for (const t of ['heroes', 'castle', 'recruit', 'spells', 'battle']) { await page.evaluate((t) => { document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))); window.__game.home.show(t); }, t); await page.waitForTimeout(1500); }

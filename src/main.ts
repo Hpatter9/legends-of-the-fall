@@ -1206,6 +1206,7 @@ class Game {
         readyStep(this.app.renderer, false, false, false);
         this.app.ticker.stop();
       }
+      if (this.homeUp && this.b.phase !== 'fight') easeNext([]);
       this.restSoon();
     };
     // (UPDATE-READY: a new version's worker that has taken over is offered as a reload, on the home screen only: `updateReady.ts`)
@@ -1316,6 +1317,8 @@ class Game {
   }
 
   private restAtCamp(): void {
+    // (SWING-READY: a picture that came decoded after the board was left)
+    easeNext([]);
     // (every run that could be carried on from here: the one Continue takes up, and the other modes' own)
     const runs = [loadRun(), loadSlot('quest'), loadSlot('muster'), loadSlot('road')].filter((r): r is Run => !!r && !r.over);
     const needs = new Set(runs.flatMap((r) => [...this.keptPredicted(r)]));

@@ -786,7 +786,13 @@ whenHanded((sheet) => {
 /** Make the eased frames of the next of these sheets that is owed any, ahead of the fight's first swings: for a sheet on the graphics card
  *  before it was asked for its frames. Its picture is decoded apart first; one sheet at a time, so no more than one is held for it. Called on
  *  frames nobody watches closely (a still deploy, under a call's film). Answers whether anything is still owed. */
-export function easeNext(sheets: Iterable<string>): boolean {
+export function easeNext(sheets: readonly string[]): boolean {
+  // (a picture decoded for a fighter no longer on the board is given back: the fight ended first)
+  for (const [id, pic] of easing) {
+    if (sheets.includes(id) || pic === 'decoding') continue;
+    pic?.close();
+    easing.delete(id);
+  }
   for (const sheet of sheets) {
     const owed = easesOwed(sheet);
     if (!owed.length) continue;
@@ -805,6 +811,7 @@ export function easeNext(sheets: Iterable<string>): boolean {
     }
     easing.set(sheet, 'decoding');
     void decodeApart(own).then((p) => easing.set(sheet, p));
+    // (its own turn may come only after its fighter has gone: swept on the next call, or as the board is left, with no sheets named)
     return true;
   }
   return false;
