@@ -59,7 +59,7 @@ const TRY = {
 .kgPlate .kgLevel { text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 2px #000, 0 0 4px #000, 0 0 4px #000; }
 .kgNodeCard .kgAct, .kgAct { min-height: 44px; }`, run: async (page, s, before) => {
     await page.locator('#hmKing').click(); await wait(page, 900); await clear(page);
-    if (before) { console.log(await box(page, '.kgLevel')); console.log(await box(page, '.kgDecree')); console.log(await box(page, '.kgNode.kgShut small, .kgNode.kgShut i, .kgNode.kgShut span')); }
+    if (before) { console.log(await box(page, '.kgLevel')); console.log(await box(page, '.kgNode.kgShut small, .kgNode.kgShut i, .kgNode.kgShut span')); }
     await s('king');
     for (const id of ['shieldBash', 'rally']) {
       await page.locator(`.kgNode[data-spell="${id}"]`).click(); await wait(page, 400);

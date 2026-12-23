@@ -519,7 +519,7 @@ const SCENES = {
       else { w.at = `king-node-${i}`; const hits = (await ev(w, scanPage)).filter((h) => !/big-num|ellipsis/.test(h[0])); if (hits.length) await shot(w, `king-node-${String(i).padStart(2, '0')}`); }
       await shut(w);
     }
-    for (const [name, sel] of [['passive', '.kgPassive'], ['key', '.kgKey'], ['decree', '.kgDecree'], ['slot', '.kgSlot']]) {
+    for (const [name, sel] of [['passive', '.kgPassive'], ['key', '.kgKey'], ['slot', '.kgSlot']]) {
       const e = w.page.locator(sel).first();
       if (!(await e.count())) continue;
       await e.evaluate((x) => x.scrollIntoView({ inline: 'center', block: 'nearest' })).catch(() => {});

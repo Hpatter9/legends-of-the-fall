@@ -6,8 +6,8 @@ export const UNSHIPPED = [
   // (the crown terrace's buildings and its other heroes: the Castle tab is the keep's map since KEEP-MAP)
   /^crown-terrace\/(armoury|barracks|chapel|hall|library|mageTower|smithy|stable|treasury|works)-\d\.webp$/,
   new RegExp(`^crown-terrace/hero-(?!(?:${STATUES.join('|')})\\.)`),
-  // (the Armies page's old backdrop, before the war table; the retired stone icon)
-  /^ui\/(war-room|ic-stone)\.png$/,
+  // (the Armies page's old backdrop, before the war table; the retired stone icon; the Decree's crown, DECREES-GONE)
+  /^ui\/(war-room|ic-stone|ic-crown)\.png$/,
   // (the Calamity's rift; Hester's stall sign)
   /^eidolons\/eid-rift\.webp$/,
   /^shop\/hester-sign\.webp$/,

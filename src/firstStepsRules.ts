@@ -46,7 +46,7 @@ export interface CoachScreen {
   /** FIRST-STEPS 2: a hero on the bench that can neither be placed (one of its kind stands on the field at another grade) nor merged (no
    *  other of its kind and grade in the run). */
   lone?: boolean;
-  /** FIRST-HOUR-2: the cards already shown over this fight (coach marks by id, the Decree's card, the tutorials), and how many it may have
+  /** FIRST-HOUR-2: the cards already shown over this fight (coach marks by id, the tutorials), and how many it may have
    *  (`fightCardCap`: one in a save's first runs). A fight step waits for a fight with room. */
   fightCards?: readonly string[];
   fightCap?: number;
@@ -200,8 +200,7 @@ export const STEPS: readonly CoachStep[] = [
     due: (s) => fight(s) && !!s.spellReady && (s.fightMs ?? 0) >= 1500,
     doneOn: ['spell'],
   },
-  // (FIRST-HOUR-2: the first fight has one card, the spell's. "Spells by your hand" and the Decree's mark are gone: the spell's line says a
-  //  Free spell comes back, and the Decree is told by its own card the first time it fills (`decreeCard.ts`). The heroes' skills wait for
+  // (FIRST-HOUR-2: the first fight has one card, the spell's. "Spells by your hand" is gone: the spell's line says a Free spell comes back. The heroes' skills wait for
   //  the second fight, after Again. Their ids stay done in older saves, which is harmless.)
   // (between the waves: the lives, a hire with the winnings, the traits, Fight! again)
   {

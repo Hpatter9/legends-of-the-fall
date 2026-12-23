@@ -20,7 +20,7 @@ import { KING_FIELD_H, kingSpot } from '../kingFieldRules';
 import { CAST_HAND } from '../kingHandData';
 import { CAST_MS, KING_CELL, KING_SHEETS, kingFacing, kingPose, RELEASE_AT, REVIVE_HOLD, RISE_MS, reviveBeats, sheetFile, sheetFrame, standIn, swayAt, type KingFacing, type KingPose, type KingSheet } from '../kingRigRules';
 import { rulerOf, type RulerId } from '../rulerRules';
-import { CAST_LOOKS, DECREE_LOOK, gestureAt, styleOf, type CastLook, type Pt } from '../kingCastRules';
+import { CAST_LOOKS, gestureAt, styleOf, type CastLook, type Pt } from '../kingCastRules';
 import { KingCast } from './kingCast';
 import { isRoyal } from './royalPaintRules';
 import { royalReady } from './royalPaint';
@@ -143,20 +143,20 @@ export class KingField {
     this.root.visible = false;
   }
 
-  /** A tick's events: a spell or the Decree has the king cast (towards the spell's tile); the whole party rising has it raise both arms. */
+  /** A tick's events: a spell has the king cast (towards the spell's tile); the whole party rising has it raise both arms. */
   events(events: readonly BattleEvent[], b?: Battle): void {
     for (const e of events) {
-      if (e.kind === 'spell' || e.kind === 'decree') {
-        // (a spell over the whole field, or the Decree, goes out the way the king faces)
-        const tile = e.kind === 'spell' && b && (e.u || e.v) ? tileAt(b.board, e.u, e.v) : undefined;
-        const [x, y] = tile && e.kind === 'spell' ? at(e.u, e.v, tile.h) : [this.kx + (this.facing[1] === 'e' ? 90 : -90), this.ky - 120];
+      if (e.kind === 'spell') {
+        // (a spell over the whole field goes out the way the king faces)
+        const tile = b && (e.u || e.v) ? tileAt(b.board, e.u, e.v) : undefined;
+        const [x, y] = tile ? at(e.u, e.v, tile.h) : [this.kx + (this.facing[1] === 'e' ? 90 : -90), this.ky - 120];
         this.cast = { at: this.t, x, y };
         // (KING-CASTS: the spell sent its own way, from the hand at the cast's release)
-        const look = e.kind === 'spell' ? CAST_LOOKS[e.id] : DECREE_LOOK;
+        const look = CAST_LOOKS[e.id];
         if (look && b) {
           const west = x < this.px;
-          const line = (look.way === 'sweep' || look.way === 'wall') && e.kind === 'spell' ? this.lineOf(b, e.id, e.u, e.v) : [];
-          this.casts.start(look, this.ruler ?? 'iron_stag', this.t, RELEASE_AT * CAST_MS, { x: this.px, y: this.py }, this.targetsOf(look, b, { x, y }), line, west, e.kind === 'spell' && isRoyal(e.id) && royalReady(e.id));
+          const line = (look.way === 'sweep' || look.way === 'wall') ? this.lineOf(b, e.id, e.u, e.v) : [];
+          this.casts.start(look, this.ruler ?? 'iron_stag', this.t, RELEASE_AT * CAST_MS, { x: this.px, y: this.py }, this.targetsOf(look, b, { x, y }), line, west, isRoyal(e.id) && royalReady(e.id));
         }
       } else if (e.kind === 'life' && b) {
         if (e.why === 'all') this.rise = { at: b.t, ids: [...e.to] };

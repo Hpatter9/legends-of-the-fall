@@ -427,9 +427,6 @@ export function cuesFor(b: Battle, e: BattleEvent, casts?: ReadonlyMap<number, s
     // (FIX-SOUND: a boss's weakness struck, the "Weakness!" over it: its own two notes, made for a weak point found and never called)
     case 'weakness':
       return [{ cue: 'weakPoint', gain: 0.8 }];
-    // (FIX-SOUND: the king's Decree, the fight's one great call: the great horn under the spell's own sound, which it borrows)
-    case 'decree':
-      return [{ cue: 'greatHorn' }];
     // (a ward or a boss's ladder turns an ailment aside: the soft ring of a block)
     case 'immune':
       return [{ cue: 'block', gain: 0.5 }];

@@ -156,10 +156,6 @@ export const CAST_LOOKS: Record<SpellId, CastLook> = {
   armyOfDead: L('death', 'swirl', 'wisp', 'vortex', { n: 3, big: true }),
 };
 
-/** The Decree (the king's own call, `sim/decrees.ts`): a ring rolling out from the disc, and a flash on each foe it reaches, in the ruler's
- *  colour. */
-export const DECREE_LOOK: CastLook = L('steel', 'shout', 'ring', 'flare', { to: 'foes', n: 5, big: true });
-
 /** A ruler's own flourish on every cast: its sigil laid on its disc (a glyph of its own, `sigils.webp`), its gesture, how its casts are tinted
  *  (towards its colour), and its personal touch (`touch`: the specks its disc sheds, `trails.webp`, thrown off each cast and its landing). */
 export type Gesture = 'raise' | 'thrust' | 'sweep';

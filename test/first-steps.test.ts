@@ -93,8 +93,7 @@ describe('FIRST-STEPS: the guided first run', () => {
     assert.ok(fs.done.includes('hire2') && fs.done.includes('place2'));
   });
 
-  // (FIRST-HOUR-2: the first fight has one card, the spell's; the skills wait for the second fight, after Again; "Spells by your hand" and the
-  //  Decree's mark are gone, the Decree told by its own card the first time it fills)
+  // (FIRST-HOUR-2: the first fight has one card, the spell's; the skills wait for the second fight, after Again; "Spells by your hand" is gone)
   it('the first fight: the spell holds the fight and waits for a cast, and is its one card', () => {
     const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight'] };
     // (not before the fight has run a moment, nor while no spell can be cast)
@@ -108,7 +107,7 @@ describe('FIRST-STEPS: the guided first run', () => {
     doIt(fs, fight(), 'spell');
     assert.equal(at(fs, fight({ fightCards: ['spell'], fightCap: 1 })), null, 'nothing more over the first fight');
     assert.equal(at(fs, deploy({ placed: 2 })), 'lives');
-    for (const id of ['spellAuto', 'decree']) assert.equal(stepOf(id), undefined, id);
+    assert.equal(stepOf('spellAuto'), undefined);
   });
 
   // (FIRST-HOUR-2, with CASTLE-GATES: the spell's mark waits, loose, for a fight with the spells open and a spell ready; it no longer
@@ -148,8 +147,8 @@ describe('FIRST-STEPS: the guided first run', () => {
     const skills = currentStep(fs, fight())!;
     assert.equal(skills.id, 'skills');
     assert.equal(skills.pause, undefined, 'the second fight runs unheld');
-    // (a fight that already had its one card (the Decree's, here) keeps the skills for the next)
-    assert.equal(at(fs, fight({ fightCards: ['decree'], fightCap: 1 })), null);
+    // (a fight that already had its one card (the spell's, here) keeps the skills for the next)
+    assert.equal(at(fs, fight({ fightCards: ['spell'], fightCap: 1 })), null);
     doIt(fs, fight(), 'skillInfo');
     assert.equal(at(fs, deploy({ placed: 3 })), 'onward');
     doIt(fs, deploy({ placed: 3 }), 'next');

@@ -1,6 +1,6 @@
 // KING-FIRST 8, the king's presence (docs/notes/king-first-8.md; the design, docs/design/king-first.md section 7): the king stands on a dais
 // behind the heroes' rows through the deploy and the fight, looks only. Pure rules, so the tests can hold them: where the dais stands, when
-// the king is shown, and which of the ruler's frames is drawn (the standing frames, `cast` as a spell goes off, `command` for the Decree).
+// the king is shown, and which of the ruler's frames is drawn (the standing frames, `cast` as a spell goes off).
 // `render/kingField.ts` draws it and never touches the battle.
 
 import { rulerFrame, type RulerAction } from './rulerRules';
@@ -56,16 +56,14 @@ export function kingShown(s: FieldState): boolean {
   return s.on && !s.duel && !s.home && (s.marching || s.phase === 'deploy' || s.phase === 'fight' || s.phase === 'won' || s.phase === 'lost');
 }
 
-/** The pose a tick's events ask for: the Decree's command, else a spell's cast, else none. */
-export function poseOf(events: readonly { kind: string }[]): 'cast' | 'command' | null {
-  if (events.some((e) => e.kind === 'decree')) return 'command';
+/** The pose a tick's events ask for: a spell's cast, or none. */
+export function poseOf(events: readonly { kind: string }[]): 'cast' | null {
   return events.some((e) => e.kind === 'spell') ? 'cast' : null;
 }
 
-/** The frame to draw: a cast or a command played from its start for `POSE_MS`, the idle frames otherwise. Still (reduced motion): one frame. */
-export function kingFrame(now: number, pose: { kind: 'cast' | 'command'; at: number } | null, still: boolean): { action: RulerAction; col: number } {
+/** The frame to draw: a cast played from its start for `POSE_MS`, the idle frames otherwise. Still (reduced motion): one frame. */
+export function kingFrame(now: number, pose: { kind: 'cast'; at: number } | null, still: boolean): { action: RulerAction; col: number } {
   if (pose && now - pose.at < POSE_MS) {
-    // (a ruler's command frames are the seated ones on the throne; on its feet behind the rows the king casts for the Decree too, but longer held)
     const action: RulerAction = 'cast';
     return { action, col: rulerFrame(action, now - pose.at, still) };
   }

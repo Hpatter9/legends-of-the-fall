@@ -90,7 +90,6 @@ try {
     // Fill the open slot, then verify an off-school spell explains why it is blocked.
     check(`blocked equip explained ${w}`, await page.locator('[data-spell="meteor"] .sbEquip').isDisabled() && /open slot/i.test(await page.locator('[data-spell="meteor"] .sbBlocked').innerText()));
     await page.locator('.sbSchool summary').click();
-    check(`Decree guidance accessible ${w}`, /Decree:/.test(await page.locator('.sbSchool').innerText()));
     if (w === 412) check('reduced motion hides ambient layer', await page.locator('.lbMagic').evaluate(e => getComputedStyle(e).display === 'none'));
     if (w === 393) {
       await page.locator('.sbCollection').evaluate(e => e.scrollIntoView({ block: 'start' }));

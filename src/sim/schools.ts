@@ -1,5 +1,5 @@
 // The Schools of the Crown (KING-SPELLS batch 2, the owner-approved revamp: docs/notes/king-spells-design.md, docs/notes/king-spells-b2.md).
-// Each of the eight rulers leads a school of the king's spells and one Decree. The loadout is three slots from the ruler's school and one
+// Each of the eight rulers leads a school of the king's spells. The loadout is three slots from the ruler's school and one
 // open slot for any spell the save knows; the power budget is gone. Every save always knows its ruler's school's first two spells; the rest
 // come from the Mage Tower, the milestones and the chests' scrolls as before. Changing ruler (free, in Settings) re-fits the loadout to the
 // new school. The ruler is a page setting, so the page passes its id in; these rules are pure and know nothing of the page.
@@ -9,7 +9,6 @@
 // Pure rules: no Pixi, no DOM, no randomness.
 
 import { FIRST_SPELL, SPELLS, type Loadout, type SpellId } from './spells';
-import type { DecreeId } from './decrees';
 
 /** The rulers' ids, as the page's ruler picker names them (`src/rulerRules.ts`; `test/king-spells-b2.test.ts` checks the two match). */
 export type SchoolId = 'iron_stag' | 'sun_viper' | 'frost_witch' | 'ash_empress' | 'rose_duchess' | 'moon_oracle' | 'storm_corsair' | 'gilded_necromancer';
@@ -20,24 +19,23 @@ export interface School {
   name: string;
   /** Its spells, the two every save knows first. */
   spells: readonly SpellId[];
-  decree: DecreeId;
 }
 
-const school = (id: SchoolId, name: string, spells: SpellId[], decree: DecreeId): School => ({ id, name, spells, decree });
+const school = (id: SchoolId, name: string, spells: SpellId[]): School => ({ id, name, spells });
 
 // KING-FIRST 1 (docs/design/king-first.md section 3): every spell belongs to one school only. The three starting schools (Steel, Fire, Sun) have
 // their ten, in the order they unlock (a Basic and a Ward first, the Grand spell last); the other five keep their old spells, each in one school,
 // until their kings are earned (phase 5).
 export const SCHOOLS: Record<SchoolId, School> = {
-  iron_stag: school('iron_stag', 'Steel', ['shieldBash', 'shield', 'rally', 'spearThrow', 'warcry', 'pikeWall', 'bulwark', 'quake', 'ironSkin', 'unbroken'], 'standFast'),
-  ash_empress: school('ash_empress', 'Fire', ['ember', 'hearthfire', 'meteor', 'cinders', 'firewall', 'flameLeap', 'phoenix', 'inferno', 'heatHaze', 'starfall'], 'redSky'),
-  sun_viper: school('sun_viper', 'Sun', ['sunspark', 'heal', 'venom', 'viperStrike', 'lance', 'cleanse', 'radiance', 'smite', 'sunbeam', 'dawn'], 'highNoon'),
+  iron_stag: school('iron_stag', 'Steel', ['shieldBash', 'shield', 'rally', 'spearThrow', 'warcry', 'pikeWall', 'bulwark', 'quake', 'ironSkin', 'unbroken']),
+  ash_empress: school('ash_empress', 'Fire', ['ember', 'hearthfire', 'meteor', 'cinders', 'firewall', 'flameLeap', 'phoenix', 'inferno', 'heatHaze', 'starfall']),
+  sun_viper: school('sun_viper', 'Sun', ['sunspark', 'heal', 'venom', 'viperStrike', 'lance', 'cleanse', 'radiance', 'smite', 'sunbeam', 'dawn']),
   // (KING-FIRST 5: the other five schools' ten)
-  frost_witch: school('frost_witch', 'Ice', ['iceShard', 'frostArmour', 'frost', 'hail', 'shatter', 'icewall', 'mendingFrost', 'deepfreeze', 'glacier', 'absoluteZero'], 'longWinter'),
-  storm_corsair: school('storm_corsair', 'Storm', ['spark', 'squall', 'chain', 'staticShock', 'thunderclap', 'gale', 'seaSpray', 'ballLightning', 'haste', 'eyeOfStorm'], 'tempest'),
-  rose_duchess: school('rose_duchess', 'Thorns', ['thornDart', 'rosewater', 'hex', 'briarLash', 'poison', 'snare', 'thornMantle', 'wilt', 'charm', 'gardensDue'], 'rosePrice'),
-  moon_oracle: school('moon_oracle', 'Stars', ['moonbeam', 'renewal', 'mirage', 'fallingStar', 'gravityWell', 'blink', 'foresight', 'comet', 'timeSlip', 'eclipse'], 'stopClock'),
-  gilded_necromancer: school('gilded_necromancer', 'Death', ['graveBolt', 'drain', 'bonewall', 'boneSpear', 'wolves', 'deathMark', 'resurrect', 'corpseBurst', 'raisedead', 'armyOfDead'], 'gildedToll'),
+  frost_witch: school('frost_witch', 'Ice', ['iceShard', 'frostArmour', 'frost', 'hail', 'shatter', 'icewall', 'mendingFrost', 'deepfreeze', 'glacier', 'absoluteZero']),
+  storm_corsair: school('storm_corsair', 'Storm', ['spark', 'squall', 'chain', 'staticShock', 'thunderclap', 'gale', 'seaSpray', 'ballLightning', 'haste', 'eyeOfStorm']),
+  rose_duchess: school('rose_duchess', 'Thorns', ['thornDart', 'rosewater', 'hex', 'briarLash', 'poison', 'snare', 'thornMantle', 'wilt', 'charm', 'gardensDue']),
+  moon_oracle: school('moon_oracle', 'Stars', ['moonbeam', 'renewal', 'mirage', 'fallingStar', 'gravityWell', 'blink', 'foresight', 'comet', 'timeSlip', 'eclipse']),
+  gilded_necromancer: school('gilded_necromancer', 'Death', ['graveBolt', 'drain', 'bonewall', 'boneSpear', 'wolves', 'deathMark', 'resurrect', 'corpseBurst', 'raisedead', 'armyOfDead']),
 };
 /** KING-FIRST: the schools a new save may choose at the start (their kings). */
 export const STARTING_SCHOOLS: readonly SchoolId[] = ['iron_stag', 'ash_empress', 'sun_viper'];
@@ -52,7 +50,7 @@ export const OPEN_START: SpellId = FIRST_SPELL;
 /** The loadout's slots, all told: the three school slots and the open slot. How many a save may fill is `spellSlots` (SPELL-SLOTS). */
 export const LOADOUT_SLOTS = SCHOOL_SLOTS + 1;
 
-/** COSMETICS (docs/notes/cosmetics.md): the rulers bought in the Shop lead a school a free ruler leads, the same spells and the same Decree, so
+/** COSMETICS (docs/notes/cosmetics.md): the rulers bought in the Shop lead a school a free ruler leads, the same spells, so
  *  buying one changes only the look: the Ember Sovereign leads Fire (as the Ash Empress), the Starlit Empress the Stars (as the Moon Oracle). */
 export const SHARED_SCHOOL: Readonly<Record<string, SchoolId>> = { ember_sovereign: 'ash_empress', starlit_empress: 'moon_oracle' };
 export const schoolOf = (id: string | undefined): School => SCHOOLS[(id && id in SCHOOLS ? id : id && SHARED_SCHOOL[id] ? SHARED_SCHOOL[id] : DEFAULT_SCHOOL) as SchoolId];
