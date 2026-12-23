@@ -34,10 +34,10 @@ second and run to one place; a claw takes hold; hundreds of shadow men climb ove
 climbs him and leaves him solid (`gate`); the window turns to night pane by pane (`uNight`, off unless asked for); the shadows kneel; the bow, by night, to a man
 with a lamp whose own shadow kneels; the breath, that takes the men and leaves their shadows, and then those; the wings.
 
-### The landing (on, with the film)
+### The landing (built, off)
 
 `src/render/blowShadow.ts`, the element `shadow`, with its `BlowSpec` (`vaelkhar`) and its own times (`SHADOW`, `riseFrame`, `meeting`) in `src/eidolonBlowRules.ts`.
-It plays after his film, by his entry in `SHADOW_FILMS` (`src/eidolonShadowRules.ts`): `src/callFilms/vaelkhar.mp4` and `vaelkhar-short.mp4`, silent, their sounds the page's own cues.
+Nothing plays it until `vaelkhar` has an entry in `SHADOW_FILMS` (`src/eidolonShadowRules.ts`), which waits on the owner; a test says so and changes with that yes.
 About 2.2 s; times from the strike:
 
 - 0 to 350 ms: the film ends on the shut wings; they part down the middle, and the board is behind them, dark, the camera close on the foes struck.
