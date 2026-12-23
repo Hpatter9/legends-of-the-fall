@@ -9,6 +9,31 @@
    "art-source/duchess-eidolon/figure.png",
    0.75,
    1.2
+  ],
+  "face": [
+   "art-source/duchess-eidolon/face.png",
+   1,
+   1.2
+  ],
+  "horn": [
+   "art-source/duchess-eidolon/figure.png",
+   2,
+   1.6
+  ],
+  "orc": [
+   "art-source/cine/foe-orcGrunt.png",
+   0.4,
+   1
+  ],
+  "chief": [
+   "art-source/cine/foe-orcChieftain.png",
+   0.4,
+   1
+  ],
+  "bone": [
+   "art-source/cine/foe-skeleton.png",
+   0.4,
+   1
   ]
  },
  "pierced": {
@@ -109,6 +134,62 @@
     0.96,
     0.86
    ]
+  ],
+  "faceL": [
+   "art-source/duchess-eidolon/face.png",
+   1024,
+   1024,
+   0,
+   1,
+   1,
+   182,
+   [
+    1,
+    0.94,
+    0.8
+   ]
+  ],
+  "hornL": [
+   "art-source/duchess-eidolon/figure.png",
+   1536,
+   1536,
+   0,
+   1,
+   2,
+   150,
+   [
+    1,
+    0.94,
+    0.8
+   ]
+  ],
+  "frontL": [
+   "art-source/duchess-eidolon/turnaround.png",
+   384,
+   512,
+   0,
+   3,
+   3,
+   196,
+   [
+    1,
+    0.92,
+    0.76
+   ]
+  ],
+  "eyeL": [
+   "art-source/duchess-eidolon/face.png",
+   1024,
+   1024,
+   0,
+   1,
+   1,
+   92,
+   [
+    1.15,
+    0.95,
+    0.7
+   ]
   ]
  },
  "strips": {
@@ -183,6 +264,15 @@
    8,
    4,
    2.6
+  ],
+  "front": [
+   "art-source/duchess-eidolon/turnaround.png",
+   384,
+   512,
+   0,
+   3,
+   3,
+   1.6
   ]
  },
  "lands": [
@@ -203,27 +293,33 @@
  "cues": [
   [
    0,
-   "holyChime-1",
-   0.5,
-   0.7
-  ],
-  [
-   0.05,
-   "rustle-1",
-   0.7,
-   0.7
-  ],
-  [
-   0.45,
    "earthRumble-2",
-   1.1,
+   1.0,
    0.8
   ],
   [
-   0.5,
+   0.02,
+   "dash-1",
+   0.8,
+   0.7
+  ],
+  [
+   0.18,
    "hitHeavy-1",
-   0.9,
+   0.8,
    0.8
+  ],
+  [
+   0.42,
+   "slam-1",
+   0.6,
+   0.6
+  ],
+  [
+   0.68,
+   "hitHeavy-3",
+   0.9,
+   0.75
   ],
   [
    0.75,
@@ -232,7 +328,7 @@
    0.7
   ],
   [
-   0.85,
+   0.9,
    "fireWhoosh-1",
    0.8,
    0.8

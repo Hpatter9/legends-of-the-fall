@@ -1,6 +1,6 @@
 {
  "title": "Duchess's call: What She Carries",
- "length": 8.8,
+ "length": 8.9,
  "sample": "docs/samples/duchess-eidolon/call-duchess.mp4",
  "fps": 24,
  "kbps": 1500,
@@ -9,6 +9,31 @@
    "art-source/duchess-eidolon/figure.png",
    0.75,
    1.2
+  ],
+  "face": [
+   "art-source/duchess-eidolon/face.png",
+   1,
+   1.2
+  ],
+  "horn": [
+   "art-source/duchess-eidolon/figure.png",
+   2,
+   1.6
+  ],
+  "orc": [
+   "art-source/cine/foe-orcGrunt.png",
+   0.4,
+   1
+  ],
+  "chief": [
+   "art-source/cine/foe-orcChieftain.png",
+   0.4,
+   1
+  ],
+  "bone": [
+   "art-source/cine/foe-skeleton.png",
+   0.4,
+   1
   ]
  },
  "pierced": {
@@ -109,6 +134,62 @@
     0.96,
     0.86
    ]
+  ],
+  "faceL": [
+   "art-source/duchess-eidolon/face.png",
+   1024,
+   1024,
+   0,
+   1,
+   1,
+   182,
+   [
+    1,
+    0.94,
+    0.8
+   ]
+  ],
+  "hornL": [
+   "art-source/duchess-eidolon/figure.png",
+   1536,
+   1536,
+   0,
+   1,
+   2,
+   150,
+   [
+    1,
+    0.94,
+    0.8
+   ]
+  ],
+  "frontL": [
+   "art-source/duchess-eidolon/turnaround.png",
+   384,
+   512,
+   0,
+   3,
+   3,
+   196,
+   [
+    1,
+    0.92,
+    0.76
+   ]
+  ],
+  "eyeL": [
+   "art-source/duchess-eidolon/face.png",
+   1024,
+   1024,
+   0,
+   1,
+   1,
+   92,
+   [
+    1.15,
+    0.95,
+    0.7
+   ]
   ]
  },
  "strips": {
@@ -183,6 +264,15 @@
    8,
    4,
    2.6
+  ],
+  "front": [
+   "art-source/duchess-eidolon/turnaround.png",
+   384,
+   512,
+   0,
+   3,
+   3,
+   1.6
   ]
  },
  "lands": [
@@ -194,10 +284,10 @@
    "boss",
    0,
    0,
-   5.2,
+   5.3,
    0.35,
    0.3,
-   0.6
+   0.5
   ]
  ],
  "cues": [
@@ -209,125 +299,137 @@
   [
    0.1,
    "steps-1",
-   0.35,
+   0.4,
    0.8
   ],
   [
-   0.72,
+   0.5,
    "holyChime-1",
-   0.35,
+   0.3,
    0.7
   ],
   [
-   1.0,
+   0.95,
    "holyChime-2",
    0.3,
    0.75
   ],
   [
-   1.27,
-   "holyChime-1",
-   0.35,
-   0.8
+   1.35,
+   "earthRumble-1",
+   0.9,
+   0.7
   ],
   [
-   1.54,
-   "holyChime-2",
-   0.3,
+   2.4,
+   "bossImpact-1",
+   0.45,
+   0.6
+  ],
+  [
+   3.24,
+   "holyChime-1",
+   0.7,
    0.85
   ],
   [
-   1.8,
-   "holyChime-1",
+   3.3,
+   "rustle-1",
    0.4,
-   0.9
+   0.8
   ],
   [
-   2.1,
-   "earthRumble-1",
-   0.8,
-   0.7
-  ],
-  [
-   3.6,
-   "bossImpact-1",
-   0.5,
-   0.6
-  ],
-  [
-   4.5,
-   "greatHorn-1",
-   0.7,
+   3.75,
+   "slam-1",
+   0.6,
    0.55
   ],
   [
-   4.55,
-   "windGust-2",
-   0.9,
+   5.05,
+   "windGust-1",
+   0.25,
    0.6
   ],
   [
-   5.6,
-   "rustle-1",
-   0.6,
-   0.7
+   5.8,
+   "greatHorn-1",
+   0.9,
+   0.55
   ],
   [
-   5.95,
-   "slam-1",
-   0.5,
-   0.7
+   5.82,
+   "windGust-2",
+   1.0,
+   0.6
   ],
   [
-   6.3,
+   5.85,
+   "slam-2",
+   0.7,
+   0.5
+  ],
+  [
+   6.7,
    "earthRumble-2",
    1.1,
    0.8
   ],
   [
-   6.35,
+   6.7,
    "dash-1",
    0.8,
    0.7
   ],
   [
-   6.6,
+   6.85,
    "hitHeavy-1",
    0.8,
    0.8
   ],
   [
-   6.85,
+   7.05,
    "hitHeavy-2",
    0.8,
    0.8
   ],
   [
-   7.1,
+   7.25,
    "hitHeavy-3",
    0.9,
    0.75
   ],
   [
-   7.4,
+   7.45,
+   "slam-1",
+   0.6,
+   0.6
+  ],
+  [
+   7.75,
+   "hitHeavy-1",
+   0.7,
+   0.7
+  ],
+  [
+   7.98,
    "slam-2",
    0.9,
    0.7
   ],
   [
-   7.75,
+   8.05,
    "cineWhoosh-2",
    1.0,
    0.6
   ],
   [
-   8.0,
+   8.2,
    "fireWhoosh-1",
    0.8,
    0.7
   ],
   [
-   8.05,
+   8.25,
    "holyChime-2",
    0.6,
    0.6

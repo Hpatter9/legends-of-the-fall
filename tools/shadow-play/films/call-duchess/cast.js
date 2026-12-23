@@ -20,8 +20,10 @@ export function heather(c, x0, x1, y, step, h, t, seed, wind = 1, lights = 0) {
     const [ex, ey] = limb(c, x, y(x) + 8, a, hh, 5 * h / 60 + 1.5, 1.2, 0.5 * wind); for (let j = 0; j < 4; j++) { const q = 0.45 + j * 0.16; c.beginPath(); c.ellipse(lerp(x, ex, q) + (j % 2 ? 1 : -1) * h * 0.05, lerp(y(x), ey, q), h * 0.05, h * 0.028, a + (j % 2 ? 0.7 : -0.7), 0, 7); c.fill(); }
     if (lights && rnd(n * 5.3) < lights) light(glow, ex, ey, 7 + 5 * b, HEATHER, 0.5 + 0.3 * Math.sin(t * 3 + n)); }
 }
-/** One of the host, his feet at (x, y). */
-export function man(c, k, x, y, s, f, flip = true, rot = 0) { c.save(); c.translate(x, y); c.rotate(rot); drawFrame(c, img[k], k === 'grunt' ? 5 : 8, f, 0, rot ? 90 * s : 0, s, flip); c.restore(); }
+/** One of the host, cut from his own large painting, his feet at (x, y); thrown (`air`), he turns about his middle. The painted height is 614 at `s` 1. */
+export function foe(k, x, y, s, flip = true, rot = 0, air = false) {
+  const put = (c, im) => { const mid0 = air ? -300 * s : 0; c.translate(x, y + mid0); c.rotate(rot); c.translate(0, -mid0); c.scale(flip ? -s : s, s); c.drawImage(im, -205, -606); }; lit(img[k], null, put, 0);
+}
 /** The hearth's light, going from left to right until it is all there is: `k` how far over the picture; in it, her coat's long locks and the heath's petals, going by. */
 export function hearth(t, k, since) {
   if (k <= 0) return; const full = k >= 1, x1 = lerp(-160, W + 320, k), edge = (y) => x1 - 150 + 90 * Math.sin(y * 0.006 + 1) + 46 * Math.sin(y * 0.021 + t * 7);

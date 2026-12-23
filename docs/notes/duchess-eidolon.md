@@ -154,7 +154,9 @@ The owner's seventeen paintings (`art-source/duchess-eidolon/`), cut and packed 
 
 ## Her call as a film
 
-`tools/shadow-play/films/call-duchess` (8.8 s) and `call-duchess-short` (1.6 s), in the shadow-play kit: `scenes.js` what is seen, `cast.js` her heath, her paper and the hearth's light. The goat on the
-hill at dusk; what was lost comes up out of the heather to her; the dark behind her stands up, and the horns are hung with it; one bleat; and she runs. The painting's own light shows through
+`tools/shadow-play/films/call-duchess` (8.9 s) and `call-duchess-short` (1.6 s), in the shadow-play kit: `scenes.js` what is seen, a function a shot, their times in `T`; `cast.js` her heath, her
+paper, the host and the hearth's light. The shots: close and low in the heather, a goat, the lost things waking round her; the dark behind her gets up and we look up, the small goat and the great
+one in one picture; a ring let down on her horn, and lit; whole, with the host large before her; her great face, and 0.35 s of silence; the bleat, the torches out, the men thrown; the charge beside us,
+then straight at us. The beast from before is put together from the turnaround's front and her own painted horn, once each way (`beast`). The painting's own light shows through
 the paper (`lit`), so her coat is seen. `python3 tools/shadow-play/make.py film call-duchess`, then `sh tools/duchess-eidolon/call.sh` puts both, silent, into `src/callFilms/`; their sounds
 are the page's cues (`eidolonShadowRules.ts`), and her blow on the board is `BLOWS.duchess` (the light's, `blowDawn.ts`). It plays when `CALL_STYLE` is `film`, as the others' do; today's call is unchanged.
