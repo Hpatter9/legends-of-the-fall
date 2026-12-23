@@ -4,8 +4,9 @@ The board plays an attack with 8 to 15 cells where it had four (`src/render/swin
 group 1 (`group1.py`: Barbarian, Paladin, Inquisitor, Cleric, Beastmaster, Mercenary, Ranger, Knight, Minotaur, Banneret), and batch 1 of the rest
 (`group2.py`): the summoned grey, white and dire wolves and the wraith, and the Samurai, Kunoichi, Archer, Wizard, Peasant, Ninja Monk, Wanderer,
 Lightning Mage, Kitsune, Karasu, Yamabushi, Werewolf (both shapes), Satyr, Gorgon and Samurai Commander; batch 2 (`group3.py`): the Druid, Warlock, Illusionist, Gunslinger, Shambler,
-Rifle Bot, Mummy, Buccaneer, Wolf Bard, Kraken, Lancer, Reaper, Time Witch, Arc Blade and Dread Pirate; every hero from the front and from behind. Only
-the `attack` row; `attack2`, the awakened forms, walks and deaths are as they were. 86 strips: 2.2 MB in the build, 41 MB on the graphics card if all
+Rifle Bot, Mummy, Buccaneer, Wolf Bard, Kraken, Lancer, Reaper, Time Witch, Arc Blade and Dread Pirate; batch 3 (`group4.py`): the Siege Bot, Priestess, Dragoon, Juggernaut, Sage, Demon Swordsman, Tyrant,
+Vampire Lord, Hemomancer, Nightstalker, Blood Gargoyle, Dhampir, War Drummer, Geomancer and Bell Warden; every hero from the front and from behind. Only
+the `attack` row; `attack2`, the awakened forms, walks and deaths are as they were. 116 strips: 3.0 MB in the build, 53 MB on the graphics card if all
 were drawn (about 0.5 MB a view; a fight holds its own fighters'). A strip is loaded with its sheet, before the fight, and handed to the graphics card
 with it (`boardSources`), so a first swing never waits.
 
@@ -67,6 +68,36 @@ beats of every view beside it.
 | `hero_res_time_witch` | Hourglass staff (range 3): gathered at her side, lifted as the open hand sends the bolt out, lowered. |
 | `hero_res_arc_blade` | Charged greatsword: raised behind the head, driven out level through the foe, back to low guard. |
 | `hero_res_dread_pirate` | Cutlass: raised, slashed forward and down through the foe, back to low guard. |
+| `hero_res_siege_bot` | Arm cannon (range 5): braced and levelled, the shot at the release, a heavy kick, settled. |
+| `hero_res_priestess` | Sun staff (range 4, holy): gathered in, pushed out level at the foe, drawn back upright. |
+| `hero_res_dragoon` | Long spear: drawn back past the hip, driven out level through the foe, back upright at her side. |
+| `hero_res_juggernaut` | Iron fist: drawn back, punched straight out into the foe with the whole body, drawn in. |
+| `hero_res_sage` | Star staff (range 4, fire): gathered at his side, lifted high so the star leaves its head, lowered. |
+| `hero_res_demon_swordsman` | Demon blade: raised overhead, cut down and forward through the foe, back to low guard. |
+| `hero_res_tyrant` | Judgement (range 2): the sceptre planted, the arm flung out to point at the condemned, the arm drawn in. |
+| `hero_res_vampire_lord` | Rapier: held low, a long lunge straight into the foe, back to guard. |
+| `hero_res_hemomancer` | Blood from the goblet (range 3, curse): the free hand drawn back, thrown out with the blood in it, drawn in. |
+| `hero_res_nightstalker` | Claws: crouched with the wings folded, both hands raked out into the foe, back to the crouch. |
+| `hero_res_blood_gargoyle` | Fists: both raised overhead, slammed down on the foe, straightens up. |
+| `hero_res_dhampir` | Crossbow (range 4): brought up and levelled, shot, a short kick, lowered. |
+| `hero_res_war_drummer` | War drum: swung to the front, both sticks raised, the drum struck as the beat lands, the sticks lifted away. |
+| `hero_res_geomancer` | Stone maul: raised behind the head, swung down and forward through the foe, back upright. |
+| `hero_res_bell_warden` | The bell's striking log: drawn back, rammed straight out into the foe, drawn in. |
+| `hero_res_falconer` | Bow (range 5), her falcon at her shoulder: arrow on the string, drawn to the cheek, loosed with the bow level, the hand comes down. (She sends the bird itself in her second attack.) |
+| `hero_res_astral_sphinx` | A pounce: crouched flat, springs with both forepaws out on to the foe, lands. |
+| `hero_res_mirage_dancer` | Two curved blades: crossed high, one swept forward through the foe as she steps, both drawn low. |
+| `hero_res_plague_doctor` | A vial (range 3, curse): taken from the coat, drawn back by the ear, thrown at the foe, the hand comes back. |
+| `hero_res_bombardier` | Hand mortar (range 4): lifted and aimed, the shot at the release, a kick, lowered. |
+| `hero_res_astrologer` | Star quill (range 4, fire): drawn back by her shoulder, pointed straight at the foe with the star at its tip, back to her side. |
+| `hero_res_seraph` | Winged halberd: drawn low behind her, driven out level through the foe, back upright. |
+| `hero_res_corsair_surgeon` | Pistol (range 4): drawn from the sash, levelled at arm’s length, the shot at the release, tipped up, lowered. |
+| `hero_res_harpooner` | Harpoon (range 4): held overhead, a step, thrown with the line running after it, the line hauled. |
+| `hero_res_sea_reaver` | Anchor on a chain: drawn low behind him, swung out level into the foe, hauled back. |
+| `mythic_vael` | Eclipse greatsword: held low behind, thrust out level through the foe, back to low guard. |
+| `mythic_astrax` | Starfire breath (range 4): crouched, the chest swelling, the head thrust out as the fire leaves the mouth, the head drawn back. |
+| `mythic_ilyra` | Mercy spear: tipped back, driven out level through the foe with a long step, back to her side. |
+| `mythic_orrun` | Antlers: head lowered, a lunge up and forward that gores the foe, all four hooves down again. |
+| `mythic_nyxara` | Moon scythe (range 3, curse): gathered in, swept forward, the curse bursting from the blade, drawn in. |
 
 **The rule** (`swingCell` in `motionRules.ts`): the contact pose comes up at half of the swing, as the sheet's third key always did, and is held until
 the blow has landed; for a swing so quick that the blow comes first (the Kunoichi), just ahead of the blow. The made cells share the time before and after.

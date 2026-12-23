@@ -86,6 +86,9 @@ def mend(cs, m, M, key, sheet=''):
     """A group's mends by hand (`MEND`)."""
     for i, boxes in m.get('wipe', {}).items():
         for a, b, c, d in boxes: cs[i].paste((0, 0, 0, 0), (a + M, b + M, c + M + 1, d + M + 1))
+    # `shift`: a cell set forward (a lunge's step), in pixels
+    for i, dx in m.get('shift', {}).items():
+        o = Image.new('RGBA', cs[i].size); o.paste(cs[i], (dx, 0)); cs[i] = o
     # `under`: a piece of a painted cel laid behind the figure (a shield its contact pose was painted without)
     for i, (row, n, shape, dx, dy) in m.get('under', {}).items():
         w, h = cs[i].size; cel = run.cel(sheet, row, n, w, h + 4).crop((0, 0, w, h)); on = Image.new('L', (w, h)); ImageDraw.Draw(on).polygon([(x + M, y + M) for x, y in shape], fill=255)
