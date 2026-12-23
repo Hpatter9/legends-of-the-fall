@@ -17,12 +17,13 @@ def kit(film):
 
 
 FILMS['call-duchess'] = (8.9, kit('call-duchess'), [])
-WHOLE = (('askel', 'askel-calllong', 8.6), ('nivra', 'nivracall-a', 8.55), ('voltara', 'voltstorm-walk', 9.0), ('gorm', 'gormnew-hammer', 7.58), ('duchess', 'call-duchess', 8.85))
+WHOLE = (('askel', 'askel-calllong', 8.6), ('nivra', 'nivracall-a', 8.55), ('voltara', 'voltstorm-walk', 9.0), ('gorm', 'gormnew-hammer', 7.58), ('duchess', 'call-duchess', 8.85), ('aurelan', 'aurelanglass-a', 8.58))
 SHORT = (
     ('askel-short', [('boss.opus', 8.0, 0.42, 1.18, 0.75, 0.03, 0.2)], '', 1.6, 'askel'),
     ('nivra-short', [('spire.opus', 24.0, 0.33, 1.22, 0.45, 0.05, 0.2)], COLD, 1.55, 'nivra'),
     ('voltara-short', FILMS['voltstorm-walkshort'][1], TONES.get('voltstorm-walkshort', ''), 1.58, 'voltara'),
     ('gorm-short', FILMS['gormnew-hammershort'][1], HEAVY, 1.58, 'gorm'),
+    ('aurelan-short', FILMS['aurelanglass-short'][1], '', 1.58, 'aurelan'),
     ('duchess-short', kit('call-duchess-short'), '', 1.6, 'duchess'),
 )
 

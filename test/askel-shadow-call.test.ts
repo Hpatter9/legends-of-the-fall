@@ -12,7 +12,7 @@ test('only the films the game plays are shipped: each file in callFilms belongs 
   const played = Object.values(SHADOW_FILMS).flatMap(({ full, short }) => [`${full.file}.mp4`, `${short.file}.mp4`]).sort();
   assert.deepEqual(readdirSync('src/callFilms').sort(), played);
   // (told by their films by the owner's word)
-  for (const id of ['askel', 'nivra', 'voltara', 'gorm']) assert.ok(id in SHADOW_FILMS, id);
+  for (const id of ['askel', 'nivra', 'voltara', 'gorm', 'duchess', 'aurelan']) assert.ok(id in SHADOW_FILMS, id);
 });
 
 test("the film is the default, and plays only when it is in hand and wanted", () => {
@@ -23,7 +23,7 @@ test("the film is the default, and plays only when it is in hand and wanted", ()
   assert.equal(isShadow('film', 'askel', true, true), false, 'less motion keeps the still version');
   assert.equal(isShadow(CALL_STYLE, 'gorm', true, false), true, "Gorm's is on");
   assert.equal(isShadow(CALL_STYLE, 'gorm', true, true), false);
-  assert.equal(isShadow('film', 'aurelan', true, false), false, 'an Eidolon with no film keeps its call');
+  assert.equal(isShadow('film', 'vaelkhar', true, false), false, 'an Eidolon with no film keeps its call');
 });
 
 test('its beats run in order, however long the film is; the short call is short, and the blow is seen even when it ends the wave', () => {

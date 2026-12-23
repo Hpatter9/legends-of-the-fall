@@ -1,7 +1,7 @@
 // ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): an Eidolon's whole attack told as a shadow play. The horn is blown, the fight is covered by a
 // short full-screen film of the attack in the Eidolon's own stained glass (`src/callFilms/<id>.mp4`, drawn by tools/eidolon-shadow), and
 // the board comes back on the blow, its foes struck and burning. On by the owner's word for each Eidolon with a film here (Askel, Nivra,
-// and Voltara's Lightning Walks); the others keep their old call. Looks only: the film never touches the fight; the call's clock lets the strike
+// Voltara, Gorm, Duchess and Aurelan); the others keep their old call. Looks only: the film never touches the fight; the call's clock lets the strike
 // through at `STRIKE` as it always has. Pure: no DOM, no Pixi, so the tests read it.
 
 import { blowMs } from './eidolonBlowRules';
@@ -90,6 +90,25 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
     short: {
       file: 'gorm-short', ms: 1580, hush: [0, 420],
       cues: [[0, 'windGust', 0.6], [50, 'deathStone', 0.5], [420, 'cineWhoosh'], [440, 'windGust'], [700, 'swingHeavy'], [1000, 'bossImpact', 0.55], [1002, 'slam', 0.4], [1005, 'wallBreak', 0.45], [1010, 'earthRumble', 0.7], [1300, 'wallBreak', 0.6]],
+    },
+  },
+  aurelan: {
+    // (the Rose Window: the host files up a hill by night; the hill opens an eye, and shuts it, and opens both; he gets up, the men thrown off him, the panes lit out from
+    //  the sun behind his head, and their shadows swing round behind them; the breath drawn; nothing; the roar, the window blazing ring after ring, and they burn
+    //  from their edges in, one after another; and he comes on to us, till the light in his throat is all there is)
+    full: {
+      file: 'aurelan', ms: 8580, hush: [5450, 6150],
+      cues: [
+        [0, 'windGust', 0.5], [60, 'steps', 0.45], [700, 'steps', 0.45], [1350, 'steps', 0.45], [2050, 'shadowHum', 0.8], [2060, 'earthRumble', 0.5], [2850, 'holyChime', 0.5], [2950, 'earthRumble', 0.9], [3050, 'windGust', 0.7],
+        [3250, 'dash', 0.6], [3700, 'slam', 0.4], [3850, 'hitHeavy', 0.45], [4000, 'holyChime', 0.6], [4500, 'holyChime', 0.5], [5150, 'windGust', 0.8],
+        [6150, 'bossImpact', 0.7], [6152, 'greatHorn', 0.8], [6155, 'thunder', 0.55], [6160, 'earthRumble'], [6180, 'fireBoom', 0.5], [6350, 'fireWhoosh', 0.8], [6500, 'crackle', 0.8], [6900, 'deathBurn', 0.5], [7050, 'cineWhoosh', 0.8], [7100, 'earthRumble', 0.8],
+        [7980, 'fireBoom', 0.8], [7985, 'holyChime'], [7990, 'windGust'], [8200, 'fireWhoosh'],
+      ],
+    },
+    // (the breath held; the roar; and through)
+    short: {
+      file: 'aurelan-short', ms: 1580, hush: [0, 460],
+      cues: [[0, 'windGust', 0.6], [460, 'bossImpact', 0.7], [462, 'greatHorn', 0.75], [465, 'thunder', 0.5], [480, 'earthRumble', 0.9], [700, 'crackle', 0.7], [1020, 'cineWhoosh', 0.8], [1230, 'fireBoom', 0.7], [1235, 'holyChime', 0.9], [1300, 'fireWhoosh', 0.8]],
     },
   },
   duchess: {
