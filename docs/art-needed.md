@@ -23,7 +23,6 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 1 | DUCHESS-EIDOLON: Duchess herself (**the turnaround first, alone: every other image is matched to it**) | 6 (1 to 6) | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) | `art/duchess-eidolon` | One goat everywhere in place of today's three: the turnaround, her four looks as the Eidolons are bound (the camp, the castle, the board), and her face on quests |
 | 1 | DUCHESS-EIDOLON: the seventh Eidolon | 5 (7 to 11) | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) | `art/duchess-eidolon` | Her figure, her card and three motion strips, as the other six Eidolons have (stand-ins until then; not shown to players while the switch is off) |
 | 2 | DUCHESS-EIDOLON: her place, her chain and her fights | 6 (12 to 17) | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) | `art/duchess-eidolon` | The seventh place on the Eidolons page, bare and filled; the five things of her quest chain on one sheet; the great beast and the goat on the board; the garland, ribbon and bell in place of her three hats |
-| 2 | AURELAN-FRONT: the Lion of Dawn looking straight at us (**the first alone, then the second matched to it**) | 2 | [aurelan-front-art-prompts.md](notes/aurelan-front-art-prompts.md) | `art/aurelan-front` | His three new attack films: both his paintings are turned to the right, so he can never face us (a stand-in until then: those two) |
 
 Every other request has landed and is wired in (the last, the 45 newer royal spells, by KF-SPELLS). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
 
@@ -615,34 +614,6 @@ Wired by ART-WIRE-SMALL (`notes/art-wire-small.md`): the tutorial's pointing han
 traps, life and set pieces (LAND-IDENTITY; its sheet 3's last row, the small creatures' frames, came back as specks and is not used),
 the nemesis temperaments, the ground fire loop, Ilyra's guardian (frames 3 and 4 are cut by their cell's edge and are left out), the
 stone golem and the Sort, Filter and pack-tab buttons.
-<!-- aurelan-front -->
-### AURELAN-FRONT (`art/aurelan-front`, files under `art-source/aurelan-front/`; reasoning in `docs/notes/aurelan-front-art-prompts.md`)
-
-1. At rest, coming at us (first, alone)
-
-```
-Paint Aurelan, the Lion of Dawn, looking straight at us, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/aurelan-front), on a 2048 x 2048 square canvas with a
-TRANSPARENT background. Output art-source/aurelan-front/aurelan-front-rest.png.
-LOOK AT FIRST, and match exactly (the same lion, the same brush): art-source/eidolons/dreamina-clean/aurelan-card.jpg (his face, crown and mane) and
-art-source/eidolons/dreamina-clean/aurelan-figure.jpg (his body and his roar).
-The head and shoulders of a huge male lion, turned only a little (about ten degrees) from dead front, seen from slightly BELOW. His head is carried low, below the line of his shoulders, as a
-lion comes at prey: heavy brows down over glowing white-gold eyes, both eyes seen, a broad flat nose, the mouth shut, a pale chin. The great mane of gold, amber and bright rose-pink locks streams
-back on both sides, loose ends clear against the empty background; the shoulders and the tops of both forelegs show dark bronze behind and below the head, with the same white fire on them.
-The thin spiked crown of light sits over his brow. Do NOT paint the sun's rays, a halo, smoke or any ground: only the lion and his crown.
-Light: the dawn is behind him, so the edges of the mane, brow and shoulders burn, and the middle of the face is in warm shadow but still clearly painted. Bold hand-painted strokes with crisp
-bright highlights along each lock and along the bones of the face, exactly as in the two references. The whole mane inside the canvas with a margin. No text, no logos, no watermark, original work.
-```
-
-2. Roaring at us (after the first is approved)
-
-```
-The same lion, the same size, the same place on the canvas and the same angle as art-source/aurelan-front/aurelan-front-rest.png (paint that one first and attach it), for Legends of the Last
-Keep (hpatter9/legends-of-the-fall, branch art/aurelan-front), on a 2048 x 2048 square canvas with a TRANSPARENT background. Output art-source/aurelan-front/aurelan-front-roar.png.
-Now he ROARS straight at us: the jaw dropped wide, the upper lip drawn back and wrinkled over long upper fangs, the lower fangs, the tongue and a deep dark red throat; the nose wrinkled, the brows
-driven down, the eyes narrowed and burning white-gold; the mane blown back by his own voice. Look also at art-source/eidolons/dreamina-clean/aurelan-figure.jpg for his open mouth.
-The same crown, no sun's rays, no halo, no smoke, no ground. The same light from behind and the same bold strokes. No text, no logos, no watermark, original work.
-```
-
 ## Adding a request (for builders)
 
 When a change needs art that the packs and `src/art/` don't have:

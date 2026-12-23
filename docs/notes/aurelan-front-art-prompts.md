@@ -1,5 +1,7 @@
 # Aurelan from the front: the art prompts
 
+**On hold until the owner has chosen how his films are made** (so it is not on `docs/art-needed.md` yet).
+
 His three new films (`eidolon-calls-4.md`) are lit from his own two paintings, and both show him turned to the right. There is no painting of him looking at us. **Until these land** the films use the
 nearest painting (the roaring figure, or the card's face), and never show him head-on.
 
