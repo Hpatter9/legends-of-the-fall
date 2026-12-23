@@ -136,9 +136,9 @@ test('he rises, hangs over them through the held breath, and has closed as the h
   assert.ok(b.OPEN < SHADOW.RISE && SHADOW.STRETCH < SHADOW.RISE && b.SPENT < SHADOW.APART && SHADOW.APART < SHADOW.HOME && SHADOW.HOME <= b.BACK);
 });
 
-test('the King of Shadows waits on the owner: his landing is there, and no film of his is played', () => {
+test('the King of Shadows: his film is played, and his landing is there for it', () => {
   assert.ok('vaelkhar' in BLOWS);
-  assert.ok(!('vaelkhar' in SHADOW_FILMS));
+  assert.ok('vaelkhar' in SHADOW_FILMS);
 });
 
 test("today's creatures are gone before the result of a fight their strike ended", () => {

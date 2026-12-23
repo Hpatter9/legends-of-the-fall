@@ -1,7 +1,7 @@
 // ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): an Eidolon's whole attack told as a shadow play. The horn is blown, the fight is covered by a
 // short full-screen film of the attack in the Eidolon's own stained glass (`src/callFilms/<id>.mp4`, drawn by tools/eidolon-shadow), and
 // the board comes back on the blow, its foes struck and burning. On by the owner's word for each Eidolon with a film here (Askel, Nivra,
-// and Voltara's Lightning Walks); the others keep their old call. Looks only: the film never touches the fight; the call's clock lets the strike
+// Voltara's Lightning Walks and Vaelkhar's King of Shadows); the others keep their old call. Looks only: the film never touches the fight; the call's clock lets the strike
 // through at `STRIKE` as it always has. Pure: no DOM, no Pixi, so the tests read it.
 
 import { blowMs } from './eidolonBlowRules';
@@ -73,6 +73,24 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
     short: {
       file: 'voltara-short', ms: 1580, hush: [0, 500],
       cues: [[0, 'crackle'], [5, 'shadowHum', 0.9], [300, 'gateHit', 0.6], [500, 'swingHeavy'], [750, 'thunder', 0.8], [752, 'bossImpact', 0.45], [754, 'cineHit', 0.45], [756, 'frostShatter', 0.65], [800, 'frostCrack', 0.65], [880, 'crackle', 0.8], [1050, 'thunder', 0.55]],
+    },
+  },
+  vaelkhar: {
+    // (the King of Shadows: the shadows slip their men and run to one place; a claw takes hold; hundreds climb into him, and a line of fire climbs him and leaves
+    //  him solid; night comes to the window; the shadows kneel, and he bows to a man with a lamp; a held quiet; the breath; and the wings shut on us)
+    full: {
+      file: 'vaelkhar', ms: 10000, hush: [5930, 6770],
+      cues: [
+        [0, 'windGust', 0.4], [20, 'steps', 0.4], [160, 'runeSlide', 0.6], [200, 'shadowHum', 0.5], [500, 'trap', 0.5], [600, 'cineWhoosh', 0.7], [650, 'steps', 0.9], [950, 'steps', 0.8], [1150, 'swingHeavy', 0.7], [1300, 'earthRumble', 0.8],
+        [1500, 'slam', 0.8], [1510, 'frostCrack', 0.4], [1900, 'boneClatter', 0.6], [2000, 'earthRumble', 0.8], [2150, 'boneClatter', 0.7], [2400, 'boneClatter', 0.8], [2720, 'fireWhoosh', 0.9],
+        [3100, 'thunder', 0.8], [3120, 'wolfHowl', 0.6], [3150, 'bossImpact', 0.5], [3350, 'shadowHum', 0.8], [3780, 'bossImpact', 0.8], [4000, 'rustle', 0.6], [4500, 'swingHeavy', 0.5], [4900, 'earthRumble', 0.45], [5550, 'slam', 0.4], [5700, 'windGust', 0.4], [5900, 'rustle', 0.35],
+        [6770, 'shadowHum', 0.9], [7030, 'fireBoom', 0.9], [7050, 'thunder', 0.6], [7110, 'windGust'], [7350, 'fireWhoosh', 0.8], [7750, 'cineWhoosh', 0.7], [8280, 'swingHeavy'], [8500, 'cineWhoosh', 0.9], [9060, 'slam'], [9062, 'gateBreak', 0.8], [9080, 'thunder', 0.7],
+      ],
+    },
+    // (his crown lit in the dark, his eyes, his jaws; and the same wings)
+    short: {
+      file: 'vaelkhar-short', ms: 1580, hush: [0, 340],
+      cues: [[0, 'fireWhoosh', 0.6], [100, 'shadowHum', 0.9], [340, 'wolfHowl', 0.6], [600, 'swingHeavy'], [740, 'cineWhoosh', 0.8], [1120, 'slam'], [1122, 'gateBreak', 0.8]],
     },
   },
 };
