@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.814.0',
+    date: '2026-12-23',
+    title: 'Swifter Blades',
+    notes: ['The first blow after an Eidolon\'s strike lands more smoothly: fighters\' pictures are made ready ahead of time.', 'Three small leaks of memory are mended, for long sittings.', 'The game is about 7 MB smaller: old paintings it no longer uses are left out.'],
+  },
+  {
     version: '0.813.0',
     date: '2026-12-23',
     title: 'Steady Under the Horn',
