@@ -129,7 +129,6 @@ A figure turned away loses which side the weapon is on: say "on his right side".
 A painted effect in a key (a flash, a flame) is drawn on into the cells beside it as rings and blobs: ask from keys without one, and leave the key itself in.
 Say the thing plainly ("a short thin stick", not a wand; "plain dark round hat"): a magic word draws magic. A floating halo is kept by `LOOSE`.
 All of it cost 805 generations (`spent.json`): 139 the first group, 666 the rest, second tries included. A second try is saved under a name of its own.
-All of it cost 799 generations (`spent.json`): 139 the first group, 660 the rest, second tries included. A second try is saved under a name of its own.
 
 **Where the raw cells are.** The cells as they were drawn (27 MB) are kept on the branch `claude/pixel-motion` (`tools/pixel-motion/raw/`, commit 16c68c64), not on
 main: the game never reads them. To pack a strip again: `git checkout origin/claude/pixel-motion -- tools/pixel-motion/raw`, then `pack.py`.
