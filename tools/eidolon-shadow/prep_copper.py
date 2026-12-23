@@ -20,7 +20,10 @@ a = Image.fromarray(np.minimum(np.asarray(a), np.asarray(keep)))
 # the painted bolts, out of the paper beside her
 dr = ImageDraw.Draw(a)
 for p in ([(1390, 1230), (1600, 1230), (1600, 1420), (1390, 1420)], [(380, 215), (470, 215), (470, 300), (372, 300)], [(1560, 560), (1732, 560), (1740, 625), (1716, 650), (1560, 700)]): dr.polygon(p, fill=0)
-al = crisp(a, 1.6); save(paper(al), 'volt')
+# below the waist she is the storm: the painting is torn away there, along no line (the films lay cloud behind the tear and over it)
+rs = np.random.RandomState(4); tear = sum(np.asarray(Image.fromarray((rs.rand(n, n) * 255).astype('uint8')).resize(im.size, Image.BICUBIC)).astype(float) / 255 * w for n, w in ((7, 0.42), (18, 0.28), (46, 0.18), (120, 0.12)))
+yy, xx = np.mgrid[0:2048, 0:2048]; edge = 1610 - 190 * np.clip(np.abs(xx - 1130) / 380, 0, 1.6) ** 1.7; torn = np.clip((edge - yy + (tear - 0.5) * 620) / 34, 0, 1); torn = np.where(yy < 1260, 1, torn)
+al = crisp(a, 1.6); al = Image.fromarray((np.asarray(al) * torn).astype('uint8')); save(paper(al), 'volt')
 v = np.asarray(im).astype(float); lum = v @ [0.3, 0.59, 0.11]; r, b = v[..., 0], v[..., 2]
 warm = np.clip((r - b - 8) / 50, 0, 1); blue = np.clip((b - r - 30) / 80, 0, 1)
 k = np.clip((lum - 40) / 105, 0, 1) ** 1.25 * np.maximum(np.maximum(warm, blue), np.clip((lum - 120) / 60, 0, 1))
@@ -28,9 +31,3 @@ m = Image.new('L', im.size, 0); ImageDraw.Draw(m).polygon([(905, 520), (985, 500
 k = np.maximum(k, mk * np.clip((lum - 22) / 55, 0, 1)); v = np.where(mk[..., None] > 0.5, v * 1.7, v) * [1.12, 1.0, 1.0]
 k *= np.asarray(al.filter(ImageFilter.MinFilter(3))) / 255
 lit = Image.fromarray(np.dstack([v, k * 255]).clip(0, 255).astype('uint8'), 'RGBA'); save(lit, 'volt-light')
-# pieces of her own copper for what the painting leaves out: a greave (her forearm), a thigh (her upper arm), a plate (her hip)
-def piece(n, box, shape):
-    c = im.crop(box); q = Image.new('L', c.size, 0); ImageDraw.Draw(q).polygon([(x - box[0], y - box[1]) for x, y in shape], fill=255); q = crisp(q, 2); pa = np.minimum(np.asarray(q), np.asarray(al.crop(box))); save(paper(Image.fromarray(pa)), n)
-    l = np.asarray(lit.crop(box)).copy(); l[..., 3] = np.minimum(l[..., 3], pa); save(Image.fromarray(l, 'RGBA'), n + '-light')
-piece('volt-greave', (170, 310, 440, 800), [(235, 315), (375, 315), (400, 480), (425, 640), (430, 790), (250, 790), (235, 640), (225, 480)])
-piece('volt-plate', (690, 1470, 1200, 1800), [(690, 1600), (820, 1490), (1000, 1480), (1180, 1600), (1100, 1760), (960, 1680), (800, 1640)])

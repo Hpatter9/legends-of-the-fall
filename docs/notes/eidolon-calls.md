@@ -31,11 +31,16 @@ What is weak: in `voltara-a` the soldiers struck by the bolt are few; in
 ## Voltara again: three new films (stills so far)
 
 The owner asked for three new ones in place of the two above, "more epic", nearer her element. She is a new figure (`prep_copper.py` cuts it, `voltstorm.js`
-draws it): her painting cut at the shoulders, elbows, wrists and neck, its copper kept as her light; a skirt of copper plates and jointed legs made from pieces of the same
-painting; toothed rings that turn round her whole body; a hand for close shots. Her window is a cold storm, so the copper stands off it.
+draws it): her painting cut at the shoulders, elbows, wrists and neck, its copper kept as her light, and toothed rings that turn round her whole body. From the waist
+down she is the storm: torn cloud with lightning in it (`stormcloud.js`, a shader of its own: a turning column, a bank, a leg, a whirl; every edge is noise). Her hand near
+to is her painted hand, in shadow. Her window is a cold storm, so the copper stands off it.
 
-- `voltstorm-engine`, the Storm Engine: every tick of her rings is a bolt on the field, quicker and quicker to midnight; everything still; all of it at once.
-- `voltstorm-walk`, the Lightning Walks: she steps down out of the cloud, a bolt at each footfall; draws the whole storm into her palm; shuts it; throws it.
-- `voltstorm-loom`, the Loom: lightning strung from cloud to ground; the chord goes through the ranks man by man; the last string, drawn back and let go.
+- `voltstorm-engine`, the Storm Engine (8.8 s): straight up her from the ground, every tick a bolt; past her shoulder, down on the host; in through the rings to the clock in
+  her breast; midnight, a second of nothing moving, not the rain; then rings, bolts and army all outwards.
+- `voltstorm-walk`, the Lightning Walks (9 s): each step is a leg of cloud with a great bolt for its bone; far off, nearer, and the third over us; the storm drawn into her
+  hand; her face, and the hand shutting on the light; the throw.
+- `voltstorm-loom`, the Loom (8.8 s): strings of lightning come down and stay; her hand among them; the chord through the ranks, each man's bones lit for an instant; the
+  field past her shoulder; the last string drawn, and let go.
 
-The figure and six key frames of each are in `docs/samples/eidolon-calls-3/`. Before a render: `python3 tools/eidolon-shadow/prep_copper.py` (after `prep.py`).
+Key frames and rough silent cuts are in `docs/samples/eidolon-calls-3/` (`rough.sh` makes a rough cut). Before a render: `python3 tools/eidolon-shadow/prep_copper.py` (it
+runs `prep_storm.py` too), after `prep.py`.
