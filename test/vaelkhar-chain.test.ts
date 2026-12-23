@@ -227,13 +227,13 @@ test('old saves: one that bound him keeps him and is never offered the chain; on
   assert.ok(chainDone(back, vaelkhar));
   assert.equal(offeredChain(back)?.id, 'duchess', 'his is not: the seventh is');
   assert.equal(heartGift(back), HEART_GIFT, 'VAELKHAR-HEART: the gift kept');
-  // (bound by the Long Road's twentieth waystone with Gorm still to come: his chain is done, so nothing is offered after Gorm)
+  // (bound by the Long Road's twentieth waystone with Gorm still to come: his chain is done, so after Gorm it is the seventh that is offered)
   const road = packSave(41, 1);
   clear(road, 'orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal');
   givePrizes(road, 20);
   assert.ok(boundOf(road).includes('vaelkhar') && chainDone(road, vaelkhar));
   for (const id of FIVE) bindEidolon(road, id);
-  assert.equal(offeredChain(road), undefined);
+  assert.equal(offeredChain(road)?.id, 'duchess', 'not his: the seventh is');
   // (and the waystone after the chain: he is bound already, so it gives nothing again)
   const chained = atPart(42, 0, 5);
   chained.quests!.chains!.vaelkhar.trialWon = true;
