@@ -34,7 +34,9 @@ export type Notice =
   // (FILM-WIRE-2: a save already past all nine armies when the ending came: its card, with Watch, once)
   | { kind: 'ending' }
   // (LIVES-KEPT: a run whose last fight was lost as the page closed: that it has ended, once)
-  | { kind: 'fallen'; label: string };
+  | { kind: 'fallen'; label: string }
+  // (a piece of an Eidolon's chain found while an auto-replay ran, which stops for no card: its cards, once the replay is over)
+  | { kind: 'found'; chain: string; part: number };
 
 /** Where the notices are kept on the device. */
 export const NOTICE_KEY = 'legends.notices';
@@ -142,15 +144,21 @@ export function oweWaystone(q: Notice[], pay: WaystonePay): Notice[] {
   return q;
 }
 
+/** A chain's pieces were found under an auto-replay: each owed once, in the order they were found. */
+export function oweFound(q: Notice[], found: readonly { chain: string; part: number }[]): Notice[] {
+  for (const f of found) if (!q.some((n) => n.kind === 'found' && n.chain === f.chain && n.part === f.part)) q.push({ kind: 'found', chain: f.chain, part: f.part });
+  return q;
+}
+
 /** The order they are shown in: a run that ended unseen before any (LIVES-KEPT), the keep's film first (FILM-WIRE-2: the building's card follows it over the map), the ending's card, a gate's card (what a building opened), then the road's opening, the waystones passed, a relic's
  *  reveal, the spells, then the buildings finished. */
-const RANK: Readonly<Record<Notice['kind'], number>> = { fallen: -3, keepFilm: -2, ending: -1, gate: 0, road: 1, waystones: 2, relics: 3, spells: 4, built: 5 };
+const RANK: Readonly<Record<Notice['kind'], number>> = { fallen: -3, keepFilm: -2, ending: -1, gate: 0, road: 1, waystones: 2, relics: 3, found: 3.5, spells: 4, built: 5 };
 /** The next notice to show, or undefined. */
 export const nextNotice = (q: readonly Notice[]): Notice | undefined => [...q].sort((a, b) => RANK[a.kind] - RANK[b.kind])[0];
 
 /** The same notice (for taking one shown off the queue). */
 export const sameNotice = (a: Notice, b: Notice): boolean =>
-  a.kind === b.kind && (a.kind === 'spells' || a.kind === 'road' || a.kind === 'relics' || a.kind === 'waystones' || a.kind === 'keepFilm' || a.kind === 'ending' || (a.kind === 'fallen' ? a.label === (b as typeof a).label : a.kind === 'built' ? a.site === (b as typeof a).site : a.feature === (b as Extract<Notice, { kind: 'gate' }>).feature));
+  a.kind === b.kind && (a.kind === 'spells' || a.kind === 'road' || a.kind === 'relics' || a.kind === 'waystones' || a.kind === 'keepFilm' || a.kind === 'ending' || (a.kind === 'found' ? a.chain === (b as typeof a).chain && a.part === (b as typeof a).part : a.kind === 'fallen' ? a.label === (b as typeof a).label : a.kind === 'built' ? a.site === (b as typeof a).site : a.feature === (b as Extract<Notice, { kind: 'gate' }>).feature));
 
 /** The queue less one notice. */
 export const dropNotice = (q: readonly Notice[], n: Notice): Notice[] => q.filter((x) => !sameNotice(x, n));
@@ -231,6 +239,7 @@ function saneNotice(v: unknown): v is Notice {
   if (n.kind === 'gate') return typeof n.feature === 'string';
   if (n.kind === 'keepFilm') return typeof n.stage === 'number';
   if (n.kind === 'ending') return true;
+  if (n.kind === 'found') return typeof n.chain === 'string' && typeof n.part === 'number';
   if (n.kind === 'fallen') return typeof n.label === 'string';
   if (n.kind === 'road' || n.kind === 'relics') return true;
   if (n.kind === 'waystones') return Array.isArray(n.pays) && n.pays.length > 0 && n.pays.every((p: unknown) => !!p && typeof p === 'object' && typeof (p as WaystonePay).n === 'number' && !!(p as WaystonePay).reward && typeof (p as WaystonePay).reward === 'object');
