@@ -74,9 +74,9 @@ function host(t, cam, y, gone, dark, quail) {
 }
 /** Whole: the great goat against the low sun, everything hung in her horns, and the host with its torches before her. */
 export function whole(t, G, A) {
-  const q = seg(t, T.whole, T.face), cam = [360, 640, lerp(1, 1.045, q)], L = [430, 560], y = (x) => 990 - 18 * Math.sin((x + 60) * 0.0052) - 5 * Math.sin(x * 0.031);
-  heath(G, A, tex, { glass: { uCam: cam, uLight: L, uLightR: 540, uLightI: 1.3 * breath(t), uDisc: [L[0], L[1], 262, 0.42], uDiscCol: [1, 0.6, 0.26] }, air: { uLightS: toScreen(cam, L), uFog: [0.6, 1, 0], uFogCol: [0.2, 0.08, 0.05] } }); camAll(cam);
-  hills([[900, 60, 0.004, 2], [950, 40, 0.007, 4.4]]); const S = 0.62 + 0.004 * Math.sin(t * 1.7); stand(338, 985, S, 1, 0.95); hungLights(t, 338, 985, S); ground(y);
+  const q = seg(t, T.whole, T.face), cam = [360, 640, lerp(1, 1.045, q)], L = [420, 610], y = (x) => 990 - 18 * Math.sin((x + 60) * 0.0052) - 5 * Math.sin(x * 0.031);
+  heath(G, A, tex, { glass: { uCam: cam, uLight: L, uLightR: 540, uLightI: 1.3 * breath(t), uDisc: [L[0], L[1], 240, 0.42], uDiscCol: [1, 0.6, 0.26] }, air: { uLightS: toScreen(cam, L), uFog: [0.6, 1, 0], uFogCol: [0.2, 0.08, 0.05] } }); camAll(cam);
+  hills([[900, 60, 0.004, 2], [950, 40, 0.007, 4.4]]); const S = 0.555 + 0.004 * Math.sin(t * 1.7); stand(346, 985, S, 1, 0.95); hungLights(t, 346, 985, S); ground(y);
   host(t, cam, y, 0, 0, q); heather(mid, -40, 500, y, 11, 30, t, 3, 1, 0.12);
   return 7;
 }
@@ -84,18 +84,18 @@ export function whole(t, G, A) {
 export function face(t, G, A) {
   const hush = io(seg(t, HUSH - 0.12, HUSH)), z = lerp(1, 1.09, seg(t, T.face, HUSH)), cam = [390, 640, z], ts = Math.min(t, HUSH);
   heath(G, A, tex, { glass: { uCam: [420, 520, 1.9], uLight: [620, 420], uLightR: 420, uLightI: 1.05 * (1 - 0.6 * hush), uAmb: 0.1 * (1 - 0.5 * hush), uDisc: [650, 470, 300, 0.45 * (1 - 0.6 * hush)], uDiscCol: [1, 0.6, 0.26], uCell: 140 }, air: { uTime: ts, uW: 0.5 * (1 - hush), uShaft: 0.7 * (1 - 0.5 * hush), uLightS: [620, 420] } }); camAll(cam);
-  lit(img.face, img.faceL, (c, im) => { c.translate(-650, 60); c.scale(1.68, 1.68); c.drawImage(im, 0, 0); }, 0.85 * (1 - 0.4 * hush));
-  glow.save(); glow.globalCompositeOperation = 'lighter'; glow.translate(-650, 60); glow.scale(1.68, 1.68); glow.beginPath(); glow.ellipse(533, 286, 31, 19, 0.06, 0, 7); glow.clip(); glow.globalAlpha = 0.8; glow.drawImage(img.eyeL, 0, 0); glow.restore(); light(glow, 262, 544, 70, [1, 0.6, 0.16], 0.12 + 0.08 * hush);
-  if (t < HUSH) { const p = toScreen(cam, [672, 760]); mist(glow, p[0], p[1], 1.9, t - T.face + 0.35, 1.1, 1, [0.6, 0.62, 0.7]); }
+  lit(img.face, img.faceL, (c, im) => { c.translate(-705, 60); c.scale(1.68, 1.68); c.drawImage(im, 0, 0); }, 0.85 * (1 - 0.4 * hush));
+  glow.save(); glow.globalCompositeOperation = 'lighter'; glow.translate(-705, 60); glow.scale(1.68, 1.68); glow.beginPath(); glow.ellipse(533, 286, 31, 19, 0.06, 0, 7); glow.clip(); glow.globalAlpha = 0.8; glow.drawImage(img.eyeL, 0, 0); glow.restore(); light(glow, 207, 544, 70, [1, 0.6, 0.16], 0.12 + 0.08 * hush);
+  if (t < HUSH) { const p = toScreen(cam, [617, 760]); mist(glow, p[0], p[1], 1.9, t - T.face + 0.35, 1.1, 1, [0.6, 0.62, 0.7]); }
   // (one of the lost lights hangs from the horn above her brow)
-  light(glow, 96, 250, 20, LOST, 0.7 * (1 - 0.4 * hush));
+  light(glow, 120, 250, 20, LOST, 0.7 * (1 - 0.4 * hush));
   return 8;
 }
 /** The bleat: the light runs out through the glass and along the ground; the torches are out, the heather is flat, the men are thrown. */
 export function cry(t, G, A) {
-  const u = t - T.cry, go = out(seg(u, 0, 0.75)), dark = seg(u, 0.05, 0.2), cam = [360, 640, lerp(1.12, 1, out(seg(u, 0, 0.6)))], L = [430, 560], y = (x) => 990 - 18 * Math.sin((x + 60) * 0.0052) - 5 * Math.sin(x * 0.031), flat = -2.2 * out(seg(u, 0.02, 0.2));
-  heath(G, A, tex, { glass: { uCam: cam, uLight: L, uLightR: 540, uLightI: 1.05, uDisc: [L[0], L[1], 262, 0.42], uDiscCol: [1, 0.6, 0.26], uRipple: [450, 430, 1700 * seg(u, 0, 0.75), 1.1 * (1 - seg(u, 0.5, 0.9))] }, air: { uLightS: toScreen(cam, L), uWind: [5 * (1 - go) + 1, -0.2], uFog: [0.45, 1, 0], uFogCol: [0.16, 0.08, 0.07] } }); camAll(cam);
-  hills([[900, 60, 0.004, 2], [950, 40, 0.007, 4.4]]); const S = 0.66, k = 1 + 0.03 * hump(u, -0.05, 0.6); stand(338, 990, S, k, 0.95); hungLights(t, 338, 990, S, 1, hump(u, -0.05, 0.9)); ground(y); heather(mid, -40, 760, y, 11, 38, t, 3, 1 + flat, 0);
+  const u = t - T.cry, go = out(seg(u, 0, 0.75)), dark = seg(u, 0.05, 0.2), cam = [360, 640, lerp(1.08, 1, out(seg(u, 0, 0.6)))], L = [420, 610], y = (x) => 990 - 18 * Math.sin((x + 60) * 0.0052) - 5 * Math.sin(x * 0.031), flat = -2.2 * out(seg(u, 0.02, 0.2));
+  heath(G, A, tex, { glass: { uCam: cam, uLight: L, uLightR: 540, uLightI: 1.05, uDisc: [L[0], L[1], 240, 0.42], uDiscCol: [1, 0.6, 0.26], uRipple: [450, 430, 1700 * seg(u, 0, 0.75), 1.1 * (1 - seg(u, 0.5, 0.9))] }, air: { uLightS: toScreen(cam, L), uWind: [5 * (1 - go) + 1, -0.2], uFog: [0.45, 1, 0], uFogCol: [0.16, 0.08, 0.07] } }); camAll(cam);
+  hills([[900, 60, 0.004, 2], [950, 40, 0.007, 4.4]]); const S = 0.565, k = 1 + 0.03 * hump(u, -0.05, 0.6); stand(346, 990, S, k, 0.95); hungLights(t, 346, 990, S, 1, hump(u, -0.05, 0.9)); ground(y); heather(mid, -40, 760, y, 11, 38, t, 3, 1 + flat, 0);
   host(t, cam, y, 0.5 * out(seg(u, 0.05, 1.2)) + 0.5 * seg(u, 0.05, 1.0), dark, 1);
   // (the cry itself, going out along the ground: rings of pale air, each thinner than the last)
   glow.save(); glow.globalCompositeOperation = 'lighter'; for (let j = 0; j < 3; j++) { const q = seg(u, j * 0.09, 0.62 + j * 0.09); if (q <= 0 || q >= 1) continue; const r = 80 + 900 * out(q); glow.strokeStyle = `rgba(214,255,232,${(0.5 - j * 0.13) * (1 - q)})`; for (const [w, k] of [[60, 0.16], [30, 0.3], [9, 0.8]]) { glow.globalAlpha = k; glow.lineWidth = lerp(w, w * 0.4, q); glow.beginPath(); for (let a = 0; a <= 6.3; a += 0.07) { const rr = r * (1 + 0.02 * Math.sin(a * 5 + j * 2) + 0.008 * Math.sin(a * 13 + t * 9)); glow.lineTo(450 + Math.cos(a) * rr, 985 + Math.sin(a) * rr * 0.26); } glow.stroke(); } } glow.restore();

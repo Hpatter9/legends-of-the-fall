@@ -738,6 +738,8 @@ export class EidolonCall {
     }
     if (events.some((e) => e.kind === 'eidolon' && e.phase === 'call')) {
       p.struck = events.flatMap((e) => (e.kind === 'hit' && e.eidolon ? [e.to] : []));
+      // (DUCHESS-EIDOLON: her first beat gives back to the heroes and strikes nobody: her blow is told on those the next will strike)
+      if (!p.struck.length) p.struck = (b.eidolon?.next?.[0]?.foes ?? []).map((f) => f.id);
       this.tookOf(p, events);
       p.releasing = false;
       p.struckDone = true;
