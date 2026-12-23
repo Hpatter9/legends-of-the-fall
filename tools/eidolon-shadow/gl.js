@@ -98,29 +98,45 @@ void main(){
     c = mix(c, c*0.35 + vec3(0.46, 0.76, 0.68)*(0.30 + 0.35*n + 0.45*max(arm, barb*0.7)), e*uFrostAll); }
   o = vec4(c, 1.0);
 }`,
+  // Gorm's, for his three attacks: a sky, so that he has something to be large against. Tall panes in thin leads, a sun, weather and far mountains leaded in them,
+  // all of it softened by the haze between us and them, and darker towards the edges. `uPal`: 1 dusk, 2 a cold morning, 3 a green valley; `uHor`: the line of the ground.
+  titan: `
+uniform float uPal, uHor, uSoft, uCloud, uSunR; uniform vec3 uAir;
+vec3 pick(vec3 a, vec3 b, vec3 c){ return uPal < 1.5 ? a : uPal < 2.5 ? b : c; }
+float ridge(float x, float s){ return 0.50*vn(vec2(x*0.0042 + s, s)) + 0.27*(1.0 - abs(2.0*vn(vec2(x*0.011 + s, s + 4.0)) - 1.0)) + 0.13*(1.0 - abs(2.0*vn(vec2(x*0.027, s + 9.0)) - 1.0)) + 0.05*vn(vec2(x*0.08, s)); }
+float weather(vec2 p){ return fbm(vec2(p.x*0.0021 + uTime*0.006, p.y*0.0085) + 3.0 + uPal*7.0); }
+vec3 sky(vec2 p){
+  vec3 top = pick(vec3(0.120, 0.060, 0.170), vec3(0.055, 0.110, 0.220), vec3(0.045, 0.110, 0.070)), mid = pick(vec3(0.62, 0.23, 0.17), vec3(0.32, 0.43, 0.54), vec3(0.30, 0.42, 0.15)), sun = pick(vec3(1.35, 0.78, 0.32), vec3(1.25, 1.10, 0.84), vec3(1.15, 1.08, 0.52));
+  float h = clamp((uHor - p.y)/980.0, 0.0, 1.0); vec3 c = mix(mid, top, smoothstep(0.05, 0.95, h)); c = mix(c, uAir, 0.60*smoothstep(0.30, 0.0, h));
+  float d = length((p - uLight)*vec2(1.0, 0.86))/uLightR; c += sun*(0.62*exp(-d*d*2.2) + 0.30/(1.0 + d*d*3.0))*uLightI; float w = weather(p); vec3 cl = mix(top*1.6, sun*0.75, 0.30 + 0.55*exp(-d*1.1)); return mix(c, cl, uCloud*smoothstep(0.50, 0.62, w)*0.72); }
+void main(){
+  vec2 g = world(); float px = 1.0/uCam.z; vec2 q = g + vec2(10.0*(vn(g*0.010) - 0.5), 0.0); vec2 k = vec2(1.0, 0.27); vec2 id; vec3 v = voro(q*k/uCell, 0.44, id); vec2 cw = v.xy*uCell/k; float bd = v.z*uCell; float r1 = h1(id + 3.7), r2 = h1(id + 11.3);
+  vec3 L = vec3(1.0); vec3 pane = sky(mix(cw, g, 0.35))*(0.78 + 0.44*r1), soft = sky(g); pane = mix(pane, pane.gbr*0.5 + pane*0.6, 0.14*(r2 - 0.3)); float lead = bd;
+  // (the sun's own ring, and the edges of the weather)
+  float rs = abs(length(g - uLight) - uSunR); lead = min(lead, rs); if(length(g - uLight) < uSunR){ pane *= 1.22; } float wv = weather(g); if(uCloud > 0.0) lead = min(lead, abs(wv - 0.56)*170.0 + 0.6);
+  // (three ranks of mountains, each paler than the one before it)
+  for(int i=0;i<3;i++){ float fi = float(i); float y = uHor + 10.0 - (300.0 - fi*92.0)*ridge(g.x*(1.0 + 0.25*fi), 2.0 + fi*5.0 + uPal*3.0); if(g.y > y - 2.0){ lead = min(abs(g.y - y)*0.8, mix(lead, bd, step(y + 3.0, g.y))); vec3 rock = pick(vec3(0.20, 0.085, 0.12), vec3(0.13, 0.19, 0.27), vec3(0.09, 0.17, 0.08)); float low = clamp((g.y - y)/210.0, 0.0, 1.0); vec3 c = mix(rock*(0.75 + 0.5*r1), uAir, clamp(0.60 - 0.20*fi + 0.50*low, 0.0, 1.0)); if(g.y > y){ pane = c*(0.90 + 0.25*r2); soft = c; } } }
+  float tex = 0.86 + 0.20*vn(vec2(g.x*0.05, g.y*0.006) + id) + 0.06*vn(g*0.45); vec3 c = mix(pane*tex, soft, uSoft);
+  float w = uLead; c *= mix(1.0, smoothstep(w*0.35, w*1.35 + px, lead), 0.80*(1.0 - 0.55*uSoft)); c += soft*0.10*smoothstep(w*2.6, w*1.2, lead)*step(w*1.2, lead);
+  vec2 e = gl_FragCoord.xy/uRes - 0.5; c *= mix(1.0, 0.36, smoothstep(0.16, 0.62, length(e*vec2(1.05, 0.92)))); o = vec4(c*uTint, 1.0);
+}`,
   // Gorm's: a wall. Thick chunks of cast glass, laid in courses as his masons laid stone, in wide grey mortar; each chunk's face chipped so it
   // catches the light on its edges. Moss and grey and thin dawn gold; an ember lit in the hearts of some (`uCoal`), from the ground up. The courses
   // grind along each other when he moves (`uGrind`: how far; `uQuake`: how they tremble), and dawn after dawn goes over them (`uDawn`).
   gorm: `
-uniform float uCoal, uGrind, uQuake, uDawn, uGround, uPal;
+uniform float uCoal, uGrind, uQuake, uDawn, uGround;
 void main(){
   vec2 g = world(); float px = 1.0/uCam.z; float ch = uCell*0.60;
   vec2 q = g + vec2(0.0, 0.13*uCell*(vn(vec2(g.x*0.010, g.y*0.004)) - 0.5));
-  if(uPal > 0.5) q.y += ch*(0.34*sin(q.y*0.0113) + 0.30*sin(q.y*0.0291 + 1.0)); float row = floor(q.y/ch); float ry = q.y - row*ch; float x = q.x + uCell*(h1(vec2(row, 3.0))*1.7 + uGrind*(h1(vec2(row, 8.0)) - 0.5)*2.0) + uQuake*uCell*0.05*sin(uTime*47.0 + row*2.3);
+  float row = floor(q.y/ch); float ry = q.y - row*ch; float x = q.x + uCell*(h1(vec2(row, 3.0))*1.7 + uGrind*(h1(vec2(row, 8.0)) - 0.5)*2.0) + uQuake*uCell*0.05*sin(uTime*47.0 + row*2.3);
   float wide = uCell*(0.85 + 0.75*h1(vec2(row, 21.0))); float i0 = floor(x/wide), col0 = i0;
   float a = (i0 + 0.42*(h1(vec2(i0, row)) - 0.5))*wide, b = (i0 + 1.0 + 0.42*(h1(vec2(i0 + 1.0, row)) - 0.5))*wide;
   if(x < a){ col0 = i0 - 1.0; b = a; a = (col0 + 0.42*(h1(vec2(col0, row)) - 0.5))*wide; } else if(x > b){ col0 = i0 + 1.0; a = b; b = (col0 + 1.0 + 0.42*(h1(vec2(col0 + 1.0, row)) - 0.5))*wide; }
   vec2 id = vec2(col0, row); float s1 = (h1(vec2(col0, row) + 2.0) - 0.5)*0.22, s2 = (h1(vec2(col0 + 1.0, row) + 2.0) - 0.5)*0.22; vec2 lo = vec2(x - a + s1*(ry - ch*0.5), ry), hi = vec2(b - x - s2*(ry - ch*0.5), ch - ry);
-  float cut = uCell*(uPal > 0.5 ? 0.03 + 0.13*h1(id + 4.0)*h1(id + 14.0) : 0.10 + 0.20*h1(id + 4.0)); vec2 cn = min(lo, hi); float bd = min(min(cn.x, cn.y), (cn.x + cn.y - cut)*0.707) - uCell*0.035*vn(g*6.0/uCell);
+  float cut = uCell*(0.10 + 0.20*h1(id + 4.0)); vec2 cn = min(lo, hi); float bd = min(min(cn.x, cn.y), (cn.x + cn.y - cut)*0.707) - uCell*0.035*vn(g*6.0/uCell);
   float m = uLead*(0.8 + 0.5*vn(g*0.02)); vec2 mid = vec2(x - (a + b)*0.5, ry - ch*0.5); vec2 cw = vec2(q.x - mid.x, (row + 0.5)*ch); float r1 = h1(id + 3.7), r2 = h1(id + 11.3);
   vec3 tx = textureLod(uTexA, clamp((cw - uRect.xy)/uRect.zw, 0.01, 0.99), 1.5).rgb; float l = dot(tx, vec3(0.3, 0.59, 0.11));
   vec3 hue = r1 < 0.26 ? vec3(0.24, 0.33, 0.14) : r1 < 0.54 ? vec3(0.37, 0.42, 0.38) : r1 < 0.76 ? vec3(0.12, 0.23, 0.16) : r1 < 0.93 ? vec3(0.66, 0.62, 0.42) : vec3(0.50, 0.34, 0.13);
-  // (three more windows for his three attacks: 1 dusk over the hills, 2 the cold morning over the clouds, 3 a green valley)
-  if(uPal > 0.5) hue = uPal < 1.5 ? (r1 < 0.24 ? vec3(0.72, 0.30, 0.16) : r1 < 0.46 ? vec3(0.86, 0.50, 0.20) : r1 < 0.66 ? vec3(0.50, 0.17, 0.20) : r1 < 0.84 ? vec3(0.34, 0.17, 0.30) : vec3(0.96, 0.72, 0.34))
-    : uPal < 2.5 ? (r1 < 0.30 ? vec3(0.24, 0.36, 0.46) : r1 < 0.54 ? vec3(0.44, 0.54, 0.58) : r1 < 0.74 ? vec3(0.16, 0.26, 0.40) : r1 < 0.90 ? vec3(0.80, 0.72, 0.52) : vec3(0.88, 0.58, 0.30))
-    : (r1 < 0.30 ? vec3(0.26, 0.40, 0.14) : r1 < 0.52 ? vec3(0.44, 0.52, 0.20) : r1 < 0.72 ? vec3(0.12, 0.27, 0.17) : r1 < 0.90 ? vec3(0.76, 0.64, 0.26) : vec3(0.52, 0.42, 0.18));
-  if(uPal > 0.5){ // (the day's colours lie round the light: gold by it, and night at the far edges)
-    float away = clamp(length((g - uLight)*vec2(1.0, 0.8))/(uLightR*2.1), 0.0, 1.0); vec3 deep = uPal < 1.5 ? vec3(0.20, 0.10, 0.26) : uPal < 2.5 ? vec3(0.09, 0.15, 0.27) : vec3(0.06, 0.15, 0.10); vec3 warm = uPal < 1.5 ? vec3(1.0, 0.66, 0.30) : uPal < 2.5 ? vec3(0.95, 0.80, 0.52) : vec3(0.88, 0.74, 0.32); hue = mix(hue, warm, 0.55*(1.0 - smoothstep(0.0, 0.42, away))); hue = mix(hue, deep, 0.80*smoothstep(0.30, 1.0, away + 0.22*(r2 - 0.5))); }
   // (its face: a few flat breaks, and a chipped edge all round that takes the light)
   vec2 fid; vec3 fv = voro(vec2(x, q.y)/(uCell*0.46) + id*7.0, 0.5, fid); float facet = 0.80 + 0.42*(h1(fid + id) - 0.35); float chip = smoothstep(uCell*0.17, uCell*0.02, bd - m); vec2 dir = normalize(vec2(lo.x < hi.x ? -1.0 : 1.0, lo.y < hi.y ? -1.0 : 1.0)/(0.02*uCell + max(cn, 0.0)));
   float face = dot(dir, normalize(uLight - g + vec2(0.01))); vec3 L = lights(cw*0.65 + g*0.35);

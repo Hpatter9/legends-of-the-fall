@@ -37,8 +37,9 @@ if (stills) {
   rmSync(dir, { recursive: true });
 } else {
   const n0 = Math.round(+arg('from', 0) * fps), n1 = Math.round(+arg('to', total) * fps);
-  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '8', '-pix_fmt', 'yuv420p', path.resolve(arg('out'))], { stdio: ['pipe', 'inherit', 'inherit'] });
-  for (let n = n0; n < n1; n++) if (!ff.stdin.write(await grab(n / fps))) await new Promise((r) => ff.stdin.once('drain', r));
+  const step = +arg('step', 1);   // (--step 2: every other frame, for a rough cut)
+  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps / step), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '8', '-pix_fmt', 'yuv420p', path.resolve(arg('out'))], { stdio: ['pipe', 'inherit', 'inherit'] });
+  for (let n = n0; n < n1; n += step) if (!ff.stdin.write(await grab(n / fps))) await new Promise((r) => ff.stdin.once('drain', r));
   ff.stdin.end(); await new Promise((r) => ff.on('close', r));
 }
 await browser.close(); server.close(); if (bad) process.exitCode = 1;
