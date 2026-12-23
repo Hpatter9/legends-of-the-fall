@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.813.0',
+    date: '2026-12-23',
+    title: 'Steady Under the Horn',
+    notes: ['Fixed: opening Settings while an Eidolon\'s film was held could leave the game stuck behind it.', 'An Eidolon\'s film and its music now stop while the fight is paused.', 'If the game closes before an Eidolon strikes, the War Horn is full again when you fight that wave anew.', 'Damage numbers now appear as the weapon lands.', 'Tapping several times to skip a film no longer opens a hero\'s stats behind it.'],
+  },
+  {
     version: '0.812.0',
     date: '2026-12-23',
     title: 'The Black Sun',
