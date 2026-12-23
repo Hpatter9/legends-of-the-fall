@@ -31,7 +31,7 @@ export interface BlowBeats {
 }
 export interface BlowSpec {
   /** What it is drawn as (`render/blowView.ts`: one file an element). */
-  element: 'fire' | 'ice' | 'dawn' | 'volt' | 'stone' | 'heath';
+  element: 'fire' | 'ice' | 'dawn' | 'volt' | 'stone' | 'heath' | 'eclipse';
   beats: BlowBeats;
   /** When each of the strike's hits lands (ms): the first on the cut; a strike of two has its second where this blow bursts. */
   hits: readonly number[];
@@ -46,6 +46,21 @@ export interface BlowSpec {
   ground: 'scorch' | 'ice' | 'broken' | 'none';
   /** The sounds of each hit, and how loud: as the film ends its own roar has died to half, so the first is what is heard (nothing passes full: measured). */
   sounds: readonly (readonly { cue: Cue; gain: number; delay?: number }[])[];
+  /** The Black Sun's own times (`EclipseTimes`). */
+  eclipse?: EclipseTimes;
+  /** What is otherwise when the whole call is played, where it has a landing of its own length: the rest is the short call's, and then nothing of it is quickened but by `SHORT_PACE`. */
+  whole?: Partial<Pick<BlowSpec, 'beats' | 'hits' | 'sounds' | 'eclipse'>>;
+}
+/** The Black Sun's landing in the blow's own time (ms): his chains come up under the first, the next three and all the rest; they pull tight; they drag; the last hand is gone; the tears have closed; it is all
+ *  one point, and the numbers land; the day begins to come back (`render/blowEclipse.ts`). */
+export interface EclipseTimes {
+  CHAINS: readonly [number, number, number];
+  TIGHT: number;
+  DRAG: number;
+  GONE: number;
+  SEAL: number;
+  BLOW: number;
+  DAY: number;
 }
 export const BLOWS: Readonly<Record<string, BlowSpec>> = {
   askel: { element: 'fire', beats: { OPEN: 320, HOLD: 330, HOLD_MS: 170, SPENT: 820, PASSED: 1160, BACK: 1720, LIGHT: 1740, END: 2200 }, hits: [0], tall: 0.3, over: 0.7, out: 62, up: 66, ground: 'scorch', sounds: [[{ cue: 'fireBoom', gain: 1.1 }, { cue: 'ultImpact', gain: 1 }]] },
@@ -63,11 +78,41 @@ export const BLOWS: Readonly<Record<string, BlowSpec>> = {
   // (DUCHESS-EIDOLON: the hearth's light is blown away down her lane, and she comes behind it: a wall of dust and torn heather, the struck knocked aside; and what she carries goes back
   //  in pale lights to the heroes she mended. Her second hit is dealt just before the wall is on the nearest of them, so that who falls is known)
   duchess: { element: 'heath', beats: { OPEN: 440, HOLD: 2200, HOLD_MS: 0, SPENT: 900, PASSED: 1000, BACK: 1300, LIGHT: 1800, END: 2260 }, hits: [0, 200], tall: 0, over: 0.7, out: 58, up: 52, ground: 'none', sounds: [[{ cue: 'windGust', gain: 0.9 }, { cue: 'earthRumble', gain: 0.8 }], [{ cue: 'slam', gain: 1, delay: 90 }, { cue: 'hitHeavy', gain: 1, delay: 140 }, { cue: 'ultImpact', gain: 0.9, delay: 260 }, { cue: 'rustle', gain: 0.8, delay: 500 }, { cue: 'holyChime', gain: 0.7, delay: 1330 }, { cue: 'heal', gain: 0.9, delay: 1420 }]] },
+  // (the Black Sun: the light in his claw burns open on the board, dark under his sun; chains out of the ground, one, three, then all; they pull tight, and a held breath; the light goes
+  //  into one point, and the fallen are hauled down through a tear each, their hands last; the day comes back from the middle. The second hit is dealt as they pull tight, so that who
+  //  falls is known. The whole call has 0.8 s more of it: each catch a beat of its own, and the hauling seen)
+  vaelkhar: { element: 'eclipse', beats: { OPEN: 300, HOLD: 690, HOLD_MS: 90, SPENT: 1160, PASSED: 1480, BACK: 1800, LIGHT: 1820, END: 2300 }, hits: [0, 640], tall: 0, over: 0.7, out: 0, up: 0, ground: 'none',
+    eclipse: { CHAINS: [230, 370, 510], TIGHT: 640, DRAG: 780, GONE: 1100, SEAL: 1150, BLOW: 1160, DAY: 1270 },
+    sounds: [[{ cue: 'shadowHum', gain: 0.58 }, { cue: 'gateHit', gain: 0.43, delay: 240 }, { cue: 'tugSwing', gain: 0.43, delay: 242 }, { cue: 'gateHit', gain: 0.54, delay: 380 }, { cue: 'tugSwing', gain: 0.5, delay: 382 }, { cue: 'gateHit', gain: 0.68, delay: 520 }, { cue: 'earthRumble', gain: 0.5, delay: 522 }],
+      [{ cue: 'tugSwing', gain: 0.65 }, { cue: 'cineWhoosh', gain: 0.65, delay: 170 }, { cue: 'windGust', gain: 0.58, delay: 180 }, { cue: 'bossImpact', gain: 0.5, delay: 505 }, { cue: 'slam', gain: 0.32, delay: 507 }]],
+    whole: {
+      beats: { OPEN: 300, HOLD: 1040, HOLD_MS: 110, SPENT: 1970, PASSED: 2290, BACK: 2600, LIGHT: 2620, END: 3100 }, hits: [0, 900],
+      eclipse: { CHAINS: [260, 480, 700], TIGHT: 900, DRAG: 1170, GONE: 1810, SEAL: 1930, BLOW: 1970, DAY: 2080 },
+      sounds: [[{ cue: 'shadowHum', gain: 0.58 }, { cue: 'gateHit', gain: 0.43, delay: 270 }, { cue: 'tugSwing', gain: 0.43, delay: 272 }, { cue: 'gateHit', gain: 0.54, delay: 490 }, { cue: 'tugSwing', gain: 0.5, delay: 492 }, { cue: 'gateHit', gain: 0.68, delay: 710 }, { cue: 'earthRumble', gain: 0.5, delay: 712 }],
+        [{ cue: 'tugSwing', gain: 0.65 }, { cue: 'cineWhoosh', gain: 0.6, delay: 280 }, { cue: 'windGust', gain: 0.5, delay: 290 }, { cue: 'tugSwing', gain: 0.45, delay: 460 }, { cue: 'earthRumble', gain: 0.5, delay: 470 }, { cue: 'tugSwing', gain: 0.45, delay: 640 }, { cue: 'bossImpact', gain: 0.5, delay: 1055 }, { cue: 'slam', gain: 0.32, delay: 1057 }]],
+    },
+  },
 };
+/** An Eidolon's blow as this call plays it: whole, or short. */
+export const blowOf = (id: string, full: boolean): BlowSpec => (full && BLOWS[id].whole ? { ...BLOWS[id], ...BLOWS[id].whole } : BLOWS[id]);
+/** When the chains come up under each of the struck: under the one nearest the middle; the next three; then all. */
+export function chainsAt(at: readonly P[], mid: P, e: EclipseTimes): number[] {
+  const far = (p: P) => Math.hypot(p.x - mid.x, (p.y - mid.y) * 1.6);
+  const out = at.map(() => e.CHAINS[2] as number);
+  at.map((_, i) => i).sort((a, b) => far(at[a]) - far(at[b]) || a - b).forEach((i, n) => (out[i] = e.CHAINS[n < 1 ? 0 : n < 4 ? 1 : 2]));
+  return out;
+}
+/** How much of one that has fallen is under the ground at `t` (0 to 1): hauled down in three pulls, and all of it but its hands gone a while before the last of them. */
+export function sunkAt(t: number, e: EclipseTimes): number {
+  const k = seg(t, e.DRAG + 20, e.DRAG + 0.84 * (e.GONE - e.DRAG)) * 3, n = Math.min(2, Math.floor(k));
+  return (n + easeInOut(k - n)) / 3;
+}
+/** How far its hands have slid under, once the rest of it is all but gone (0: at the tear's edge; 1: gone). */
+export const handsAt = (t: number, e: EclipseTimes): number => easeIn(seg(t, e.DRAG + 0.74 * (e.GONE - e.DRAG), e.GONE));
 /** The short call's blow: the same, this much of the time. */
 export const SHORT_PACE = 0.7;
 /** How long the board has for the blow before the fight runs again (ms). */
-export const blowMs = (id: string, full: boolean): number => Math.round((BLOWS[id]?.beats.END ?? 1500) * (full ? 1 : SHORT_PACE));
+export const blowMs = (id: string, full: boolean): number => Math.round((id in BLOWS ? blowOf(id, full).beats.END : 1500) * (full ? 1 : SHORT_PACE));
 
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const seg = (t: number, a: number, b: number): number => (b <= a ? (t >= a ? 1 : 0) : clamp((t - a) / (b - a)));

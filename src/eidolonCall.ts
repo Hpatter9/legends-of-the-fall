@@ -79,7 +79,8 @@ import { coneGround, foeMiddle, keptAim, SHAPE, strikeShape, type EidolonAim } f
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
-import { BLOWS, quakeAt, type LaneOnPage } from './eidolonBlowRules';
+import { isBoss } from './sim/foes';
+import { BLOWS, blowOf, quakeAt, type BlowSpec, type LaneOnPage } from './eidolonBlowRules';
 import { hideDuchessCard } from './duchessFightView';
 import { hideQuip } from './quipView';
 import { BlowScene, loadBlowArt, Rehearsal, REHEARSE_MS, warmBlow, type Mended, type Thrown, type TileEdge } from './render/blowView';
@@ -815,6 +816,7 @@ export class EidolonCall {
   private blowEnded = false;
   private blowLeft = 0;
   private blowId = 'askel';
+  private blowSpec: BlowSpec = BLOWS.askel;
   /** The ground its fire scorched, under every fighter: laid a few tiles a frame, cooling well into the fight. */
   private burnt: { sp: GroundSprite; at: number; phase: number }[] = [];
   private toBurn: { u: number; v: number; late: number }[] = [];
@@ -855,7 +857,7 @@ export class EidolonCall {
     const foes = p.struck.flatMap((id) => {
       const u = byId.get(id);
       const at = u && this.pageOf(u.u, u.v);
-      return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive }] : [];
+      return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive, boss: isBoss(u.def) }] : [];
     });
     // (the one raised first: its light is the first home)
     const mended: Mended[] = BLOWS[p.e.id].element !== 'heath' && BLOWS[p.e.id].element !== 'dawn' ? [] : [...p.mended].sort((x, y) => Number(y[1]) - Number(x[1]) || x[0] - y[0]).slice(0, 6).flatMap(([id, risen]) => {
@@ -866,10 +868,11 @@ export class EidolonCall {
     const last = v && v.readyState >= 2 && v.videoWidth ? this.lasts.get(filmOf(p.e.id, p.m.BARS).file) ?? pictureOf(v) : null;
     this.blowId = p.e.id;
     this.blowAt = p.t;
-    this.blowPace = (p.m.RESUME - p.m.STRIKE) / BLOWS[p.e.id].beats.END;
+    this.blowSpec = blowOf(p.e.id, p.m.BARS);
+    this.blowPace = (p.m.RESUME - p.m.STRIKE) / this.blowSpec.beats.END;
     this.blowClock = this.blowAfter = 0;
     this.blowOn = new BlowScene({
-      id: p.e.id, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers, edges: BLOWS[p.e.id].element === 'volt' || BLOWS[p.e.id].element === 'stone' ? this.edgesRound(foes.map((f) => byId.get(f.id)!)) : [],
+      id: p.e.id, spec: this.blowSpec, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers, edges: BLOWS[p.e.id].element === 'volt' || BLOWS[p.e.id].element === 'stone' ? this.edgesRound(foes.map((f) => byId.get(f.id)!)) : [],
       lane: this.laneOnPage(strikeShape(b, p.e.id, this.aim).lane?.u ?? 0), mended,
       pose: (id, t) => this.opts.pose?.(id, t), copy: (id) => this.opts.copy?.(id) ?? null,
     });
@@ -912,7 +915,7 @@ export class EidolonCall {
     const s = this.blowOn;
     if (!s) return;
     this.blowClock += Math.min(dt, 120);
-    const beats = BLOWS[this.blowId].beats;
+    const beats = this.blowSpec.beats;
     const done = this.b?.phase === 'fight' ? 0 : Math.max(0, Math.min(1, (ms / this.blowPace - beats.END) / 350));
     s.frame(ms, this.blowClock, done);
     this.stepBurnt(ms);
@@ -931,7 +934,7 @@ export class EidolonCall {
       const sp = groundDecal(decal, frames, layer, ...tileTop(t.u, t.v, tile.h), (t.u * 7 + t.v * 13) % 2 === 1);
       this.burnt.push({ sp, at: ms + t.late, phase: (t.u + t.v) * 90 });
     }
-    const end = BLOWS[this.blowId].beats.END * this.blowPace;
+    const end = this.blowSpec.beats.END * this.blowPace;
     for (const c of this.burnt) {
       if (c.sp.destroyed) continue;
       // (scorched, it glows through the blow and cools as the light comes back and after; iced, it lies until the fight runs again, and melts)
@@ -1090,7 +1093,7 @@ export class EidolonCall {
     if (this.p.film) L.insertBefore(this.p.film, flash);
     if (epic) this.p.beats = epicHits(e.id, m, !full);
     // (a film ends on one blow)
-    if (asFilm) this.p.beats = BLOWS[e.id].hits.map((h) => m.STRIKE + Math.round((h * (m.RESUME - m.STRIKE)) / BLOWS[e.id].beats.END));
+    if (asFilm) this.p.beats = blowOf(e.id, m.BARS).hits.map((h) => m.STRIKE + Math.round((h * (m.RESUME - m.STRIKE)) / blowOf(e.id, m.BARS).beats.END));
     // (EIDOLON-EPIC: the new call's creature performs the attack itself: no sprite, no runs; the show begins as the painting goes)
     this.dropEpic();
     if (epic && this.b) {
@@ -1185,9 +1188,9 @@ export class EidolonCall {
     if (v.style.visibility === 'visible') scoreAt(file, at);
     this.hush(p, at * 1000 >= hush[0] && at * 1000 < hush[1]);
     while (p.filmCues < cues.length && cues[p.filmCues][0] <= at * 1000) {
-      const [when, cue, gain] = cues[p.filmCues++];
+      const [when, cue, gain, rate] = cues[p.filmCues++];
       // (a short call starts part-way: what is long past is not sounded)
-      if (at * 1000 - when < 200) playAll([{ cue, gain }]);
+      if (at * 1000 - when < 200) playAll([{ cue, gain, rate }]);
     }
   }
   private hush(p: Playing, on: boolean): void {
@@ -1252,7 +1255,7 @@ export class EidolonCall {
     // (EIDOLON-RESTAGE: after a film's call its last flames burn on under the fight)
     if (!p && !paused && this.blowOn) {
       this.blowAfter += Math.min(dt, 250);
-      this.stepBlow(dt, this.blowPace * BLOWS[this.blowId].beats.END + this.blowAfter);
+      this.stepBlow(dt, this.blowPace * this.blowSpec.beats.END + this.blowAfter);
     }
     // (EIDOLON-BLENDER: after a call the sigil and the scorched ground go on cooling under the fight)
     if (!p && !paused && this.stageRun) {
@@ -1323,7 +1326,7 @@ export class EidolonCall {
       // (skipped, or the film never shown: it went before the strike came, and the blow begins on it all the same)
       if (p.struckDone && !p.film && !p.blown) this.startBlow(p, null);
       // (the HUD goes with the horn, and comes back with the light: the board is never seen bright between the two)
-      const beats = BLOWS[p.e.id].beats;
+      const beats = blowOf(p.e.id, p.m.BARS).beats;
       this.hud(p.t < p.m.STRIKE + beats.LIGHT * this.blowPace || !this.blowOn);
       if (this.blowOn) this.stepBlow(dt, p.t - this.blowAt);
     }
@@ -1596,7 +1599,7 @@ export class EidolonCall {
     if (p.epic) return this.epicBeat(p, i);
     // (after a film the blow is a scene of its own, `startBlow`: here only its sounds, and the tick a later hit waits for)
     if (p.asFilm) {
-      playAll([...(BLOWS[p.e.id].sounds[i] ?? [])]);
+      playAll([...(blowOf(p.e.id, p.m.BARS).sounds[i] ?? [])]);
       if (i > 0 && this.b?.eidolon?.next?.length) p.releasing = true;
       return;
     }

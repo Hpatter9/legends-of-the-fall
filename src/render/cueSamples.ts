@@ -14,7 +14,7 @@ export const SAMPLE_FILES: readonly string[] = Object.values(CUE_SAMPLES).flatMa
 
 /** FIX-SOUND: the cues nothing in the game calls any more (the withdrawn Assault's; the old rune bench's bar): kept, files and all, for the
  *  day they are wanted, but never fetched or decoded, so they cost a phone no memory. `test/fix-sound.test.ts` holds the list to the code. */
-export const UNCALLED: ReadonlySet<Cue> = new Set<Cue>(['wallHit', 'ramHit', 'gateBreak', 'ladderUp', 'ladderDown', 'trebLoose', 'drumSilenced', 'keepFall', 'hostMarch', 'lastHold', 'runeSlide']);
+export const UNCALLED: ReadonlySet<Cue> = new Set<Cue>(['wallHit', 'ramHit', 'ladderUp', 'ladderDown', 'trebLoose', 'drumSilenced', 'keepFall', 'hostMarch', 'lastHold']);
 /** The files loaded on the first tap: every one a cue in use can play. */
 export const LOADED_FILES: readonly string[] = (Object.keys(CUE_SAMPLES) as Cue[]).filter((c) => !UNCALLED.has(c)).flatMap((c) => (CUE_SAMPLES[c] ?? []).map((f) => f.file));
 

@@ -1,7 +1,7 @@
 // EIDOLON-RESTAGE (docs/notes/eidolon-restage.md): the blow a call's film comes back to, drawn by the board's own renderer in one layer over the
 // board, the HUD away. This is what every Eidolon's has: the film's own last picture handed to its element, which opens it; the dark and its
 // lights; the struck, drawn again over the element; the camera, the whole stage's, the fight's own standing still under it; the numbers. What
-// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`, `blowDawn.ts`, `blowVolt.ts`, `blowStone.ts`, `blowHeath.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
+// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`, `blowDawn.ts`, `blowVolt.ts`, `blowStone.ts`, `blowHeath.ts`, `blowEclipse.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
 // Eidolon's is a `BlowSpec`, and an element if there is none of its kind. Looks only: it reads the battle and never changes it.
 
 import { Container, Graphics, Mesh, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
@@ -14,6 +14,7 @@ import { VoltBlow } from './blowVolt';
 import { HeathBlow, loadHeathArt } from './blowHeath';
 import { StoneBlow } from './blowStone';
 import { loadStoneArt } from './stoneArt';
+import { EclipseBlow } from './blowEclipse';
 
 /** One edge of a tile's top. */
 export interface TileEdge {
@@ -34,6 +35,8 @@ export interface BlowFoe {
   /** What the strike took so far, and whether it fell (`BlowScene.struck` as each hit lands). */
   dmg: number;
   felled: boolean;
+  /** A boss (it does not go down as the rest do). */
+  boss?: boolean;
 }
 /** A fighter as the scene poses it (its own px, radians). */
 export interface Thrown {
@@ -47,6 +50,8 @@ export interface Thrown {
 }
 export interface BlowEnv {
   id: string;
+  /** Its blow as this call plays it (`blowOf`). */
+  spec: BlowSpec;
   stage: Container;
   /** The board's world on the stage. */
   world: Container;
@@ -129,13 +134,18 @@ export interface FoePose {
   alpha: number;
   /** How far it has burnt away, from its edges inwards (0 to 1). */
   gone?: number;
+  /** How much of it is under the ground it stands on (page px): not drawn. */
+  sunk?: number;
+  /** Drawn wider and taller than it is by these. */
+  sx?: number;
+  sy?: number;
   /** Its whole outline alight (0 to 1). */
   line?: number;
   fall: number;
   hid: boolean;
 }
 export interface BlowElement {
-  /** The colour of its light on the ground and along the struck, and whose its embers and smoke are (`Bits`: 0 fire, 1 ice, 2 the dawn, 3 lightning, 4 stone, 5 the heath). */
+  /** The colour of its light on the ground and along the struck, and whose its embers and smoke are (`Bits`: 0 fire, 1 ice, 2 the dawn, 3 lightning, 4 stone, 5 the heath, 6 the black sun). */
   readonly glow: readonly [number, number, number];
   readonly edge: readonly [number, number, number, number];
   readonly cold: number;
@@ -145,7 +155,7 @@ export interface BlowElement {
   foe(i: number, m: Moment): FoePose;
   drop(): void;
 }
-const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): (Mesh<Geometry, Shader> | Sprite)[] }>> = { fire: FireBlow, ice: IceBlow, dawn: DawnBlow, volt: VoltBlow, stone: StoneBlow, heath: HeathBlow };
+const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): (Mesh<Geometry, Shader> | Sprite)[] }>> = { fire: FireBlow, ice: IceBlow, dawn: DawnBlow, volt: VoltBlow, stone: StoneBlow, heath: HeathBlow, eclipse: EclipseBlow };
 
 /** The pictures an Eidolon's blow is drawn with, fetched as its films are (most have none but their film's own last picture). */
 export const loadBlowArt = (id: string): Promise<void> => (BLOWS[id]?.element === 'stone' ? loadStoneArt() : BLOWS[id]?.element === 'heath' ? loadHeathArt() : Promise.resolve());
@@ -270,7 +280,7 @@ export class BlowScene {
   private owed = true;
 
   constructor(private e: BlowEnv) {
-    const spec = (this.spec = BLOWS[e.id] ?? BLOWS.askel);
+    const spec = (this.spec = e.spec);
     const [W, H] = screenSize();
     this.from = { x: e.world.x, y: e.world.y, k: e.world.scale.x };
     this.bodies.position.set(this.from.x, this.from.y);
@@ -375,7 +385,7 @@ export class BlowScene {
       const k = this.from.k;
       if (c) {
         c.mesh.visible = shown;
-        if (shown) c.set({ ...p, x: c.x + p.x / k, y: c.y - (p.lift + c.tall * k * 0.32 * Math.min(1, Math.abs(p.rot))) / k });
+        if (shown) c.set({ ...p, sunk: p.sunk ? p.sunk / k : 0, x: c.x + p.x / k, y: c.y + (p.sunk ?? 0) / k - (p.lift + c.tall * k * 0.32 * Math.min(1, Math.abs(p.rot))) / k });
       }
       e.pose(fo.id, over ? null : { x: p.x / k, lift: p.lift / k, rot: p.rot, fall: p.fall, hid: !!c && p.hid });
     });
