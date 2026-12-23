@@ -80,7 +80,7 @@ import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
 import { isBoss } from './sim/foes';
-import { BLOWS, blowOf, quakeAt, type BlowSpec, type LaneOnPage } from './eidolonBlowRules';
+import { BLOWS, blowOf, hasHands, quakeAt, type BlowSpec, type LaneOnPage } from './eidolonBlowRules';
 import { hideDuchessCard } from './duchessFightView';
 import { hideQuip } from './quipView';
 import { BlowScene, loadBlowArt, Rehearsal, REHEARSE_MS, warmBlow, type Mended, type Thrown, type TileEdge } from './render/blowView';
@@ -857,7 +857,7 @@ export class EidolonCall {
     const foes = p.struck.flatMap((id) => {
       const u = byId.get(id);
       const at = u && this.pageOf(u.u, u.v);
-      return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive, boss: isBoss(u.def) }] : [];
+      return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive, boss: isBoss(u.def), hands: hasHands(u.def) }] : [];
     });
     // (the one raised first: its light is the first home)
     const mended: Mended[] = BLOWS[p.e.id].element !== 'heath' && BLOWS[p.e.id].element !== 'dawn' ? [] : [...p.mended].sort((x, y) => Number(y[1]) - Number(x[1]) || x[0] - y[0]).slice(0, 6).flatMap(([id, risen]) => {

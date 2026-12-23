@@ -158,7 +158,7 @@ export class EclipseBlow implements BlowElement {
           m.light(m.screen({ x, y: y - 8 * k }), wide * 1.15 * m.zoom, 0.62 * open);
         }
         const slid = handsAt(t, e), hands = seg(down, 0.62, 0.78);
-        if (hands > 0 && slid < 1) for (const side of [-1, 1]) {
+        if (fo.hands && hands > 0 && slid < 1) for (const side of [-1, 1]) {
           const big = Math.max(17 * k, h * 0.30), up = big * (0.25 + 0.75 * hands) * (1 - slid);
           O.put(HAND, x + side * h * (0.20 - 0.06 * slid) + 1.2 * k * Math.sin(m.T * 31 + side + i), y + 3 * k, side * big * 1.05, up, rnd(i * 2 + side), 0.9, Math.min(1, hands * 2), true, side * 0.16);
         }

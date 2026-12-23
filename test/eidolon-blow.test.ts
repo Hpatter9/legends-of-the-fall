@@ -3,10 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { healedAt, blowOf, chainsAt, handsAt, sunkAt, BLOWS, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { hasHands, healedAt, blowOf, chainsAt, handsAt, sunkAt, BLOWS, blowMs, chainOrder, leaps, quakeAt, slabTilt, stoneAt, throwTo, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
+import { FOES as FOE_LIST } from '../src/sim/foes';
 
 const PHONES: [number, number][] = [[360, 780], [393, 852], [412, 915]];
 const FOES: Record<string, [number, number][]> = {
@@ -214,4 +215,10 @@ test("Aurelan's light comes down on each hero he has mended once the camera is o
     for (let i = 1; i < of; i++) assert.ok(at[i] > at[i - 1], 'one after another');
     assert.ok(at[0] >= b.BACK && at[of - 1] <= b.END + 60, `${at}`);
   }
+});
+
+test('only a foe with hands reaches up out of the tear: no werewolf, golem or great beast', () => {
+  for (const def of ['wolfBlack', 'packWhite', 'alphaWolf', 'stoneGolem', 'sapphireColossus', 'forgeTitan', 'nineTails', 'boarKing', 'vaelkharKing']) assert.equal(hasHands(def), false, def);
+  for (const def of ['orcGrunt', 'boneVolley', 'imp', 'minotaur1', 'yokaiMonk', 'lichKing', 'voltaraGoddess']) assert.equal(hasHands(def), true, def);
+  for (const def of ['wolfBlack', 'sapphireColossus', 'orcGrunt', 'voltaraGoddess']) assert.ok(FOE_LIST[def], `${def} is a foe of the game`);
 });

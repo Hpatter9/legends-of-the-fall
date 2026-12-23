@@ -325,3 +325,8 @@ export function layNumbers(spots: readonly { x: number; y: number; w: number }[]
   }
   return at;
 }
+
+/** Whether a foe dragged under has a man's hands to reach up with: not the werewolves, the great beasts or the golems (a man's hand out of a wolf's tear looked wrong). */
+export function hasHands(def: string): boolean {
+  return !/^(wolf|pack|alphaWolf|nineTails|boarKing|nivraWyrm|aurelanLion|vaelkharKing)|Golem$|Colossus$|Titan$/.test(def);
+}

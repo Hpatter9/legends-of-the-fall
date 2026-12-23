@@ -37,6 +37,8 @@ export interface BlowFoe {
   felled: boolean;
   /** A boss (it does not go down as the rest do). */
   boss?: boolean;
+  /** It has hands to reach up with as it goes under (`hasHands`). */
+  hands?: boolean;
 }
 /** A fighter as the scene poses it (its own px, radians). */
 export interface Thrown {
