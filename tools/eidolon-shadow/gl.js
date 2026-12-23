@@ -150,13 +150,14 @@ void main(){
 };
 
 const COMP = COMMON + `
-uniform sampler2D uGlass, uFar, uMid, uNear, uGlow, uWords; uniform vec2 uLightS, uWind; uniform float uHaze, uShaft, uSnow, uEmber, uSilt, uSeed, uWarp, uFade, uFlash; uniform vec3 uDusk, uFarTint, uFlashCol, uEdge;
+uniform sampler2D uGlass, uFar, uMid, uNear, uGlow, uWords; uniform vec2 uLightS, uWind; uniform float uHaze, uShaft, uSnow, uEmber, uSilt, uSeed, uWarp, uFade, uFlash; uniform vec3 uDusk, uFarTint, uFlashCol, uEdge; uniform vec4 uRing; // (a ring of pushed air: where, how wide, how strongly it bends what is seen through it)
 out vec4 o;
 vec3 soft(sampler2D t, vec2 uv, float j){ vec2 jt = (h2(gl_FragCoord.xy + j) - 0.5)/uRes*24.0;
   return textureLod(t, uv + jt*0.5, 3.5).rgb*0.3 + textureLod(t, uv + jt, 4.7).rgb*0.3 + textureLod(t, uv + jt*2.0, 6.0).rgb*0.4; }
 void main(){
   vec2 uv = gl_FragCoord.xy/uRes; vec2 dp = vec2(uv.x*uRes.x/uRes.y, uv.y);
   if(uWarp > 0.0){ float y = uv.y; uv += uWarp*0.0045*vec2(vn(vec2(dp.x*7.0, y*16.0 - uTime*2.4)) - 0.5, vn(vec2(dp.x*9.0 + 30.0, y*14.0 - uTime*2.0)) - 0.5); }
+  if(uRing.w > 0.0){ vec2 rd = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) - uRing.xy; float rl = length(rd), rw = 26.0 + uRing.z*0.12, rk = (rl - uRing.z)/rw; vec2 rn = rd/max(rl, 1.0); uv -= vec2(rn.x, -rn.y)*uRing.w*rk*exp(-rk*rk)/uRes; }
   vec2 suv = vec2(uv.x, 1.0 - uv.y); vec3 glass = texture(uGlass, uv).rgb, bloom = soft(uGlass, uv, 0.0);
   vec4 fr = texture(uFar, suv); float far = fr.a; float mid = texture(uMid, suv).a; vec4 glow = texture(uGlow, suv); float near = texture(uNear, suv).a; float mS = textureLod(uMid, suv, 3.0).a*0.5 + textureLod(uMid, suv, 4.5).a*0.5;
   float dust = fbm(dp*2.6 + uTime*vec2(0.03, -0.05)) * fbm(dp*5.0 - vec2(uTime*0.04, uTime*0.06) + 9.0); vec3 c = glass + bloom*dust*uHaze*2.0;
