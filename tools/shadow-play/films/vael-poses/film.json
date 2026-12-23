@@ -1,0 +1,43 @@
+{
+ "title": "Vaelkhar's poses (a test, never a film)",
+ "length": 6,
+ "fps": 24,
+ "figures": {},
+ "strips": {
+  "man": [
+   "src/art/units/hero_res_peasant.png",
+   160,
+   120,
+   1,
+   4,
+   2,
+   1.6
+  ]
+ },
+ "lands": [
+  "crystal",
+  "graveyard"
+ ],
+ "borrow": {
+  "skull": "tools/shadow-play/dragon/work/skull.png",
+  "skullL": "tools/shadow-play/dragon/work/skullL.png",
+  "jaw": "tools/shadow-play/dragon/work/jaw.png",
+  "jawL": "tools/shadow-play/dragon/work/jawL.png",
+  "front": "tools/shadow-play/dragon/work/front.png",
+  "frontL": "tools/shadow-play/dragon/work/frontL.png",
+  "neck": "tools/shadow-play/dragon/work/neck.png",
+  "neckL": "tools/shadow-play/dragon/work/neckL.png"
+ },
+ "music": [
+  [
+   "villain",
+   0,
+   0,
+   6,
+   0.5,
+   0.1,
+   0.3
+  ]
+ ],
+ "cues": []
+}

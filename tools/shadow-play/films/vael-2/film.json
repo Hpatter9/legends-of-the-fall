@@ -1,0 +1,69 @@
+{
+ "title": "Vaelkhar's call: The Broken Window",
+ "length": 8.8,
+ "fps": 24,
+ "kbps": 2700,
+ "sample": "docs/samples/eidolon-calls-3/vaelkhar-2.mp4",
+ "borrow": {
+  "skull": "tools/shadow-play/dragon/work/skull.png",
+  "skullL": "tools/shadow-play/dragon/work/skullL.png",
+  "jaw": "tools/shadow-play/dragon/work/jaw.png",
+  "jawL": "tools/shadow-play/dragon/work/jawL.png",
+  "neck": "tools/shadow-play/dragon/work/neck.png",
+  "neckL": "tools/shadow-play/dragon/work/neckL.png",
+  "front": "tools/shadow-play/dragon/work/front.png",
+  "frontL": "tools/shadow-play/dragon/work/frontL.png"
+ },
+ "figures": {
+  "keep": [
+   "src/art/war-table/keep-1.webp",
+   1,
+   1.4
+  ]
+ },
+ "strips": {
+  "knight": [
+   "src/art/units/cls_paladin_1.png",
+   76,
+   69,
+   0,
+   8,
+   4,
+   2.6
+  ],
+  "man": [
+   "src/art/units/hero_res_peasant.png",
+   160,
+   120,
+   1,
+   4,
+   3,
+   2.4
+  ],
+  "grunt": [
+   "src/art/units/hires/hk_orc_grunt.png",
+   144,
+   136,
+   0,
+   5,
+   2,
+   1.6
+  ]
+ },
+ "lands": [
+  "shrine",
+  "crystal"
+ ],
+ "music": [
+  [
+   "villain",
+   0,
+   0,
+   4,
+   0.5,
+   0.1,
+   0.3
+  ]
+ ],
+ "cues": []
+}

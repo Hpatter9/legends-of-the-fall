@@ -29,4 +29,5 @@ music-source/*.ogg
 music-source/*.flac
 tools/intro-shadow/work/
 tools/shadow-play/films/*/work/
+tools/shadow-play/dragon/work/
 tools/eidolon-shadow/work/
