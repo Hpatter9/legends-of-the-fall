@@ -8,21 +8,22 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import '../src/sim/battle';
 import { BFX_CLIPS, BFX_CORE, BFX_DENSITY, BFX_GLOW_SHRINK, BFX_PX, BFX_SOFT } from '../src/render/blenderFxData';
 import {
-  BFX_FADE_MS, BFX_SCALE, BFX_WALL_SPELL, SPELL_LAY, SPELL_STANDS, ULT_BFX, bfxAlpha, bfxBox, bfxBudget, bfxCentre, bfxClip, bfxFrame, bfxLife, bfxRect, bfxStage, spellBfx,
+  BFX_FADE_MS, BFX_SCALE, SPELL_LAY, ULT_BFX, bfxAlpha, bfxBox, bfxBudget, bfxCentre, bfxClip, bfxFrame, bfxLife, bfxRect, bfxStage,
   standPhase, ultBfx, ultPlace, beatBfx, beatKeys, beatLine, BEAT_LINE, type BeatClip,
-  type BfxClip, type SpellPartName,
+  type BfxClip,
 } from '../src/render/blenderFxRules';
-import { SPELL_IDS, SPELLS, WALLS } from '../src/sim/spells';
-import { SPELL_LOOK } from '../src/sim/spellSounds';
+import { SPELL_IDS } from '../src/sim/spells';
 import { spellTiles } from '../src/render/fxPlace';
 import { TW } from '../src/render/iso';
 import { makeBoard } from '../src/sim/board';
 import { STAGE_ART, STAGE_NAMES, ULT_STAGES, ultWeight } from '../src/ultStageRules';
 import { SHOWCASES } from '../src/ultShowRules';
 import { ELEMENTS } from '../src/render/fxRules';
+import { isRoyal } from '../src/render/royalPaintRules';
+import { MAGIC_SPELL } from '../src/render/paintedMagicRules';
+import { isCommand } from '../src/render/commandRules';
 
 
-const PARTS: SpellPartName[] = ['cast', 'hit', 'fly', 'land', 'stand'];
 const clips = Object.entries(BFX_CLIPS);
 
 test('the manifest holds together: every clip lies inside its atlas, has its frames, its anchor and its time', () => {
@@ -147,53 +148,15 @@ test('a staged clip says which stage a frame is in (a wind-up, a strike, an afte
   for (const [key, c2] of staged) for (const [from, to] of c2.cuts!) assert.ok(from >= 0 && to < c2.n && from <= to, key);
 });
 
-/** The scene that carries each spell's own look (its leading part's, in `tools/blender-fx/effects.py`): no two the same. */
-const LEAD: Record<string, string> = {
-  heal: 'motes', meteor: 'meteor', haste: 'spiral', shield: 'dome', smite: 'strike', chain: 'bolt', poison: 'cloud', frost: 'nova', rally: 'flare', quake: 'crack',
-  resurrect: 'halo', cleanse: 'rain', blink: 'portal', hex: 'implode', lance: 'beam', renewal: 'swarm', deepfreeze: 'crystal', warcry: 'shout', bulwark: 'slab',
-  wolves: 'claws', starfall: 'comet', firewall: 'wall', icewall: 'palisade', shatter: 'shatter', gale: 'gust', thunderclap: 'shockwave', snare: 'vines', charm: 'hearts',
-  foresight: 'eye', sunbeam: 'shaft', venom: 'bite', mirage: 'veil', drain: 'siphon', bonewall: 'ribs', raisedead: 'souls',
-};
-
-test('every king\'s spell has its own rendered sheets, and each leads with a scene no other spell leads with', () => {
-  const recipe = readFileSync('tools/blender-fx/effects.py', 'utf8').split('\n');
-  // (KING-FIRST 1's sixteen borrow a first spell's sheets until their own are rendered, `SPELL_LOOK`)
-  const looked = SPELL_IDS.filter((id) => !(id in SPELL_LOOK));
-  assert.deepEqual(Object.keys(LEAD).sort(), [...looked].sort());
-  assert.equal(new Set(Object.values(LEAD)).size, looked.length, '35 spells, 35 scenes');
-  for (const id of SPELL_IDS.filter((x) => x in SPELL_LOOK)) assert.ok(PARTS.some((p) => spellBfx(id, p)), `${id} wears its borrowed look`);
-  for (const id of looked) {
-    const parts = PARTS.filter((p) => spellBfx(id, p));
-    assert.ok(parts.length >= 1, `${id} has no rendered part`);
-    // (a spell that goes everywhere touches each fighter, or is cast at their middle)
-    if (SPELLS[id].target === 'all') assert.ok(spellBfx(id, 'hit') || spellBfx(id, 'cast'), id);
-    // (its leading scene is in one of its parts' recipes, as the scene or as a stage)
-    const lines = recipe.filter((l) => l.startsWith(`spell('${id}', `));
-    assert.equal(lines.length, parts.length, `${id}: the recipe's parts and the manifest's`);
-    assert.ok(lines.some((l) => l.includes(`'${LEAD[id]}'`)), `${id} leads with ${LEAD[id]}`);
-  }
-});
-
-test('a spell\'s parts fit how it works: what falls flies and lands, a wall stands, a line is laid tile by tile', () => {
-  for (const id of ['meteor', 'starfall'] as const) {
-    assert.ok(bfxClip(spellBfx(id, 'fly')!)!.loop, `${id} flies as a loop`);
-    assert.ok(!bfxClip(spellBfx(id, 'land')!)!.loop);
-  }
-  for (const [kind, id] of Object.entries(BFX_WALL_SPELL)) {
-    assert.ok(Object.values(WALLS).some((w) => w.kind === kind), kind);
-    assert.ok(bfxClip(spellBfx(id!, 'stand')!)!.loop, `${id} stands as a loop`);
-    assert.equal(SPELL_STANDS[id!], 'wall');
-  }
-  assert.equal(SPELL_STANDS.poison, 'cloud');
-  // (a standing clip is one tile's worth: no wider than a tile and a half)
-  for (const id of Object.keys(SPELL_STANDS) as (keyof typeof SPELL_STANDS)[]) assert.ok(bfxClip(spellBfx(id, 'stand')!)!.w <= BFX_DENSITY * 1.5, id);
+test('the king\'s spells are painted: none of their old rendered sheets is left to download, and a line is laid tile by tile', () => {
+  assert.deepEqual(clips.filter(([k]) => k.startsWith('spell-')).map(([k]) => k), []);
+  // (every spell has a painting of its own: a royal one's, the painted magic's, a command's, or one the renderer draws by name)
+  const NAMED = ['meteor', 'starfall', 'quake', 'gale', 'resurrect', 'raisedead', 'blink', 'mirage', 'shield', 'bulwark', 'firewall', 'icewall', 'bonewall', 'sunbeam', 'lance', 'poison'];
+  for (const id of SPELL_IDS) assert.ok(isRoyal(id) || MAGIC_SPELL[id] || isCommand(id) || NAMED.includes(id), id);
   // (the Lance runs down its column and the Sunbeam along its row: one piece a tile, each a beat after the one before)
   const board = makeBoard(1);
   assert.ok(SPELL_LAY.lance?.tiles && SPELL_LAY.lance.flip && spellTiles(board, 'lance', 3, 5).every((t) => t.u === 3));
   assert.ok(SPELL_LAY.sunbeam?.tiles && !SPELL_LAY.sunbeam.flip && spellTiles(board, 'sunbeam', 3, 5).every((t) => t.v === 5));
-  // (the lights keep their glow: heals, holy and lightning)
-  for (const key of ['spell-heal-cast', 'spell-shield-cast', 'spell-smite-hit', 'spell-chain-hit', 'spell-resurrect-hit', 'spell-renewal-cast']) assert.ok(bfxClip(key)!.g, `${key} has no glow`);
-  for (const key of ['spell-meteor-land', 'spell-frost-cast', 'spell-quake-cast', 'spell-poison-stand', 'spell-snare-cast']) assert.ok(!bfxClip(key)!.g, `${key} is hard pixels`);
 });
 
 test('neighbouring tiles of a standing clip are never in step', () => {
@@ -209,17 +172,12 @@ test('neighbouring tiles of a standing clip are never in step', () => {
 test('the renderer plays the sheets through the effects\' own paths, and never touches the battle', () => {
   const fx = readFileSync('src/render/fx.ts', 'utf8');
   // (a spell's rendered sheets take the place of its older layers, the tiles' marks stay under it)
-  assert.match(fx, /const rendered = this\.bfxSpell\(b, e, centre\);/);
+  assert.match(fx, /const rendered = this\.bfxSpell\(b, e\);/);
   assert.match(fx, /this\.alivePatch\(b, spellTiles\(b\.board, e\.id, e\.u, e\.v, rankOf\(b, e\.id\)\)/);
-  // (ON-FIGHTER, the owner's order: a clip over a fighter goes under that fighter's body, whole (it was thinned to six tenths over
-  // it, FX-CLEAR); one lying on the ground goes under the fighters)
-  assert.match(fx, /const host = paint \? undefined : this\.bodyAt\(/);
-  assert.match(fx, /host\.underLayer\(\)\.addChild\(view\);/);
-  assert.match(fx, /c\.layer === 'ground' && o\.lie \? this\.groundPaint\(/);
   // (reduced motion and the battery saver reach every helper)
   // The remaining Blender helpers play once or stand in place. Royal flights now use fallingRock.
   const frameCalls = fx.match(/bfxFrame\(.*$/gm) ?? [];
-  assert.ok(frameCalls.length >= 2);
+  assert.ok(frameCalls.length >= 1);
   for (const call of frameCalls) assert.match(call, /this\.reduced/);
   assert.match(fx, /fallingRock\(cx, cy, e\.ms, this\.reduced/);
   const rock = readFileSync('src/render/battlePaint.ts', 'utf8');

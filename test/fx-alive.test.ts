@@ -4,7 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { ALIVE, breath, stripFrame, tileLook, tilePhase } from '../src/render/fxAlive';
-import { ZONE_BFX, bfxClip, groundBfx } from '../src/render/blenderFxRules';
+import { BRUSH_CELLS } from '../src/render/brushFxData';
+import { BRUSH_BURN, BRUSH_SCALE } from '../src/render/brushFxRules';
+import { bfxClip, groundBfx } from '../src/render/blenderFxRules';
 import { BFX_DENSITY } from '../src/render/blenderFxData';
 import { OVER_FIGHTER_STATUS_ALPHA } from '../src/render/overFighter';
 
@@ -99,7 +101,6 @@ test('the rendered loop lies on every tile, a little over the strip\'s strength,
   const recipe = readFileSync('tools/blender-fx/effects.py', 'utf8');
   assert.match(recipe, /fx\(f'ground-\{el\}', 'tile'.*fill=0\.[7-9]/);
   assert.match(readFileSync('tools/blender-fx/scenes.py', 'utf8'), /runs right to the tile's edge/);
-  // (burning ground is its own, taller loop)
-  const zone = bfxClip(ZONE_BFX)!;
-  assert.ok(zone.loop && zone.h > bfxClip(groundBfx('fire')!)!.h);
+  // (burning ground is painted flame, standing taller than its tile: BATTLE-FX)
+  assert.ok(BRUSH_BURN.frames.every((f) => BRUSH_CELLS.fire.at[f][3] * BRUSH_SCALE * BRUSH_BURN.size > 16));
 });

@@ -147,15 +147,6 @@ export function reachOffset(own: string, sheet: string, rear: string | undefined
   return sheet === own ? e.front : rear !== undefined && sheet === rear ? e.back : undefined;
 }
 
-/** How far from the weapon's reach towards the struck fighter's middle a melee stroke is centred: half way, so it lies across the
- *  weapon's end and the near side of the one struck, not on the struck fighter's middle. */
-export const STROKE_AT = 0.5;
-/** Where a stroke is centred, for a weapon reaching to (rx, ry) and a struck fighter's middle at (tx, ty). (Its turn stays the line
- *  from body to body: from the weapon's end to the one struck is too short a line to take a direction from.) */
-export function strokeLay(rx: number, ry: number, tx: number, ty: number): { x: number; y: number } {
-  return { x: rx + (tx - rx) * STROKE_AT, y: ry + (ty - ry) * STROKE_AT };
-}
-
 /** WHEN a melee stroke plays: as the blow LANDS, with its spark, on the frame the weapon's reach was read from (it played as the swing
  *  began, some 400 ms earlier, over the wind-up's first frame, and was gone before the spark). A blow lands as a `hit` whose source is
  *  the blow itself, by a fighter that does not shoot, on the one it was aimed at (not the others a wide blow splashes). A blow that is

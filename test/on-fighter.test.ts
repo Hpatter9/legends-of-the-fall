@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BODY, PAINT_OVER, ROW_CLIP, ROW_PAINT, THROUGH, UNDER, amongPicture, behindRow, throughAlpha, onFighterClip, overAlpha, rowCut, rowsUnder } from '../src/render/onFighterRules';
+import { BODY, PAINT_OVER, ROW_PAINT, THROUGH, UNDER, amongPicture, behindRow, throughAlpha, onFighterClip, overAlpha, rowCut, rowsUnder } from '../src/render/onFighterRules';
 import { STATUS_AURAS, STATUS_AURA_COLOUR, STATUS_AURA_KEYS, STATUS_GROUND, STATUS_NEST, statusParts, type StatusAura } from '../src/render/auraStyles';
 import { BODY_COVER } from '../src/render/bodyCover';
 import { BFX_CLIPS } from '../src/render/blenderFxData';
@@ -59,7 +59,8 @@ test('AURA-REFRESH: the unit view draws a status by the rule: its aura behind th
 
 test('every rendered clip that plays on a fighter is measured, and drawn over the fighter no more strongly than the ceiling allows', () => {
   const on = Object.keys(BFX_CLIPS).filter((key) => onFighterClip(key, BFX_CLIPS[key].at));
-  assert.ok(on.length > 200, `${on.length}`);
+  // (187 since the king's spells' old rendered clips are gone: BATTLE-FX)
+  assert.ok(on.length > 180, `${on.length}`);
   assert.deepEqual(Object.keys(BODY_COVER).sort(), on.sort());
   for (const key of on) {
     const cover = BODY_COVER[key];
@@ -69,8 +70,7 @@ test('every rendered clip that plays on a fighter is measured, and drawn over th
     // (a clip that covers little is not thinned at all)
     if (cover <= BODY.CEILING) assert.equal(overAlpha(cover), 1);
   }
-  // (the wisps and pools are the rule's own, and an ultimate's one great strike in the midst is not on a fighter)
-  assert.ok(!onFighterClip('aura-wisp-forest') && !onFighterClip('aura-pool-forest'));
+  // (an ultimate's one great strike in the midst is not on a fighter)
   assert.ok(!onFighterClip('ult-wizard-strike', undefined) && onFighterClip('ult-priestess-strike', 'friends') && onFighterClip('ult-wizard-windup'));
   // (the renderer draws such a clip under the fighter at full strength and over it thinned)
   const fx = readFileSync('src/render/fx.ts', 'utf8');
@@ -106,13 +106,8 @@ test('a painted bit over a fighter is thinned to the ceiling and drawn again at 
   assert.match(fx, /return \[\{ to: this\.underAt\(s\.underLayer\(\), this\.lows\), ox: s\.root\.x, oy: s\.root\.y, k: s\.root\.scale\.x \|\| 1 \}\];/);
   // (a bit that lies over several fighters goes under the one farthest back, so it is behind them all)
   assert.match(fx, /if \(!best \|\| s\.root\.zIndex < best\.root\.zIndex\) best = s;/);
-  // (a plain strip and a king's spell's clip over a fighter go under its body whole)
+  // (a plain strip over a fighter goes under its body whole)
   assert.match(fx, /const host = this\.bodyAt\(x, y, 16 \* scale\);/);
-  assert.match(fx, /const host = paint \? undefined : this\.bodyAt\(\(l \+ r\) \/ 2, Math\.min\(y, bot\) - half, half\);/);
-  assert.match(fx, /host\.underLayer\(\)\.addChild\(view\);/);
-  // (and a thin copy of a king's spell's clip stays over the fighter, by its measured cover, so the spell is seen to land)
-  assert.match(fx, /thin = c\.w \* BFX_SCALE > TW \* 1\.5 \? PAINT_OVER : overAlpha\(BODY_COVER\[key\] \?\? 1\);\n\s+this\.root\.addChild\(ghost\);/);
-  assert.match(fx, /view\.scale\.set\(UNDER\.SIZE \/ k\);/);
   // (a loop that stays round a fighter, the spirit guardians and Vael's black sun: whole under the body, thin over it)
   assert.match(fx, /const thin = overAlpha\(BODY_COVER\[key\] \?\? 1\);/);
   assert.match(fx, /if \(host && thin < 1\) this\.bfxStand\(key, this\.root, \.\.\.where\(\), live, \{ rise: true, follow: where, host \}\);/);
@@ -154,16 +149,11 @@ test('ROW-UNDER 2: what lies flat on the ground (a painted ring, a king\'s spell
   // that is flat, and a clip made to lie on the ground; a bit or a clip that rises stays in the one fighter's own layer, and a
   // painted strip, which cannot be told apart, always does)
   assert.match(fx, /const rows = flat \? this\.rowUnder\(\[x - half, y - half, x \+ half, y \+ half\]\) : \[\];/);
-  assert.match(fx, /const rows = c\.layer === 'ground' \? this\.rowLayers\(bfxBox\(c, x, y, \(Math\.abs\(sp\.scale\.y\) \/ BFX_SCALE\) \* UNDER\.SIZE\)\) : \[\];/);
   assert.doesNotMatch(fx, /const copies: Sprite\[\] = \[\];/);
   assert.match(readFileSync('src/render/particles.ts', 'utf8'), /this\.under\?\.\(b\.x, b\.y, b\.half \?\? 16 \* \(b\.scale \?\? 1\) \* Math\.max\(b\.stretchX \?\? 1, b\.stretchY \?\? 1, 1\), flatOf\(b\)\);/);
-  // (Rally's rings under the party are hoops of light with a faint glow inside, not the Ring's solid middle)
-  assert.equal(BFX_CLIPS['spell-rally-cast'].layer, 'ground');
-  assert.match(fx, /low = c\.w \* BFX_SCALE > TW \* 1\.5 \? ROW_CLIP\.WIDE : ROW_CLIP\.ONE;/);
   // (on the rows the whole of a picture shows, where the nearer tiles used to hide most of it: it is drawn below full strength, a
   // wide ring under a party the most tempered, and never so thin that it is lost)
   assert.ok(ROW_PAINT < 1 && ROW_PAINT >= 0.5);
-  assert.ok(ROW_CLIP.WIDE < ROW_CLIP.ONE && ROW_CLIP.ONE < 1 && ROW_CLIP.WIDE >= 0.5);
   // (a row's layer is drawn while anything plays or lies on it, and not otherwise)
   assert.match(fx, /if \(rest\) layer\.visible = p\.busy \|\| layer\.children\.length > \(layer\.mask \? 2 : 1\);/);
   // (the tiles of the rows' cuts are kept for the board and the frame, not gathered for every bit)

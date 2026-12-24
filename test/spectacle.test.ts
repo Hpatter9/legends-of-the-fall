@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PACK_NAMES } from '../src/render/fxSheets';
 import { TONE_ELEMENTS, toneColour } from '../src/render/spectacle';
-import { FLASH_MAX, FLASH_MS, packKey } from '../src/render/fxRules';
+import { packKey } from '../src/render/fxRules';
 import { COMBOS } from '../src/sim/combos';
 
 // The families the combo and promotion effects play (`spectacle.ts`): every one must be in the atlas, or the effect silently draws nothing.
@@ -18,7 +18,3 @@ test('every combo has a look and a colour, and the eight differ', () => {
   assert.equal(new Set(COMBOS.map((c) => c.tone)).size, COMBOS.length);
 });
 
-test('a flash stays a blink: no brighter than half, no longer than about 120 ms', () => {
-  assert.ok(FLASH_MAX <= 0.5);
-  assert.ok(FLASH_MS <= 120);
-});

@@ -1,11 +1,11 @@
-"""BATTLE-FX: the trial's two sets of everyday battle effects, drawn by code (docs/notes/battle-fx-trial.md).
+"""BATTLE-FX: the everyday battle effects, painted by code in one hand (docs/notes/battle-fx.md).
 
-  python3 tools/battle-fx/paint.py [glass|painted] [--sheet <file.jpg>]
+  python3 tools/battle-fx/paint.py [--sheet <file.jpg>]
 
-`glass`: stained glass, as the Eidolons' landings: panes of rich colour with light in them, held in dark leads, that part and fly.
-`painted`: strokes of a loaded brush: a dark edge, a deep colour, a white-hot heart, and the brush running dry as it goes.
-Both have the same moments in the same cells, so the game lays them the same way. Writes src/art/fx/trial/<style>.webp and
-src/render/trialFxData.ts (where each lies). Cells are drawn at two pixels to one of the board's.
+Strokes of a loaded brush: a dark edge, a deep colour, a white-hot heart, and the brush running dry as it goes. Writes the sheet
+src/art/fx/brush/brush.webp and where each frame lies on it, src/render/brushFxData.ts (each frame cut to what is painted of it, and laid
+close), and the pieces of the king's casts, src/art/fx/king-casts/elements.webp and beams.webp. Cells are drawn at two pixels to one of the
+board's.
 """
 import json, math, sys
 import numpy as np, cv2
@@ -16,14 +16,12 @@ CELLS = {
     'crit': (256, 256, 8, .5, .5), 'fire': (224, 224, 9, .5, .84), 'frost': (224, 224, 9, .5, .84), 'death': (224, 224, 9, .5, .84),
     'heal': (192, 240, 10, .5, .88), 'slash': (192, 192, 6, .5, .5), 'spark': (176, 176, 5, .5, .5), 'bolt': (384, 128, 5, .0, .5),
     'bite': (128, 128, 5, .5, .5), 'ball': (160, 96, 4, .74, .5), 'dart': (128, 64, 3, .7, .5), 'arrow': (160, 40, 1, .8, .5),
+    # (the ground's own dangers, and a caster's gathering)
+    'rock': (224, 288, 9, .5, .86), 'dust': (256, 144, 8, .5, .78), 'geyser': (192, 320, 9, .5, .93), 'spikes': (192, 176, 8, .5, .84),
+    'grasp': (208, 208, 9, .5, .86), 'splash': (176, 144, 6, .5, .74), 'strike': (160, 448, 5, .5, .93), 'gather': (192, 192, 8, .5, .5),
+    'snare': (208, 144, 7, .5, .72),
 }
 W = 2048
-def layout():
-    at, x, y, row = {}, 0, 0, 0
-    for k, (w, h, n, ax, ay) in CELLS.items():
-        if x + w * n > W: x, y, row = 0, y + row, 0
-        at[k] = dict(x=x, y=y, w=w, h=h, n=n, ax=ax, ay=ay); x += w * n; row = max(row, h)
-    return at, y + row
 
 ease = lambda t: 1 - (1 - min(1, max(0, t))) ** 3
 clamp = lambda x, a=0., b=1.: max(a, min(b, x))
@@ -37,16 +35,10 @@ def crescent(R, wide, a0, a1, bias=.62, n=48):
     w = wide * np.sin(np.pi * s ** (math.log(.5) / math.log(bias))) ** .9
     return s, a, w
 def arc_pt(R, a, off=0.): return np.stack([(R - off) * np.cos(a) - R * .72, (R - off) * np.sin(a)], -1)
-def jag(p0, p1, n, amp, rng):
-    p0, p1 = np.array(p0, float), np.array(p1, float); d = p1 - p0; nn = np.array([-d[1], d[0]]) / (np.hypot(*d) + 1e-6)
-    out = [p0]
-    for i in range(1, n): out.append(p0 + d * (i / n + rng.uniform(-.42, .42) / n) + nn * amp * (1 if i % 2 else -1) * rng.uniform(.18, 1.25))
-    return np.array(out + [p1])
 def tongue(base, h, w, lean, curl, n=18):
     """One tongue of flame: a line up from its base that leans and curls, and how wide it is along it."""
     s = np.linspace(0, 1, n)
     return np.stack([base[0] + lean * s + curl * np.sin(s * math.pi * 1.35) * s, base[1] - h * s], -1), w * np.sin(np.pi * (s * .86 + .14) ** .62) * (1 - s ** 3 * .6)
-FLAMES = [(-52, 58, 26, -26, 8), (-31, 92, 32, -14, -12), (-8, 128, 38, 4, 14), (17, 104, 33, 14, -12), (38, 76, 28, 22, 9), (57, 48, 20, 28, -5)]
 # (a burst of flame as one mass: its tongues' x, height and width, melted together at the root, bent and torn by a draught that rises)
 TONGUES = [(-58, 50, 17), (-37, 92, 21), (-12, 140, 27), (14, 104, 24), (36, 122, 20), (58, 62, 17)]
 def flame(X, Y, i, n, rough=1.):
@@ -61,177 +53,9 @@ def flame(X, Y, i, n, rough=1.):
         d = np.where((q < 1) & (h > -9), ww - np.abs(xx - x * wide - x * .12 * q), -40.); f = np.maximum(f, d) + 4. * np.exp(-np.abs(f - d) / 5)
     gone = clamp((t - .3) / .75)
     return f - gone ** 1.6 * 13 - (N(20, 30, 63, i * 22) + .2) * 20 * gone - np.clip(lift - h, 0, 60) * .5
-ICE = [(-66, 74, 22), (-40, 104, 26), (-13, 132, 30), (14, 112, 27), (39, 92, 25), (64, 62, 20)]   # lean (degrees), length, width
 LEAVES = [(-54, 0, .0), (55, -14, .12), (-46, -46, .22), (48, -62, .34), (-58, -84, .44), (57, -106, .52)]   # x, y, when
 
-# ------------------------------------------------------------------ A: stained glass
-LEAD = rgb('1d1226')
-SS = 3
-class Glass:
-    def __init__(s, w, h, ax, ay): s.w, s.h = w, h; s.o = np.array([w * ax, h * ay]); s.c = np.zeros((h * SS, w * SS, 3), np.float32); s.a = np.zeros((h * SS, w * SS), np.float32)
-    def pane(s, poly, col, lit=.5, lead=2.6, alpha=1.):
-        """One pane: rich at its edges, light through its middle, a bevel's glint on its upper left, a lead round it."""
-        p = (np.asarray(poly, float) + s.o) * SS
-        if len(p) < 3 or alpha <= 0.02: return
-        ar = abs(cv2.contourArea(p.astype(np.float32)))
-        if ar < 14: return
-        lead = min(lead * SS, max(1. * SS, math.sqrt(ar) * .2))
-        fix = np.round(p * 16).astype(np.int32)[None]
-        m = np.zeros(s.a.shape, np.uint8); cv2.fillPoly(m, fix, 255, cv2.LINE_AA, 4)
-        r = m.copy(); cv2.polylines(r, fix, True, 255, int(round(lead)), cv2.LINE_AA, 4)
-        x0, y0 = np.maximum(p.min(0).astype(int) - 12, 0); x1, y1 = p.max(0).astype(int) + 13
-        sl = (slice(y0, min(y1, s.a.shape[0])), slice(x0, min(x1, s.a.shape[1])))
-        if sl[0].stop <= y0 or sl[1].stop <= x0: return
-        M, RR = m[sl] / 255., r[sl] / 255.
-        d = cv2.distanceTransform((m[sl] > 127).astype(np.uint8), cv2.DIST_L2, 5); dn = d / (d.max() + 1e-6)
-        yy, xx = np.mgrid[sl[0], sl[1]]; g = (xx - x0) * .5 + (yy - y0); g = g / (g.max() + 1e-6)
-        k = np.clip(lit * (.35 + .95 * dn) + .28 * (1 - g) - .05, 0, 1)[..., None]
-        deep = col * .48; hot = np.clip(col * 1.12 + (1 - col) * (.16 + .5 * clamp(lit - .75, 0, .5) * 2) * np.array([1, .93, .72]), 0, 1)
-        c = np.where(k < .5, deep + (col - deep) * k * 2, col + (hot - col) * (k * 2 - 1))
-        inner = np.clip((d - lead * .5) / (1.2 * SS), 0, 1)
-        glint = np.clip(inner * (1 - np.clip((d - lead * .5 - 1.5 * SS) / SS, 0, 1)) * (g < .5), 0, 1)[..., None]
-        c = c + (1 - c) * glint * .5
-        c = LEAD + (c - LEAD) * inner[..., None]
-        A = RR * alpha
-        s.c[sl] = s.c[sl] * (1 - A[..., None]) + c * A[..., None]; s.a[sl] = s.a[sl] * (1 - A) + A
-    def shape(s, m, col, lit=.5, lead=1.9):
-        """A pane of any outline: a mask at the sheet's own fineness."""
-        n, lab, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=4)
-        for j in range(1, n):
-            x, y, w, h, ar = st[j]
-            if ar < 40 * SS: continue
-            sl = (slice(max(0, y - 2), y + h + 2), slice(max(0, x - 2), x + w + 2)); q = np.pad((lab[sl] == j).astype(np.uint8), 1)
-            d = cv2.distanceTransform(q, cv2.DIST_L2, 5)[1:-1, 1:-1]; q = q[1:-1, 1:-1].astype(np.float32); dn = d / (d.max() + 1e-6)
-            yy, xx = np.mgrid[0:q.shape[0], 0:q.shape[1]]; g = (xx * .5 + yy) / (q.shape[1] * .5 + q.shape[0])
-            k = np.clip(lit * (.4 + .85 * dn) + .25 * (1 - g) - .05, 0, 1)[..., None]
-            hot = np.clip(col * 1.12 + (1 - col) * (.16 + clamp(lit - .75, 0, .5)) * np.array([1, .93, .72]), 0, 1); c = np.where(k < .5, col * .5 + col * .5 * k * 2, col + (hot - col) * (k * 2 - 1))
-            c = LEAD + (c - LEAD) * np.clip((d - lead * SS * .5) / (1.1 * SS), 0, 1)[..., None]
-            s.c[sl] = s.c[sl] * (1 - q[..., None]) + c * q[..., None]; s.a[sl] = np.maximum(s.a[sl], q)
-    def rim(s, m, lead=1.5):
-        """The outer lead round a whole shape."""
-        q = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.2); big = cv2.dilate(q, np.ones((int(lead * SS) * 2 + 1,) * 2, np.uint8)); o = np.clip(big - s.a, 0, 1)
-        s.c += LEAD * o[..., None]; s.a = np.clip(s.a + o, 0, 1)
-    def done(s, spill=.42):
-        a = cv2.resize(s.a, (s.w, s.h), interpolation=cv2.INTER_AREA); c = cv2.resize(s.c, (s.w, s.h), interpolation=cv2.INTER_AREA)   # (both already times their cover)
-        # (the light through the glass, spilt a little round it: its own colours, soft, so a dark lead still stands off a dark ground)
-        lum = np.clip(c.max(-1) - .3, 0, 1); ga = cv2.GaussianBlur(lum, (0, 0), 7); gc = cv2.GaussianBlur(c * lum[..., None], (0, 0), 7) / np.maximum(ga, 1e-3)[..., None]
-        ga = np.clip(ga * 1.5, 0, 1) * spill; A = a + ga * (1 - a); C = c + np.clip(gc * 1.15, 0, 1) * (ga * (1 - a))[..., None]
-        return np.dstack([C / np.maximum(A, 1e-4)[..., None], A])
-
-def part(poly, k, way=None, seed=0, shrink=.75, fall=0.):
-    """A pane let go: it slides out along `way`, turns a little and shrinks to nothing as `k` goes to 1."""
-    p = np.asarray(poly, float); c = p.mean(0); r = np.random.default_rng(seed)
-    way = c / (np.hypot(*c) + 1e-6) if way is None else np.asarray(way, float)
-    return rot((p - c) * (1 - shrink * k ** 1.4), (r.random() - .5) * 1.8 * k) + c + way * k + np.array([0, fall * k * k])
-def lancet(tip, base, w, belly=.35):
-    t, b = np.array(tip, float), np.array(base, float); d = t - b; n = np.array([-d[1], d[0]]) / (np.hypot(*d) + 1e-6); m = b + d * belly
-    return [b, m + n * w / 2, t, m - n * w / 2]
-
-def glass(k, i, n, cell):
-    w, h, _, ax, ay = cell; g = Glass(w, h, ax, ay); t = i / max(1, n - 1); rng = np.random.default_rng(11)
-    IVORY, RUBY, GOLD, AMBER, SKY, DEEP, ICEW, VIO, LEAF, MOSS = map(rgb, ('fff1cf', 'd3202c', 'ffc93a', 'ff7a16', '4fb4ee', '1f4fb8', 'd9f6ff', '7a3fe0', '37c46a', '0f7d4d'))
-    if k in ('slash', 'crit'):
-        big = k == 'crit'; R, wide = (112, 33) if big else (86, 22)
-        s, a, wd = crescent(R, wide, -1.2, 1.12)
-        grow = [.5, 1, 1, 1, 1, 1, 1, 1][i]; loose = clamp((i - (2 if big else 1)) / (n - (2 if big else 1)))
-        cuts = np.linspace(0, 1, 7 if big else 5)
-        off = 26 if big else 10
-        for j in range(len(cuts) - 1):
-            if cuts[j] >= grow: continue
-            q = np.linspace(cuts[j], min(cuts[j + 1], grow), 9); aa, ww = np.interp(q, s, a), np.interp(q, s, wd)
-            gone = clamp(loose * 1.9 - (.12 if big else .2) * j) if loose else 0
-            mid = np.array([math.cos(aa[4]), math.sin(aa[4])])
-            for band, (o0, o1, col, lit) in enumerate(((0, .5, IVORY, .95), (.5, 1., RUBY if j % 2 else AMBER * .5 + RUBY * .5, .5))):
-                P = np.concatenate([arc_pt(R, aa, ww * o0), arc_pt(R, aa, ww * o1)[::-1]]) + [off, 0]
-                g.pane(part(P, gone, mid * (30 - 14 * band), j * 2 + band), col, lit)
-        if big and i < 7:
-            z = [.55, 1.05, 1, .92, .7, .45, .25][i]; c = np.array([22, 0])
-            for j in range(8):
-                L = (104 if j % 4 == 0 else 74 if j % 2 == 0 else 42) * z; u = rot([1, 0], j * math.pi / 4 + .32)
-                hole = 7 + 30 * clamp((i - 2) / 4)
-                g.pane(np.array(lancet(u * (L + hole * .5), u * hole, 17 * z + 3, .22)) + c, GOLD if j % 2 == 0 else RUBY, .85)
-            if i < 3: g.pane([rot([15 * z, 0], j * math.pi / 3) + c for j in range(6)], IVORY, 1.2)
-    elif k == 'bite':
-        z = [.75, 1, 1, .8, .5][i]; out = 15 * ease(t)
-        for j, (an, L) in enumerate(((math.pi + .05, 54), (math.pi - .42, 27), (math.pi + .62, 20))):
-            u = rot([1, 0], an); g.pane(lancet(u * (L * z + out + 6), u * (5 + out), 13 * z, .3), IVORY if j < 1 else AMBER, .95)
-        if i < 2: g.pane([[14, 0], [0, 10], [-9, 0], [0, -10]], IVORY, 1.2)
-    elif k == 'arrow':
-        g.pane([[-118, 0], [-20, -4.5], [-20, 4.5]], IVORY, .8, 2.4, .85)
-        g.pane([[-40, -2.2], [6, -2.2], [6, 2.2], [-40, 2.2]], rgb('8a5a2c'), .5, 2.2)
-        for sg in (-1, 1): g.pane([[-46, sg * 1], [-58, sg * 11], [-38, sg * 11], [-26, sg * 1]], RUBY, .6, 2.4)
-        g.pane([[28, 0], [2, -10], [9, 0], [2, 10]], IVORY, 1.1, 2.6)
-    elif k == 'ball':
-        for j, (y, L, col) in enumerate(((-13, 78, RUBY), (13, 70, RUBY), (0, 104, AMBER))):
-            wob = math.sin(i * math.pi / 2 + j * 2) * 8
-            g.pane([[8, y * .9], [-16, y * 1.6 - 8], [-46, y * 1.2 + wob * .5 - 6], [-L, y * .8 + wob], [-44, y * 1.1 + wob * .4 + 7], [-14, y * 1.2 + 10]], col, .55)
-        g.pane([[34, 0], [22, -21], [-2, -25], [-20, -12], [-26, 2], [-18, 15], [0, 25], [23, 20]], AMBER, .7)
-        g.pane([[26, 0], [14, -14], [-6, -13], [-14, 1], [-5, 14], [15, 13]], rgb('ffe488'), 1.15)
-    elif k == 'fire':
-        Y, X = np.mgrid[0:h * SS, 0:w * SS].astype(np.float32); X = X / SS - w * ax; Y = Y / SS - h * ay
-        f = cv2.GaussianBlur(flame(X, Y, i, n, .3), (0, 0), 2.2 * SS)
-        cool = clamp((i - 3) / 5); cut = np.floor((X + 13 * np.sin(Y / 24 + 1) + 200) / 31).astype(int); rise = np.floor((Y + X * .25 + 9 * np.sin(X / 13) + 400) / 46).astype(int)
-        # (three depths of glass, red to gold, each parted by leads that wander up it as the flame does)
-        for lo, hi, col, lit, way in ((0, 7.5, rgb('c4161c'), .55, rise + cut // 2 * 50), (7.5, 17 + 6 * cool, AMBER, .85, cut), (17 + 6 * cool, 99, rgb('ffcf3a'), 1.15 - .2 * cool, cut // 2)):
-            m = (f > lo) & (f <= hi)
-            for v in np.unique(way[m]): g.shape(((way == v) & m), col, lit)
-        g.rim(f > 0)
-    elif k == 'frost':
-        z = [.35, 1.08, 1, 1, 1, .98, .98, .98, .98][i]; loose = clamp((i - 4) / 4.2)
-        for j in (0, 5, 1, 4, 3, 2):
-            deg, L, wd = ICE[j]; an = math.radians(deg); L *= z; b = np.array([deg * .62, 3 - abs(deg) * .06])
-            at = lambda x, y: rot([[x, -y]], an)[0] + b
-            hw = wd * .5
-            tip, sl, sr, bl, br, ml, mm = at(1, L), at(-hw, L * .72), at(hw, L * .8), at(-hw * .7, 0), at(hw * .7, 0), at(-hw * .1, L * .74), at(-hw * .1, 0)
-            u = rot([0, -1], an) * 16
-            for m, (P, col, lit) in enumerate((([sl, tip, ml], ICEW, 1.), ([tip, sr, ml], SKY, .8), ([sl, ml, mm, bl], ICEW * .6 + SKY * .4, .85), ([ml, sr, br, mm], DEEP if j % 2 else SKY * .45 + DEEP * .55, .5))):
-                g.pane(part(P, loose, u, j * 7 + m, .85, 46), col, lit, 3)
-        if 0 < i < 5:
-            for j in range(7): x = (j - 3) * 24; g.pane(lancet([x * 1.25, 14 - abs(j - 3) * 3 + 8], [x * .5, 3], 11), ICEW if j % 2 else SKY, .8, 2.6)
-    elif k == 'bolt':
-        r = np.random.default_rng(5 + i // 2 * 3); wd = [21, 19, 16, 11, 7][i]
-        P = jag([0, 0], [w, 0], 9, 25, r); nn = np.gradient(P, axis=0); nn = np.stack([-nn[:, 1], nn[:, 0]], -1) / np.hypot(*nn.T)[:, None]
-        for f in (2, 5):
-            q = jag(P[f], P[f] + [66, (1 if f % 2 else -1) * 44], 3, 9, r); g.pane(np.concatenate([q[:-1] + [0, wd * .3], q[-1:], q[:-1][::-1] - [0, wd * .3]]), VIO, .7, 2.8)
-        for j in range(9):
-            e0, e1 = (.35 if j == 0 else 1), (.35 if j == 8 else 1)
-            g.pane([P[j] + nn[j] * wd * .5 * e0, P[j + 1] + nn[j + 1] * wd * .5 * e1, P[j + 1] - nn[j + 1] * wd * .5 * e1, P[j] - nn[j] * wd * .5 * e0], rgb('ffe36a') if j % 3 else rgb('9a5cff'), 1.1 if i < 3 else .7, 2.6)
-    elif k in ('spark', 'dart'):
-        r = np.random.default_rng(3 + i)
-        if k == 'dart': arms = [(0, 78, -56), ]
-        else: arms = [(a + .2 * (i // 2), L, 0) for a, L in ((-.35, 74), (.75, 50), (1.9, 68), (3.0, 52), (4.2, 72), (5.2, 46))]
-        z = [.8, 1, .95, .8, .55][i]; wd = [25, 25, 20, 14, 9][i]; hole = 0 if k == 'dart' else [0, 4, 16, 26, 34][i]
-        for m, (an, L, x0) in enumerate(arms):
-            q = jag([x0 + hole, 0], [x0 + hole + L * z if k == 'spark' else 34, 0], 4 if k == 'dart' else 3, 13 if k == 'dart' else 10, r); q = rot(q, an); wv = rot([0, 1], an) * wd * .5
-            c0 = np.linspace(1 if k == 'spark' else .25, .1, len(q)) if k == 'spark' else np.array([.1, .8, 1, .9, .1])[:len(q)]
-            for j in range(len(q) - 1): g.pane([q[j] + wv * c0[j], q[j + 1] + wv * c0[j + 1], q[j + 1] - wv * c0[j + 1], q[j] - wv * c0[j]], rgb('ffe36a') if j == 0 else rgb('9a5cff'), 1.15 if i < 3 else .75, 2.8)
-    elif k == 'heal':
-        for j, (x, y, at) in enumerate(LEAVES):
-            q = (t * 1.25 - at) / .72
-            if q <= 0 or q >= 1: continue
-            z = math.sin(math.pi * min(1, q * 1.25 if q < .4 else .5 + (q - .4) * .83)) ** .7; c = np.array([x * (1 + .1 * math.sin(q * 5)), y * .8 - 26 - 60 * ease(q)])
-            an = (-.5 if x < 0 else .5) * (1 - q * .6); L = 30 * z
-            tip, base = np.array([0, -L]), np.array([0, L * .8]); l, rr = np.array([-14 * z, 2]), np.array([14 * z, 2])
-            for P, col, lit in (([base, l, l * .8 + [0, -L * .5], tip], LEAF, .85), ([base, tip, rr * .8 + [0, -L * .5], rr], GOLD * .6 + LEAF * .4 if j % 2 else MOSS, .6)): g.pane(rot(np.array(P), an) + c, col, lit, 3)
-        if i < 7:
-            z = ease(i / 3); fade = clamp((i - 3) / 4)
-            for j in range(10):
-                a = j / 10 * 2 * math.pi + .3; u = np.array([math.cos(a), math.sin(a) * .42]); g.pane(lancet(u * (62 * z + 8 * fade), u * (62 * z - 20 * (1 - fade)), 14 * (1 - fade * .8), .5), GOLD if j % 2 else LEAF, .8, 2.6)
-    elif k == 'death':
-        q = ease(t * 1.1); r = np.random.default_rng(21)
-        for j in range(9):
-            a = -math.pi * (.02 + .96 * (j + .5) / 9) + r.uniform(-.1, .1); far = r.uniform(34, 88) * (.35 + .85 * q); S = r.uniform(17, 27) * (1 - .8 * clamp((t - .3) / .7)) * (.7 + .3 * min(1, i))
-            c = np.array([math.cos(a) * far, math.sin(a) * far * .8 - 26 + 74 * t * t]); sp = r.uniform(-2, 2) * t
-            P = rot([[S * 1.9, 0], [S * r.uniform(-.2, .3), S * .42], [-S * r.uniform(.6, 1.1), S * .1], [S * r.uniform(-.1, .2), -S * .38]], a + sp * .7) + c
-            g.pane(P, (rgb('b01838'), rgb('5a2c8c'), rgb('d8342c'))[j % 3], .7 if i > 1 else 1.1)
-        if 1 <= i < 9:
-            z = math.sin(math.pi * clamp((i - .3) / 8.4)) ** .6; y = -20 - 74 * ease(t)
-            P, ww = tongue((0, y + 34 * z), 82 * z, 26 * z, 6 * math.sin(i), 12 * math.cos(i * .9)); off = np.stack([ww * .6, ww * 0], -1)
-            g.pane(np.concatenate([P + off, (P - off)[::-1]]), rgb('9fd8ff'), .75); q2 = slice(1, 11)
-            g.pane(np.concatenate([P[q2] + off[q2] * .5, (P[q2] - off[q2] * .5)[::-1]]), ICEW, 1.2, 2.6)
-    return g.done()
-
-# ------------------------------------------------------------------ B: painted
+# ------------------------------------------------------------------ the brush
 NOISE = {}
 def noise(seed, shape=(1024, 1024), scale=(1, 1)):
     key = (seed, scale)
@@ -248,7 +72,10 @@ def crack(p0, p1, sway, rng, deep=5, keep=.52):
         P, sway = Q, sway * keep
     return np.array(P)
 RAMPS = {k: [rgb(c) for c in v] for k, v in {
+    'rope': ('2a170c', '6b431f', 'a97a3e', 'dcb872', 'fff0c4'),
     'steel': ('2a0d18', 'a3202a', 'ff6a3c', 'ffe2b0', 'ffffff'), 'gold': ('3a1408', 'b8420e', 'ffa51e', 'ffe98a', 'ffffff'), 'fire': ('2b0a10', 'a01912', 'f4570f', 'ffb928', 'fffbe0'),
+    'stone': ('241d1c', '4c403c', '85756a', 'bcab97', 'ece0cc'), 'iron': ('15171f', '3a404e', '7d8798', 'c9d2de', 'ffffff'), 'water': ('0f3a5c', '2b7fae', '79c6e6', 'd9f5ff', 'ffffff'),
+    'grave': ('150d24', '35215a', '6d4fa0', 'b9a2e0', 'f3eaff'), 'white': ('4a4a50', '8d8d94', 'c4c4ca', 'eeeef0', 'ffffff'), 'thorn': ('0e2a16', '1f6b2e', '55b544', 'c2ec7a', 'ffffff'),
     'frost': ('0a2a4c', '0f5f90', '2aa9d0', 'a2ecf5', 'ffffff'), 'ice': ('0b1c44', '1c5cb4', '54b9ee', 'c0efff', 'ffffff'), 'volt': ('1c0d45', '6a2be0', 'a070ff', 'fff08a', 'ffffff'), 'leaf': ('06301f', '12804a', '4fcf62', 'e2f78c', 'ffffff'),
     'storm': ('1b2788', '3f5cf0', '6f9bff', 'd4e6ff', 'ffffff'), 'dust': ('33241c', '6e5542', 'a58a69', 'cfb994', 'efe2c4'), 'ember': ('8a1c0a', 'e2440f', 'ff8a22', 'ffc04a', 'fff3c0'),
     'ink': ('1c0a18', '5a1430', 'a8202e', 'e8553a', 'ffd0a0'), 'soul': ('14254a', '3c78b8', '8fd4f2', 'dcf8ff', 'ffffff'), 'arrow': ('24140c', '6b4424', 'c9a06a', 'fff0cc', 'ffffff')}.items()}
@@ -286,7 +113,7 @@ class Paint:
         v = f + streak * (7 + 9 * gone); al = np.clip(v * 1.1, 0, 1); hot = np.clip(v / deep + streak * .16, 0, 1)
         c = s.ramp(ramp, hot * .84 + .13); c = RAMPS[ramp][0] + (c - RAMPS[ramp][0]) * np.clip((v - 1.2) / 1.6, 0, 1)[..., None]
         s.c = s.c * (1 - al[..., None]) + c * al[..., None]; s.a = s.a * (1 - al) + al
-    def shard(s, foot, lean, L, w, light=0., seed=0, whole=1., belly=.34):
+    def shard(s, foot, lean, L, w, light=0., seed=0, whole=1., belly=.34, ramp='frost'):
         """One crystal, from its foot along its lean (radians from upright): a lit face and a shaded one, streaked by the brush along its length,
         dark at its edge, and lit from its root as if the cold came up through it."""
         if L < 3 or whole <= 0: return
@@ -297,8 +124,31 @@ class Paint:
         ridge = .18 * (1 if seed % 2 else -1) + .1 * np.sin(al * 5 + seed); streak = noise(80 + seed % 5, scale=(70, 4))[np.clip((al * L * 2 + 300).astype(int), 0, 1023), np.clip((ac * w + 400 + seed * 37).astype(int), 0, 1023)] - .5
         face = np.where(ac < ridge, .6, .24) + light; edge = np.exp(-((ac - ridge) * w * .5 / 1.3) ** 2) * .22
         v = face + edge + .3 * np.clip(1 - al * 1.7, 0, 1) + .16 * np.clip(al - .72, 0, 1) + streak * .26
-        c = s.ramp('frost', v); c = RAMPS['frost'][0] + (c - RAMPS['frost'][0]) * np.clip(depth / 1.7 - .25, 0, 1)[..., None]
+        c = s.ramp(ramp, v); c = RAMPS[ramp][0] + (c - RAMPS[ramp][0]) * np.clip(depth / 1.7 - .25, 0, 1)[..., None]
         a = np.clip(depth * 1.3, 0, 1) * whole * m; s.c = s.c * (1 - a[..., None]) + c * a[..., None]; s.a = s.a * (1 - a) + a
+    def dust(s, t, q, i, r, wide=86, n=24, big=1., rise=1.):
+        """Dust rolling out low on both sides and lifting: each roll its own round of paint, soft at its edge, lit from above, one over another."""
+        N = lambda sc, k, dx, dy: noise(k, scale=(sc, sc))[((s.y * 2 + 500 + dy).astype(int)) % 1024, ((s.x * 2 + 500 + dx).astype(int)) % 1024] - .5
+        gone = clamp((t - .3) / .7); order = []
+        for j in range(n):
+            sd = -1 if j % 2 else 1; far = (j // 2 + r.uniform(.1, .9)) / (n / 2) * wide; order.append((sd * far, r.uniform(11, 21) * big, r.uniform(0, 1), r.uniform(0, 1), j))
+        for x0, R0, up, deep, j in sorted(order, key=lambda o: o[3]):
+            x = x0 * (.25 + .8 * q); R = R0 * (.5 + .75 * q) * (1.1 - abs(x0) / (wide * 2.3)); y = 3 + 7 * (deep - .5) - R * .55 - (8 + 26 * up) * rise * t * (1.1 - abs(x0) / (wide * 1.5))
+            d = np.hypot((s.x - x) * .9, (s.y - y) * 1.18); v = R - d + N(13, 70 + j % 5, j * 90, i * 5) * R * .75 + N(5, 76, j * 60, i * 7) * 3.5 - gone * (R * .55 + 5 * (j % 3))
+            al = np.clip(v / 6.5, 0, 1); al = al * al * (3 - 2 * al) * .78 * (1 - .75 * gone)
+            lit = np.clip(.5 - (s.y - y) / R * .3 - (s.x - x) / R * .1 + N(9, 74, j * 40, i * 6) * .34, .1, .95); c = s.ramp('dust', lit); c = c * .72 + RAMPS['dust'][2] * .28
+            s.c = s.c * (1 - al[..., None]) + c * al[..., None]; s.a = s.a * (1 - al) + al
+    def stone(s, at, R, seed, turn=0., whole=1.):
+        """A lump of rock: broken faces, lit from the upper left, dark at its edge."""
+        r = np.random.default_rng(seed); dx, dy = s.x - at[0], s.y - at[1]; k = 7 + seed % 3; an = np.sort(r.uniform(-.25, .25, k) + np.arange(k)) / k * 2 * math.pi + turn; ra = R * r.uniform(.78, 1.08, k)
+        P = np.stack([np.cos(an) * ra, np.sin(an) * ra * .86], -1); depth = np.full(dx.shape, 1e3, np.float32)
+        for j in range(k):
+            a, b = P[j], P[(j + 1) % k]; e = b - a; depth = np.minimum(depth, (e[0] * (dy - a[1]) - e[1] * (dx - a[0])) / (np.hypot(*e) + 1e-6))
+        if not (depth > 0).any(): return
+        face = np.floor(((np.arctan2(dy + R * .2, dx + R * .15) - turn) / (2 * math.pi) % 1) * 5); tone = np.array([.42, .24, .3, .58, .72])[np.clip((face + np.round(turn / 1.25)).astype(int) % 5, 0, 4)]
+        streak = noise(66, scale=(9, 26))[np.clip((dy * 2 + 400 + seed * 9).astype(int), 0, 1023), np.clip((dx * 2 + 400).astype(int), 0, 1023)] - .5
+        c = s.ramp('stone', tone - (dx * .4 + dy) / R * .16 + streak * .3); c = RAMPS['stone'][0] + (c - RAMPS['stone'][0]) * np.clip(depth / 1.7 - .25, 0, 1)[..., None]
+        a = np.clip(depth * 1.3, 0, 1) * whole; s.c = s.c * (1 - a[..., None]) + c * a[..., None]; s.a = s.a * (1 - a) + a
     def glow(s, col, soft, k):
         """Light behind what has been painted so far, soft and in one colour."""
         g = np.clip(cv2.GaussianBlur(s.a, (0, 0), soft * 2) * k, 0, 1) * (1 - s.a); s.c = s.c + col * g[..., None]; s.a = s.a + g
@@ -398,17 +248,7 @@ def painted(k, i, n, cell):
     elif k == 'death':
         # (a body's weight comes down: dust rolls out low on both sides and lifts, embers are shaken loose and drift up, and one thin pale breath goes)
         r = np.random.default_rng(21); q = ease(t * 1.25)
-        N = lambda sc, k, dx, dy: noise(k, scale=(sc, sc))[((g.y * 2 + 500 + dy).astype(int)) % 1024, ((g.x * 2 + 500 + dx).astype(int)) % 1024] - .5
-        gone = clamp((t - .3) / .7); order = []
-        for j in range(24):
-            sd = -1 if j % 2 else 1; far = (j // 2 + r.uniform(.1, .9)) / 12 * 86; order.append((sd * far, r.uniform(11, 21), r.uniform(0, 1), r.uniform(0, 1), j))
-        for x0, R0, up, deep, j in sorted(order, key=lambda o: o[3]):
-            # (each roll of dust its own round of paint: soft at its edge, lit from above, one over another)
-            x = x0 * (.25 + .8 * q); R = R0 * (.5 + .75 * q) * (1.1 - abs(x0) / 200); y = 3 + 7 * (deep - .5) - R * .55 - (8 + 26 * up) * t * (1.1 - abs(x0) / 130)
-            d = np.hypot((g.x - x) * .9, (g.y - y) * 1.18); v = R - d + N(13, 70 + j % 5, j * 90, i * 5) * R * .75 + N(5, 76, j * 60, i * 7) * 3.5 - gone * (R * .55 + 5 * (j % 3))
-            al = np.clip(v / 6.5, 0, 1); al = al * al * (3 - 2 * al) * .78 * (1 - .75 * gone)
-            lit = np.clip(.5 - (g.y - y) / R * .3 - (g.x - x) / R * .1 + N(9, 74, j * 40, i * 6) * .34, .1, .95); c = g.ramp('dust', lit); c = c * .72 + RAMPS['dust'][2] * .28
-            g.c = g.c * (1 - al[..., None]) + c * al[..., None]; g.a = g.a * (1 - al) + al
+        g.dust(t, q, i, r)
         if i < 4:
             for j in range(9):
                 a = -math.pi * (.05 + .9 * (j + .5) / 9) + r.uniform(-.12, .12); u = np.array([math.cos(a), math.sin(a) * .8]); L = r.uniform(24, 46) * (1 - .15 * i); b = u * (10 + 46 * ease(t * 2)) + [0, -20]
@@ -420,22 +260,180 @@ def painted(k, i, n, cell):
         z = clamp(t * 3) * (1 - .3 * t); y = -26 - 58 * ease(t); m = np.linspace(0, 1, 22)
         if i: g.stroke(np.stack([9 * np.sin(m * 5.2 - i * .75) * (.35 + m), y + 26 - 74 * z * m], -1), 5.4 * z * np.sin(np.pi * (m * .88 + .1)) ** .9 * (1 - .5 * m) + .3, 'soul', 1.05, clamp(t * 1.5 - .75), 2, waver=1)
         g.glow(rgb('ff6a1a'), 5, .22 * (1 - t))
+    elif k == 'rock':
+        # (stones come down out of the air with the wind drawn after them, break on the tile, and their pieces and dust go out low)
+        r = np.random.default_rng(31); STONES = ((-6, 36, 0.), (38, 22, .5), (-46, 19, .8))
+        if i >= 2: u = (i - 2) / 6.; g.dust(clamp(u * 1.05), ease(u * 1.3), i, np.random.default_rng(8), 84, 22, 1.05, .8)
+        for j, (x, R, late) in enumerate(STONES):
+            f = (i - late) / 2.
+            if f < 1:
+                y = -14 - R * .5 - 190 * (1 - max(0, f)) ** 1.15 if f > -.4 else -999
+                for o in (-.55, .1, .6): g.stroke([[x + R * o + 16, y - R * 2.7 - 8 * abs(o)], [x + R * o + 5, y - R * .8]], [.3, 2.4], 'dust', 1.2, .1, j + 3, waver=0)
+                g.stone((x, y), R, 5 + j, .5 * i)
+            else:
+                u = clamp((i - 2 - late) / 5.)
+                for m in range(5 if j == 0 else 3):
+                    an = -math.pi * (.08 + .84 * (m + .5) / (5 if j == 0 else 3)) + r.uniform(-.15, .15); far = (R * .5 + r.uniform(34, 66) * ease(u * 1.2)); hop = r.uniform(18, 46); S = R * r.uniform(.3, .5) * (1 - .5 * u)
+                    g.stone((x + math.cos(an) * far, -8 + math.sin(an) * R * .3 - hop * 4 * u * (1 - u) * 1.1), S, 20 + j * 7 + m, u * 5 + m, 1 - clamp((u - .6) / .4))
+    elif k == 'dust': g.dust(t, ease(t * 1.3), i, np.random.default_rng(14), 104, 30, 1.2, 1.1)
+    elif k == 'geyser':
+        # (a column of scalding water thrown up, its head breaking over; drops fall clear of it, steam goes on up)
+        up = [.35, .82, 1.05, 1, .96, .86, .66, .42, .2][i]; dry = [0, 0, 0, .05, .14, .3, .5, .7, .88][i]; H = 236 * up; r = np.random.default_rng(17)
+        for j in (0, 6, 1, 5, 2, 4, 3):
+            o = (j - 3) / 3; top = -H * (1 - .3 * abs(o) - .06 * (j % 2)); x0 = o * 13; P = np.array([[x0, 3], [x0 * 1.05, top * .5], [x0 * 1.5 + o * 5, top * .86], [x0 * 2 + o * 14, top], [x0 * 2.3 + o * 27, top * (.93 - .06 * abs(o))], [x0 * 2.5 + o * 34, top * (.76 - .1 * abs(o))]]) + [3 * math.sin(i * 1.7 + j), 0]
+            Q = np.stack([np.interp(np.linspace(0, 5, 30), range(6), P[:, m]) for m in (0, 1)], -1); Q = np.stack([cv2.GaussianBlur(Q[:, m:m + 1], (1, 9), 2).ravel() for m in (0, 1)], -1); g.stroke(Q, np.concatenate([np.linspace(13, 11, 20), np.linspace(11, .8, 10)]) * (1 - .22 * abs(o)), 'water', .95 - .2 * abs(o), min(.96, dry + .06 * abs(o)), j + i, waver=3)
+        for j in range(14):
+            an = -math.pi * r.uniform(.12, .88); f = r.uniform(.35, 1); b = np.array([math.cos(an) * 74 * f * (.4 + t), -H * (.72 + .3 * f) + 150 * t * t * f]); g.stroke([b, b + [math.cos(an) * 3, 9 * (.4 + t)]], [1.2, 3.1 * (1 - .5 * t)], 'water', 1.3, max(0, t - .7), j, waver=0)
+        a = np.linspace(.15, math.pi - .15, 26); z = ease(t * 2); g.stroke(np.stack([np.cos(a) * 58 * z, np.sin(a) * 15 * z - 1], -1), 3.6 * (1 - .5 * t), 'water', 1.2, clamp(t * 1.4 - .3), 3, waver=1)
+        if i < 6: g.glow(rgb('cdf3ff'), 7, .4 * (1 - t))
+    elif k == 'spikes':
+        z = [.3, 1.08, 1, 1, 1, .74, .4, .12][i]
+        if i < 6: g.dust(clamp(.2 + t * .8), ease(.3 + t), i, np.random.default_rng(4), 62, 14, .62, .5)
+        for j, (x, lean, L, wd) in enumerate(((-24, -.12, 96, 17), (22, .1, 104, 18), (0, .02, 128, 20), (-46, -.2, 70, 15), (46, .22, 74, 15), (-11, -.06, 74, 15), (12, .08, 66, 15), (-34, -.1, 48, 13), (35, .12, 46, 13))): g.shard((x, 6 - abs(x) * .16 + (4 if j > 4 else 0)), lean, L * z, wd, 0, j, 1, .12, 'iron')
+        if i == 1:
+            for j in range(5): x = (j - 2) * 22; g.stroke([[x, -100 - 16 * (j % 2)], [x + (j - 2) * 3, -126 - 20 * (j % 2)]], [2.2, .3], 'iron', 1.6, 0, j, waver=0)
+    elif k == 'grasp':
+        # (dead hands claw up out of the ground, close, and are drawn under)
+        up = [.25, .8, 1.04, 1, 1, .92, .7, .4, .14][i]; shut = [0, .1, .25, .5, .85, 1, 1, 1, 1][i]
+        if i < 8: g.dust(clamp(.15 + t * .85), ease(.3 + t), i, np.random.default_rng(6), 72, 14, .7, .5)
+        for x, lean, L, sz, sd in ((-52, -.2, 66, 1.0, 1), (52, .24, 60, .96, -1), (-2, .03, 92, 1.32, 1)):
+            u = np.array([math.sin(lean), -math.cos(lean)]); nn = np.array([-u[1], u[0]]); b = np.array([x, 10 - abs(x) * .14]); L *= up; pal = b + u * L * .62
+            # (a forearm of two bones, a broad palm, and four fingers that all bend the one way at their knuckles, like a rake; the thumb against them)
+            for o in (-1, 1): g.stroke([b + nn * o * 5 * sz - u * 4, b + nn * o * 3.4 * sz + u * L * .3, pal + nn * o * 4 * sz], np.array([4.6, 3.2, 4.4]) * sz, 'grave', .7 + .2 * (o == -sd), 0, 3 + o, waver=1)
+            g.stroke([pal - nn * 13 * sz + u * 5 * sz, pal + nn * 13 * sz + u * 8 * sz], np.array([8.5, 9.5]) * sz, 'grave', .82, 0, 5, waver=1)
+            def finger(root, an, size, w, bends):
+                P = [np.array(root)]
+                for len_, turn in zip((15, 12, 11), bends): an += turn * sd; P.append(P[-1] + np.array([math.sin(an), -math.cos(an)]) * len_ * size * min(1, up))
+                Q = np.concatenate([np.linspace(P[j], P[j + 1], 5, endpoint=j == 2) for j in range(3)]); g.stroke(Q, np.interp(np.linspace(0, 1, len(Q)), [0, .12, .33, .42, .66, .74, 1], np.array([4.6, 3.6, 4.6, 3.3, 4, 3, .3]) * w), 'grave', 1.12, 0, int(size * 9), waver=0)
+            finger(pal - nn * sd * -15 * sz + u * 2, lean + .75 * sd, .82 * sz, sz * .95, (0, -.35 - .5 * shut, -.45 - .4 * shut))
+            for m, len_ in ((-1.5, .92), (-.5, 1.12), (.5, 1.16), (1.5, 1.)): finger(pal + nn * m * 8 * sz + u * 12 * sz, lean + m * .13, len_ * sz, sz, (-.1, .35 + .75 * shut, .5 + .6 * shut))
+        g.glow(rgb('8a5cff'), 7, .5 * (1 - t))
+    elif k == 'splash':
+        r = np.random.default_rng(12); dry = clamp(t * 1.2 - .3); a = np.linspace(0, 2 * math.pi, 40); z = .4 + .65 * ease(t * 1.4)
+        g.stroke(np.stack([np.cos(a) * 60 * z, np.sin(a) * 19 * z], -1), 4 * (1 - .4 * t), 'water', 1.05, dry, 2, waver=2)
+        for j in range(11):
+            an = -math.pi * (.06 + .88 * (j + .5) / 11); L = r.uniform(26, 52); f = 20 + 34 * ease(t * 1.3); h = r.uniform(.8, 1.5); b = np.array([math.cos(an) * f * 1.15, math.sin(an) * f * h + 58 * t * t]); d = np.array([math.cos(an), math.sin(an) * h * (1 - t * 1.4)]); g.stroke([b - d * L * .35, b + d * L * .2, b + d * L * .4], [.6, 5.2 * (1 - .55 * t), .8], 'water', 1.15, max(0, t - .45), j, waver=0)
+    elif k == 'strike':
+        r = np.random.default_rng((8, 8, 15, 15, 15)[i]); wd = [5.4, 6.4, 5.2, 3.8, 2.4][i]; dry = [0, 0, .04, .22, .5][i]; top = -h * ay - 6
+        P = crack([18, top], [0, -4], 26, r, 5, .58); P[:, 0] = np.clip(P[:, 0], -66, 66)
+        for f, L, x in ((6, 60, 40), (11, 74, -44), (17, 62, 38), (22, 48, -30), (27, 30, 24)): q = crack(P[f], P[f] + [x * r.uniform(.7, 1.1), L], 9, r, 4); g.stroke(q, wd * np.linspace(.5, .06, len(q)) + .15, 'storm', 1., min(.95, dry + .06), f, waver=0)
+        g.stroke(P, wd * np.linspace(.75, 1.1, len(P)), 'storm', 1.5, dry, i, waver=0)
+        for m in range(7): an = -math.pi * (m + .5) / 7; q = crack([0, -4], [math.cos(an) * 56 * [.6, 1, 1, .8, .5][i], -4 + math.sin(an) * 34 * [.6, 1, 1, .8, .5][i]], 8, r, 4); g.stroke(q, wd * np.linspace(.8, .08, len(q)) + .15, 'storm', 1.3, dry, m, waver=0)
+        g.glow(rgb('4a6cff'), 7, [.75, .7, .5, .3, .1][i])
+    elif k == 'snare':
+        # (a noose laid open on the ground, jerked shut, its line pulled taut to one side)
+        R = [70, 66, 46, 26, 23, 22, 21][i]; dry = [0, 0, 0, 0, .1, .4, .75][i]; lift = [0, 0, 4, 11, 12, 11, 9][i]
+        if 1 < i < 6: g.dust(clamp(.2 + t * .7), ease(.2 + t), i, np.random.default_rng(9), 50, 10, .5, .4)
+        def rope(P, w, seed):
+            g.stroke(P, w, 'rope', .95, dry, seed, waver=0)
+            for j in range(2, len(P) - 1, 2): d = P[j + 1] - P[j - 1]; d = d / (np.hypot(*d) + 1e-6); g.stroke([P[j] + rot(d, 2.2) * w * .8, P[j] - rot(d, 2.2) * w * .8], [1.1, .7], 'rope', .3, dry, j, waver=0)
+        a = np.linspace(0, 2 * math.pi, 46); ring = np.stack([np.cos(a) * R, np.sin(a) * R * .42 - lift], -1); end = np.array([[94, -8], [94, -10], [96, -34], [97, -58], [97, -60], [97, -58], [97, -56]][i]); knot = np.array([R, -lift])
+        sag = [16, 12, 3, 0, 0, 0, 0][i]; q = np.linspace(0, 1, 16)[:, None]; line = knot + (end - knot) * q + np.array([0, 1.]) * np.sin(q * math.pi) * sag
+        rope(ring, 4.4, 1); rope(line, 3.8, 2); g.stroke([knot - [5, 4], knot + [5, 4]], [6, 5], 'rope', 1.1, dry, 3, waver=0)
+    elif k == 'gather':
+        # (power drawn in to one point: three strokes winding inward, a few motes ahead of them; pale, coloured by the element in the game)
+        r = np.random.default_rng(2); near = 1 - t
+        for j in range(3):
+            q = np.linspace(0, 1, 30); a0 = j * 2 * math.pi / 3 + t * 3.4; R = (84 * near + 8) * (1 - q * .55); aa = a0 + q * 1.55; g.stroke(np.stack([np.cos(aa) * R, np.sin(aa) * R * .86], -1), (4.6 + 1.6 * t) * np.sin(np.pi * np.linspace(.03, .93, 30)) ** .8 * (.55 + .45 * min(1, i / 2)), 'white', 1.05, clamp(.25 - t) * 1.2, j + 1, waver=0)
+        for j in range(9): an = r.uniform(0, 2 * math.pi); far = r.uniform(30, 90) * near + 6; u = np.array([math.cos(an + t), math.sin(an + t)]); g.stroke([u * (far + 12 * near + 2), u * far], [.3, 2.4], 'white', 1.3, 0, j, waver=0)
+        if i > 3: L = 8 + 26 * (t - .4); [g.stroke([[0, 0], rot([L * (1 if m % 2 else .6), 0], m * math.pi / 4 + .2)], [3.4 * t, .3], 'white', 1.6, 0, 1, waver=0) for m in range(8)]
+        g.glow(rgb('ffffff'), 6, .3)
     return g.done()
 
-def sheet(style):
-    at, H = layout(); out = np.zeros((H, W, 4))
+# ------------------------------------------------------------------ the king's pieces (64 of the game's px a cell, two of ours to one)
+PIECES = ['fireball', 'burst', 'shard', 'ring', 'vine', 'glint', 'wisp', 'flare', 'dome', 'vortex', 'spear', 'gust', 'orb']
+def borrowed(clip, i, size, cell=128):
+    """A clip of the sheet made small, its anchor in the middle of the piece's cell."""
+    c = CELLS[clip]; f = painted(clip, i % c[2], c[2], c); p = f[..., :3] * f[..., 3:]; M = np.float32([[size, 0, cell / 2 - c[0] * c[3] * size], [0, size, cell / 2 - c[1] * c[4] * size + (22 if clip == 'fire' else 0)]])
+    q = cv2.warpAffine(np.dstack([p, f[..., 3]]).astype(np.float32), M, (cell, cell), flags=cv2.INTER_AREA); return np.dstack([q[..., :3] / np.maximum(q[..., 3:], 1e-4), q[..., 3]])
+def piece(k, i):
+    n = 8; t = i / 7; g = Paint(128, 128, .5, .5); turn = i / 8 * 2 * math.pi
+    if k == 'fireball': return borrowed('ball', i, .62)
+    if k == 'burst': return borrowed('fire', i + (i > 0), .5)
+    if k == 'shard':
+        z = ease(i / 5)
+        for j, (x, L, wd) in enumerate(((-17, 62, 17), (17, 58, 17), (0, 86, 23))): g.shard((x, -38 + 5 * j), math.pi, L * z, wd * (.5 + .5 * z), 0, j, 1, .3)
+        if i < 4: g.glow(rgb('a8ecff'), 5, .6)
+    elif k == 'ring':
+        a = np.linspace(.3, 2 * math.pi + .1, 60); R = 14 + 46 * ease(t * 1.1); g.stroke(np.stack([np.cos(a) * R, np.sin(a) * R * .48], -1), (5.6 - 3 * t) * np.sin(np.pi * np.linspace(.05, .95, 60)) ** .4, 'white', 1.15, clamp(t * 1.3 - .35), 2, waver=2)
+    elif k == 'vine':
+        up = [.25, .5, .78, 1, 1.03, 1, .86, .55][i]; dry = clamp((i - 5) / 3)
+        for j, (x, H, c) in enumerate(((-14, 62, 10), (12, 74, -11), (0, 92, 8))):
+            q = np.linspace(0, 1, 18); P = np.stack([x + c * np.sin(q * 5 + j) * q * 1.4, 30 - H * up * q], -1); g.stroke(P, np.linspace(5.6, .8, 18), 'thorn', .85, dry * .7, j, waver=1)
+            for m in (4, 8, 12): sd = 1 if (m // 4 + j) % 2 else -1; g.stroke([P[m], P[m] + [sd * 11, -6]], [2.8, .3], 'thorn', 1.25, dry * .7, m, waver=0)
+    elif k == 'glint':
+        z = [1, .86, .7, .58, .52, .6, .76, .92][i]
+        for m in range(8): u = rot([1, 0], m * math.pi / 4 + .1); L = (46 if m % 4 == 0 else 34 if m % 2 == 0 else 15) * z; g.stroke([u * 1, u * 6, u * L], [3.6, 3.2 * z + 1, .3], 'white', 1.7, 0, m, waver=0)
+        g.glow(rgb('ffffff'), 5, .45)
+    elif k == 'wisp':
+        q = np.linspace(0, 1, 22); g.stroke(np.stack([-44 + 62 * q, 8 * np.sin(q * 5 - turn) * (1 - q)], -1), 10.5 * q ** .8 * np.clip((1.04 - q) / .2, 0, 1) ** .5 + .4, 'white', 1.05, .04, 2 + i % 2, .3, waver=1); g.glow(rgb('ffffff'), 5, .35)
+    elif k == 'flare':
+        z = [.55, .9, 1, 1, 1, 1, .96, .9][i]; hole = 26 * clamp((i - 2) / 5)
+        for m in range(10): u = rot([1, 0], m * math.pi / 5 + .16); L = (54 if m % 2 == 0 else 32) * z; g.stroke([u * hole, u * (hole + L * .2), u * (hole * .5 + L)], [1.2 if hole else 4, 4.2 * (1 - .6 * t), .3], 'white', 1.5, clamp(t * 1.2 - .5), m, waver=0)
+        if i < 3: g.glow(rgb('ffffff'), 6, .4)
+    elif k == 'dome':
+        up = [.3, .62, .92, 1, 1, 1, 1, 1][i]; dry = clamp((i - 4) / 3.6); a = np.linspace(math.pi * 1.0, math.pi * 2.0, 40); base = 34
+        g.stroke(np.stack([np.cos(a) * 54, base + np.sin(a) * 72 * up], -1), 4.4 * np.sin(np.pi * np.linspace(.04, .96, 40)) ** .35, 'white', 1.15, dry, 1, waver=1)
+        b = np.linspace(.12, math.pi - .12, 30); g.stroke(np.stack([np.cos(b) * 54, base + np.sin(b) * 13], -1), 3 * np.sin(np.pi * np.linspace(.05, .95, 30)) ** .4, 'white', 1., dry, 3, waver=1)
+        c = np.linspace(math.pi * 1.1, math.pi * 1.42, 18); g.stroke(np.stack([np.cos(c) * 43, base - 3 + np.sin(c) * 58 * up], -1), 3.4 * np.sin(np.pi * np.linspace(.05, .95, 18)), 'white', 1.5, dry, 4, waver=0)
+        inside = np.clip(1 - np.hypot(g.x / 54, np.minimum(0, g.y - base) / (72 * up)), 0, 1) * (g.y < base + 8); veil = (inside > 0) * (.1 + .12 * (1 - inside)) * (1 - dry) * (1 - g.a); g.c = g.c + veil[..., None]; g.a = g.a + veil
+    elif k == 'vortex':
+        for j in range(3): q = np.linspace(0, 1, 30); aa = j * 2 * math.pi / 3 + turn / 3 + q * 2.6; R = 7 + 50 * q; g.stroke(np.stack([np.cos(aa) * R, np.sin(aa) * R * .5], -1), 5 * np.sin(np.pi * np.linspace(.04, .97, 30)) ** .7, 'white', 1.1, .06, j, waver=1)
+    elif k == 'spear':
+        g.stroke([[-58, 0], [-20, 0], [20, 0]], [.4, 3.2, 3.8], 'steel', .9, .1, 2 + i % 2, .4, waver=0); g.stroke([[-34, 0], [26, 0]], [2.2, 2.2], 'arrow', .8, 0, 1, waver=0); g.shard((20, 0), math.pi / 2, 38, 15, .1, 2, 1, .3, 'iron')
+    elif k == 'gust':
+        for j, (y, L) in enumerate(((-17, 66), (0, 84), (17, 58))): x0 = -60 + 34 * t; q = np.linspace(0, 1, 24); g.stroke(np.stack([x0 + L * q, y + 7 * np.sin(q * 3 + j) - 4], -1), 4 * np.sin(np.pi * np.linspace(.02, .98, 24)) ** .8, 'white', 1.05, clamp(abs(t - .4) * 1.5 - .25), j, waver=0)
+    elif k == 'orb':
+        r = np.random.default_rng(30 + i)
+        for m in range(6): an = m * math.pi / 3 + r.uniform(-.4, .4); q = crack([0, 0], [math.cos(an) * r.uniform(30, 50), math.sin(an) * r.uniform(30, 50)], 9, r, 4); g.stroke(q, np.linspace(3.2, .2, len(q)), 'storm', 1.2, 0, m, waver=0)
+        g.stroke([[-3, 0], [3, 0]], 14 + 1.5 * math.sin(turn), 'storm', 1.5, 0, 3, waver=2); g.glow(rgb('4a6cff'), 7, .7)
+    return g.done()
+def beam(i):
+    g = Paint(96, 384, .5, .92)
+    if i < 4:
+        r = np.random.default_rng(60 + i); P = crack([r.uniform(-12, 12), -350], [0, 0], 19, r, 5, .58); P[:, 0] = np.clip(P[:, 0], -38, 38)
+        for f, x in ((9, 34), (16, -36), (23, 28)): q = crack(P[f], P[f] + [x, 52], 7, r, 4); g.stroke(q, np.linspace(2.6, .2, len(q)), 'white', 1.1, 0, f, waver=0)
+        g.stroke(P, np.linspace(4, 5.6, len(P)), 'white', 1.6, 0, i, waver=0); g.glow(rgb('ffffff'), 6, .55)
+    else:
+        for j, (x, wd) in enumerate(((-21, 5), (20, 5), (-11, 8), (12, 8), (0, 12))): g.stroke([[x * .7, -346 + abs(x) * 3], [x * .9, -170], [x, 2 - abs(x) * .2]], [.6, wd * .8, wd], 'white', .8 + .5 * (j == 4), .1, j + 2, .35, waver=1)
+        a = np.linspace(0, 2 * math.pi, 40); g.stroke(np.stack([np.cos(a) * 34, np.sin(a) * 11], -1), 3.2, 'white', 1.2, .05, 3, waver=1); g.glow(rgb('ffffff'), 8, .4)
+    return g.done()
+
+# ------------------------------------------------------------------ the sheets
+def sheet():
+    """Every frame cut to what is painted of it and laid close, tallest first, in rows."""
+    cut = []
     for k, c in CELLS.items():
-        for i in range(c[2]): f = (glass if style == 'glass' else painted)(k, i, c[2], c); p = at[k]; out[p['y']:p['y'] + c[1], p['x'] + i * c[0]:p['x'] + (i + 1) * c[0]] = f
-    return Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype(np.uint8)), at
-if __name__ == '__main__':
+        for i in range(c[2]):
+            f = painted(k, i, c[2], c); on = np.argwhere(f[..., 3] > .02)
+            if not len(on): cut.append((k, i, np.zeros((2, 2, 4)), 0, 0)); continue
+            (y0, x0), (y1, x1) = on.min(0), on.max(0) + 1; cut.append((k, i, f[y0:y1, x0:x1], x0, y0))
+    at = {}; x = y = row = 1; put = []
+    rows = []      # (each row: its y, height and where it is filled to; a frame goes in the first it fits)
+    for one in sorted(cut, key=lambda o: (-o[2].shape[0], -o[2].shape[1])):
+        h, w = one[2].shape[:2]; r = next((r for r in rows if r[2] + w + 2 <= W and h <= r[1]), None)
+        if r is None: r = [rows[-1][0] + rows[-1][1] + 2 if rows else 1, h, 1]; rows.append(r)
+        at[(one[0], one[1])] = (r[2], r[0], w, h, one[3], one[4]); put.append((one[2], r[2], r[0])); r[2] += w + 2
+    H = rows[-1][0] + rows[-1][1] + 1; out = np.zeros((H, W, 4))
+    for f, x, y in put: out[y:y + f.shape[0], x:x + f.shape[1]] = f
+    return picture(out), at
+picture = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
+def save(im, path):
     import os
-    args = sys.argv[1:]; os.makedirs('src/art/fx/trial', exist_ok=True)
-    for style in [a for a in args if a in ('glass', 'painted')] or ['glass', 'painted']:
-        im, at = sheet(style); im.save(f'src/art/fx/trial/{style}.webp', quality=88, alpha_quality=92, method=6); print(style, im.size, os.path.getsize(f'src/art/fx/trial/{style}.webp') // 1024, 'KB')
-        if '--sheet' in args:
-            bg = Image.new('RGB', im.size, (86, 98, 62)); bg.paste(im, (0, 0), im); bg.save(args[args.index('--sheet') + 1].replace('.jpg', f'-{style}.jpg'), quality=90)
-    with open('src/render/trialFxData.ts', 'w') as f:
-        f.write('// Where each of the battle-effects trial\'s clips lies on its sheet (written by tools/battle-fx/paint.py; do not edit).\n\n')
-        f.write('export interface TrialCell {\n  x: number;\n  y: number;\n  w: number;\n  h: number;\n  n: number;\n  ax: number;\n  ay: number;\n}\n\nexport const TRIAL_CELLS = {\n')
-        for k, p in at.items(): f.write(f"  {k}: {{ " + ', '.join(f'{a}: {v:g}' for a, v in p.items()) + ' },\n')
-        f.write('} satisfies Record<string, TrialCell>;\n')
+    im.save(path, quality=88, alpha_quality=92, method=6); print(path, im.size, os.path.getsize(path) // 1024, 'KB')
+if __name__ == '__main__':
+    args = sys.argv[1:]; im, at = sheet(); save(im, 'src/art/fx/brush/brush.webp')
+    pieces = picture(np.vstack([np.hstack([piece(k, i) for i in range(8)]) for k in PIECES])); beams = picture(np.hstack([beam(i) for i in range(5)]))
+    save(pieces, 'src/art/fx/king-casts/elements.webp'); save(beams, 'src/art/fx/king-casts/beams.webp')
+    if '--sheet' in args:
+        out = args[args.index('--sheet') + 1]
+        big = np.zeros((sum(c[1] for c in CELLS.values()), max(c[0] * c[2] for c in CELLS.values()), 4)); y = 0; src = np.asarray(im) / 255.
+        for k, c in CELLS.items():
+            for i in range(c[2]): x, yy, w, h, ox, oy = at[(k, i)]; big[y + oy:y + oy + h, i * c[0] + ox:i * c[0] + ox + w] = src[yy:yy + h, x:x + w]
+            y += c[1]
+        for name, p in (('', picture(big)), ('-king', pieces), ('-beams', beams)): bg = Image.new('RGB', p.size, (86, 98, 62)); bg.paste(p, (0, 0), p); bg.save(out.replace('.jpg', f'{name}.jpg'), quality=90)
+    with open('src/render/brushFxData.ts', 'w') as f:
+        f.write("// Where each frame of the painted battle effects lies on their sheet (written by tools/battle-fx/paint.py; do not edit). A clip's cell is\n// `w` by `h` with its anchor at (`ax`, `ay`) of it; a frame is [x, y, w, h] on the sheet and [x, y] in its cell.\n\n")
+        f.write('export interface BrushCell {\n  w: number;\n  h: number;\n  ax: number;\n  ay: number;\n  n: number;\n  at: readonly (readonly [number, number, number, number, number, number])[];\n}\n\nexport const BRUSH_CELLS = {\n')
+        for k, c in CELLS.items(): f.write(f"  {k}: {{ w: {c[0]}, h: {c[1]}, ax: {c[3]:g}, ay: {c[4]:g}, n: {c[2]}, at: [{', '.join('[' + ', '.join(str(int(v)) for v in at[(k, i)]) + ']' for i in range(c[2]))}] }},\n")
+        f.write('} satisfies Record<string, BrushCell>;\n')

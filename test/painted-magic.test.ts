@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { BODY } from '../src/render/onFighterRules';
-import { chainStep, frostWave, MAGIC_ROWS, MAGIC_SPELL, magicTiming, orbHit } from '../src/render/paintedMagicRules';
+import { chainStep, MAGIC_ROWS, MAGIC_SPELL, magicTiming, orbHit } from '../src/render/paintedMagicRules';
 import { missileOf } from '../src/render/fxRules';
 
 test('painted magic has four padded frames per row, within a 2.25 MiB decoded texture', () => {
@@ -38,16 +38,6 @@ test('painted effects clear the upper edge and Smite keeps its impact under the 
       assert.ok(data.subarray(foot - 3, foot + 4).some(a => a > 160), 'keep the impact on target');
     }
   }
-});
-
-test('a frost wave grows outwards and the battery saver drops just the corner shards', () => {
-  const wave = (still: boolean, saver: boolean) =>
-    [2, 1, 2, 1, 0, 1, 2, 1, 2].flatMap(distance => frostWave(distance, still, saver) ?? []);
-  const normal = wave(false, false);
-  assert.deepEqual(normal.map(p => p.delay), [136, 68, 136, 68, 0, 68, 136, 68, 136]);
-  assert.ok(normal[0].width < normal[1].width && normal[1].width < normal[4].width);
-  assert.deepEqual(wave(false, true), normal.filter(p => p.delay <= 68));
-  for (const saver of [true, false]) assert.deepEqual(wave(true, saver), [normal[4]]);
 });
 
 test('magic keeps its contact brief and reduced motion never draws the flash over a body', () => {

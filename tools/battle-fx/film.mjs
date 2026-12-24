@@ -1,8 +1,8 @@
-// BATTLE-FX's clips (docs/notes/battle-fx-trial.md): one crowded fight filmed over again in each of the trial's looks, at the game's true
-// speed. The page's clock is ours (as `tools/eidolon-restage/film.mjs`), the seed is fixed and the king casts at fixed times, so the three
+// BATTLE-FX's clips (docs/notes/battle-fx.md): one crowded fight filmed from any build (`ROOT=<folder>`), at the game's true speed, so a build
+// can be laid beside the one before it. The page's clock is ours (as `tools/eidolon-restage/film.mjs`), the seed is fixed and the king casts at fixed times, so two builds'
 // films are the same fight, blow for blow, however slow the machine.
 //
-//   npm run web && node tools/battle-fx/film.mjs --style now|glass|painted --out <file.mp4>
+//   npm run web && node tools/battle-fx/film.mjs [--name new] --out <file.mp4>
 //     [--size 393x852] [--from 0] [--secs 12] [--fps 30] [--dpr 2] [--reduced] [--saver] [--shots <dir> --every 100] [--log <file.json>]
 //     [--cost: no film; the page's processor held to a quarter, what each picture of the fight costs to draw and what the effects cost to work out]
 //     (`--from`: ms of the page's clock after Fight is pressed at which the camera starts; `--log`: what struck whom, and when)
@@ -16,7 +16,7 @@ const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright'
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const has = (k) => args.includes(k);
-const STYLE = opt('--style', 'now');
+const STYLE = opt('--name', 'film');
 const [W, H] = opt('--size', '393x852').split('x').map(Number);
 const SHOTS = opt('--shots', ''), EVERY = Number(opt('--every', 100)), LOG = opt('--log', '');
 const FPS = Number(opt('--fps', 30)), DPR = Number(opt('--dpr', SHOTS ? 1 : 2)), FROM = Number(opt('--from', 0)), SECS = Number(opt('--secs', 12));
@@ -24,6 +24,9 @@ const OUT = opt('--out', 'out/battle-fx.mp4');
 const ARMY = opt('--army', 'orcs'), STAGE = Number(opt('--stage', 14)), LEVEL = Number(opt('--level', 34));
 const PARTY = opt('--party', 'samurai,archer,wizard,lightningMage,cleric').split(',');
 // (the king's own casts: the spell and when, ms of the fight's clock, on the thickest of the foes or the worst hurt hero)
+// (`--parade <kinds>`: the ground's dangers set off one after another before the camera, looks only: hazards, and traps as `trap:<kind>`)
+const PARADE = opt('--parade', '').split(',').filter(Boolean);
+const GAP = Number(opt('--gap', 1000));
 const CASTS = opt('--casts', 'frost@4300,heal@7000,meteor@8700,chain@10500').split(',').filter(Boolean).map((c) => { const [id, at] = c.split('@'); return { id, at: Number(at) }; });
 
 const srv = serve(process.env.ROOT ?? 'out/web');
@@ -32,8 +35,6 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, hasTouch: true, reducedMotion: has('--reduced') ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
 const page = await ctx.newPage();
 await page.addInitScript(() => { window.__now = performance.now.bind(performance); });
-// (the trial's sheets are not in the build: handed to the page from the source)
-await page.route('**/battle-fx/*.webp', (r) => r.fulfill({ path: `src/art/fx/trial/${r.request().url().split('/').pop()}`, contentType: 'image/webp' }));
 let errors = 0;
 page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.stack ?? e.message); });
 await page.clock.install({ time: new Date('2026-06-01T12:00:00') });
@@ -62,7 +63,6 @@ await page.evaluate(([party, stage, army]) => {
   g.startRun(r);
   g.autoArrange(true);
 }, [PARTY, STAGE, ARMY]);
-if (STYLE !== 'now') await page.evaluate((s) => window.__game.fx.trial.wear(s, `/battle-fx/${s}.webp`), STYLE);
 const tidy = () => page.evaluate(() => { const bs = [...document.querySelectorAll('button')].filter((x) => x.offsetParent && /^(Got it|Skip)/.test((x.textContent ?? '').trim())); bs[0]?.click(); return bs.length; });
 for (let i = 0; i < 8; i++) { await page.waitForTimeout(350); if (!(await tidy()) && i > 3) break; }
 await page.waitForTimeout(3000);
@@ -129,6 +129,12 @@ for (let t = 0; t < FROM; t += MS) await tick(MS);
 await page.evaluate(() => (window.__filmFrom = window.__ms));
 let last = -1e9;
 for (let t = 0; t < SECS * 1000; t += MS) {
+  if (PARADE.length && Math.floor(t / GAP) !== Math.floor((t - MS) / GAP)) await page.evaluate((what) => {
+    if (!what) return;
+    const g = window.__game, b = g.b, w = b.board.w, on = b.units.filter((u) => u.alive), mid = on.filter((u) => u.side === 'hero')[1] ?? on[0];
+    const tiles = [[0, 0], [2, 0], [0, 2], [2, 2]].map(([du, dv]) => ({ u: mid.u - 1 + du, v: mid.v - 1 - dv })).filter((q) => q.u >= 0 && q.u < w && q.v >= 0);
+    g.fx.show(b, what.startsWith('trap:') ? tiles.map((q) => ({ kind: 'fieldTrap', what: what.slice(5), ...q })) : [{ kind: 'hazard', phase: 'go', what, ms: 0, tiles: tiles.map((q) => q.v * w + q.u) }]);
+  }, PARADE[Math.floor(t / GAP)]);
   await tick(MS);
   if (has('--cost')) {
     // (the middle of seven drawings of this very moment, waited for to the last pixel)
@@ -137,7 +143,10 @@ for (let t = 0; t < SECS * 1000; t += MS) {
       const { app } = window.__game, gl = app.renderer.gl, px = new Uint8Array(4), all = [];
       for (let i = 0; i < 7; i++) { const t = window.__now(); app.renderer.render(app.stage); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); all.push(window.__now() - t); }
       const work = window.__work; window.__work = 0;
-      return [all.sort((p, q) => p - q)[3], work / 3];
+      // (and how many times the graphics card is asked to draw, once more, counted)
+      let calls = 0; const real = gl.drawElements; gl.drawElements = function (...a) { calls++; return real.apply(this, a); };
+      app.renderer.render(app.stage); gl.drawElements = real;
+      return [all.sort((p, q) => p - q)[3], work / 3, calls];
     }));
     continue;
   }
@@ -148,8 +157,9 @@ for (let t = 0; t < SECS * 1000; t += MS) {
 }
 if (ff) { ff.stdin.end(); await enc; }
 const log = await page.evaluate(() => ({ from: window.__filmFrom, log: window.__log, cast: window.__cast }));
-if (LOG) writeFileSync(LOG, JSON.stringify(log));
-if (cost.length) { const by = (i) => cost.map((c) => c[i]).sort((p, q) => p - q), mean = (l) => (l.reduce((x, y) => x + y, 0) / l.length).toFixed(2), at = (l, q) => l[Math.floor(l.length * q)].toFixed(2); for (const [i, k] of [[0, 'drawing'], [1, 'effects']]) console.log(STYLE, k, 'ms a frame: mean', mean(by(i)), 'middle', at(by(i), 0.5), 'worst twentieth', at(by(i), 0.95), 'most', at(by(i), 0.999)); }
+if (LOG && !cost.length) writeFileSync(LOG, JSON.stringify(log));
+if (cost.length && LOG) writeFileSync(LOG, JSON.stringify(cost));
+if (cost.length) { const by = (i) => cost.map((c) => c[i]).sort((p, q) => p - q), mean = (l) => (l.reduce((x, y) => x + y, 0) / l.length).toFixed(2), at = (l, q) => l[Math.floor(l.length * q)].toFixed(2); for (const [i, k] of [[0, 'drawing'], [1, 'effects'], [2, 'draws']]) console.log(STYLE, k, i < 2 ? 'ms a frame: mean' : 'a frame: mean', mean(by(i)), 'middle', at(by(i), 0.5), 'worst twentieth', at(by(i), 0.95), 'most', at(by(i), 0.999)); }
 console.log('ok', STYLE, n, 'frames', JSON.stringify(await page.evaluate(() => ({ t: window.__game.b.t, phase: window.__game.b.phase, heroes: window.__game.b.units.filter((u) => u.side === 'hero' && u.alive).length, foes: window.__game.b.units.filter((u) => u.side === 'foe' && u.alive).length, hp: window.__game.b.units.map((u) => u.hp).join() }))), 'casts', JSON.stringify(log.cast), 'page errors', errors);
 await browser.close();
 srv.close();

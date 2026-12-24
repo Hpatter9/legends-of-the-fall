@@ -17,16 +17,15 @@ export const BODY = { W: 0.6, FROM: 0.2, TO: 1.0, FLASH_MS: 150, CEILING: 0.15 }
    of it in front of the body: `statusParts` in `auraStyles.ts`. The rendered wisp and pool clips stay in the effects atlas, unread.) */
 
 /** Whether a rendered clip is one the renderer plays ON a fighter (so the rule holds for it): an ultimate's wind-up (on its caster),
- *  its strike where that plays on each fighter it touches or round its caster (`at`), every aftermath (on those struck), a king's
- *  spell's cast and hit, and the aura loops (not the wisps and pools, which are the rule's own). `tools/blender-fx/body_cover.py`
+ *  its strike where that plays on each fighter it touches or round its caster (`at`), every aftermath (on those struck),
+ *  and the aura loops. `tools/blender-fx/body_cover.py`
  *  measures the same set. */
 export function onFighterClip(key: string, at?: string): boolean {
   if (key.startsWith('ult-')) {
     const stage = key.split('-')[2];
     return stage === 'windup' || stage === 'aftermath' || at === 'each' || at === 'friends' || at === 'self';
   }
-  if (key.startsWith('aura-')) return !key.includes('-pool-') && !key.includes('-wisp-');
-  return key.startsWith('spell-') && (key.endsWith('-cast') || key.endsWith('-hit'));
+  return key.startsWith('aura-');
 }
 
 /** How strongly a clip that covers `cover` of a fighter's body (its measured most, `BODY_COVER`) is drawn OVER the fighter: whole
@@ -72,11 +71,6 @@ export function rowCut(x: number, y: number, drop: number, tw: number, th: numbe
  *  painted ring; on the rows the whole of it shows, and at full strength a king's spell's ring was a bright disc three tiles
  *  across. Seven tenths keeps it plain to see and leaves the ground readable under it. */
 export const ROW_PAINT = 0.7;
-/** How strongly a king's spell's clip is drawn on the ground's rows under those it lands on: a clip on one fighter nearly whole, a
- *  clip wider than a tile and a half (a ring under a whole party) at a little over half, for the same reason as `ROW_PAINT`: all of
- *  it shows now, where the nearer tiles used to hide most of it. */
-export const ROW_CLIP = { ONE: 0.85, WIDE: 0.55 } as const;
-
 /** SHOW-THROUGH: an ultimate's strike that is one large picture in the midst of what it struck (spikes, a pillar, a wall, a burst
  *  taller than a fighter) stands over whoever is among it. It is not thinned or moved (its moment is the strike): each fighter it
  *  stands over is drawn again OVER it, at `1 - BODY.CEILING` of full strength, once the rule's brief flash is over. That leaves the

@@ -264,7 +264,6 @@ import { filmWait } from './openingRules';
 import { armyFoes } from './sim/armies';
 import { easeTo, EASE_MOVE_MS, EASE_ZOOM_MS, PAUSE_MS, settle, type Spot, type View } from './render/cameraRules';
 import { spellGlance, spellView, ULT_CAM, type Room } from './ultCameraRules';
-import { bfxClip, spellBfx } from './render/blenderFxRules';
 import { bfxMem, restBfx } from './render/blenderFxArt';
 import { REST_AFTER_MS, restsAtCamp } from './render/campRestRules';
 import { holdWake, lightenArt, restArt, restSources, restState, shutArt, restable, wakeArt, wakeLost } from './render/restArt';
@@ -645,7 +644,7 @@ class Game {
     this.ghost.anchor.set(0.5, 1);
     this.ghost.alpha = 0.85;
     this.ghost.visible = false;
-    this.app.stage.addChild(this.world, this.weather.root, this.ghost, this.fx.flashLayer);
+    this.app.stage.addChild(this.world, this.weather.root, this.ghost);
     // (RELEASE-TRIM: the test page's flags, `?seed`, `?scenario`, `?duchess`, are the tools' alone: read only under automation, `toolHooks.ts`)
     const query = new URLSearchParams(toolsOn() ? location.search : '');
     const seed = Number(query.get('seed'));
@@ -3453,10 +3452,8 @@ class Game {
     };
     const target = ground(u, v);
     if (!target) return;
-    const key = spellBfx(id, 'cast');
-    const c = key ? bfxClip(key) : undefined;
     const tiles = spellTiles(this.b.board, id, u, v).map((p) => ground(p.u, p.v)).filter((x): x is Spot => !!x);
-    const view = spellView(target, tiles, c ? { w: c.w, h: c.h, ax: c.ax, ay: c.ay } : null, this.camRoom(), this.held?.zoom ?? this.tzoom);
+    const view = spellView(target, tiles, null, this.camRoom(), this.held?.zoom ?? this.tzoom);
     if (view) this.spellCam = { view, left: ULT_CAM.SPELL_MS };
   }
 
@@ -3635,7 +3632,6 @@ class Game {
   /** Fit the board into the room the bench and the top bar leave: it is zoomed in and panned. */
   private layout(): void {
     this.box = null;
-    this.fx.fitScreen(viewW(), viewH());
     this.weather.resize(this.app.screen.width, this.app.screen.height);
     const panel = $('panel').getBoundingClientRect();
     const { below, barBottom } = this.placeTopHud();
