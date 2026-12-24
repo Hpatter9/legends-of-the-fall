@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.820.0',
+    date: '2026-12-24',
+    title: 'Every Skill Its Own Shape',
+    notes: ['Every hero\'s and foe\'s skill shows what it does: shields rise, hooks fly, drains pull life back.', 'Fury, haste, slow, mending, rally and the banner have painted flames, blades, ice and leaves.', 'The Orc Warlord\'s Ground Slam breaks the ground, where it once rained arrows.', 'A boss\'s health bar stays on the screen after an Eidolon\'s film.', 'New in Settings, Gameplay: play The last keep but one, the night another king fell.'],
+  },
+  {
     version: '0.819.0',
     date: '2026-12-23',
     title: 'Bones, Thorns and Talons',
