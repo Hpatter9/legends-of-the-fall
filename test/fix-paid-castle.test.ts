@@ -6,6 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { UNITS } from '../src/sim/units';
 import {
   BUILDINGS, BUILDING_IDS, GATE_BUILDING_IDS, ROOM_BUILDING_IDS, buildMs, chapelLevel, heroBoost, manaRate, moveRate, newCastle, settleWorks, siteCosts, siteLevel, siteName,
   siteTop, startSite, towerMana, worksLeft, xpRate, type BuildingId, type Castle, type SiteId, type WorksMeta,
@@ -589,7 +590,8 @@ test('the Vigil: the shield its line promises, in an auto replay\'s run too', ()
   const share = ROOM_PROOF.vigil!(chapel2) as number;
   const line = ROOMS.find((r) => r.id === 'vigil')!.line;
   assert.equal(/shield of (\d+)% of its health/.exec(line)?.[1], String(Math.round(share * 100)), `${line}: a shield of ${share} of its health`);
-  assert.equal(share, RITES.SHIELD);
+  // (the shield is whole points: the share to half a point of the Knight's health, which is 291 since MAP-SENSE and no longer divides evenly)
+  assert.ok(Math.abs(share - RITES.SHIELD) <= 0.5 / UNITS.knight.hp, `${share} against ${RITES.SHIELD}`);
 });
 
 test('the Mentors\' Lodge: a seat a level, as its card says', () => {
