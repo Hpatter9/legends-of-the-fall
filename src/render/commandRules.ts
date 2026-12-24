@@ -1,12 +1,13 @@
 import type { BattleEvent } from '../sim/battle';
 import { fraction } from './elementRules';
 
-/** The king's spells whose own painting is kept, a short entrance behind each it touches (BATTLE-FX step C): a wing, an eye, a butterfly. */
-export const EMBLEMS = ['charm', 'foresight', 'haste'] as const;
+/** The king's spells whose own painting is kept, a short entrance behind each it touches (BATTLE-FX step C): a butterfly, an eye, wings, a
+ *  banner, a horn, and the spirits' heads high over the wolves they come as. */
+export const EMBLEMS = ['charm', 'foresight', 'haste', 'rally', 'warcry', 'wolves'] as const;
 export type Emblem = typeof EMBLEMS[number];
 export const isEmblem = (id: string): id is Emblem => (EMBLEMS as readonly string[]).includes(id);
 
-export const emblemLife: Record<Emblem, number> = { charm: 1320, foresight: 1280, haste: 940 };
+export const emblemLife: Record<Emblem, number> = { charm: 1320, foresight: 1280, haste: 940, rally: 1350, warcry: 1060, wolves: 820 };
 
 export function emblemPose(id: Emblem, t: number, still: boolean) {
   const life = emblemLife[id];

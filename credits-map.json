@@ -71,7 +71,7 @@
     { "files": "src/art/fx/royal/*", "record": "## The 45 newer royal spells", "page": "original-art" },
     { "files": "src/art/fx/painted-magic.webp", "record": "## Lightning, frost, healing and magical impacts", "page": "original-art" },
     { "files": "src/art/fx/painted-fields.webp", "record": "## Beams, hazards and protection", "page": "original-art" },
-    { "files": "src/art/fx/painted-command.webp", "record": "## Haste, Foresight, Charm, Spirit Guardians and Call Lightning", "page": "original-art" },
+    { "files": "src/art/fx/painted-command.webp", "record": "## Haste, Foresight, Charm, Rally, Battle Cry, Wolves, Spirit Guardians and Call Lightning", "page": "original-art" },
     { "files": "src/art/fx/abilities/*", "record": "## Individual skill and spell artwork", "page": "original-art" },
     { "files": "src/art/fx/aura/*", "record": "## Class auras", "page": "blender" },
     { "files": "src/art/fx/brush/*", "record": "## The painted battle effects", "page": "original-art" },

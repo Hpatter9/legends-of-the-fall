@@ -10,7 +10,7 @@ import { AURA_MOTES } from './movePaints';
 import { TW } from './iso';
 
 const cell = 128;
-const names = ['charm', 'foresight', 'haste', 'wolves', 'guardian', 'cloud', 'feather', 'ring', 'petal', 'star'] as const;
+const names = ['charm', 'foresight', 'haste', 'rally', 'warcry', 'wolves', 'guardian', 'cloud', 'feather', 'ring', 'petal', 'star'] as const;
 const art = {} as Record<typeof names[number], Texture>;
 let loading: Promise<void> | undefined;
 
@@ -27,18 +27,19 @@ export function loadPaintedCommand(): Promise<void> {
   });
 }
 
-const size: Record<Emblem, number> = { charm: 69, foresight: 78, haste: 69 };
+const size: Record<Emblem, number> = { charm: 69, foresight: 78, haste: 69, rally: 87, warcry: 69, wolves: 84 };
 
 /** A short entrance behind each recipient. Follow the body while it walks, but keep the artwork in world pixels even on a body still growing
  *  to its full size. */
-export function paintedEmblem(id: Emblem, host: UnitSprite, delay: number, still: boolean, saver: boolean, rich: boolean) {
+export function paintedEmblem(id: Emblem, host: UnitSprite, index: number, delay: number, still: boolean, saver: boolean, rich: boolean) {
   const view = host.underLayer().addChild(new Container());
   view.visible = false;
   const motion = !still && rich;
   const width = size[id] * (rich ? 1 : 0.68);
+  const rings = Array.from({ length: id === 'warcry' ? (motion && !saver ? 3 : 1) : id === 'rally' ? 1 : 0 }, () => centred(view, art.ring, 96));
   const main = centred(view, art[id], width);
   const wing = id === 'haste' ? centred(view, art.haste, width) : undefined;
-  const motif = id === 'charm' ? art.petal : id === 'haste' ? art.feather : art.star;
+  const motif = id === 'charm' || id === 'rally' ? art.petal : id === 'haste' ? art.feather : art.star;
   const flecks = Array.from({ length: !motion ? 0 : saver ? 2 : 7 }, (_, i) => centred(view, motif, 9 + (i * 7) % 11));
   const echoes = id === 'charm' && motion ? Array.from({ length: saver ? 1 : 3 }, (_, i) => centred(view, art.charm, 20 + i * 5)) : [];
   const height = host.tall;
@@ -68,6 +69,20 @@ export function paintedEmblem(id: Emblem, host: UnitSprite, delay: number, still
     } else if (id === 'foresight') {
       main.y = -height - 24 * rise - 3 * wave;
       main.scale.set(k * rise, k * rise * (motion ? fraction((1 - p) * 6) : 1));
+    } else if (id === 'rally') {
+      main.anchor.set(0.14, 0.92);
+      main.position.set(-20, 4);
+      main.scale.set(k * (0.32 + 0.68 * rise + 0.055 * wave), k * rise * 1.18);
+      main.skew.y = wave * 0.09;
+    } else if (id === 'warcry') {
+      main.position.set(-9, -height * 0.78 - 30 * rise);
+      main.scale.set(k * rise);
+      main.rotation = 0.5 * (1 - rise) - 0.08 * wave;
+    } else if (id === 'wolves') {
+      // (high over the wolf and soon gone, so the fight under it is seen)
+      main.scale.set((index % 2 ? -1 : 1) * k * rise, k * rise);
+      main.y = -height - 48 - 22 * rise - 26 * lift;
+      main.alpha = 1 - lift * 0.6;
     } else for (const [i, sp] of [main, wing!].entries()) {
       const side = i ? 1 : -1;
       sp.anchor.x = 0.9;
@@ -75,13 +90,21 @@ export function paintedEmblem(id: Emblem, host: UnitSprite, delay: number, still
       sp.rotation = side * (0.6 - rise * 0.95 + wave * 0.13);
       sp.scale.set(-side * k * rise, k * 0.78);
     }
+    rings.forEach((ring, i) => {
+      const q = motion ? fraction((t - 130 * i) / 580) : 0.6;
+      const d = 42 + q * (id === 'warcry' ? 142 : 95);
+      ring.scale.set(d / cell, d * 0.81 / cell);
+      ring.y = id === 'warcry' ? -height * 0.38 - 18 * q : 0;
+      ring.alpha = Math.sin(Math.PI * q) * 0.86;
+    });
     flecks.forEach((sp, i) => {
       const q = fraction((p - i * 0.042) * 1.45);
       const side = i % 2 ? 1 : -1;
       const a = i * 2.4 + q * 3;
       sp.alpha = Math.sin(Math.PI * q);
       sp.rotation = side * q * 3 + i;
-      sp.position.set(side * (17 + i * 3 + 9 * Math.cos(a)), -6 - q * (65 + 6 * i));
+      if (id === 'warcry') sp.position.set(8 + 52 * Math.sin(a) * q, -height - 34 - 37 * q);
+      else sp.position.set(side * (17 + i * 3 + 9 * Math.cos(a)), (id === 'wolves' ? -height - 24 : -6) - q * (id === 'wolves' ? 40 : 65 + 6 * i));
     });
     return true;
   } };

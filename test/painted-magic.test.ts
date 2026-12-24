@@ -2,15 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { chainStep, MAGIC_ROWS } from '../src/render/paintedMagicRules';
+import { BODY } from '../src/render/onFighterRules';
+import { chainStep, MAGIC_ROWS, MAGIC_SPELL, magicTiming } from '../src/render/paintedMagicRules';
 
-test('painted magic has four padded frames per row, within a 1.25 MiB decoded texture', () => {
+test('painted magic has four padded frames per row, within a 1.5 MiB decoded texture', () => {
   const atlas = readFileSync('src/art/fx/painted-magic.webp');
   assert.equal(atlas.toString('ascii', 12, 16), 'VP8X');
   assert.ok(atlas[20] & 16, 'WebP alpha flag');
   assert.equal(atlas.readUIntLE(24, 3) + 1, 4 * 128);
   assert.equal(atlas.readUIntLE(27, 3) + 1, MAGIC_ROWS.length * 128);
-  assert.equal(new Set(MAGIC_ROWS).size, 5);
+  assert.equal(new Set(MAGIC_ROWS).size, 6);
 });
 
 test('painted effects clear the upper edge and Smite keeps its impact under the halo', async () => {
@@ -42,5 +43,14 @@ test('a chain leaps from one to the next in contact order, and all at once with 
   for (let n = 1; n < 5; n++) {
     assert.ok(chainStep(n, false).arcDelay > chainStep(n - 1, false).delay && chainStep(n, false).arcDelay < chainStep(n, false).delay);
     assert.deepEqual(chainStep(n, true), { delay: 0, arcDelay: 0 });
+  }
+});
+
+test("Hex and Smite cross a body for the usual flash alone, and never with reduced motion", () => {
+  for (const { shape, ms } of Object.values(MAGIC_SPELL)) {
+    assert.ok(MAGIC_ROWS.includes(shape));
+    const { flash, tail } = magicTiming(ms, false);
+    assert.ok(flash > 0 && flash <= BODY.FLASH_MS && flash + tail === ms);
+    assert.deepEqual(magicTiming(ms, true), { flash: 0, tail: Math.min(ms, 360) });
   }
 });

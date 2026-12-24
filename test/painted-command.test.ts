@@ -14,11 +14,11 @@ function stage() {
   return b;
 }
 
-test('the ten cells still borrowed have a solid silhouette, transparent padding and cutout corners', async () => {
+test('the twelve cells still borrowed have a solid silhouette, transparent padding and cutout corners', async () => {
   const sharp: typeof import('sharp').default = createRequire(__filename)('sharp');
   const { data, info } = await sharp('src/art/fx/painted-command.webp').extractChannel('alpha').raw().toBuffer({ resolveWithObject: true });
   assert.deepEqual([info.width, info.height], [512, 384]);
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 12; i++) {
     let solid = 0, border = 0, corners = 0;
     for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
       const a = data[(Math.floor(i / 4) * 128 + y) * 512 + i % 4 * 128 + x];

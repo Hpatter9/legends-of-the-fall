@@ -4,7 +4,7 @@ import sharp from 'sharp';
 
 const cell = 128;
 const ROWS = ['shield', 'bulwark', 'poison', 'firewall', 'rays', 'icewall', 'bonewall', 'resurrect', 'raisedead', 'blink', 'mirage', 'quake', 'gale'];
-const KEPT = ['bulwark', 'poison', 'firewall', 'icewall', 'bonewall', 'resurrect', 'mirage', 'quake', 'gale'];
+const KEPT = ['bulwark', 'poison', 'firewall', 'icewall', 'bonewall', 'resurrect', 'blink', 'mirage', 'quake', 'gale'];
 const layers = [];
 for (const [index, file] of ['wards', 'hazards', 'rays', 'walls', 'rising', 'illusions', 'elements'].entries()) {
   // The open wings and spectral wreath spread past the nominal quarter boundaries.

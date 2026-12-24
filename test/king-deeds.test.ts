@@ -5,7 +5,7 @@ import '../src/sim/battle';
 import { SPELL_IDS, type SpellId } from '../src/sim/spells';
 import { BRUSH_CELLS } from '../src/render/brushFxData';
 import { BRUSH_TIME } from '../src/render/brushFxRules';
-import { KING_APART, KING_RAY, KING_TOUCH, kingMost, kingStagger } from '../src/render/kingDeeds';
+import { KING_APART, KING_LANCE, KING_SUN, KING_TOUCH, kingMost, kingStagger } from '../src/render/kingDeeds';
 import { isRoyal } from '../src/render/royalPaintRules';
 
 const OLDER = SPELL_IDS.filter((id) => !isRoyal(id));
@@ -27,8 +27,8 @@ test('no two older spells lay the same picture in the same colour, and none hide
       assert.ok(l.clip in BRUSH_CELLS, `${id} ${l.clip}`);
       assert.ok(l.size >= 0.5 && l.size <= 1.5, `${id} ${l.clip}`);
       assert.ok(BRUSH_TIME[l.clip].ms + (l.delay ?? 0) <= 1000, `${id} ${l.clip}`);
-      // (one that stays whole over a body stands low, under the face, and is small)
-      if (l.lay === 'whole') assert.ok(l.at === 'low' && l.size <= 0.6, id);
+      // (none stays whole over a body: a shield is stood behind it, towards the foe)
+      assert.ok(l.lay !== 'whole' && (l.clip !== 'guard' || l.at === 'fore'), id);
     }
   }
 });
@@ -40,5 +40,5 @@ test('a spell goes along those it touches quickly, all at once with reduced moti
     assert.equal(kingStagger(id, 4, true), 0);
   }
   assert.ok(kingMost(true) < kingMost(false));
-  assert.notEqual(KING_RAY.lance.clip, KING_RAY.sunbeam.clip);
+  assert.ok(KING_LANCE.tail < 1 && KING_SUN.IN_MS + KING_SUN.STAND_MS + KING_SUN.OUT_MS < 700);
 });

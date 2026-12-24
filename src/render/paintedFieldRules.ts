@@ -4,7 +4,7 @@ import type { Wall } from '../sim/toolkit/walls';
 import type { At } from '../sim/board';
 
 export type Ray = 'sunbeam' | 'lance';
-export const FIELD_ROWS = ['bulwark', 'poison', 'firewall', 'icewall', 'bonewall', 'resurrect', 'mirage', 'quake', 'gale'] as const;
+export const FIELD_ROWS = ['bulwark', 'poison', 'firewall', 'icewall', 'bonewall', 'resurrect', 'blink', 'mirage', 'quake', 'gale'] as const;
 export const DISSOLVE = 290;
 
 /** spellTiles returns tiles in travel order. Start a new trail at a gap or a new Sunbeam row. */

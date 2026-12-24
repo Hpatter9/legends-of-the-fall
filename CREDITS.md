@@ -843,7 +843,7 @@ Original art made for this game with ChatGPT image generation, from the eight sh
 ## Lightning, frost, healing and magical impacts (`src/art/fx/painted-magic.webp`)
 
 Original effect sheets created for this game with ChatGPT image generation. The transparent sources
-`storm.png`, `thunder.png`, `sun.png` and `embers.png` in `art-source/battle-effects/` supply the 20 frames packed by
+`storm.png`, `sorcery.png`, `thunder.png`, `sun.png` and `embers.png` in `art-source/battle-effects/` supply the 24 frames packed by
 `tools/painted-battle/pack-magic.mjs`. See the [art briefs](docs/notes/painted-magic-art-prompts.md).
 
 ## Beams, hazards and protection (`src/art/fx/painted-fields.webp`)
@@ -864,22 +864,22 @@ Original artwork made for this game with ChatGPT image generation. The [art brie
 describes `art-source/battle-effects/rising.png`. Its four winged sprites follow the wall sprites in the shared
 `src/art/fx/painted-fields.webp` sheet, built by `tools/painted-battle/pack-fields.mjs`.
 
-## Mirage
+## Blink and Mirage
 
 Original magic effects created with ChatGPT image generation. The [art brief](docs/notes/painted-illusions-art-prompts.md)
-describes `art-source/battle-effects/illusions.png`. Four of its sprites follow in the shared
+describes `art-source/battle-effects/illusions.png`. Its eight sprites follow in the shared
 `src/art/fx/painted-fields.webp` sheet built by `tools/painted-battle/pack-fields.mjs`.
 
 ## Earthquake and Gale
 
 Original artwork created with ChatGPT image generation. The [art brief](docs/notes/painted-elements-art-prompts.md)
-describes `art-source/battle-effects/elements.png`. Its eight sprites follow Mirage's in
+describes `art-source/battle-effects/elements.png`. Its eight sprites follow those in
 `src/art/fx/painted-fields.webp`, built by `tools/painted-battle/pack-fields.mjs`.
 
-## Haste, Foresight, Charm, Spirit Guardians and Call Lightning
+## Haste, Foresight, Charm, Rally, Battle Cry, Wolves, Spirit Guardians and Call Lightning
 
 Original fantasy magic artwork created with ChatGPT image generation. The [art briefs](docs/notes/painted-completion-art-prompts.md)
-describe `art-source/battle-effects/command.png` and `art-source/battle-effects/spirits.png`. Ten of their sprites share
+describe `art-source/battle-effects/command.png` and `art-source/battle-effects/spirits.png`. Twelve of their sprites share
 `src/art/fx/painted-command.webp`, built with `tools/painted-battle/pack-command.mjs`.
 ## ART-WIRE-SMALL: the owner's art for eight requests (`docs/notes/art-wire-small.md`)
 

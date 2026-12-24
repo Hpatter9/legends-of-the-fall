@@ -11,7 +11,7 @@ import { ALIVE, stripFrame, tileLook, tilePhase } from './fxAlive';
 import { TERRAIN_URLS } from './terrainArt';
 import { loadImage } from './loadImage';
 import { sweepTexture, warmSweep } from './sweepTextures';
-import { tileAt, type Board } from '../sim/board';
+import { DIRS, tileAt, type Board } from '../sim/board';
 import { defOf, wayTo, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { isBoss } from '../sim/foes';
 import { diagMark } from '../diag';
@@ -93,13 +93,14 @@ import { royalBlink } from './illusionRules';
 import { drainLinks, isEmblem, royalFlight, STORM_LIFT } from './commandRules';
 import { loadPaintedCommand, paintedEmblem, spiritGuardians, stormCloud } from './paintedCommand';
 import { galeLinks } from './elementRules';
+import { paintedBlink, paintedMirage } from './paintedIllusions';
 import { loadPaintedFields, paintedWall, paintedWings, poisonMist } from './paintedFields';
 import { alongRay, rayPaths, rayArrival, wallOffset } from './paintedFieldRules';
-import { DRAIN_ROPE, KING_APART, KING_RAY, KING_TOUCH, kingMost, kingStagger } from './kingDeeds';
-import { magicFrames, loadPaintedMagic } from './paintedMagic';
+import { DRAIN_ROPE, KING_APART, KING_LANCE, KING_SUN, KING_TOUCH, kingMost, kingStagger } from './kingDeeds';
+import { magicFrames, magicHit, loadPaintedMagic } from './paintedMagic';
 import { loadRoyalPaint, royalPiece, royalReady, royalRoll, royalWall, type RoyalPlace } from './royalPaint';
 import { isRoyal, LEAD, lineAt, ROYAL_LOOKS, RUN_MS, type Royal } from './royalPaintRules';
-import { chainStep } from './paintedMagicRules';
+import { chainStep, MAGIC_SPELL } from './paintedMagicRules';
 import { coolingRock, fallingRock, loadBattlePaint, meteorBurst, skyRock } from './battlePaint';
 /** How far round the Meteor Swarm's landing the show's dim lifts, in widths of its burst. */
 const METEOR_LIGHT = 1.8;
@@ -544,10 +545,12 @@ export class Fx {
       else if (e.kind === 'fieldTrap') this.fieldTrap(b, e);
       else if (e.kind === 'bossSig') this.bossFx.show(b, e);
       else if (e.kind === 'blink' && royalBlink(events, i)) {
-        this.streak(b, e);
         const host = this.sprites.get(e.by);
-        const to = this.tilePos(b, e.to.u, e.to.v);
-        if (host) this.label('Blink', to[0], to[1] - host.tall - 35, SPELL_GLOW.blink.color, 12, 900);
+        if (host) {
+          const from = this.tilePos(b, e.from.u, e.from.v), to = this.tilePos(b, e.to.u, e.to.v);
+          this.items.push(...paintedBlink(host, from, to, this.root, this.groundOf(e.to.u, e.to.v), this.reduced, saverOn()));
+          this.label('Blink', to[0], to[1] - host.tall - 35, SPELL_GLOW.blink.color, 12, 900);
+        }
       }
       else if (e.kind === 'dash' || e.kind === 'blink') this.streak(b, e, slashes.get(e));
       else if (e.kind === 'phase') this.phaseShock(e.by);
@@ -2071,8 +2074,13 @@ export class Fx {
     if (arrival) {
       this.spellArrivals.delete(u);
       const sprite = this.sprites.get(u.id);
-      // (its figure has not been set on its tile yet, so the tile is asked)
-      if (sprite) return this.kingTouch(b, arrival.id, sprite, kingStagger(arrival.id, arrival.index, this.reduced), this.tilePos(b, u.u, u.v));
+      if (sprite) {
+        const wait = kingStagger(arrival.id, arrival.index, this.reduced);
+        if (arrival.id === 'mirage') this.items.push(paintedMirage(sprite, arrival.index, this.reduced, saverOn()));
+        if (arrival.id === 'wolves') this.items.push(paintedEmblem('wolves', sprite, arrival.index, wait, this.reduced, saverOn(), true));
+        // (its figure has not been set on its tile yet, so the tile is asked)
+        return this.kingTouch(b, arrival.id, sprite, wait, this.tilePos(b, u.u, u.v));
+      }
     }
     const [x, y] = this.tilePos(b, u.u, u.v);
     const el = u.def === 'treant' ? 'forest' : u.def === 'decoy' ? 'dark' : 'fire';
@@ -2827,7 +2835,7 @@ export class Fx {
         if (ice) this.brushStand(b, 'frost', t.u, t.v, ice);
       }
     }
-    if (e.id === 'sunbeam' || e.id === 'lance') for (const path of rayPaths(e.id, spellTiles(b.board, e.id, e.u, e.v, rankOf(b, e.id)))) this.kingRay(b, e.id, path);
+    if (e.id === 'sunbeam' || e.id === 'lance') for (const path of rayPaths(e.id, spellTiles(b.board, e.id, e.u, e.v, rankOf(b, e.id)))) e.id === 'lance' ? this.kingRay(b, path) : this.kingSun(b, path);
     if (e.id === 'gale') {
       // (dust swept up off the ground it blows over; each it throws has its own gust, `kingGust`)
       const [x, y] = this.tilePos(b, e.u, e.v);
@@ -4242,6 +4250,10 @@ export class Fx {
     // (the battery saver keeps the one that says most: the last laid, over the others)
     const layers = KING_TOUCH[id] ?? [];
     for (const l of saver ? layers.slice(-1) : layers) {
+      if (l.at === 'fore') {
+        this.shieldFore(b, s, l.clip, l.size * body, l.tint, wait);
+        continue;
+      }
       if (l.at === 'tile') {
         this.brushStand(b, l.clip, s.unit.u, s.unit.v, { size: l.size, tint: l.tint, delay: wait });
         continue;
@@ -4251,18 +4263,18 @@ export class Fx {
     }
   }
 
-  /** The Lance of Dawn and the Sunbeam: a ray of light run down a line of tiles, its light held behind it for a moment. */
-  private kingRay(b: Battle, id: 'lance' | 'sunbeam', path: readonly { u: number; v: number }[]): void {
-    const { clip, size, tail: share } = KING_RAY[id];
-    const frames = brushFrames(clip);
+  /** The Lance of Dawn: a ray of light run down its column, its light held behind it for a moment. */
+  private kingRay(b: Battle, path: readonly { u: number; v: number }[]): void {
+    const { size, tail: share } = KING_LANCE;
+    const frames = brushFrames('ray');
     if (!frames.length || this.reduced || path.length < 2) return;
     const points = path.map(({ u, v }): [number, number] => {
       const [x, y] = this.tilePos(b, u, v);
       return [x, y - 20];
     });
-    const c = BRUSH_CELLS[clip];
-    const start = rayArrival(id, path[0], false);
-    const end = rayArrival(id, path[path.length - 1], false);
+    const c = BRUSH_CELLS.ray;
+    const start = rayArrival('lance', path[0], false);
+    const end = rayArrival('lance', path[path.length - 1], false);
     const sp = new Sprite(frames[0]);
     sp.anchor.set(c.ax, c.ay);
     sp.visible = false;
@@ -4287,6 +4299,61 @@ export class Fx {
         sp.texture = frames[Math.floor(t / 60) % frames.length];
         return t < end + 120;
       },
+    });
+  }
+
+  /** The Sunbeam: a broad shaft of the sun coming down on the first tile of its row and swept along it to the last. With reduced motion it stands
+   *  on the row's middle. */
+  private kingSun(b: Battle, path: readonly { u: number; v: number }[]): void {
+    const frames = brushFrames('sun');
+    if (!frames.length || !path.length) return;
+    const points = path.map(({ u, v }) => this.tilePos(b, u, v));
+    const c = BRUSH_CELLS.sun;
+    const { size, IN_MS, OUT_MS, STAND_MS, FRAME_MS } = KING_SUN;
+    const start = Math.max(0, rayArrival('sunbeam', path[0], this.reduced) - 60);
+    const end = this.reduced ? start + 500 : rayArrival('sunbeam', path[path.length - 1], false) + STAND_MS;
+    const sp = new Sprite(frames[0]);
+    sp.anchor.set(c.ax, c.ay);
+    sp.visible = false;
+    this.root.addChild(sp);
+    let t = 0;
+    this.items.push({
+      view: sp,
+      step: (dt) => {
+        t += dt;
+        if (t < start) return true;
+        const last = points.length - 1;
+        const [x, y] = this.reduced ? points[last >> 1] : alongRay(points, last * Math.min(1, (t - start) / Math.max(1, end - STAND_MS - start)));
+        const come = this.reduced ? 1 : Math.min(1, (t - start) / IN_MS);
+        const gone = Math.max(0, (t - end) / OUT_MS);
+        sp.visible = true;
+        sp.position.set(x, y + 3);
+        sp.texture = frames[this.reduced ? 0 : Math.floor(t / FRAME_MS) % frames.length];
+        // (it opens from a thread to its full breadth, and closes to one)
+        sp.scale.set(BRUSH_SCALE * size * (0.25 + 0.75 * come) * (1 - 0.7 * Math.min(1, gone)), BRUSH_SCALE * size);
+        sp.alpha = 0.82 * come * (1 - Math.min(1, gone));
+        return gone < 1;
+      },
+    });
+  }
+
+  /** A painted shield stood towards the foe: behind the body, on the side it faces, its rim showing past it. */
+  private shieldFore(b: Battle, s: UnitSprite, clip: BrushClip, size: number, tint: number | undefined, delay: number): void {
+    const frames = brushFrames(clip);
+    if (!frames.length) return;
+    const { u, v, facing } = s.unit;
+    const [x0, y0] = this.tilePos(b, u, v);
+    const [du, dv] = DIRS[facing];
+    // (half a tile along the way it faces, on its own tile's height)
+    const [x1, y1] = at(u + du, v + dv, tileAt(b.board, u, v)?.h ?? 0);
+    const c = BRUSH_CELLS[clip];
+    const k = s.root.scale.x || 1;
+    const { ms, hold } = BRUSH_TIME[clip];
+    const scale = (BRUSH_SCALE * size) / k;
+    this.underAt(s.underLayer(), this.lows).spawn({
+      frames: this.reduced ? [frames[hold]] : frames, frameMs: this.reduced ? ms : ms / frames.length, life: ms, delay,
+      x: ((x1 - x0) * 0.42) / k + (0.5 - c.ax) * c.w * scale, y: ((y1 - y0) * 0.42 - s.tall * 0.42) / k + (0.5 - c.ay) * c.h * scale,
+      scale, tint, prio: true, must: true, solid: true, bare: true,
     });
   }
 
@@ -4471,7 +4538,9 @@ export class Fx {
       if (called && (e.id === 'raisedead' || e.id === 'mirage' || e.id === 'wolves')) this.spellArrivals.set(called, { id: e.id, index: jump });
       return;
     }
-    if (isEmblem(e.id)) this.items.push(paintedEmblem(e.id, s, wait, this.reduced, saverOn(), jump < bfxBudget(saverOn()).hits));
+    if (isEmblem(e.id)) this.items.push(paintedEmblem(e.id, s, jump, wait, this.reduced, saverOn(), jump < bfxBudget(saverOn()).hits));
+    if (e.id === 'hex' || e.id === 'smite') magicHit(this.particles, s.x, s.y, MAGIC_SPELL[e.id], this.reduced);
+    if (e.id === 'mirage') this.items.push(paintedMirage(s, jump, this.reduced, saverOn()));
     if (e.id === 'resurrect') {
       s.getUp();
       const { u, v } = s.unit;
@@ -4480,7 +4549,7 @@ export class Fx {
     // (frost's ice breaks out of its tiles with its cast, `bfxSpell`; a passive's echo of it has only the struck to show it on)
     if (e.id === 'frost' && !cast) this.brushPlay('frost', s.x, s.y + 2, { size: 0.7 });
     else if (KING_TOUCH[e.id]) {
-      const near = e.id === 'lance' || e.id === 'sunbeam' ? rayArrival(e.id, s.unit, this.reduced) : wait;
+      const near = e.id === 'lance' ? rayArrival(e.id, s.unit, this.reduced) : wait;
       if (jump < kingMost(saverOn())) this.kingTouch(b, e.id, s, near);
     } else if (!KING_APART[e.id]) {
       const spot = { x: s.x, y: s.y, tall: s.tall };
