@@ -13,7 +13,7 @@
 
 import { ARMIES, armyCleared, armyUnlocked, recordOf, tierOpen, type Army } from './sim/armies';
 import { armyChallenge, type Challenge } from './sim/armyChallenge';
-import { newcomer } from './sim/firstWin';
+import { newcomer, onlyFirstBeaten } from './sim/firstWin';
 import type { Meta } from './sim/meta';
 import { TIERS } from './sim/tiers';
 import { armiesFocusAfterClear } from './screenRules';
@@ -56,7 +56,9 @@ export function nextFight(m: Meta, party: readonly string[] = m.party): Fight | 
   if (!party.length) return null;
   const all = openFights(m, party).filter((f) => f.label !== 'Overmatched');
   const fair = all.filter((f) => FAIR.includes(f.label));
-  const fresh = fair.filter((f) => !armyCleared(m, f.army.id));
+  // (SECOND-ARMY: with the first army alone beaten, the second comes before the first one's Hard even as a Stretch: another land and other
+  //  foes, where the same fifteen waves have been won twice)
+  const fresh = (onlyFirstBeaten(m) ? all : fair).filter((f) => !armyCleared(m, f.army.id));
   let best: Fight | null = null;
   for (const f of fresh.length ? fresh : fair.length ? fair : all) if (!best || f.ratio > best.ratio + 1e-9) best = f;
   return best;

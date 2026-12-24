@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { STEPS } from '../src/firstStepsRules';
 import { newMeta } from '../src/sim/meta';
-import { dueOnPage, settleTutorials, TUTORIALS } from '../src/tutorialRules';
+import { unreadTutorials, settleTutorials, TUTORIALS } from '../src/tutorialRules';
 
 /** Every word a player reads in the tutorials: the unlock cards and the guided run's marks. */
 const words: { id: string; text: string }[] = [
@@ -64,21 +64,19 @@ describe('TUTORIAL-REFRESH: the tutorials as the game stands', () => {
   it('every thing the guided run lights is still put on the page', () => {
     const view = readFileSync('src/firstSteps.ts', 'utf8');
     const sels = [...view.matchAll(/\bq\('([^']+)'\)/g)].map((m) => m[1]);
-    assert.ok(sels.length >= 10);
+    // (FIRST-HOUR-4: the marks are eight, on the deploy's own buttons, the spell button and the camp's call)
+    assert.ok(sels.length >= 5);
     for (const sel of sels) assert.ok(onPage(sel), `${sel} is on no page`);
-    // (the tabs it lights by their words)
-    for (const word of ['Heroes', 'Rookery', 'Castle']) assert.match(readFileSync('src/home.ts', 'utf8'), new RegExp(`label: '${word}'`));
   });
 
-  it('the quest board has its own tutorial, told the first time the board opens', () => {
+  it('the quest board has its own tutorial, there to read (FIRST-HOUR-4)', () => {
     const t = TUTORIALS.find((x) => x.id === 'quests');
     assert.ok(t && t.at === 'quests' && t.newer);
     assert.match(t.lines.join(' '), /read/);
     assert.match(t.lines.join(' '), /Complete/);
     const m = newMeta(1);
     settleTutorials(m);
-    assert.deepEqual(dueOnPage(m, 'quests'), ['quests']);
-    assert.match(readFileSync('src/home.ts', 'utf8'), /openBoardPage[\s\S]*?offerPageTutorials\('quests'\)/);
+    assert.ok(unreadTutorials(m).includes('quests'));
   });
 
   it('each Eidolon\'s mark and the Blinded ailment are told once the horn is held, to an older save too', () => {

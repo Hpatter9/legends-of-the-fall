@@ -39,11 +39,16 @@ export interface WaveMoments {
   quests?: readonly string[];
   /** The Nemesis War's lines (`nemesis.ts`, `nemesisLines`: a foe named, a nemesis slain or grown, a secret learned); missing is none. */
   nemesis?: readonly string[];
+  /** FIRST-HOUR-4: the army this clear has opened, by name (it had a card of its own between the result and the recap); missing is none. */
+  opened?: string;
+  /** FIRST-HOUR-4: the king has risen a level, in words ("King level 2 · A skill point to spend on the King page"; it was a banner laid
+   *  over this card); missing is none. */
+  king?: string;
 }
 
 /** One line on the card, with its kind (the line's mark and colour). */
 export interface WaveNote {
-  kind: 'level' | 'ult' | 'drop' | 'found' | 'risen' | 'fell' | 'heart' | 'horn' | 'quest' | 'learned' | 'skill' | 'study' | 'guest' | 'nemesis' | 'bag';
+  kind: 'level' | 'ult' | 'drop' | 'found' | 'risen' | 'fell' | 'heart' | 'horn' | 'quest' | 'learned' | 'skill' | 'study' | 'guest' | 'nemesis' | 'bag' | 'army' | 'king';
   text: string;
   /** A short heading set before the line (the risen row's "Back on their feet"). */
   head?: string;
@@ -66,6 +71,8 @@ export function waveHeadline(wave: number, of: number | null, won: boolean): str
 /** The notable moments, most cheering first; none at all for a quiet wave. */
 export function waveNotes(m: WaveMoments): WaveNote[] {
   const out: WaveNote[] = [];
+  if (m.opened) out.push({ kind: 'army', head: 'A new army marches', text: `${m.opened}: its camp is on the war table` });
+  if (m.king) out.push({ kind: 'king', text: m.king });
   // (one line for every level gained, the highest level each kind reached)
   const best = new Map<string, number>();
   for (const u of m.ups) best.set(u.kind, Math.max(best.get(u.kind) ?? 0, u.to));

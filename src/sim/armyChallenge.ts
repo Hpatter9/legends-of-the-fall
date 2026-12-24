@@ -44,10 +44,15 @@ export function armyTarget(a: Army, tier: number, slots = 5): number {
 export const firstArmyAhead = (m: Pick<Meta, 'armies'>, a: Army, tier: number): boolean =>
   tier === 0 && a.id === ARMIES[0].id && !ARMIES.some((x) => armyCleared(m as Meta, x.id));
 
-export function armyChallenge(m: Meta, a: Army, tier: number, party: readonly string[] = m.party) {
+/** The estimate alone: the party's strength against the fight's target, and its word, with none of the first hour's exceptions. */
+export function armyEstimate(m: Meta, a: Army, tier: number, party: readonly string[] = m.party): { strength: number; target: number; label: Challenge } {
   const strength = partyPower(m, party);
   const target = armyTarget(a, tier, partySlots(m));
-  const label = challengeLabel(strength, target, tier);
+  return { strength, target, label: challengeLabel(strength, target, tier) };
+}
+
+export function armyChallenge(m: Meta, a: Army, tier: number, party: readonly string[] = m.party) {
+  const { strength, target, label } = armyEstimate(m, a, tier, party);
   // (a party with no one in it is Overmatched by anything)
   // (FIRST-WIN: to a newcomer any fight but the first army's Normal is lost, whatever the estimate makes of it: measured)
   if (tooSoon(m, a, tier, party)) return { strength, target, label: 'Overmatched' as Challenge };

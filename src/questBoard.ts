@@ -588,5 +588,5 @@ function subLine(m: Meta): string {
   const next = waits.length ? waitLine(Math.min(...waits)) : EMPTY_LINE;
   if (!up) return `Nothing pinned up yet · ${next.toLowerCase()}`;
   const empty = places.length - up;
-  return [`${up} paper${up === 1 ? '' : 's'} up`, unread ? `${unread} unread` : '', complete ? `${complete} complete` : '', empty ? next.toLowerCase() : ''].filter(Boolean).join(' · ');
+  return [`${up} paper${up === 1 ? '' : 's'} up`, unread ? `${unread} unread: tap one to begin it` : '', complete ? `${complete} complete` : '', empty ? next.toLowerCase() : ''].filter(Boolean).join(' · ');
 }
