@@ -231,7 +231,9 @@ while (Date.now() - t0 < LIMIT) {
     await read(`card:${s.title}:${s.words.slice(0, 50)}`, s.words);
     if (s.choice && !s.primary) { await tap(...s.choice); await wait(M.gap); continue; }
     if (s.choice && /choose|pick|take/i.test(s.words)) { await tap(...s.choice); await wait(500); }
-    const go = s.primary ?? s.back;
+    // (a last wave lost may be fought once more: taken)
+    const again = await mid('#lastWave');
+    const go = again ?? s.primary ?? s.back;
     if (go) await tap(...go); else await tap(VW / 2, 40);
     await wait(M.gap);
     continue;

@@ -30,8 +30,6 @@ export interface CoachHooks {
   /** FIX-FIRST-HOUR: where the spell in hand (or the first ready to cast) is aimed: the foes on the screen for one that strikes foes, the
    *  heroes for one that helps them. Every king's first Free spell strikes a foe, and the ring used to frame the player's own heroes. */
   aim?: () => CoachBox | null;
-  /** Skipped: the old tips go quiet too. */
-  skipped: () => void;
   /** FIRST-HOUR-2: a mark has come up (the page counts the cards over a fight). */
   shown?: (id: string) => void;
 }
@@ -281,7 +279,6 @@ class Coach {
         onClick: () => {
           const h = this.hooks!;
           skipFirstSteps(h.meta());
-          h.skipped();
           h.save();
           menu.close();
           this.hide();

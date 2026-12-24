@@ -125,7 +125,8 @@ never what the screen or the player's own hands have shown already. Everything e
   `main.ts`). A merge made or a spell cast before its mark came is not told (`learnt`). Fight! is not lit while a hero that could stand waits.
 - **The cards** are quiet unless marked `raised` (`tutorialRules.ts`): four are. The rest are in Settings, Tutorials, "new" until read, their
   count on the Settings row (`unreadTutorials`). No card is raised as a fight begins.
-- **The counsel bubbles** are off (`TIP_BUBBLES` in `tips.ts`); four explanations took their words and the cut marks'.
+- **The counsel bubbles** are gone, code and all (`tips.ts`, `systemTips.ts`, the `#tip` bubble); four explanations took their words and the
+  cut marks'. The Hire hint's words are `hireHint.ts`. A save's old `legends.tips` key is still wiped by Start over.
 - **Toasts** for achievements, quests and clues are kept for the recap (`noteAchievements`, `noteLines`). The cool mode is noted in
   Diagnostics.
 - **Speech**: a hire speaks 0.25 of the time (0.7), a placing 0.15 (0.5) (`quipRules.ts`); never on the trait chips, a chest or an arrival.
@@ -136,7 +137,7 @@ never what the screen or the player's own hands have shown already. Everything e
 
 **The director's answers, built after the report:**
 
-- **1:** the second army opens after two wins on the first, if it is a Stretch or better for the party (`docs/notes/second-army.md`).
+- **1:** the second army opens after two wins on the first if it is Matched or better for the party, after three at a Stretch (`docs/notes/second-army.md`).
 - **The first win's screens:** an army beaten has one, its result card, after its film. It names the army that has opened, and Continue goes to
   the camp; "Run recap" is a button beside it (`armyDone` in `main.ts`). A loss keeps its recap, with its advice.
 - **The king's level** is a line on the wave's card (`waveCard.ts`), with its sound.

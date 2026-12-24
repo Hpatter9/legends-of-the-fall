@@ -9,7 +9,7 @@ import { ARMIES } from '../src/sim/armies';
 import { armyChallenge, armyEstimate } from '../src/sim/armyChallenge';
 import { dailyTheme } from '../src/sim/dailyThemes';
 import { dateKey } from '../src/sim/dailySeed';
-import { FAIR_THEMES, firstWinStep, GROWN, GROWN_TOWER, newcomer, READY_WINS } from '../src/sim/firstWin';
+import { FAIR_THEMES, firstWinStep, GROWN, GROWN_TOWER, newcomer, READY_WINS, STRETCH_WINS } from '../src/sim/firstWin';
 import { xpFor } from '../src/sim/levels';
 import { restockBoard } from '../src/sim/questBoard';
 import { QUESTS } from '../src/sim/questData';
@@ -86,7 +86,7 @@ describe('FIRST-WIN: the fight after the first win', () => {
     assert.equal(armyEstimate(weak, ARMIES[1], 0).label, 'Overmatched');
     assert.match(firstWinLine(weak, hard, false)!, /The Undead Legion waits until about level 8\.$/);
   });
-  it('SECOND-ARMY: after two wins on the first army the second opens, if it is a Stretch or better for the party', () => {
+  it('SECOND-ARMY: the second army opens after two wins on the first if it is Matched or better for the party, after three at a Stretch', () => {
     const m = winner(0, 8);
     m.stones = 0;
     assert.equal(newcomer(m), true, 'one win: a first try there was lost 48 times in 48');
@@ -96,8 +96,16 @@ describe('FIRST-WIN: the fight after the first win', () => {
     const five = [...new Set([...m.party, 'knight', 'ranger', 'wizard'])].slice(0, 5);
     m.unlocked = [...new Set([...m.unlocked, ...five])];
     m.party = five;
-    for (const k of five) m.xp[k] = m.xp[five[0]];
-    assert.notEqual(armyEstimate(m, ARMIES[1], 0).label, 'Overmatched');
+    const at = (level: number) => { for (const k of five) m.xp[k] = xpFor(level); };
+    at(8);
+    assert.equal(armyEstimate(m, ARMIES[1], 0).label, 'Stretch');
+    assert.equal(newcomer(m), true, 'a Stretch after two: once more first');
+    assert.match(firstWinLine(m, hard, false)!, /The Undead Legion comes after\.$/);
+    m.armies[ARMIES[0].id].clears = STRETCH_WINS;
+    assert.equal(newcomer(m), false, 'and after three nobody is held for it');
+    m.armies[ARMIES[0].id].clears = READY_WINS;
+    at(10);
+    assert.equal(armyEstimate(m, ARMIES[1], 0).label, 'Matched');
     assert.equal(newcomer(m), false);
     assert.equal(armyChallenge(m, ARMIES[1], 0).label, armyEstimate(m, ARMIES[1], 0).label, 'its page says what the estimate says');
     assert.equal(pointedFight(m)?.army.id, ARMIES[1].id, 'and the camp points there, before the first army on Hard');

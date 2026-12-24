@@ -4,7 +4,7 @@
 // and lost ten lives in 51 seconds. No number of the game's changes: the estimate is the War Room's own (`armyChallenge`). Pure: no DOM.
 
 import { ARMIES, armyCleared, tierOpen, type Army, recordOf } from './sim/armies';
-import { armyChallenge, type Challenge } from './sim/armyChallenge';
+import { armyEstimate, armyChallenge, type Challenge } from './sim/armyChallenge';
 import { firstWinStep, grownAt, GROWN_TOWER, newcomer, READY_WINS } from './sim/firstWin';
 import { dailyBossName } from './sim/daily';
 import { featureOpen } from './sim/castleGates';
@@ -89,6 +89,6 @@ export function firstWinLine(m: Meta, date: number, called: boolean): string | n
   // (the Daily is fought by the day's own five, who take its XP: it pays crowns and a chest, and the player's own heroes grow elsewhere)
   if (step === 'daily') return `Next: the Daily, against the ${dailyBossName(date)}: you can win it with the day's five. Your own heroes grow on ${midArmy(ARMIES[0].name)}.`;
   const next = `Next: ${midArmy(ARMIES[0].name)} again: you can win it, and your heroes grow.`;
-  const grow = (m.stones ?? 0) > 0 && featureOpen(m, 'summoning') ? ' First, send your ravens.' : called ? '' : ` The ${ARMIES[1].name.replace(/^The /, '')} ${recordOf(m, ARMIES[0].id).clears < READY_WINS ? 'comes after' : `waits ${featureOpen(m, 'spells') ? 'until' : 'for the Mage Tower and'} about level ${GROWN_TOWER}`}.`;
+  const grow = (m.stones ?? 0) > 0 && featureOpen(m, 'summoning') ? ' First, send your ravens.' : called ? '' : ` The ${ARMIES[1].name.replace(/^The /, '')} ${recordOf(m, ARMIES[0].id).clears < READY_WINS || armyEstimate(m, ARMIES[1], 0).label !== 'Overmatched' ? 'comes after' : `waits ${featureOpen(m, 'spells') ? 'until' : 'for the Mage Tower and'} about level ${GROWN_TOWER}`}.`;
   return next + grow;
 }

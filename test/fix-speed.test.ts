@@ -72,9 +72,8 @@ test('nothing unseen under the home screen runs a loop or an animation', () => {
   assert.match(runes, /if \(this\.raf \|\| this\.band\.hidden \|\| this\.covered\) return;/);
 });
 
-test('the Hall\'s portraits and a tip\'s bubble cost a tap and a frame nothing they need not', () => {
+test('the Hall\'s portraits cost a tap and a frame nothing they need not', () => {
   assert.match(read('src/hallView.ts'), /portrait\(sheet, 40\)\.toBlob\(/);
-  assert.match(read('src/tips.ts'), /if \(key === this\.placed\) return;/);
 });
 
 test('no board is built before every sheet its run can draw is in', () => {
