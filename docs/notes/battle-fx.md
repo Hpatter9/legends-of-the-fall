@@ -121,6 +121,21 @@ tentacles, the hook, the gaze all became a burst. Step C shows the deed as well.
 - **Flashes**: none in the worst second, before or after. The fights' logs are equal (83, 95 and 96 lines, and 133 with the skills set off).
 - Looked at with reduced motion and the battery saver together, and at 360x780, 393x852 and 412x915. Not on a real phone.
 
+## Between the parts: what rises round a fighter while a state lasts, and the half-size sheet
+
+Sample: `docs/samples/battle-fx/status-auras/sheet.jpg`.
+
+- **The status auras' rising pieces are painted** (`brush` in `STATUS_AURAS`; `aura...` clips, loops of eight): the fury's ragged red flames, the
+  rally's low ones, leaves for mending, ice at the feet for the slow, shafts for the banner, blades of air for haste, two curved walls for a
+  shield. They were frames of 48 px stretched to nearly twice that with their light added over whatever stood behind, so they came out
+  as soft balls, some on the fighter beside. The painted ones stay close in at the body's sides, behind it, and add no light. The rings at
+  the feet are the rendered ones still; the eight old strips are out of the aura atlas.
+- **The half-size sheets have been run** (a phone short of memory; `film.mjs --low`): a real fight, 72 events equal to the full size's, no
+  fault; only the half sheets of the effects and spells were asked for. Every picture lies where the full one does, a little softer.
+
+**Measured** against step C part 1: drawing a frame 24.6 ms before, 22.6 after; the effects 1.6 in both. Memory on the graphics card about 1.9 MB more
+(2.4 of new, 0.6 of the aura atlas gone), a quarter of that new part on a phone short of memory. Download about 0.2 MB more. No flashes. Not on a real phone.
+
 ## The whole sweep, in order
 
 Step A is 0 to 3, step B is 4, step C is 5 (part 1) and 6 (part 2), step D is 7 and 8.

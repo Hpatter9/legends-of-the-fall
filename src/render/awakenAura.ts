@@ -9,6 +9,8 @@ import { AURA_CELL, AURA_PIXEL, auraImage, auraStrip, loadAuraImage } from './au
 import { newPose, poseAura } from './auraPlace';
 import { AURA_KEYS, PLAIN_KEYS, STATUS_AURA_KEYS, auraParts, type AuraPart } from './auraStyles';
 import { keepReady } from './texReady';
+import { brushFrames } from './brushFx';
+import { BRUSH_CELLS } from './brushFxData';
 
 const STRIPS = new Map<string, Texture[]>();
 let ready = false;
@@ -66,7 +68,8 @@ export class AwakenAura {
   private build(): void {
     this.built = true;
     for (const part of this.parts) {
-      const frames = STRIPS.get(part.key);
+      // (a painted part's frames are asked for as it is drawn: its sheet comes in, and rests at the camp, in its own time)
+      const frames = part.brush ? [Texture.EMPTY] : STRIPS.get(part.key);
       if (!frames?.length) continue;
       const n = part.count ?? 1;
       for (let i = 0; i < n; i++) {
@@ -86,7 +89,10 @@ export class AwakenAura {
       this.build();
     }
     for (const b of this.bits) {
-      poseAura(b.part, b.i, b.frames.length, t, tall, dir, calm, AURA_CELL, pose);
+      if (b.part.brush) b.frames = brushFrames(b.part.brush);
+      b.sp.visible = b.frames.length > 0;
+      if (!b.frames.length) continue;
+      poseAura(b.part, b.i, b.frames.length, t, tall, dir, calm, b.part.brush ? BRUSH_CELLS[b.part.brush].w : AURA_CELL, pose);
       const sp = b.sp;
       sp.texture = b.frames[pose.frame];
       sp.anchor.set(0.5, pose.ay);
