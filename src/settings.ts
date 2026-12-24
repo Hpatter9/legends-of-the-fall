@@ -902,7 +902,7 @@ function storyRows(): HTMLElement[] {
     r.append(b);
     return r;
   };
-  return [one('The intro', 'The film the game opens with', 'Watch', () => story!.intro()), one('The last keep but one', 'The battle the game opens with. It pays nothing and costs nothing', 'Play', () => story!.fall())];
+  return [one('The intro', 'The film the game opens with', 'Watch', () => story!.intro()), one('The last keep but one', 'The night another king fell. It pays nothing and costs nothing', 'Play', () => story!.fall())];
 }
 
 /** The saves "Start over" wipes: the meta (heroes, crowns, castle, armies, gear, chests), every run in progress (the

@@ -61,6 +61,8 @@ nothing else be written, and `endFall` puts it back. Its run (`mode: fall`) is n
 
 ## Again
 
+A new game opens with it only with `FALL_OPENS.on` (`theFallRun.ts`), off until the owner has said yes to the story.
+
 Settings, Gameplay: "The intro" (Watch) and "The last keep but one" (Play), from the camp only.
 
 ## Tools
