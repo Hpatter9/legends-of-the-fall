@@ -98,7 +98,7 @@ export class Particles {
   spawn(b: Burst): void {
     if (!b.frames.length) return;
     if (this.boost !== 1) {
-      const scale = boostedScale(b.scale ?? 1, this.boost, b.frames[0].frame.width);
+      const scale = boostedScale(b.scale ?? 1, this.boost, b.frames[0].orig.width);
       const k = scale / (b.scale ?? 1);
       b = { ...b, scale, ...(b.vx ? { vx: b.vx * k } : {}), ...(b.vy ? { vy: b.vy * k } : {}), ...(b.grow ? { grow: b.grow * k } : {}), ...(b.gravity ? { gravity: b.gravity * k } : {}), ...(b.half ? { half: b.half * k } : {}) };
     }

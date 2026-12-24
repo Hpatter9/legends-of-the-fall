@@ -1,12 +1,17 @@
 // SHOTS: the rendered orbs of the shots and the rendered strands between two fighters (docs/notes/shots.md).
+import { brushMissile } from '../src/render/brushFxRules';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ARC_STRAND, BFX_SCALE, GUN, STRAND_STRETCH, bfxClip, shotClip, shotOrb, strandLay } from '../src/render/blenderFxRules';
 import { ELEMENTS, arcStyle, missileOf } from '../src/render/fxRules';
 
-test('every element has a rendered orb, a short loop held with the atlases every fight has', () => {
-  for (const el of ELEMENTS) {
+/** Fire's and lightning's are painted (BATTLE-FX). */
+const PAINTED = ELEMENTS.filter((el) => brushMissile({ look: 'orb', el }));
+
+test('every element has an orb, painted or rendered: a rendered one a short loop held with the atlases every fight has', () => {
+  assert.deepEqual([...PAINTED].sort(), ['fire', 'lightning']);
+  for (const el of ELEMENTS.filter((e) => !PAINTED.includes(e))) {
     const key = shotOrb(el);
     assert.ok(key, el);
     const c = bfxClip(key!)!;
@@ -21,7 +26,7 @@ test('arrows and bones stay painted sprites: only an orb and a bullet take a ren
   // (the bullet's tracer was ordered after the orbs, so the rule that named the orb alone now names both; arrows and bones as before)
   const src = readFileSync('src/render/fx.ts', 'utf8');
   assert.match(src, /const rkey = shotClip\(m\.look, m\.el\);/);
-  assert.equal(shotClip('orb', 'fire'), 'shot-orb-fire');
+  assert.equal(shotClip('orb', 'ice'), 'shot-orb-ice');
   assert.equal(shotClip('tracer', 'fire'), GUN.tracer);
   assert.equal(shotClip('arrow', 'wind'), undefined);
   assert.equal(shotClip('bone', 'dark'), undefined);
@@ -42,8 +47,8 @@ test('a gun has its rendered flash and tracer, in the atlases every fight holds'
 });
 
 test('each kind of arc has its strand, a loop in the atlases every fight has', () => {
-  for (const def of ['kitsune', 'warlock', 'lightningMage']) {
-    const c = bfxClip(ARC_STRAND[arcStyle(def)]);
+  for (const def of ['kitsune', 'warlock'] as const) {
+    const c = bfxClip(ARC_STRAND[arcStyle(def) as 'charm' | 'hex']);
     assert.ok(c && c.loop && c.a <= 1, def);
     // (it runs along its clip, anchored at its middle)
     assert.ok(Math.abs(c.ax - c.w / 2) <= 1 && c.w > c.h * 2, def);
@@ -51,7 +56,7 @@ test('each kind of arc has its strand, a loop in the atlases every fight has', (
 });
 
 test('a strand is laid from one fighter to the other, never stretched beyond its limit', () => {
-  const own = bfxClip('arc-bolt')!.w * BFX_SCALE;
+  const own = bfxClip('arc-charm')!.w * BFX_SCALE;
   for (const len of [10, own, own * 1.3, own * 1.4, own * 3.1, own * 6]) {
     const lay = strandLay(100, 50, 100 + len * 0.6, 50 + len * 0.8, own);
     assert.ok(lay.stretch <= STRAND_STRETCH + 1e-9, String(len));

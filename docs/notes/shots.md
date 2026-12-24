@@ -1,5 +1,7 @@
 # SHOTS: rendered orbs and strands
 
+(BATTLE-FX, `docs/notes/battle-fx.md`: arrows, and the orbs of fire and lightning, are painted now, and the lightning between two fighters.)
+
 The second of the three replacements the skills survey chose (after the hit sparks, `hit-sparks.md`): a shot's orb and its
 trail, and the lines that run between two fighters, are frame clips from the Blender pipeline in place of the painted orb with
 its puffs and the lines drawn by hand.

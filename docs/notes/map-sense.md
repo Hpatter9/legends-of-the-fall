@@ -23,7 +23,7 @@ An army's road drew the land beside it tile by tile from a noise, the same mix f
   pours off it (`streamsOf`).
 - **The ground put in order** (`src/sim/landSense.ts`). This is a rule of the fight, behind its own switch (`LAND_SENSE`), and it is on:
   scraps of water, ice and tall growth are gathered into bodies of three or more, and a ford lies level with its river. It draws from no random
-  stream, and holds `boardOk` after every step. An army's road is not touched by it. Three more parts are built and off: `levels` (odd steps),
+  stream, and holds `boardOk` after every step. An army's road has a rule of its own (below). Three more parts are built and off: `levels` (odd steps),
   `rocks` (lone boulders to the foot of a height) and `lava`.
 
 ### What is on, and why the rest is off
@@ -150,7 +150,7 @@ arena of `fix-paid-king` gives its heroes 3,000, and the Vigil's shield in `fix-
 
 ## An army's road
 
-Looks only: no rule, height or tile of the road is changed, so saved runs and win rates are as they were.
+The scenes, the track and the slopes are looks only. The road's own ground is put in order for runs begun since (below).
 
 - **Chapters** (`src/render/roadScenes.ts`, `ROADS`). Each army's road is five places in the order a host marching on it would meet them,
   written as strips down each side of the road. A strip's place is counted from the road's start, so a fence or a palisade goes on through
@@ -177,17 +177,120 @@ Looks only: no rule, height or tile of the road is changed, so saved runs and wi
 | yokai | A quiet wood, tall stems close together. | A path somebody lights every night. | A village of small houses, lanterns strung between them. | The pale wood, lights moving in it. | The shrine way: gates, foxes, blossom. |
 | golems | The quarry: cut rock, carts, the picks put down. | The veins, crystal standing out of the ground. | The mills, wheels and pipes turning for nobody. | The foundry: furnaces in a row, hot bar in the racks. | The great works, where they are made. |
 
+### The road's ground put in order
+
+Every army's road had tiles alone on it: a tuft of growth, a tile of ice or lava. They are gathered into bodies as on the single battlefields
+(`senseRoad`), behind a switch of its own (`ROAD_SENSE`, on, its lava with it). Only the road's own tiles between the arenas are touched: the rivers, the
+arenas and every height are as they were planned. A run keeps the road it began on (`Run.roadSense`, set by `armyRun` and `startRoad`), so a run
+under way when the update comes walks the road it had; the Long Road's stretches follow the same rule. It adds 3 to 8 ms to laying a road.
+
+`node tools/map-sense/roads.mjs --heroes`: tiles alone on a road of fifteen waves (a mean of 40 roads), and the share of fights won, 4,800 an army, on
+the road's own sections with the army's own bands, the foes' strength set for each wave so that about half are won. One standard error is 0.7 of
+a point for a rate and about 1 for a change.
+
+| Army | Ice alone | Growth alone | Lava alone | As planned | In order | Change |
+| --- | --- | --- | --- | --- | --- | --- |
+| orcs | none | 11.1 to 0.0 | none | 58.3% | 58.4% | 0.1 |
+| undead | none | 42.8 to 0.0 | none | 52.6% | 52.4% | -0.2 |
+| beasts | none | 52.2 to 0.0 | none | 59.8% | 59.1% | -0.7 |
+| wildwood | none | 52.5 to 0.0 | none | 59.6% | 59.2% | -0.4 |
+| labyrinth | none | 42.4 to 0.0 | none | 57.1% | 57.0% | -0.2 |
+| ogres | 20.1 to 0.0 | 38.6 to 0.0 | none | 54.2% | 52.5% | -1.7 |
+| infernal | none | 18.8 to 0.0 | 13.3 to 2.1 | 57.0% | 57.1% | 0.1 |
+| yokai | none | 43.8 to 0.0 | none | 57.7% | 57.1% | -0.5 |
+| golems | 15.0 to 0.0 | 11.3 to 0.0 | 11.2 to 4.3 | 56.2% | 55.7% | -0.5 |
+
+The ogres' -1.7 was fought again on 9,600 fresh fights: 55.4% to 55.5%. Over both, -0.5. The lava left alone had no level place near by.
+
+**The roster on the roads is wider than on the single battlefields**, and was before this: at level 1, placed at random, the Lightning Mage stands 8.5 above the
+average and the Karasu Tengu 10.5 below, with several past 6 on either side. The balance test does not look there. The gathering moves nobody by more
+than about 2 points, but it does not mend it either. Points from the average, as planned and in order (43,200 fights; one standard error about 0.8):
+
+| Hero | On the roads |
+| --- | --- |
+| lightningMage | 8.5 to 7.6 |
+| warlock | 8.3 to 7.4 |
+| wanderer | 6.9 to 7.0 |
+| wizard | 6.7 to 6.7 |
+| astrologer | 5.8 to 4.2 |
+| druid | 5.2 to 4.3 |
+| hemomancer | 4.9 to 3.9 |
+| falconer | 4.9 to 4.5 |
+| dragoon | 4.7 to 4.3 |
+| buccaneer | 4.5 to 4.7 |
+| astralSphinx | 4.4 to 4.4 |
+| inquisitor | 4.3 to 4.1 |
+| rifleBot | 4.3 to 4.0 |
+| timeWitch | 3.8 to 5.2 |
+| shambler | 3.8 to 4.7 |
+| harpooner | 3.8 to 3.0 |
+| plagueDoctor | 3.8 to 2.8 |
+| geomancer | 2.8 to 2.0 |
+| gunslinger | 2.7 to 3.5 |
+| archer | 2.4 to 1.6 |
+| wolfBard | 2.4 to 2.6 |
+| dhampir | 2.2 to 1.9 |
+| samuraiCommander | 2.1 to 2.7 |
+| juggernaut | 2.1 to 2.0 |
+| sage | 1.9 to 2.3 |
+| priestess | 1.6 to 1.9 |
+| gorgon | 1.2 to 1.9 |
+| knight | 0.9 to 0.5 |
+| seraph | 0.7 to 1.0 |
+| minotaur | 0.7 to 1.5 |
+| siegeBot | 0.4 to -0.3 |
+| banneret | 0.3 to -0.3 |
+| demonSwordsman | 0.1 to -1.7 |
+| peasant | 0.1 to -1.3 |
+| dreadPirate | -0.1 to 2.1 |
+| illusionist | -0.1 to -0.0 |
+| ranger | -0.3 to -0.5 |
+| bloodGargoyle | -0.6 to -0.1 |
+| bombardier | -0.7 to -0.9 |
+| bellWarden | -0.8 to -0.6 |
+| seaReaver | -0.9 to -0.1 |
+| satyr | -1.0 to -1.1 |
+| cleric | -1.5 to -0.4 |
+| kraken | -1.7 to -1.4 |
+| paladin | -1.8 to -0.8 |
+| mirageDancer | -1.9 to -2.0 |
+| reaper | -1.9 to -1.6 |
+| mummy | -2.3 to -3.1 |
+| samurai | -2.5 to -3.8 |
+| mercenary | -2.6 to -1.2 |
+| corsairSurgeon | -2.6 to -1.5 |
+| kunoichi | -3.1 to -2.8 |
+| tyrant | -3.3 to -3.1 |
+| vampireLord | -4.2 to -3.3 |
+| yamabushi | -4.4 to -3.9 |
+| warDrummer | -4.9 to -3.7 |
+| nightstalker | -5.7 to -5.9 |
+| kitsune | -5.7 to -6.4 |
+| werewolf | -6.3 to -6.6 |
+| arcBlade | -6.6 to -6.5 |
+| barbarian | -7.6 to -6.7 |
+| beastmaster | -8.4 to -9.2 |
+| lancer | -9.1 to -7.7 |
+| ninjaMonk | -10.0 to -10.2 |
+| karasu | -10.5 to -11.2 |
+
+**The balance test stays on one land.** 12,000 fights take it about 276 seconds in the full suite, so 20 seconds more would buy about 900: some 75 a hero, a
+standard error near 6 points, as wide as the band itself.
+
 ## Tools
 
 - `node tools/map-sense/shots.mjs <web dir> <out dir> <tag> [--lands plains] [--army orcs --stage 2,5 [--back]]`: the pictures.
+- `node tools/map-sense/roads.mjs [--games 4800] [--armies ogres] [--ways 0,1,2] [--heroes]`: the armies' roads as planned and in order.
 - `sh tools/map-sense/pairs.sh`, `python3 tools/map-sense/sheet.py`: them side by side.
 - `python3 tools/map-sense/pieces.py <hold|lands> <out.png>`: every piece of a sheet with its name, to write a scene from.
 
 ## Left
 
 - An odd single step, a boulder in the open and a single tile of lava are still there on a single battlefield (`levels`, `rocks`, `lava` are off).
-- An army's road is not put in order, so the snow road (the ogres') still has single tiles of ice about it (`road-ogres.jpg`).
-- `road-orcs-above.jpg` and `road-orcs-crossing.mp4` are from before the looks' last pass.
+- A tile of lava alone is still on the infernal and golem roads here and there (2 and 4 a road).
+- Where a body of ice lies over steps, each tile still shows its own rim, so on the snow road it is a patch of squares, not one sheet.
+- The heroes' spread on the army roads (above) is wider than the balance test allows on the highlands.
+- `road-orcs-above.jpg`, `road-orcs-joins.jpg` and `road-orcs-crossing.mp4` are from before the road's ground was put in order.
 - The Knight is the hero nearest the balance test's line (5.7 of 6 on its own seeds).
 - The road's ground still climbs a step nearly every tile. That was asked for (`world-001.md`), and it is the fight's, so only its look changed.
 - An army keeps the one land its seed picked, so a chapter changes what stands there, not the ground's colour.

@@ -1,5 +1,7 @@
 # The kings' casts (KING-CASTS)
 
+(BATTLE-FX, `docs/notes/battle-fx.md`: the pieces that fly and land are painted now (the sigils are as they were), and a spell whose own strike shows on the board sends no piece after it.)
+
 The owner likes the kings on their discs. The one change they asked for: the spells the kings cast "all look the same, a laser streak
 from the king to the target". They want them varied, so no two kings feel alike.
 

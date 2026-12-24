@@ -1,5 +1,7 @@
 # HIT-SPARKS: where a blow lands, a rendered spark
 
+(BATTLE-FX, `docs/notes/battle-fx.md`: a blow's and a critical's sparks are painted now.)
+
 The director's order after the skills survey: keep the 168 painted skill pictures, and start where rendered clips clearly gain.
 First, the hit sparks.
 

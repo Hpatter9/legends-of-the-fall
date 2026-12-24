@@ -55,7 +55,7 @@ import { FEEL } from '../src/sim/feel';
 import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../src/sim/landTerrain';
 import { UNITS } from '../src/sim/units';
-import { LAND_SENSE } from '../src/sim/landSense';
+import { LAND_SENSE, ROAD_SENSE } from '../src/sim/landSense';
 import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
 import { FOES_TIRE } from '../src/sim/foesTire';
@@ -75,6 +75,7 @@ LAND_TERRAIN.on = false;
 // (MAP-SENSE: nor was the ground put in order, `landSense.ts`, nor the Knight's health 291: the rule is off and his 300 put back, so every
 //  fight plays as recorded and nothing else has moved. The rule is held by its own test, `map-sense`.)
 LAND_SENSE.on = false;
+ROAD_SENSE.on = false;
 (UNITS.knight as { hp: number }).hp = 300;
 // (TRAIT-PERKS: nor had the traits their perks, `traitPerks.ts`: with the switch off they are the old small bonuses, so every fight plays as
 //  recorded. What the perks do is held by their own tests, `trait-perks` and `traits`.)
