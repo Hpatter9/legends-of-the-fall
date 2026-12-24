@@ -68,3 +68,8 @@ test("the MVP's bust is about twice the face across, starts just above it, and s
     }
   }
 });
+
+test('FIRST-HOUR-4: Duchess, a fighter with an ultimate and no portrait file, is given her painted face', () => {
+  assert.match(readFileSync('src/ultMoment.ts', 'utf8'), /heroArtUrl = .*kind === 'duchess' \? duchessFace/);
+  assert.ok(existsSync('src/art/duchess/face.webp'));
+});

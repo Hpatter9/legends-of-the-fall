@@ -4,12 +4,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { firstWinLine, overmatchAdvice, campWarning } from '../src/campAdviceRules';
-import { nextFight, pointedArmy } from '../src/nextFightRules';
+import { nextFight, pointedArmy, pointedFight } from '../src/nextFightRules';
 import { ARMIES } from '../src/sim/armies';
-import { armyChallenge } from '../src/sim/armyChallenge';
+import { armyChallenge, armyEstimate } from '../src/sim/armyChallenge';
 import { dailyTheme } from '../src/sim/dailyThemes';
 import { dateKey } from '../src/sim/dailySeed';
-import { FAIR_THEMES, firstWinStep, GROWN, GROWN_TOWER, newcomer } from '../src/sim/firstWin';
+import { FAIR_THEMES, firstWinStep, GROWN, GROWN_TOWER, newcomer, READY_WINS } from '../src/sim/firstWin';
 import { xpFor } from '../src/sim/levels';
 import { restockBoard } from '../src/sim/questBoard';
 import { QUESTS } from '../src/sim/questData';
@@ -78,10 +78,34 @@ describe('FIRST-WIN: the fight after the first win', () => {
     assert.equal(newcomer(at(GROWN_TOWER)), false);
     assert.notEqual(armyChallenge(at(GROWN_TOWER), ARMIES[1], 0).label, 'Overmatched');
     assert.equal(newcomer(winner(0, GROWN_TOWER)), true, 'without it, not yet');
-    assert.match(firstWinLine(at(5), hard, false)!, /The Undead Legion waits until about level 8\.$/);
-    const bare = winner();
-    bare.stones = 0;
-    assert.match(firstWinLine(bare, hard, false)!, /The Undead Legion waits for the Mage Tower and about level 8\.$/);
+    // (SECOND-ARMY: after the first win it is the next after this one; beaten twice with a party still far under it, the level is said)
+    assert.match(firstWinLine(at(5), hard, false)!, /again: you can win it, and your heroes grow\. The Undead Legion comes after\.$/);
+    const weak = at(1);
+    weak.armies[ARMIES[0].id].clears = 2;
+    weak.party = weak.party.slice(0, 1);
+    assert.equal(armyEstimate(weak, ARMIES[1], 0).label, 'Overmatched');
+    assert.match(firstWinLine(weak, hard, false)!, /The Undead Legion waits until about level 8\.$/);
+  });
+  it('SECOND-ARMY: after two wins on the first army the second opens, if it is a Stretch or better for the party', () => {
+    const m = winner(0, 8);
+    m.stones = 0;
+    assert.equal(newcomer(m), true, 'one win: a first try there was lost 48 times in 48');
+    assert.equal(armyChallenge(m, ARMIES[1], 0).label, 'Overmatched');
+    m.armies[ARMIES[0].id].clears = READY_WINS;
+    m.armies[ARMIES[0].id].met = { 0: 7 };
+    const five = [...new Set([...m.party, 'knight', 'ranger', 'wizard'])].slice(0, 5);
+    m.unlocked = [...new Set([...m.unlocked, ...five])];
+    m.party = five;
+    for (const k of five) m.xp[k] = m.xp[five[0]];
+    assert.notEqual(armyEstimate(m, ARMIES[1], 0).label, 'Overmatched');
+    assert.equal(newcomer(m), false);
+    assert.equal(armyChallenge(m, ARMIES[1], 0).label, armyEstimate(m, ARMIES[1], 0).label, 'its page says what the estimate says');
+    assert.equal(pointedFight(m)?.army.id, ARMIES[1].id, 'and the camp points there, before the first army on Hard');
+    assert.equal(firstWinStep(m, hard), null);
+    // (a party too weak for it is still sent to the first army, however often it has won there)
+    m.party = m.party.slice(0, 1);
+    assert.equal(newcomer(m), true);
+    assert.equal(pointedFight(m)?.army.id, ARMIES[0].id);
   });
   it('none of the first papers on the quest board asks for a fight they would lose', () => {
     for (const p of [0, 1, 2]) {

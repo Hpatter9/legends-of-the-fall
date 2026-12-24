@@ -107,7 +107,7 @@ Pictures: `docs/samples/first-hour-4/worst-moments.jpg` on the branch, by its nu
 9. **The camp shown unfinished under its first mark**, its plaques heaped in a corner (13).
 10. **Duchess's line over the opened chests**, where she is not (14).
 11. A small white "!" from an older pack over a hero at the campfire, unlike anything beside it (16).
-12. A file asked for and not found at 44:46 of the quick play, as Duchess joined a fight. Not run down yet.
+12. A file asked for and not found as Duchess joined a fight: a portrait of hers that was never made, for her ultimate's slash.
 
 The first fight, for what it teaches: hire, set down and Fight! are learnt in under a minute by doing. The second and third waves then carried
 eight more marks for things that are plain on the screen.
@@ -134,17 +134,32 @@ never what the screen or the player's own hands have shown already. Everything e
   the toasts gone the quick player had marched past ten unclaimed ravens.
 - **Mended**: 4, 9 and 10 above; the first Mage Tower has one card.
 
+**The director's answers, built after the report:**
+
+- **1:** the second army opens after two wins on the first, if it is a Stretch or better for the party (`docs/notes/second-army.md`).
+- **The first win's screens:** an army beaten has one, its result card, after its film. It names the army that has opened, and Continue goes to
+  the camp; "Run recap" is a button beside it (`armyDone` in `main.ts`). A loss keeps its recap, with its advice.
+- **The king's level** is a line on the wave's card (`waveCard.ts`), with its sound.
+- **12:** Duchess's slash shows her painted face (`heroArtUrl`).
+- The Decrees went with 0.817.0, and their card with them. Stamina, which came with it, was looked at under the rule: its count is in the top
+  bar, one card explains it when tapped, and nothing comes up by itself.
+- The rule is in `docs/notes/ui-standard.md`.
+
+Left: 3 (the director is asking the owner) and 11.
+
 ## Played again on the changed game
 
-Two of the four, 26 minutes each. Everything that came up, and of those how many stopped the player:
+Two of the four, 32 minutes each, on the build with everything above and 0.817.0's changes in it. Everything that came up, and of those how
+many stopped the player:
 
 | | Careful before | Careful after | Quick before | Quick after |
 | --- | --- | --- | --- | --- |
-| 0 to 10 min | 47, 21 stopped | 28, 11 stopped | 124, 42 stopped | 51, 10 stopped |
-| 10 to 20 min | 75, 16 stopped | 18, 0 stopped | 96, 8 stopped | 59, 6 stopped |
+| 0 to 10 min | 47, 21 stopped | 44, 10 stopped | 124, 42 stopped | 75, 14 stopped |
+| 10 to 20 min | 75, 16 stopped | 26, 5 stopped | 96, 8 stopped | 65, 2 stopped |
+| 20 to 30 min | 56, 29 stopped | 44, none stopped | 92, 11 stopped | 67, 3 stopped |
 
-Of the eleven left in the careful player's first ten minutes, three are the title, the king and the band, one the film, five the tour's
-marks, one the rune and one the Decree. The camp's call for achievements was added after these two plays; it is tested and pictured
-(`node tools/first-hour-4/shots.mjs`), not played through.
-
-Left for the owner and the director: 1, 3, 11, the king's banner, and the cards of the first win.
+- The careful player's first ten minutes: 269 s fighting and 144 s reading, where they were 178 and 292. Of the ten that stopped it, three
+  are the title, the king and the band, one the film, five the tour's marks and one the rune.
+- From the end of the first run to the next fight: careful 5 min 52 s (8 min 21 s before), most of it ravens sent one at a time; quick 1 min 56 s
+  (1 min 37 s before: it now claims its achievements and opens its chests on the way, and sends more ravens).
+- The quick player met the second army at 21 minutes, called Matched, where it was 35; it lost there at wave 11 of 15, and was at it again when the play ended.

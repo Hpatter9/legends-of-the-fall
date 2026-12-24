@@ -1888,6 +1888,8 @@ class Game {
     const card = revealOf(id, this.meta);
     if (!card || !tellsByCard(unlockOfReveal(SCENES[id].reveal!))) return;
     this.revealed.add(card.key);
+    // (FIRST-HOUR-4: the army a clear opens is a line on the clear's own result card, under the film: no card between them)
+    if (SCENES[id].reveal!.kind === 'nextArmy' && !this.auto && !this.homeUp && this.armyDone()) return;
     const to = card.go?.to;
     const go = mayGo && to && this.home.isOpen ? () => this.revealGo(to) : undefined;
     await showEndCard(card, go);
@@ -4383,9 +4385,12 @@ class Game {
     $('next').addEventListener('click', () => {
       // (QUEST-BATTLES: a quest battle's end has no run recap: a win has its beat and goes to the tavern; a loss tries again)
       if (this.run.over && this.run.mode?.kind === 'quest') return this.questEnd();
-      if (this.run.over && !this.auto) return this.showRunRecap();
+      // (FIRST-HOUR-4: an army beaten has one screen, this one, and Continue goes on to the camp; the recap is the button beside it. It
+      //  came by itself after the result and the next army's card, three screens saying one thing)
+      if (this.run.over && !this.auto) return this.armyDone() ? void this.revealEarned().then(() => this.afterResult()) : this.showRunRecap();
       this.afterResult();
     });
+    $('seeRecap').addEventListener('click', () => this.showRunRecap());
     $('bossCard').addEventListener('click', () => this.endIntro());
     $('speed').addEventListener('click', () => {
       // (SPEED-LOCK: shut until the army stars are won: a tap says why, and nothing changes)
@@ -5324,7 +5329,7 @@ class Game {
       $('gacha').before(menu.root);
       menu.card.querySelector('.omTitle')!.replaceWith($('banner'));
       menu.body.append(result);
-      menu.foot.append($('qbLeave'), $('next'));
+      menu.foot.append($('qbLeave'), $('seeRecap'), $('next'));
     } else if (!full && this.resultMenu) {
       const menu = this.resultMenu;
       this.unframeResult();
@@ -5339,7 +5344,7 @@ class Game {
     const result = $('result');
     $('gacha').before(result);
     result.prepend($('banner'));
-    result.querySelector(':scope > .row')!.append($('qbLeave'), $('next'));
+    result.querySelector(':scope > .row')!.append($('qbLeave'), $('seeRecap'), $('next'));
   }
 
   private stopResults(): void {
@@ -5530,6 +5535,11 @@ class Game {
     iconText(note, !pay?.counted ? 'Practice: no chest this time' : `Daily chest in your stash · ${stars.map((r) => `${r.earned ? '★' : '☆'} ${r.text}`).join(' · ')}`);
     if (pay?.counted) box.append(chestPicture('daily', 2).root);
     box.append(note);
+  }
+
+  /** FIRST-HOUR-4: the run that has ended is an army beaten: its result card is the whole of its end. */
+  private armyDone(): boolean {
+    return this.run.mode?.kind === 'army' && !!this.run.cleared;
   }
 
   /** The full recap of the run that has ended, then the way on (the home screen, or the armies). */
@@ -6701,7 +6711,10 @@ class Game {
       gainKingXp(this.meta, kingXp);
       // (KING-FIRST 9: the wave's casts by hand, for each spell's passives)
       countCasts(this.meta, b.log);
-      if (tellKing(this.meta).length) showKingMoment(levelMoment(toldBefore, kingLevel(this.meta)), settings().ruler);
+      // (FIRST-HOUR-4: told by a line on the wave's card, with its sound; the plate lay over the card's own lines)
+      const risen = tellKing(this.meta).length ? levelMoment(toldBefore, kingLevel(this.meta)) : null;
+      const kingRose = risen ? `${risen.title} · ${risen.line}` : '';
+      if (risen && !this.auto) play('levelUp');
       // (KING-FIRST 4: a king won by this clear is told)
       toastLines(settleKings(this.meta, settings().ruler).map((id) => {
         const r = rulerOf(id);
@@ -6815,7 +6828,7 @@ class Game {
       // (NEMESIS-DEPTH, idea 4: and the hunt's quarry standing in the next wave)
       const ahead = next && nextSnap ? duelAhead(next, nextSnap) : won && !run.over && !this.auto ? huntAhead(run) ?? informantAhead(this.meta, run) : undefined;
       noteSpoils(recapOf(run), waveGains);
-      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? [])], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(bagSaid ? { bag: bagSaid } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
+      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? [])], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(bagSaid ? { bag: bagSaid } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(kingRose ? { king: kingRose } : {}), ...(this.pay?.unlocked ? { opened: this.pay.unlocked.name } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
       if (!this.auto) {
         const fought = b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def);
         endingQuip(fought, won, (k) => this.anchorOfKind(k));
@@ -6981,8 +6994,9 @@ class Game {
       // (QUEST-BATTLES: a quest battle's last wave won goes on to its beat; one lost for good is tried again, free, or left)
       if (qrun && run.over && !run.cleared) $('summary').textContent = questBattleOfRun(run)?.id === 'oldRoad' ? `${roadLost(this.meta.quests?.chains?.duchess?.lost ?? 1).card} Losing costs nothing: she will go up again.` : `${this.questBossName(questBossOf(questBattleOfRun(run)!) ?? '') ?? 'The foe'} holds. Losing costs nothing: try again with a new board, or come back to it from the quest log.`;
       $('qbLeave').hidden = !(qrun && run.over && !run.cleared);
+      $('seeRecap').hidden = !(run.over && this.armyDone());
       // (LONG-ROAD 5: past a waystone, the run walks straight on)
-      $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over ? 'Run recap' : b.phase === 'won' && this.roadPay ? `Walk on (stage ${roadStageOf(run)})` : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : `Next stage (${run.stage})`) : 'Home';
+      $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over ? (this.armyDone() ? 'Continue' : 'Run recap') : b.phase === 'won' && this.roadPay ? `Walk on (stage ${roadStageOf(run)})` : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : `Next stage (${run.stage})`) : 'Home';
     }
     this.frameResult();
     this.refreshAuto();

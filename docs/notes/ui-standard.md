@@ -39,6 +39,18 @@ menuFoot(menu, { back: { word: 'close' }, primary: { label: 'Set orders', onClic
 `menuSection`'s `cols` is 2 or 3 (3 from 380 px), or 4 for short rows such as counts. `menuChoice` is a single row. `menuPick` makes a set with one chosen (it moves the gilt itself). `menuWell` and `menuNote` are for words.
 `menuTitle` retitles a second step. The builder is plain DOM, with no Pixi and no rules, so a module the tests import can use it.
 
+## When a card may come up by itself (the owner's and the director's rule, FIRST-HOUR-4)
+
+The owner: "Our popups feel like distractions more than useful." So:
+
+**A pop-up must be something the player cannot go on without. Each is told once, one between two waves at the most, none over a fight, and
+never what the screen or the player's own hands have shown already. Everything else is a mark on the thing itself, or a page to open.**
+
+The one exception to "none over a fight" is the first spell, which can only be learnt there. A new explanation goes in `TUTORIALS`
+(`src/tutorialRules.ts`) and is quiet: it waits in Settings, Tutorials, "new" until it is read. Only `raised: true` brings it up, and
+`test/pause-tips.test.ts` lists the ones that may. What a fight earned goes in the run's recap (`noteLines`), not a toast; what a wave
+changed goes on the wave's card (`waveNotes`). `docs/notes/first-hour-4.md` has the count that made the rule.
+
 ## On it now
 
 - **The March orders.** They are no longer a pop-up on March. A gilded "March orders" button on the War Council (above March to battle)
