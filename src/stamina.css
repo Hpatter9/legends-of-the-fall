@@ -1,0 +1,25 @@
+/* STAMINA (docs/notes/stamina.md): the cost on a button that starts a run, the count in the camp's top bar, the card and the shop's cards. */
+.stCost { display: inline-flex; align-items: center; gap: 2px; margin-left: 8px; vertical-align: middle; white-space: nowrap; }
+.stCost img { width: 20px; height: 20px; object-fit: contain; }
+.stCost b { font: inherit; }
+.omChoice .stCost { margin-left: 0; color: var(--ornate-brass-say); font-size: 14px; }
+/* (three chips now share the top row with the king's badge, the trophy and the gear: each no wider than its number, on every phone; closer still
+   where the Shop's medallion stands there too) */
+/* (`body`: painted buttons come last in the build and set the chips too; these win) */
+body #hmTop > .chip { gap: 2px; padding: 2px 11px 2px 1px; font: 700 14px/1 var(--body); font-variant-numeric: tabular-nums; }
+body #hmTop > .chip img { width: 25px; height: 25px; margin: 0; }
+#hmTop #hmStamina { position: relative; cursor: pointer; }
+#hmTop #hmStamina::after { content: ''; position: absolute; inset: -6px -3px; }
+@media (max-width: 380px) {
+  body #hmTop > .chip { gap: 1px; font-size: 13px; }
+  body #hmTop > .chip img { width: 22px; height: 22px; }
+}
+#hmTop.withShop { column-gap: 3px; padding-left: 6px; padding-right: 6px; }
+body #hmTop.withShop > .chip { gap: 1px; padding: 2px 9px 2px 0; font-size: 11px; }
+body #hmTop.withShop > .chip img { width: 18px; height: 18px; }
+.stWell { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.stCount { white-space: nowrap; display: flex; align-items: center; gap: 6px; margin: 0; font: 400 20px/1 var(--display); color: var(--ornate-brass-say); }
+.stCount b { font: 400 34px/1 var(--display); color: #ffe3a2; }
+.stCount img { width: 36px; height: 36px; object-fit: contain; }
+.stLines { display: grid; gap: 2px; text-align: right; font: 400 var(--om-small)/1.4 var(--body); font-variant-numeric: tabular-nums; }
+.stShopPic { width: 56px; height: 56px; object-fit: contain; }

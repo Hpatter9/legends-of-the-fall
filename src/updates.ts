@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.816.0',
+    date: '2026-12-23',
+    title: 'The Warband\'s Stamina',
+    notes: ['Stamina: each wave of an army run or the Long Road costs 1. The bar holds 120 and one comes back every 3 minutes, open or shut.', 'The Daily, quest battles and the Muster never cost stamina, and each new king\'s level fills the bar.', 'Refills for crowns or ravens, on the stamina card or at Hester\'s Stall.', 'Soraya, the Sea Reaver and the Nightstalker keep one look as they walk and attack.', 'When automatic runs end, the camp no longer calls a win a defeat.'],
+  },
+  {
+    version: '0.815.0',
+    date: '2026-12-23',
+    title: 'The War Room Stands Ready',
+    notes: ['The War Room opens far more quickly the first time you go in.', 'Long sittings use much less memory: two leaks in how the battlefield is drawn are mended.', 'A small part of Gorm\'s strike is made ready before his hammer falls.'],
+  },
+  {
     version: '0.814.0',
     date: '2026-12-23',
     title: 'Swifter Blades',

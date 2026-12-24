@@ -57,6 +57,7 @@ import { DUPLICATE_SHARDS, LUCKY_ODDS, LUCKY_RANK_SHARDS, PULL_HEROES, STONES_GI
 import { grantContent } from './contentHeroes';
 import { grantSpells } from './spellSources';
 import { readShop } from './chestShop';
+import { readStamina, type StaminaMeta } from './stamina';
 import { readStall } from './stall';
 import { readBooks } from './books';
 import { readSkillUse } from './skillLevels';
@@ -90,6 +91,9 @@ export interface Meta {
   shop?: { day: number; sold: Partial<Record<'bronze' | 'silver' | 'gold', number>> };
   /** The chests bought from the shop so far (each one's contents roll from a side stream of the seed and this count). */
   shopBuys?: number;
+  /** STAMINA (`stamina.ts`): what the save holds, the moment the next is counted from, what each run under way has paid and the day's refills.
+   *  None on a save from before it: it begins full. */
+  stamina?: StaminaMeta;
   /** IAP (docs/notes/iap.md): the Shop's record of purchases granted to this save, each transaction once (`iapRules.ts`; the page alone writes it,
    *  never a fight). Optional: a save that never met the store has none. */
   purchases?: { granted: string[]; since: number; starterFrom?: number };
@@ -621,6 +625,8 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       m.shopBuys = Math.max(0, (m.shopBuys ?? 0) | 0);
       m.shop = readShop(m.shop);
       if (!m.shop) delete m.shop;
+      m.stamina = readStamina(m.stamina);
+      if (!m.stamina) delete m.stamina;
       if (!(m.stoneGift! > 0)) delete m.stoneGift;
       m.sinceNew = Math.max(0, (m.sinceNew ?? 0) | 0);
       m.unlock = readUnlock(m.unlock, m.unlocked);
