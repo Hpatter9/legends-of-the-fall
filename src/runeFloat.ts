@@ -70,6 +70,8 @@ interface Flare {
 /** The band's stones are drawn at most this often (ms): a turn of the clusters, the spin's next frame, the float and the flames' flicker
  *  (RUNE-FLOAT 2: 20 a second, the row's motion being slow and calm). */
 const DRAW_MS = 50;
+/** WAVE-START: how often a hanging drop looks again at what covers the board (ms). */
+const COVERS_MS = 150;
 const motionQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 /** Reduced motion asked for (the query asked once and kept: the row is drawn 30 times a second). */
 const reduced = (): boolean => !!motionQuery?.matches;
@@ -197,6 +199,9 @@ export class RuneFloat {
     this.pops.set(r.id, held);
     const t0 = performance.now();
     let last = t0;
+    // (WAVE-START: what covers the board is measured a few times a second, not on every frame of the march; the glide is eased anyway)
+    let covers = this.hooks.covers?.() ?? [];
+    let coversAt = t0;
     const step = (t: number) => {
       if (!e.isConnected || this.pops.get(r.id) !== held) return;
       const ms = t - t0;
@@ -208,7 +213,11 @@ export class RuneFloat {
       // spot, and back as the cover goes)
       // (the drops of one fall kept clear as a group, their middle `side` to this one's left, so none lands on another)
       const wide = ((of - 1) / 2) * 52;
-      const want = clearSpot(held.at.x - side, held.at.y + p.dy, this.hooks.covers?.() ?? [], winW(), winH(), wide);
+      if (t - coversAt > COVERS_MS) {
+        covers = this.hooks.covers?.() ?? [];
+        coversAt = t;
+      }
+      const want = clearSpot(held.at.x - side, held.at.y + p.dy, covers, winW(), winH(), wide);
       held.shown = { x: easeTo(held.shown.x, want.x + side, t - last, still || ms < 30), y: easeTo(held.shown.y, want.y - p.dy, t - last, still || ms < 30) };
       last = t;
       e.style.transform = `translate(${held.shown.x.toFixed(1)}px, ${(held.shown.y + p.dy).toFixed(1)}px) scale(${p.s.toFixed(3)})`;

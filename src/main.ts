@@ -6738,7 +6738,7 @@ class Game {
     const anchor = world
       ? () => {
           if (world.layer.destroyed || !world.layer.parent) return null;
-          const box = this.app.canvas.getBoundingClientRect();
+          const box = this.canvasBox();
           const k = box.width / (this.app.renderer.screen.width || box.width);
           const g = world.layer.toGlobal({ x: world.x, y: world.y });
           return { x: box.left + g.x * k, y: box.top + g.y * k };
