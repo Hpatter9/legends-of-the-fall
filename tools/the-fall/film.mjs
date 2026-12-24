@@ -124,16 +124,17 @@ for (let t = 0; t < MOST * 1000 && (done < 0 || t - done < 3000); t += MS) {
   if (k !== key) { key = k; since = t; }
   const sum = `w${v.stage} ${v.phase} ${v.say || v.dark || (v.playing ? 'call' : v.ult)}`;
   if (sum !== note) { note = sum; console.log(`${(t / 1000).toFixed(1)} s`, sum, `fight ${(v.t / 1000).toFixed(1)}`, 'up', v.up, 'lives', v.lives ?? '-', `(${((Date.now() - since0) / 60000).toFixed(1)} min)`); }
+  const said = (re) => page.evaluate((re) => new RegExp(re).test(document.querySelector('.fallLine')?.textContent ?? '') && Number(getComputedStyle(document.querySelector('.fallLine')).opacity) > 0.95, re);
   await still('the-bench', v.stage === 1 && /^Drag/.test(v.say) && t - since > 700);
   await still('a-handsome-win', v.stage === 1 && v.phase === 'fight' && v.t > 6500);
-  await still('two-alike', v.stage === 2 && /^Two/.test(v.say) && t - since > 700);
+  await still('they-have-found-the-gate', v.stage === 2 && v.phase === 'deploy' && await page.evaluate(() => (window.__game.destinationReveal?.left ?? 9999) < 900));
   await still('the-storm-is-ready', v.stage === 2 && /^The storm/.test(v.say) && t - since > 400);
   await still('the-meteor', v.stage === 2 && /^Now tap/.test(v.say) && t - since > 250);
-  await still('the-lich-king', v.stage === 3 && v.intro && v.introT > 4200);
-  await still('blow-the-horn', v.stage === 3 && /^Blow/.test(v.say) && t - since > 400);
+  await still('the-lich-king', v.stage === 3 && v.intro && v.introT > 4600);
   await still('aurelan', v.stage === 3 && v.playing && v.eclock > 6500);
-  await still('they-get-up', v.risen !== undefined && v.t - v.risen > 1500);
-  await still('the-king-is-taken', v.phase === 'lost' && await page.evaluate(() => /taken/.test(document.querySelector('.fallLine.on')?.textContent ?? '') && Number(getComputedStyle(document.querySelector('.fallLine')).opacity) > 0.95));
+  await still('they-get-up', v.risen !== undefined && await said('getting up'));
+  await still('one-stands-alone', v.up === 1 && await said('alone'));
+  await still('the-king-is-taken', v.up === 0 && v.t > 0 && await page.evaluate(() => { const g = window.__game; return g.b.fall?.taken !== undefined && g.b.t - g.b.fall.taken > 3000; }));
   await still('one-keep', v.dark.startsWith('One keep') && await page.evaluate(() => Number(getComputedStyle(document.querySelector('.fallWords')).opacity) > 0.95));
   // (the hand)
   if (gesture) {
@@ -153,7 +154,7 @@ for (let t = 0; t < MOST * 1000 && (done < 0 || t - done < 3000); t += MS) {
       await page.mouse.down();
       await finger(v.at);
     }
-  } else if (v.risen !== undefined && v.phase === 'fight' && v.ready && t - last > 7000 && v.t - v.risen > 5000) {
+  } else if (v.risen !== undefined && v.phase === 'fight' && v.ready && t - last > 2500 && v.t - v.risen > 3000) {
     gesture = { at: v.ready, i: 0 };
     await page.mouse.move(v.ready.x, v.ready.y);
     await page.mouse.down();
