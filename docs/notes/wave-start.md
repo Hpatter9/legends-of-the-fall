@@ -61,4 +61,4 @@ A run entered at the orcs' stage 7 (seed 8887, the CPU slowed 4x): its slow fram
 ## Checks
 
 `node tools/march-stays/film.mjs --cpu 2 --waves 3`: three hand-overs, no hero or tile missing, no picture undrawn, no fault. The deploy was looked at
-at 360x780, 393x852 and 412x915. `test/march-stutter.test.ts` has the new rules; `test/drop-view.test.ts` reads the covers' new wording.
+at 360x780, 393x852 and 412x915, beside 0.822.0: the same. The full suite: 4,730 pass. `test/march-stutter.test.ts` has the new rules; `test/drop-view.test.ts` reads the covers' new wording.
