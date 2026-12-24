@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.822.0',
+    date: '2026-12-24',
+    title: 'How They Fall',
+    notes: ['Demons burn away in a tall flame, gorgons and golems break into stones, and heroes rise as light.', 'A boss falls larger, with a ring through the ground.', 'A miss is strokes of air, and a block is an arc of steel on the side the blow came from.', 'A shield glints when struck, and its rim flies apart when it breaks.', 'Burning, poison, bleeding and curses each show a small mark as they bite.'],
+  },
+  {
     version: '0.821.0',
     date: '2026-12-24',
     title: 'The King\'s Older Spells',

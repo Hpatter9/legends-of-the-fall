@@ -54,6 +54,16 @@ export const BRUSH_TIME: Record<BrushClip, { ms: number; hold: number }> = {
   rope: { ms: 460, hold: 0 },
   hook: { ms: 460, hold: 0 },
   sun: { ms: 320, hold: 0 },
+  fallBurn: { ms: 760, hold: 2 },
+  fallStone: { ms: 700, hold: 4 },
+  fallLight: { ms: 900, hold: 3 },
+  tickBurn: { ms: 260, hold: 1 },
+  tickPoison: { ms: 300, hold: 2 },
+  tickBleed: { ms: 260, hold: 1 },
+  tickCurse: { ms: 280, hold: 2 },
+  parry: { ms: 220, hold: 1 },
+  dodge: { ms: 220, hold: 1 },
+  wardBreak: { ms: 320, hold: 1 },
   guard: { ms: 620, hold: 2 },
   rise: { ms: 720, hold: 4 },
   mark: { ms: 680, hold: 2 },
@@ -114,8 +124,17 @@ export const brushLanding = (m: Pick<Missile, 'look' | 'el'>): { clip: BrushClip
   return on === 'arrow' ? { clip: 'bite', size: 1.05 } : on === 'dart' ? { clip: 'spark', size: 0.8 } : on ? { clip: brushBurst(m.el), size: m.el === 'fire' ? 0.68 : 0.62 } : undefined;
 };
 
-/** How a fall is painted: flesh, and a skeleton's bones; a burning away, stone and a hero's light keep their own. */
-export const brushFall = (kind: DeathKind): BrushClip | undefined => (kind === 'blood' || kind === 'thud' ? 'death' : kind === 'bones' ? 'bones' : undefined);
+/** How a fall is painted: flesh and bulk in dust, a skeleton in its bones, a demon burnt away, stone in stones, a hero in light. */
+const FALL: Readonly<Record<DeathKind, BrushClip>> = { blood: 'death', thud: 'death', bones: 'bones', burn: 'fallBurn', stone: 'fallStone', light: 'fallLight' };
+export const brushFall = (kind: DeathKind): BrushClip => FALL[kind];
+
+/** What an ailment's tick shows, small and quick at the side of the body (undefined: shock's is its own arc). A tick with no ailment named is
+ *  burning ground. */
+export const tickClip = (ail: string | undefined): BrushClip | undefined =>
+  ail === undefined || ail === 'burn' ? 'tickBurn' : ail === 'poison' ? 'tickPoison' : ail === 'curse' ? 'tickCurse' : ail === 'bleed' ? 'tickBleed' : undefined;
+
+/** The least time between two of a fighter's shield being struck, or raised, that are shown (ms): these come many times a second. */
+export const SHIELD_SHOWN = { STRUCK_MS: 350, RAISED_MS: 1500 } as const;
 
 /** A blow's size: from a scratch to a heavy one. */
 export const brushBlow = (share: number, heavy: boolean): number => Math.min(1.15, (heavy ? 0.95 : 0.72) + share * 0.5);

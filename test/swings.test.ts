@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BLINK_CUT, BFX_SCALE, bfxClip, blinkCut, deathClip, strandLay } from '../src/render/blenderFxRules';
+import { BLINK_CUT, BFX_SCALE, bfxClip, blinkCut, strandLay } from '../src/render/blenderFxRules';
 import { deathKind } from '../src/render/fxRules';
 import { BRUSH_CELLS } from '../src/render/brushFxData';
 import { BRUSH_TIME, brushFall } from '../src/render/brushFxRules';
@@ -16,23 +16,17 @@ test('a blow is a painted arc, quick, turned along the blow, whole over a body o
   assert.match(fx, /Math\.max\(2, Math\.min\(frames\.length - 1, Math\.round\(UNDER\.FLASH_MS \/ per\)\)\);/);
 });
 
-test('every kind of fall has its clip, painted or rendered', () => {
+test('every kind of fall is painted, each in its own stuff, and none of the rendered ones is left to download', () => {
+  const seen = new Map<string, string>();
   for (const [name, side] of [['Skeleton', 'foe'], ['Imp', 'foe'], ['Ogre', 'foe'], ['Gorgon', 'foe'], ['Knight', 'hero'], ['Goblin', 'foe']] as const) {
     const kind = deathKind(name, side);
-    // (flesh falls in painted dust, a skeleton in painted bones: BATTLE-FX)
-    const painted = brushFall(kind);
-    if (painted) {
-      assert.ok(painted in BRUSH_CELLS && !deathClip('bones'), kind);
-      continue;
-    }
-    const key = deathClip(kind);
-    assert.ok(key, kind);
-    const c = bfxClip(key!)!;
-    assert.ok(c.a <= 1 && !c.loop && c.ms <= 900, key);
+    const clip = brushFall(kind);
+    assert.ok(clip in BRUSH_CELLS && BRUSH_TIME[clip].ms <= 1000, kind);
+    seen.set(clip, kind);
+    assert.ok(!bfxClip(`death-${kind}`), kind);
   }
-  assert.equal(deathClip('nothing'), undefined);
-  const fx = readFileSync('src/render/fx.ts', 'utf8');
-  assert.match(fx, /\} else deathBurst\(this\.particles, kind, x, y, target\.size \?\? 1\);/);
+  // (flesh and a big brute's bulk both go down in dust)
+  assert.equal(seen.size, 5);
 });
 
 test('a blink that strikes has its rendered streak, fitted to the hop, and the crossed cut on the foe; the painted ones are the fallback', () => {

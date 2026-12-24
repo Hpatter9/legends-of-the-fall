@@ -84,6 +84,7 @@ describe('deaths', () => {
     assert.equal(deathKind('Ogre', 'foe'), 'thud');
     assert.equal(deathKind('Orc Warlord', 'foe'), 'thud');
     assert.equal(deathKind('Gorgon', 'foe'), 'stone');
+    assert.equal(deathKind('Iron Golem', 'foe'), 'stone');
     assert.equal(deathKind('Black Werewolf', 'foe'), 'blood');
     assert.equal(deathKind('Knight', 'hero'), 'light');
   });
