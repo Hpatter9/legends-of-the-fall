@@ -63,5 +63,5 @@ export function trapCell(t: Pick<Tile, 'trap' | 'brazier'>, area: string, strike
 export function propCell(kind: 'shrine' | 'wall' | 'barrel', area: string, deco = 0): string | null {
   if (kind === 'shrine') return area === 'desert' || area === 'oasis' ? 'shrineSun' : area === 'snow' || area === 'crystal' ? 'shrineIce' : area === 'forge' || area === 'volcano' ? 'shrineAnvil' : area === 'shrine' ? 'shrineMoon' : 'shrineStone';
   if (kind === 'wall') return area === 'desert' || area === 'oasis' || area === 'ruins' || area === 'temple' ? (deco % 2 ? 'wallSand2' : 'wallSand1') : area === 'snow' ? 'wallSnow' : area === 'forest' || area === 'swamp' || area === 'autumn' || area === 'plains' || area === 'highlands' ? 'wallMoss' : 'wallCrypt';
-  return area === 'volcano' ? 'urnAsh' : area === 'forge' || area === 'crystal' ? 'crateForge' : area === 'warcamp' ? 'kegCamp' : null;
+  return area === 'volcano' || area === 'desert' || area === 'oasis' || area === 'temple' || area === 'ruins' || area === 'dungeon' ? 'urnAsh' : area === 'forge' || area === 'crystal' ? 'crateForge' : area === 'warcamp' ? 'kegCamp' : null;
 }

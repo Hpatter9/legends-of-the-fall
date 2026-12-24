@@ -108,6 +108,7 @@ import { WEAK } from '../src/sim/weakness';
 import { armyById } from '../src/sim/armies';
 import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../src/sim/landTerrain';
+import { LAND_SENSE } from '../src/sim/landSense';
 import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
 import { FOES_TIRE } from '../src/sim/foesTire';
@@ -124,6 +125,7 @@ FIELD_HAZARDS.on = false;
 // (LAND-IDENTITY: nor had the lands' own terrain been laid thicker, `landTerrain.ts`: the mire's pools are off here for the same reason.
 //  What the two switches do to a fight is held by their own tests, `living-fields-traps` and `land-terrain`.)
 LAND_TERRAIN.on = false;
+LAND_SENSE.on = false;
 // (TRAIT-PERKS: nor had the traits their perks, `traitPerks.ts`: with the switch off they are the old small bonuses, so every fight plays as
 //  recorded. What the perks do is held by their own tests, `trait-perks` and `traits`.)
 TRAIT_PERKS.on = false;

@@ -6,6 +6,7 @@
 // which have none of their own: `sweepLevel` is the level it lays them at (1 when the set is on, or the number given).
 import { FIELD_HAZARDS } from '../../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../../src/sim/landTerrain';
+import { LAND_SENSE } from '../../src/sim/landSense';
 
 const raw = process.env.FIELD_HAZARDS;
 if (raw === '0') FIELD_HAZARDS.on = false;
@@ -13,3 +14,5 @@ if (raw === '0') FIELD_HAZARDS.on = false;
 if (process.env.LAND_TERRAIN === '0') LAND_TERRAIN.on = false;
 /** The level the hero sweep's fights are laid at. */
 export const sweepLevel = (): number => (!FIELD_HAZARDS.on ? 0 : raw !== undefined && Number(raw) > 0 ? Number(raw) : 1);
+// (MAP-SENSE: LAND_SENSE=0 plays on the ground as it was rolled, not put in order)
+if (process.env.LAND_SENSE === '0') LAND_SENSE.on = false;

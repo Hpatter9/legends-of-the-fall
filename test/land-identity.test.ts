@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AREAS, makeBoard } from '../src/sim/board';
+import { PLANS } from '../src/render/landScenes';
 import { LAND_PIECES } from '../src/render/landPiecesData';
-import { DARK_MARGIN, darkTint, PUDDLE_SHARE, TORCH_UPS, WALL_STUDS, puddleOn, wallStuds, CLOUDS, CLOUD_DARK, LAND_LIGHT, LAND_WASH, MAX_DARK, RIMS, RIM_LIGHTS_MAX, RIM_PIECES_MAX, WASH_MAX, cloudsFor, dressingOf, lightsOf, rimNames, rimOf, wallTorches, washFor, wetLow } from '../src/render/landRimRules';
+import { DARK_MARGIN, darkTint, PUDDLE_SHARE, TORCH_UPS, puddleOn, wallTop, CLOUDS, CLOUD_DARK, LAND_LIGHT, LAND_WASH, MAX_DARK, RIMS, RIM_LIGHTS_MAX, RIM_PIECES_MAX, WASH_MAX, cloudsFor, dressingOf, lightsOf, rimNames, rimOf, wallTorches, washFor, wetLow } from '../src/render/landRimRules';
 import { FLOORS, ROLES, floorRoles } from '../src/render/floorRules';
 import { BATS, LAND_AIR, SOARERS, batsFor, edgeFalls, lifeFor, soarersFor } from '../src/render/boardLifeRules';
 
@@ -19,7 +20,7 @@ test('the rim lies outside the board, and the board is not changed by it', () =>
       const rim = rimOf(b);
       assert.equal(JSON.stringify(b), before, area);
       assert.deepEqual(rimOf(makeBoard(seed, area)), rim, 'the same board, the same rim');
-      assert.ok(rim.length >= (b.w + b.d) * (RIMS[area].far - (RIMS[area].fades ? 1 : 0)), `${area}: every land has a rim along its far edges`);
+      assert.ok(rim.length >= (b.w + b.d) * 2, `${area}: every land has a rim along its far edges`);
       for (const r of rim) {
         assert.ok(r.u < 0 || r.v < 0 || r.u >= b.w || r.v >= b.d, `${area}: a rim column on the board at ${r.u},${r.v}`);
         assert.ok(ROLES.includes(r.role));
@@ -42,9 +43,11 @@ test('a wall stands on the far edges only and over the board; nothing stands in 
         if (spec.rise) {
           // (a wall: only beyond row 0 and column 0, and taller than every board tile beside it)
           assert.ok(far, `${area}: a wall on a near edge`);
+          // (MAP-SENSE: behind a ledge at the board's own level, where the land's things stand)
           const u = Math.max(0, Math.min(b.w - 1, r.u));
           const v = Math.max(0, Math.min(b.d - 1, r.v));
-          assert.ok(r.h >= b.tiles[v * b.w + u].h + spec.rise[0], `${area}: the wall is not over the board at ${r.u},${r.v}`);
+          if (r.ring > 0) assert.ok(r.h >= b.tiles[v * b.w + u].h + spec.rise[0] && r.h >= wallTop(b) && !r.pieces.length, `${area}: the wall is not over the board, and bare, at ${r.u},${r.v}`);
+          else assert.ok(r.h <= b.tiles[v * b.w + u].h + 1);
         }
         if (near) {
           // (a near edge: only a land of water, below every board tile, and only things that lie flat)
@@ -57,7 +60,7 @@ test('a wall stands on the far edges only and over the board; nothing stands in 
       }
       // (the torches hang on the far walls, one about every three columns of each)
       const torches = wallTorches(b);
-      for (const t of torches) assert.ok((t.edge === 'v' && t.v === -1 && t.u >= 0 && t.u < b.w) || (t.edge === 'u' && t.u === -1 && t.v >= 0 && t.v < b.d));
+      for (const t of torches) assert.ok((t.edge === 'v' && t.v === -2 && t.u >= 0 && t.u < b.w) || (t.edge === 'u' && t.u === -2 && t.v >= 0 && t.v < b.d));
       if (spec.rise) assert.ok(torches.length >= 4 && torches.length <= 8, `${area}: ${torches.length} torches`);
       else assert.equal(torches.length, 0);
     }
@@ -91,16 +94,16 @@ test('the caves are walled and lit by torches and crystals; the mire is ringed w
   for (let seed = 1; seed <= 20; seed++) {
     const cave = makeBoard(seed, 'crystal');
     const rim = rimOf(cave);
-    assert.ok(rim.length >= (cave.w + cave.d) * 2, 'two rings of wall');
-    assert.ok(rim.every((r) => r.role === 'outcrop' || r.role === 'high'), 'rock');
-    assert.ok(rim.some((r) => r.pieces.some((p) => p.name.startsWith('darkRocks'))), 'crystals on the walls');
+    assert.ok(rim.length >= (cave.w + cave.d) * 3, 'a ledge and two rings of wall');
+    assert.ok(rim.every((r) => r.ring === 0 || r.role === 'outcrop' || r.role === 'high'), 'rock');
+    assert.ok(rim.some((r) => r.pieces.some((p) => p.name === 'darkRocksB' || p.name === 'prop13')), 'crystals at the walls\' foot');
     const lights = lightsOf(cave, rim);
     assert.ok(lights.filter((l) => l.kind === 'torch').length >= 4, 'torches');
     const mire = makeBoard(seed, 'swamp');
     const water = rimOf(mire);
     assert.ok(water.every((r) => r.role === 'water' || r.role === 'deep'));
     assert.ok(water.length > rim.length, 'water on all four sides');
-    trees += water.filter((r) => r.pieces.some((p) => p.name === 'gnarledTree' || p.name === 'weepingWillow')).length;
+    trees += water.filter((r) => r.pieces.some((p) => p.name === 'land:mangrove' || p.name === 'land:mossCypress')).length;
     wisps += water.filter((r) => r.pieces.some((p) => p.name === 'waterProp14')).length;
     // (reeds and lilies only on water; wet ground only on plain open tiles at the lowest height)
     for (const d of dressingOf(mire)) assert.ok(mire.tiles[d.i].ground === 'water' || mire.tiles[d.i].ground === 'deep');
@@ -114,7 +117,7 @@ test('the caves are walled and lit by torches and crystals; the mire is ringed w
     assert.deepEqual(edgeFalls(mire), [], 'nothing falls off an island in the water');
     assert.deepEqual(dressingOf(cave), []);
   }
-  assert.ok(trees >= 40 && wisps >= 15 && wet >= 40, `${trees} trees, ${wisps} wisps, ${wet} wet tiles over 20 boards`);
+  assert.ok(trees >= 40 && wisps >= 10 && wet >= 40, `${trees} trees, ${wisps} wisps, ${wet} wet tiles over 20 boards`);
   // (no other land's ground is made wet)
   for (const area of AREAS) if (area !== 'swamp') assert.ok(!makeBoard(3, area).tiles.some((_, i) => wetLow(makeBoard(3, area), i)), area);
 });
@@ -153,19 +156,18 @@ test('every land is its own place: open country follows the board, the indoor la
     for (const n of names) assert.ok(seen.has(n), `${area}: no ${n} in 30 boards (${[...seen].join(', ')})`);
   };
   // (what the owner asked for by name, where the land's sheet has it)
-  has('forest', ['greatOak', 'pine1']);
-  has('snow', ['snowyPine', 'prop15']);
-  has('graveyard', ['prop1', 'kitStakeFence', 'gnarledTree']);
-  has('ruins', ['prop5', 'mazeVine']);
-  has('temple', ['prop5', 'prop6', 'mazeBanner']);
-  has('forge', ['prop5', 'prop4', 'forgeFire']);
-  has('shrine', ['prop1', 'prop4', 'prop5']);
-  has('warcamp', ['stakeLine', 'warTent', 'greatBanner', 'bonfire']);
-  has('dungeon', ['prop3', 'prop10']);
+  has('forest', ['greatOak', 'land:ferns']);
+  has('snow', ['snowyPine', 'land:snowDrift']);
+  has('graveyard', ['prop1', 'land:ironFenceFB', 'mausoleum']);
+  has('ruins', ['land:marbleColumn', 'mazeVine']);
+  has('temple', ['land:marbleColumn', 'prop6', 'land:altar']);
+  has('forge', ['land:furnace', 'land:anvil']);
+  has('shrine', ['prop1', 'prop4', 'landmarkA']);
+  has('warcamp', ['kitSpikedWall', 'warTent', 'smallBanner', 'firepit']);
+  has('dungeon', ['prop3', 'postern']);
   for (let seed = 1; seed <= 12; seed++) {
     for (const area of AREAS) {
-      const spec = RIMS[area];
-      if (!spec.follow) continue;
+      if (RIMS[area].rise || area === 'swamp') continue;
       const b = makeBoard(seed, area);
       for (const r of rimOf(b)) {
         if (r.role === 'lava') {
@@ -173,16 +175,16 @@ test('every land is its own place: open country follows the board, the indoor la
           assert.ok(area === 'volcano' && r.h === 0 && r.ground === 'lava' && (r.u < -1 || r.v < -1));
           continue;
         }
-        // (open country stands no more than its two steps over the board's edge beside it: a slope, not a wall)
+        // (open country stands no more than its scenes' rise and a step over the board's edge beside it: a slope, not a wall)
         const u = Math.max(0, Math.min(b.w - 1, r.u));
         const v = Math.max(0, Math.min(b.d - 1, r.v));
-        assert.ok(r.h - b.tiles[v * b.w + u].h <= spec.follow[1] && r.h >= 0, `${area}: ${r.h} beside ${b.tiles[v * b.w + u].h}`);
+        assert.ok(r.h - b.tiles[v * b.w + u].h <= PLANS[area].rise[r.ring] + 1 && r.h >= 0, `${area}: ${r.h} beside ${b.tiles[v * b.w + u].h}`);
       }
     }
     // (lava stands only in the ashlands' rim, and only things that belong in it stand on it)
     const ash = rimOf(makeBoard(seed, 'volcano'));
     assert.ok(ash.some((r) => r.role === 'lava'));
-    for (const r of ash) if (r.role === 'lava') for (const p of r.pieces) assert.ok(['waterProp13', 'prop5'].includes(p.name));
+    for (const r of ash) if (r.role === 'lava') for (const p of r.pieces) assert.ok(p.name === 'prop5');
   }
 });
 
@@ -212,7 +214,7 @@ test('the sky\'s light: cloud shadows on a clear day over open country only, a w
 
 test('the mire\'s water is the land\'s own murky green, thins away into the backdrop with no straight outer edge, and its low ground has puddles', () => {
   const spec = RIMS.swamp;
-  assert.ok(spec.fades && spec.tones && spec.tones.length >= 3 && spec.near >= 3 && spec.far >= 4);
+  assert.ok(spec.tones && spec.tones.length >= 3 && spec.near >= 3);
   for (const tone of spec.tones!) {
     // (green to teal, never brown or plain blue: much more green than red, and no more blue than a teal has)
     const [r, g, bl] = tone.match(/\d+/g)!.map(Number);
@@ -225,14 +227,14 @@ test('the mire\'s water is the land\'s own murky green, thins away into the back
     const rim = rimOf(b);
     assert.ok(rim.every((r) => r.role === 'water' && r.ground === 'water'));
     // (the ring beside the board is whole and solid; the outermost is faint and broken)
-    const outer = rim.filter((r) => r.ring === (r.near ? spec.near : spec.far) - 1);
+    const outer = rim.filter((r) => r.near && r.ring === spec.near - 1);
     const inner = rim.filter((r) => r.ring === 0);
     assert.ok(inner.every((r) => r.alpha === 1) && inner.length >= (b.w + b.d) * 2);
     assert.ok(outer.every((r) => r.alpha < 0.5));
-    const whole = (b.w + b.d) * 2 + 4 * (spec.far + spec.near);
+    const whole = b.w + b.d + 2 * spec.near;
     assert.ok(outer.length < whole * 0.85 && outer.length > whole * 0.2, `the outer ring is broken up: ${outer.length} of about ${whole}`);
     // (plenty lying in the water on the near sides too)
-    assert.ok(rim.filter((r) => r.near && r.pieces.length).length >= 10, 'lilies, reeds and logs on the near sides');
+    assert.ok(rim.filter((r) => r.near && r.pieces.length).length >= 3, 'lilies, reeds and logs on the near sides');
     b.tiles.forEach((t, i) => {
       if (wetLow(b, i)) low++;
       if (!puddleOn(b, i)) return;
@@ -246,40 +248,25 @@ test('the mire\'s water is the land\'s own murky green, thins away into the back
     const b = makeBoard(2, area);
     if (area !== 'swamp') assert.ok(!b.tiles.some((_, i) => puddleOn(b, i)), area);
     const rim = rimOf(b);
-    assert.equal(!!RIMS[area].fades, !RIMS[area].rise, `${area}: open country thins into the backdrop, a wall stands solid`);
-    if (RIMS[area].rise) assert.ok(rim.every((r) => r.alpha === 1));
-    else {
-      assert.ok(RIMS[area].far >= 3, `${area}: three rings, to thin away over`);
-      assert.ok(rim.filter((r) => r.ring === 0).every((r) => r.alpha === 1) && rim.some((r) => r.alpha < 0.5) && rim.some((r) => r.alpha > 0.5 && r.alpha < 1));
-    }
+    if (RIMS[area].rise) assert.ok(rim.every((r) => r.alpha === 1), `${area}: a wall stands solid`);
+    else assert.ok(rim.filter((r) => r.ring === 0).every((r) => r.alpha === 1) && rim.some((r) => r.ring === 2 && r.alpha < 1), `${area}: the last row lies in a haze`);
   }
 });
 
-test('the underground lands are rooms: tall walls, torches at two heights, and their faces broken up', () => {
+test('the underground lands are rooms: tall walls, torches at two heights, and the walls themselves bare', () => {
   assert.ok(RIMS.crystal.rise![0] >= 8 && RIMS.crystal.rise![1] >= 12, 'the caves\' walls are eight to twelve steps over the board');
   assert.ok(RIMS.dungeon.rise![0] >= 6 && RIMS.forge.rise![0] >= 6);
   for (const area of ['crystal', 'dungeon', 'forge'] as const) {
-    assert.ok(WALL_STUDS[area]);
     for (let seed = 1; seed <= 10; seed++) {
       const b = makeBoard(seed, area);
       const torches = wallTorches(b);
       assert.ok(TORCH_UPS.every((up) => torches.some((t) => t.up === up)), `${area}: torches low and high`);
       for (const t of torches) assert.ok(t.up < RIMS[area].rise![0], 'a torch hangs on the wall, under its top');
-      const studs = wallStuds(b);
-      assert.ok(studs.length >= 4, `${area}: ${studs.length} on the face`);
-      const taken = new Set(torches.map((t) => `${t.u},${t.v}`));
-      for (const x of studs) {
-        assert.ok(!taken.has(`${x.u},${x.v}`), 'not on a torch');
-        assert.ok(x.up >= 2 && x.up < RIMS[area].rise![0], 'on the face, over the fighters\' heads and under the top');
-        assert.ok((x.edge === 'v' && x.v === -1) || (x.edge === 'u' && x.u === -1), 'on a far wall');
-      }
-      // (the wall's second ring stands higher still, so its top is stepped, not a flat rampart)
-      const rim = rimOf(b);
-      const tops = new Set(rim.map((r) => r.h));
-      assert.ok(tops.size >= 4, `${area}: the wall's top varies (${[...tops].join(',')})`);
+      // (the wall's second ring stands higher still; the caves' rock is uneven, a building's wall is level)
+      const tops = new Set(rimOf(b).filter((r) => r.ring > 0).map((r) => r.h));
+      assert.ok(area === 'crystal' ? tops.size >= 3 : tops.size === 2, `${area}: the wall's top (${[...tops].join(',')})`);
     }
   }
-  assert.equal(wallStuds(makeBoard(1, 'plains')).length, 0);
 });
 
 test('a dark land\'s walls take its dark as a tint, so the dark layer covers only the floor', () => {

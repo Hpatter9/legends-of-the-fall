@@ -19,6 +19,7 @@ import { floorArt, loadFloorArt } from './floorArt';
 import { loadImage } from './loadImage';
 import { statusFrames } from './statusArt';
 import { batFrames } from './fieldLife';
+import { sceneDepth } from '../sim/armyRoad';
 import { boardOutline, DARK_MARGIN, WASH_ABOVE, CLOUD_CROSS_MS, CLOUD_DARK, cloudsFor, LAND_LIGHT, lightsOf, MAX_DARK, rimOf, washFor, WASH_MAX, type LightSpot } from './landRimRules';
 import type { PackKey } from './fxRules';
 import { BAT_CROSS_MS, BAT_FLIT, batsFor, DRIP_EVERY, DRIPS, LAND_AIR, SOAR_MS, SOARERS, soarersFor, critterSpots, DECAL_NAMES, edgeFalls, FLEE_MS, landDecals, markOf, MARK_MS, MARKS_MAX, RETURN_MS, scaredBy, shaftsFor, SMOKE_EVERY, STEP_EVERY, stepPuff, type Critter, type DecalName, type Spot } from './boardLifeRules';
@@ -331,7 +332,31 @@ export class BoardLife {
     g.beginPath();
     box.shape.forEach(([sx, sy], k) => (k ? g.lineTo((sx - x0) / Q, (sy - y0) / Q) : g.moveTo((sx - x0) / Q, (sy - y0) / Q)));
     g.closePath();
-    g.fill();
+    if (b.road) {
+      // (MAP-SENSE: an army's road is no box: the dark lies on its own tiles and their near sides, not on the open air round them, where
+      //  its straight edges showed)
+      const depth = sceneDepth(b);
+      const box4 = g.fillStyle;
+      g.fillStyle = '#000';
+      b.tiles.forEach((t, i) => {
+        if (depth[i] > 3) return;
+        const [x, y] = at(i % b.w, Math.floor(i / b.w), t.h);
+        const [px, py] = [(x - x0) / Q, (y - y0) / Q];
+        const [hw, hh] = [TW / 2 / Q + 1, TH / 2 / Q + 1];
+        g.beginPath();
+        g.moveTo(px, py - hh);
+        g.lineTo(px + hw, py);
+        g.lineTo(px + hw, py + 70 / Q);
+        g.lineTo(px, py + hh + 70 / Q);
+        g.lineTo(px - hw, py + 70 / Q);
+        g.lineTo(px - hw, py);
+        g.closePath();
+        g.fill();
+      });
+      g.globalCompositeOperation = 'source-in';
+      g.fillStyle = box4;
+      g.fillRect(0, 0, cw, ch);
+    } else g.fill();
     g.globalCompositeOperation = 'destination-out';
     const pool = (s: LightSpot) => {
       const [x, y] = at(s.u, s.v, s.h);
