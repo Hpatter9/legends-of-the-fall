@@ -16,7 +16,7 @@ const STARFALL = 'starfall_summons';
 import { diagClear, diagCopy, diagShown } from './diag';
 import { glyphWord, medal } from './paintedButton';
 import { tips } from './tips';
-import { onReplayTutorial, onShowTipsAgain, openTutorialsPage } from './tutorialView';
+import { onReplayTutorial, onShowTipsAgain, openTutorialsPage, unreadCount } from './tutorialView';
 import { showCopyCode, showLoadCode } from './saveCodeView';
 import { DEFAULT_RULER, PAID_RULERS, RULERS, rulerHeld, rulerOf, rulerOwned, type RulerId } from './rulerRules';
 import { kingWay } from './sim/kingsOwned';
@@ -215,7 +215,7 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'display', title: 'Display and motion', hint: `${SCREEN_SHAKE ? 'Screen shake' : 'Impact flashes'}, damage numbers, battery saver, keep awake` },
   { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero voices, cinematics, ultimate scenes, tips' },
   // (PAUSE-TIPS: its own page, the standard ornate menu, `tutorialView.ts`: every explanation to read again, and Show tips again)
-  { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
+  { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read when you like; replay the tutorial' },
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
   { id: 'data', title: 'Save and data', hint: 'A save code to move your keep to another browser or phone; start over' },
   { id: 'dev', title: 'Developer', hint: 'Crowns, pleas and ravens for testing; unlock all the Eidolons' },
@@ -360,6 +360,13 @@ function menuRow(p: (typeof PAGES)[number]): HTMLElement {
     const dot = document.createElement('span');
     dot.className = 'newDot';
     dot.textContent = 'New';
+    name.append(' ', dot);
+  }
+  // (FIRST-HOUR-4: the explanations wait to be read here, and none comes up over the game)
+  if (p.id === 'tutorials' && unreadCount()) {
+    const dot = document.createElement('span');
+    dot.className = 'newDot';
+    dot.textContent = `${unreadCount()} new`;
     name.append(' ', dot);
   }
   const em = document.createElement('em');

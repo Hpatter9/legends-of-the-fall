@@ -3,6 +3,7 @@
 // behind, on high ground; see `src/sim/autoplay.ts`, which the Auto button and the auto-replay share) and plays an army's waves from wave 1 until a fight is lost or the last boss falls. Hero levels come from, and
 // XP goes into, the save's meta, as the page does.
 
+import { fightAgain, keepLastWave, LAST_WAVE, mayFightAgain } from '../src/sim/lastWave';
 import { withoutHall } from '../src/sim/hall';
 import { DEPLOY_ROWS, standable, tileAt } from '../src/sim/board';
 import { fight, playOut, type Battle, type Boost } from '../src/sim/battle';
@@ -168,10 +169,16 @@ export function climbMeta(seed: number): Meta {
 }
 
 /** Play a run of fixed waves to its end as the greedy player (an army's, or the Nemesis War's Muster): returns the last wave won. */
+/** LAST-WAVE RETRY: whether the bot takes the one more try at an army's last wave (off, so the other tools measure what they did), and how
+ *  often it took it and won. */
+export const LAST_WAVE_BOT = { on: false, taken: 0, won: 0 };
+
 export function playWaves(meta: Meta, run: Run, castle: Castle = run.castle ?? newCastle(), gear = false, boostFor?: (h: Owned) => Boost): number {
   const army = waveArmyOf(run)!;
   let won = 0;
   while (!run.over) {
+    if (LAST_WAVE_BOT.on) LAST_WAVE.on = true;
+    if (LAST_WAVE_BOT.on) keepLastWave(run);
     autoRound(run, meta, gear);
     // (phase 4: a challenge on the wave, accepted when the bot takes duels; a duel won is the wave won)
     const offer = WAR_BOT.duels ? duelOffer(run) : undefined;
@@ -201,6 +208,15 @@ export function playWaves(meta: Meta, run: Run, castle: Castle = run.castle ?? n
     maybeEidolon(b, run.stage, army.waves[run.stage - 1]?.boss === 'mid');
     const tally = WAR_BOT.settle && meta.war ? playOutTallied(b) : (playOut(b), undefined);
     const ok = b.phase === 'won';
+    // (LAST-WAVE RETRY: the bot takes the try whenever it is offered: the first loss is not counted, as on the page)
+    if (!ok && LAST_WAVE_BOT.on && mayFightAgain(run)) {
+      const again = fightAgain(run);
+      for (const k of Object.keys(run)) delete (run as unknown as Record<string, unknown>)[k];
+      Object.assign(run, again);
+      LAST_WAVE_BOT.taken++;
+      continue;
+    }
+    if (ok && run.again) LAST_WAVE_BOT.won++;
     if (ok) won = run.stage;
     if (tally) noteWar(meta, run, b, tally, ok, run.stage);
     // (idea 6: the bot slays one kneeling, or spares it with `WAR_BOT.spare`)

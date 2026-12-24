@@ -125,7 +125,7 @@ body[data-move] #result #banner { background: #15251ac4; }
 #result #waveNotes[hidden] { display: none; }
 #result #waveNotes .wn { display: flex; align-items: baseline; gap: 7px; margin: 0; padding: 5px 9px; border-left: 2px solid #9c8454; background: #0d1a13aa; color: #ebdfc1; font: 400 13px/1.35 var(--body); opacity: 0; animation: reportArrive .35s ease-out forwards; animation-delay: calc(var(--i) * .12s + .2s); }
 #result #waveNotes .wn > span { flex: none; width: 12px; text-align: center; color: #d8bf86; }
-#result #waveNotes .wn.level, #result #waveNotes .wn.ult, #result #waveNotes .wn.skill { border-left-color: #ebce85; }
+#result #waveNotes .wn.level, #result #waveNotes .wn.king, #result #waveNotes .wn.army, #result #waveNotes .wn.ult, #result #waveNotes .wn.skill { border-left-color: #ebce85; }
 #result #waveNotes .wn.level > span, #result #waveNotes .wn.ult > span, #result #waveNotes .wn.skill > span { color: #f6dc9b; }
 #result #waveNotes .wn.found > span { color: #9fd3e6; }
 /* ARMY-DROPS: a rare drop's line: gold, a warm glow and one slow shine across it as it arrives (it settles, nothing loops). */
@@ -136,6 +136,9 @@ body[data-move] #result #banner { background: #15251ac4; }
 /* (FIRST-HOUR 3: the risen row, its heading in small capitals before the names) */
 #result #waveNotes .wn.risen { border-left-color: #7fae7a; flex-wrap: wrap; }
 #result #waveNotes .wn .wnHead { font: 700 10px/1.35 var(--body); letter-spacing: .08em; text-transform: uppercase; color: #a9d3a0; }
+/* (FIRST-HOUR-4: the army a clear opens, in brass where the risen are in green) */
+#result #waveNotes .wn.army { flex-wrap: wrap; }
+#result #waveNotes .wn.army .wnHead { color: #f6dc9b; }
 #result #waveNotes .wn.fell { border-left-color: #a8705f; color: #e2c7b8; }
 #result #waveNotes .wn.nemesis { border-left-color: #8a4fa0; color: #e6d0ee; }
 #result #waveNotes .wn.nemesis > span { color: #c98fe0; }

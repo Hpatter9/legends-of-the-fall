@@ -232,3 +232,6 @@
 .rbCalm .rbCard, .rbCalm .rbCard.rb-storied, .rbCalm .rbSeal.rbSealed { animation: none; }
 .rbCalm .rbCard { transition: none; }
 @media (prefers-reduced-motion: reduce) { .rbCard, .rbCard.rb-storied, .rbSeal.rbSealed { animation: none; } .rbCard { transition: none; } }
+
+/* (FIRST-HOUR-4: until the camp is laid, nothing stands over its picture: `camp.ts`) */
+.campWait > :not(canvas) { visibility: hidden; }

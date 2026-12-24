@@ -3,7 +3,10 @@
 // explanation, shown once a save the first time it matters: at the first wave after it opens, on that wave's deploy screen for what is
 // done there (Auto merge, Auto place, the trait perks, Rune Auto: the button lit while the card is up) and as its fight begins for the
 // rest (the fight held until the card is closed); `WAVE_CAP` a moment and the rest the wave after. A few wait for their page instead (the
-// Hero Field, the Recruit tab, the Dark Council, the War Room, the Castle, the quest board). What has been seen is kept in `Meta.tutorials`. Pure: no Pixi, no DOM; the cards are `tutorialView.ts`.
+// Hero Field, the Recruit tab, the Dark Council, the War Room, the Castle, the quest board).
+// FIRST-HOUR-4 (docs/notes/first-hour-4.md, the owner: "our popups feel like distractions more than useful"): only a card marked `raised`
+// comes up by itself, one between two waves at the most and none over a fight. Every other is quiet: it waits on the Tutorials page under
+// Settings, marked until it is read (`unreadTutorials`). What has been seen is kept in `Meta.tutorials`. Pure: no Pixi, no DOM; the cards are `tutorialView.ts`.
 
 import { ULT_LEVEL } from './sim/abilities';
 import { ARMIES, armyCleared, tierOpen, totalStars } from './sim/armies';
@@ -25,7 +28,6 @@ import { KEPT_RELICS } from './sim/keptRelics';
 import { runPartOn } from './firstStepsRules';
 import { clockWords } from './duelRules';
 import { duelMs } from './sim/duel';
-import { firstRuns } from './firstHourRules';
 
 /** The two moments of a wave a tutorial can hold: its deploy screen opening, or its fight beginning (the fight held). */
 export type TutorialMoment = 'deploy' | 'fight';
@@ -53,6 +55,9 @@ export interface Tutorial {
   when: string;
   /** Newer than its unlock: a save that already had the feature open before the tutorials still sees it once. */
   newer?: boolean;
+  /** FIRST-HOUR-4: it comes up by itself, once a save. Only for what a player meets in play and cannot work without being told; any other
+   *  is on the Tutorials page alone. */
+  raised?: boolean;
   /** IAP: only in a build with a Shop (left off the Tutorials page elsewhere). */
   shopOnly?: boolean;
   /** OWNER-LIST B: one of the Nemesis War's (`NEMESIS`): neither told nor listed while the War is off. */
@@ -68,6 +73,43 @@ const firstArmy = (m: Meta): boolean => armyCleared(m, ARMIES[0].id);
 
 /** Every tutorial, in the order they are told when several are due at once. */
 export const TUTORIALS: readonly Tutorial[] = [
+  // (FIRST-HOUR-4: what the guided run's marks and the counsel bubbles used to stop the player for, to read when wanted)
+  {
+    id: 'lives',
+    title: 'Ten lives',
+    art: 'ui/combat-heart.png',
+    lines: ['The run has ten lives, counted at the top.', 'A fallen hero rises after five seconds for one; with none left, the fallen stay down.', 'Win every wave to beat the army; its warlord comes last.'],
+    at: 'deploy',
+    open: () => true,
+    when: 'From the first run',
+  },
+  {
+    id: 'skills',
+    title: 'Your heroes\' skills',
+    lines: ['Each hero casts its skills on its own, paid from the bar under its face.', 'Tap a skill in a fight to read it.', 'Fighters stand nearest the foe; shooters do best behind them. High ground hits harder.'],
+    art: 'ui/buttons/sword.webp',
+    at: 'fight',
+    open: () => true,
+    when: 'From the first run',
+  },
+  {
+    id: 'spareCopy',
+    title: 'A spare hero',
+    lines: ['A copy merges only with one of its own grade.', 'Hire its twin to merge them, or drag it off the bench: a Recycle spot appears, which turns it back into gold.'],
+    art: 'ui/buttons/hire.webp',
+    at: 'deploy',
+    open: () => true,
+    when: 'From the first run',
+  },
+  {
+    id: 'autoReplay',
+    title: 'Auto on a beaten army',
+    lines: ['On a beaten army\'s page, Auto fights it again by itself.', 'Set how many runs it makes; a card at the end tells what they brought.'],
+    art: 'ui/buttons/armies.webp',
+    at: 'armies',
+    open: firstArmy,
+    when: 'Your first army beaten',
+  },
   {
     // (FIRST-HOUR-2: told at the camp, not over a fight)
     id: 'pause',
@@ -151,6 +193,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     // (FIRST-HOUR-2: the first rune is told by a card on the deploy screen after it drops, saying what a rune does; the old speech bubble
     //  said only how to drag it, two waves late. `Meta.runeMet` is set by the page as a rune first floats over the bar)
     id: 'runeFirst',
+    raised: true,
     title: 'A rune',
     lines: [
       'A rune floats over the bar: a foe dropped it. Drag it onto a hero to set it.',
@@ -226,6 +269,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'warHorn',
+    raised: true,
     title: 'The War Horn',
     // (HORN-QUIET: told the first fight it shows: it appears only when full, so the card waits for that)
     lines: [
@@ -255,6 +299,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'ultimates',
+    raised: true,
     title: 'Ultimates',
     lines: ['A hero at level 30 has its ultimate.', 'A gold ring fills round its portrait; when it flares and pulses ULT, tap it to fire, or let Auto, bottom left above the tactic, fire them for you.'],
     art: 'ui/buttons/ultimate.webp',
@@ -419,6 +464,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     // (IAP, docs/notes/iap.md: told the first time the Shop opens; a build without a Shop never opens it, and the Tutorials page leaves it
     //  out there, `shopOnly`)
     id: 'shop',
+    raised: true,
     title: 'The Shop',
     lines: ['Ravens, crowns and bundles can be bought here; everything in the game can still be earned by playing.', 'Every item has fixed contents. The chance of each raven\'s reply is on the Odds button in the Rookery.', 'A purchase on another phone or after a fresh start comes back with Restore purchases.'],
     art: 'ui/buttons/coin.webp',
@@ -432,36 +478,27 @@ export const TUTORIALS: readonly Tutorial[] = [
 
 export type TutorialId = string;
 
-/** At most this many tutorials hold one moment of a wave (its deploy, its fight's start); the rest wait for the next wave. */
-export const WAVE_CAP = 2;
+/** At most this many cards between two waves (FIRST-HOUR-4: one, and none on a deploy screen that has had a mark); the rest wait for the
+ *  next. */
+export const WAVE_CAP = 1;
 
 export const tutorialOf = (id: TutorialId): Tutorial | undefined => TUTORIALS.find((t) => t.id === id);
 export const tutorialSeen = (m: Meta, id: TutorialId): boolean => !!m.tutorials?.includes(id);
 
-/** The tutorials due at a moment of a wave (its deploy screen, or its fight's start), in order (open, unseen), at most `WAVE_CAP`. */
-export function dueAt(m: Meta, moment: TutorialMoment): TutorialId[] {
-  return TUTORIALS.filter((t) => t.at === moment && tutorialShown(t) && !tutorialSeen(m, t.id) && t.open(m))
-    .slice(0, WAVE_CAP)
-    .map((t) => t.id);
-}
-
-/** FIRST-HOUR-2: the tutorials told as a deploy screen opens: its own, and in a save's first runs those meant for the fight's start too
- *  (no card stops a fight for them there), at most `WAVE_CAP`. */
+/** The cards that come up as a deploy screen opens, in order (raised, open, unseen), at most `WAVE_CAP`: those done there, then those about
+ *  the fight, told before it and never over it. */
 export function dueAtDeploy(m: Meta): TutorialId[] {
-  const own = dueAt(m, 'deploy');
-  if (!firstRuns(m)) return own;
-  return [...own, ...dueAt(m, 'fight')].slice(0, WAVE_CAP);
+  const due = (moment: TutorialMoment) => TUTORIALS.filter((t) => t.raised && t.at === moment && tutorialShown(t) && !tutorialSeen(m, t.id) && t.open(m)).map((t) => t.id);
+  return [...due('deploy'), ...due('fight')].slice(0, WAVE_CAP);
 }
 
-/** FIRST-HOUR-2: the tutorials that hold a fight's start: none in a save's first runs (they are told on the deploy screen). */
-export function dueAtFight(m: Meta): TutorialId[] {
-  return firstRuns(m) ? [] : dueAt(m, 'fight');
-}
-
-/** The tutorials due as a page opens (open, unseen), in order. */
+/** The cards that come up as a page opens (raised, open, unseen), at most one an opening. */
 export function dueOnPage(m: Meta, page: TutorialPage): TutorialId[] {
-  return TUTORIALS.filter((t) => t.at === page && tutorialShown(t) && !tutorialSeen(m, t.id) && t.open(m)).map((t) => t.id);
+  return TUTORIALS.filter((t) => t.raised && t.at === page && tutorialShown(t) && !tutorialSeen(m, t.id) && t.open(m)).slice(0, 1).map((t) => t.id);
 }
+
+/** What is open to this save and has not been read: the marks on the Tutorials page, and the count beside it in Settings. */
+export const unreadTutorials = (m: Meta, shop = false): TutorialId[] => TUTORIALS.filter((t) => tutorialShown(t) && (!t.shopOnly || shop) && !tutorialSeen(m, t.id) && t.open(m)).map((t) => t.id);
 
 export function markTutorialSeen(m: Meta, id: TutorialId): void {
   if (!tutorialSeen(m, id)) m.tutorials = [...(m.tutorials ?? []), id];

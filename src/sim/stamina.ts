@@ -148,6 +148,12 @@ export function chargeWave(m: Meta, slot: StaminaSlot | null, seed: number, wave
   return cost;
 }
 
+/** LAST-WAVE RETRY: the wave last paid for is to be fought again, and costs as any wave does: it is owed once more. */
+export function oweAgain(m: Meta, slot: StaminaSlot | null, seed: number, wave: number): void {
+  const run = STAMINA.on && slot ? m.stamina?.runs?.[slot] : undefined;
+  if (run && run.seed === seed) run.wave = Math.min(run.wave, wave - 1);
+}
+
 /** An army run is lost: the save's first gives back all it took. Returns what came back. */
 export function forgiveFirstLoss(m: Meta, seed: number, now: number): number {
   const run = STAMINA.on ? m.stamina?.runs?.army : undefined;

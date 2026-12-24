@@ -61,9 +61,10 @@ test('the tips and the coach name the lives, grades and slots the sim uses', () 
   assert.ok(TIPS.summon.text.includes(`Beating the ${ORDINAL[FEATURES.autoMerge.army! + 1]} army unlocks Auto merge`), 'the Auto merge tip');
   assert.ok(TIPS.spellbook.text.toLowerCase().includes(`${NUMBER[KING_SLOTS]} spells ride into every fight`), 'the spellbook tip');
   assert.doesNotMatch(TIPS.mana.text, /begin with Heal|slots open/, 'a king begins with its own school’s first two, and no star opens a slot');
-  const lives = STEPS.find((s) => s.id === 'lives' || s.title === 'Ten lives');
-  assert.ok(lives, 'the coach’s lives step');
-  assert.ok(lives.line.includes(`${NUMBER[LIVES]} lives`) && lives.line.includes(`${NUMBER[REVIVE_MS / 1000]} seconds`), 'the coach’s lives line');
+  const lives = TUTORIALS.find((t) => t.id === 'lives');
+  assert.ok(lives, 'the lives’ explanation');
+  const said = lives.lines.join(' ');
+  assert.ok(said.includes(`${NUMBER[LIVES]} lives`) && said.includes(`${NUMBER[REVIVE_MS / 1000]} seconds`), 'the lives’ lines');
 });
 
 test('no tutorial, tip or coach line names a thing that is gone', () => {

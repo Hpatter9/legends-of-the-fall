@@ -9,20 +9,3 @@ import type { BattleEvent } from './sim/battle';
 
 /** What a fight told that has a card, a banner or a cut-in of its own, to be shown once the call is over. */
 export const waitsForCall = (e: BattleEvent): boolean => (e.kind === 'bossSig' && e.phase === 'warn') || e.kind === 'phase' || e.kind === 'duchess' || e.kind === 'comboCast' || e.kind === 'climb';
-
-/** What may have the screen in a fight. */
-export interface FightScreen {
-  /** The fight is held already: a scene, a skill's sheet, a duel's walk-in. */
-  held: boolean;
-  /** A boss's entrance is playing, or its card is up. */
-  boss: boolean;
-  /** An ultimate's moment is playing. */
-  ult: boolean;
-  /** An Eidolon's call, long or short, or its landing. */
-  call: boolean;
-  /** A nemesis's taunt is playing. */
-  taunt: boolean;
-}
-
-/** Whether a card that stops the fight to teach something (a wave's tips) may open now: only with nothing else on the screen. */
-export const mayTeach = (s: FightScreen): boolean => !s.held && !s.boss && !s.ult && !s.call && !s.taunt;

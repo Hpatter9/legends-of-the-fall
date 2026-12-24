@@ -47,6 +47,7 @@ import { TWISTS } from './twists';
 import { HEROES, UNITS } from './units';
 import { KEPT_RELICS, readLoadout as readKeptLoadout, type KeptLoadout } from './keptRelics';
 import { keptLives } from './keptFight';
+import { mayFightAgain } from './lastWave';
 import { readClearLog, type WaveFacts } from './clearLog';
 
 /** The top grade (rank): 1+1 make 2, 2+2 make 3, 3+3 make 4 (MERGE-TWO; it was three of a kind up to 3). */
@@ -237,6 +238,10 @@ export interface Run {
   /** LIVES-KEPT (`livesKept.ts`): written into the saved run the moment its fight is lost for good, so a page closed before the result is
    *  settled finds the run ended, not the wave to be fought again. */
   fell?: boolean;
+  /** LAST-WAVE RETRY (`lastWave.ts`): an army run as its last wave's deploy opened, for the one more try a loss there may take. */
+  lastWave?: Run;
+  /** LAST-WAVE RETRY: the last wave is being fought again (once a run). */
+  again?: boolean;
   /** LIVES-KEPT: the heroes (by roster id) who had fallen in this wave with no life left to raise them when its page closed: they stand out
    *  of the wave as it is fought again (`sitsOut`), and are back for the next. */
   down?: number[];
@@ -608,7 +613,7 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
   // (the Nemesis War: an army run's nemeses take their places in the wave's band, from the run's snapshot. OWNER-LIST B: not while the
   // War is off: a run saved with its nemeses planned meets plain foes, its snapshot kept as it is)
   const named = army && (run.mode?.kind === 'army' || run.mode?.kind === 'muster') ? armyWaveBand(army, run.stage, tierOfRun(run), NEMESIS.on ? run.nemesis : undefined) : undefined;
-  return startBattle(boardSeedOf(run, run.stage), named ? named.band : army ? waveFoes(army, run.stage, tierOfRun(run)) : bandFor(run.stage), {
+  const b = startBattle(boardSeedOf(run, run.stage), named ? named.band : army ? waveFoes(army, run.stage, tierOfRun(run)) : bandFor(run.stage), {
     ...base,
     ...marchBoss,
     ...(march.heroHeal !== 1 ? { heal: march.heroHeal } : {}),
@@ -649,6 +654,9 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
     // (a quest battle has Duchess every time its story has her, and never otherwise: no roll)
     duchess: run.mode?.kind === 'quest' ? (questBattleById(run.mode.quest)?.duchess ? 'always' : 'never') : duchessModeOk(run.mode) ? duchess : 'never',
   });
+  // (LAST-WAVE RETRY: the same foes on the same ground, but its own luck: not the same fight blow for blow)
+  if (run.again) b.rng = mixSeed(b.rng, 0xa6a1);
+  return b;
 }
 
 /** Settle a finished fight: a win pays (and its stars pay gold) and moves on to the next stage; a loss ends the run. */
@@ -657,6 +665,8 @@ export function finish(run: Run, won: boolean, stars = 0): void {
   run.found = [];
   // (LIVES-KEPT: the wave is over: whoever stood out of it is back)
   delete run.down;
+  // (LAST-WAVE RETRY: settled, the choice is past)
+  delete run.lastWave;
   run.dropped = undefined;
   run.stars = (run.stars ?? 0) + stars;
   if (won) {
@@ -922,7 +932,8 @@ export function loadRun(store: Pick<Storage, 'getItem'> = localStorage, unreadab
       else delete r.duel;
     }
     // (LIVES-KEPT: a run lost as its page closed has ended)
-    if (r?.fell) r.over = true;
+    // (LAST-WAVE RETRY: unless it may fight that wave again: it waits for the choice, `mayFightAgain`)
+    if (r?.fell && !mayFightAgain(r)) r.over = true;
     return r && Array.isArray(r.roster) && typeof r.gold === 'number' && runFits(r) ? catalogueRun(r) : null;
   } catch {
     if (raw !== null && raw.trim() !== '' && raw !== 'null') unreadable?.(raw);

@@ -1875,3 +1875,10 @@ dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--or
    two smaller (`fitNames`), and the cell's column is a little wider than its emblem so most never need it */
 .om .stName.fit1 { font-size: calc(var(--om-small) * 0.88); letter-spacing: -0.01em; }
 .om .stName.fit2 { font-size: calc(var(--om-small) * 0.76); letter-spacing: -0.02em; }
+
+/* LAST-WAVE RETRY (docs/notes/last-wave-retry.md): the try is the loss card's first button, across its foot; the run's end under it. */
+#resultCard .omFoot, .omFoot.lastWaveFoot { flex-wrap: wrap; }
+#lastWave { flex: 1 1 100%; }
+#lastWave[hidden] { display: none; }
+.lastWaveFoot .omPrimary { order: -1; flex: 1 1 100%; }
+.lastWaveFoot .omBack, #resultCard .omFoot > #next.omBack { flex: 1 1 100%; }

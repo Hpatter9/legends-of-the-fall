@@ -136,7 +136,7 @@ export interface HomeHooks {
   /** Whether a run is saved and not over. */
   hasRun(): boolean;
   /** The saved run's stage and gold, if there is one going: with the army it fights (none for a daily or older run) and a line naming it. */
-  runInfo?(): { stage: number; gold: number; army?: string; label: string; lives?: number } | null;
+  runInfo?(): { stage: number; gold: number; army?: string; label: string; lives?: number; lost?: boolean } | null;
   onContinue(): void;
   /** Start an army from wave 1 (the page picks the party first). */
   onArmy(id: string, tier: number, auto?: number): void;
@@ -471,6 +471,11 @@ export class Home {
     else this.hooks.onRecruit();
   }
 
+  /** Leave the home screen for what `then` puts up, from a card the page laid over it (LAST-WAVE RETRY). */
+  leave(then: () => void): void {
+    this.go(then);
+  }
+
   private go(then: () => void): void {
     closeGiverCard();
     $('home').hidden = true;
@@ -529,22 +534,16 @@ export class Home {
     return z > zHome || (z === zHome && !!(home.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
   }
 
-  /** FIRST-STEPS: what the coach marks need of the home screen (`firstSteps.ts`): the tab, a run waiting, achievements to claim, stones
-   *  held, the Castle open; and whether a sub-page or sheet is over it. */
-  coachInfo(): { tab: string; runOn: boolean; claimable: number; stones: number; castleOpen: boolean; gateCall?: GateFeature; sanctumFirst: boolean; dailyNext: boolean; covered: boolean } {
+  /** FIRST-STEPS: what the coach marks need of the home screen (`firstSteps.ts`): the tab, a run waiting,
+   *  the building the camp calls for; and whether a sub-page or sheet is over it. */
+  coachInfo(): { tab: string; runOn: boolean; gateCall?: GateFeature; covered: boolean } {
     const m = this.meta;
     return {
       tab: this.tab,
       runOn: this.hooks.hasRun(),
-      claimable: unclaimed(m).length,
-      stones: stonesOf(m),
-      castleOpen: castleUp(m),
       // (FIRST-HOUR-3: the building the camp's call points to, while it shows)
       gateCall: this.tab === 'battle' ? campGate(m)?.feature : undefined,
-      // (FIRST-HOUR-3: a gate's call holding the camp keeps the battle's and the Daily's coach back too)
-      sanctumFirst: sanctumFirst(m) || gateHeld(m),
-      dailyNext: firstWinStep(m, todayKey()) === 'daily',
-      covered: !$('hmSub').hidden || !$('hmSheet').hidden || !!this.castleMenu || !!this.logMenu,
+      covered: !$('hmSub').hidden || !$('hmSheet').hidden || !!this.castleMenu || !!this.logMenu || (this.tab === 'battle' && !this.camp.laid),
     };
   }
 
@@ -1128,11 +1127,12 @@ export class Home {
       if (said.kind === 'gate') call.dataset.gate = said.feature;
       else call.dataset.call = said.kind;
       // (FIX-UI: the Castle tab's own painted medallion, where a text glyph of a house stood in for an icon)
-      const icon = said.kind === 'chests' ? Object.assign(el('img', 'pbIco'), { src: sweepUrl('chest-bronze'), alt: '' }) : medal('tab-castle');
+      const icon = said.kind === 'chests' ? Object.assign(el('img', 'pbIco'), { src: sweepUrl('chest-bronze'), alt: '' }) : medal(said.kind === 'deeds' ? 'achievements' : 'tab-castle');
       call.append(icon, iconEl('span', '', said.line));
       call.addEventListener('click', () => {
         // (the pile's own button on the camp does the opening: "Open all", or the one chest)
         if (said.kind === 'chests') return ($('home').querySelector<HTMLElement>('.csAll') ?? $('home').querySelector<HTMLElement>('.csChest'))?.click();
+        if (said.kind === 'deeds') return $('hmTrophy').click();
         this.show('castle');
         this.castle.focusGate(said.kind === 'gate' ? gateOf(said.feature).site : said.site);
       });
@@ -1153,7 +1153,7 @@ export class Home {
     if (has) {
       const cont = el('button', 'hmLink hmSide hmCont');
       // (LIVES-KEPT: closing the page gives no life back, so the way back in says how many are left)
-      cont.append(el('b', '', 'Continue'), el('small', '', `${army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label : 'run'}${info?.lives !== undefined ? ` · ${livesLine(info.lives)}` : ''}`));
+      cont.append(el('b', '', 'Continue'), el('small', '', `${army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label : 'run'}${info?.lost ? ' lost · once more?' : info?.lives !== undefined ? ` · ${livesLine(info.lives)}` : ''}`));
       // (the run's gold shows here, beside its stage: the only place in camp it matters)
       if (info) {
         const gold = el('small', 'hmContGold');
