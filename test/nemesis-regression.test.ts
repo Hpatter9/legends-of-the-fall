@@ -15,6 +15,7 @@ import { autoDeploy, autoRound } from '../src/sim/autoplay';
 import { maybeSpells, savedAt } from '../tools/autoplay';
 import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../src/sim/landTerrain';
+import { UNITS } from '../src/sim/units';
 import { LAND_SENSE } from '../src/sim/landSense';
 import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
@@ -35,7 +36,10 @@ FIELD_HAZARDS.on = false;
 // (LAND-IDENTITY: nor had the lands' own terrain been laid thicker, `landTerrain.ts`: the mire's pools are off here for the same reason.
 //  What the two switches do to a fight is held by their own tests, `living-fields-traps` and `land-terrain`.)
 LAND_TERRAIN.on = false;
+// (MAP-SENSE: nor was the ground put in order, `landSense.ts`, nor the Knight's health 291: the rule is off and his 300 put back, so every
+//  fight plays as recorded and nothing else has moved. The rule is held by its own test, `map-sense`.)
 LAND_SENSE.on = false;
+(UNITS.knight as { hp: number }).hp = 300;
 // (TRAIT-PERKS: nor had the traits their perks, `traitPerks.ts`: with the switch off they are the old small bonuses, so every fight plays as
 //  recorded. What the perks do is held by their own tests, `trait-perks` and `traits`.)
 TRAIT_PERKS.on = false;

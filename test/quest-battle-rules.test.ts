@@ -65,7 +65,9 @@ test('race: every foe must fall within the seconds, or the fight is lost', () =>
   run(slow);
   assert.equal(slow.phase, 'lost');
   assert.ok(slow.t >= 1000 && slow.t < 1200);
-  const quick = begin({ race: 300 }, strong);
+  // (the foes at half their health: this holds the clock's rule, and the team beats them at full strength on only half of all boards, so once
+  //  MAP-SENSE moved seed 4's puddles and growth the plain fight was lost to blows, long before the clock; docs/notes/map-sense.md)
+  const quick = begin({ race: 300 }, strong, 'skeletons', (b) => { for (const u of b.units) if (u.side === 'foe') u.hp = u.maxHp = Math.ceil(u.maxHp / 2); });
   run(quick);
   assert.equal(quick.phase, 'won');
 });

@@ -26,5 +26,5 @@ After the first win the camp says "The Undead Legion comes after." where it said
 
 Most of the lost ones fall at wave 14 or 15 of 15. (Under the old gate the first tries came a run later and were won 75% of the time.) The
 second army is beaten on run 4, as before, and the third on run 5 where it was run 6; the longest run of losses in a row is one for half the
-saves and three for nine in ten, where it was none and two. A run lost at its last wave starts again from the first, which the owner is to
-decide on.
+saves and three for nine in ten, where it was none and two. A run lost on its last wave may now fight that wave once more
+(LAST-WAVE RETRY), which these figures do not count: they are the first loss.

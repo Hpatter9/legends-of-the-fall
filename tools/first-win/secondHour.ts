@@ -14,7 +14,9 @@ import { suggestParty } from '../../src/sim/suggest';
 import { nextFight, pointedArmy } from '../../src/nextFightRules';
 import { newcomer } from '../../src/sim/firstWin';
 import { BUILDINGS } from '../../src/sim/castle';
-import { newSaveMeta, playWaves } from '../autoplay';
+import { LAST_WAVE_BOT, newSaveMeta, playWaves } from '../autoplay';
+// (LAST-WAVE RETRY: RETRY=1 plays the saves with the last wave's one more try taken)
+LAST_WAVE_BOT.on = process.env.RETRY === '1';
 
 const [part, parts, SAVES, MAX = 24] = process.argv.slice(2).map(Number);
 const PROBE = process.env.PROBE === '1';

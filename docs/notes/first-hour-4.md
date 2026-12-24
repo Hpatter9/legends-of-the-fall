@@ -145,7 +145,10 @@ never what the screen or the player's own hands have shown already. Everything e
   bar, one card explains it when tapped, and nothing comes up by itself.
 - The rule is in `docs/notes/ui-standard.md`.
 
-Left: 3 (the director is asking the owner) and 11.
+- **3:** a run lost on its last wave may fight it once more (LAST-WAVE RETRY, the owner's yes, built on another branch while this was
+  written; not in the plays below).
+
+Left: 11.
 
 ## Played again on the changed game
 

@@ -71,6 +71,8 @@ function still(fx: KingFx): Battle {
   const b = bare(fx);
   const hero = (u: number, v: number): Unit => {
     const h = addUnit(b, 'knight', u, v);
+    // (ten times a hero's round 300: a spell gives whole points of a share of this, so the smaller the health the coarser the share read back)
+    h.maxHp = 3000;
     h.hp = 1;
     h.busyUntil = 1e9;
     return h;

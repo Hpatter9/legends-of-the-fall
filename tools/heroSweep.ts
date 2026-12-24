@@ -3,7 +3,7 @@ import { isMythic } from '../src/sim/mythicRules';
 // table 1 (hero value) and `test/hero-balance.test.ts` holds every hero to the roster average. Every fight is seeded, so the
 // same numbers come out again on the same code.
 
-import { DEPLOY_ROWS, standable, tileAt } from '../src/sim/board';
+import { DEPLOY_ROWS, standable, tileAt, type Area } from '../src/sim/board';
 import { fight, place, startBattle, stepBattle, type Battle, type Boost, type Stage } from '../src/sim/battle';
 import { FIELD_BANDS } from '../src/sim/foes';
 import { gradeBoost, stageBoost } from '../src/sim/run';
@@ -56,7 +56,7 @@ export function deploySpots(b: Battle, rng: Rng): [number, number][] {
 }
 
 /** What the sweep's fights are laid with beyond their stage: the level of the land's traps and hazards (0, none, unless a tool sets it). */
-export const SWEEP: { hazards: number; /** What a hero wears in the sweep beyond its level (FIX-PAID 3: its talents, `tools/fix-paid/pow-sweep.ts`); nothing unless a tool sets it. */ equip?: (kind: string) => EquipStats | undefined } = { hazards: 0 };
+export const SWEEP: { hazards: number; /** What a hero wears in the sweep beyond its level (FIX-PAID 3: its talents, `tools/fix-paid/pow-sweep.ts`); nothing unless a tool sets it. */ equip?: (kind: string) => EquipStats | undefined; /** The lands the sweep's fights are played on in turn, each band on each (MAP-SENSE); nothing unless a tool sets it: every fight is on the highlands, `makeBoard`'s own. */ lands?: readonly Area[] } = { hazards: 0 };
 
 const dressed = (kind: string, boost: Boost): Boost => {
   const equip = SWEEP.equip?.(kind);
@@ -111,7 +111,8 @@ export function heroTally(games: number, stage: number, seedOffset = 0, level = 
   for (let g = part; g < games; g += parts) {
     const seed = g + 1 + seedOffset;
     const team = pickTeam(new Rng(mixSeed(seed, 0x7ea4)));
-    const won = play(seed, FIELD_BANDS[g % FIELD_BANDS.length], fieldBoost(stage), team, 1, level).won;
+    const area = SWEEP.lands?.[Math.floor(g / FIELD_BANDS.length) % SWEEP.lands.length];
+    const won = play(seed, FIELD_BANDS[g % FIELD_BANDS.length], area ? { ...fieldBoost(stage), area } : fieldBoost(stage), team, 1, level).won;
     for (const h of team) {
       inN.set(h, inN.get(h)! + 1);
       if (won) inW.set(h, inW.get(h)! + 1);
