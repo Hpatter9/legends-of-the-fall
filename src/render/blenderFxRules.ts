@@ -264,9 +264,8 @@ export function bfxDrop(held: readonly number[], now: ReadonlySet<number>, befor
  *  - `backstab`: a killing blow from behind: two crossed strokes in the dark;
  *  - `crit`: a heavy blow: crossed strokes in gold, plainly the largest.
  *  Each is small and quick (`ms` under 300); `size` is a multiple of the clip's own. */
-export type HitKind = 'burst' | 'block' | 'backstab';
-export const HIT_SPARK: Readonly<Record<HitKind, { clip: 'blow' | 'cut' | 'block'; el?: string; size: number; grow: number; ms: number }>> = {
-  burst: { clip: 'blow', size: 1.0, grow: 0.5, ms: 220 },
+export type HitKind = 'block' | 'backstab';
+export const HIT_SPARK: Readonly<Record<HitKind, { clip: 'cut' | 'block'; el?: string; size: number; grow: number; ms: number }>> = {
   block: { clip: 'block', size: 1.1, grow: 0, ms: 220 },
   backstab: { clip: 'cut', el: 'dark', size: 0.7, grow: 0, ms: 260 },
 };
@@ -280,11 +279,6 @@ export function hitSpark(kind: HitKind, el: string, share: number): { key: strin
   return { key, size: h.size + h.grow * Math.max(0, Math.min(1, share * 3)), ms: h.ms };
 }
 
-/** SHOTS (docs/notes/shots.md): the rendered orb of a shot in `el`, its tail behind it (the clip flies to the screen's right and the
- *  renderer turns it to its heading). Undefined where the pipeline has not made it: the painted orb flies. */
-export const shotOrb = (el: string): string | undefined => (BFX_CLIPS[`shot-orb-${el}`] ? `shot-orb-${el}` : undefined);
-/** How large a shot's rendered orb is drawn, as a multiple of the clip's own size at the missile's scale of 1. */
-export const SHOT_ORB_SIZE = 1.25;
 /** The rendered strand between two fighters, by what runs along it: a charm's thread, a hex's (lightning is painted: BATTLE-FX). */
 export const ARC_STRAND: Readonly<Record<'charm' | 'hex', string>> = { charm: 'arc-charm', hex: 'arc-hex' };
 /** How far a strand's clip may be stretched or squeezed along its length before it is laid as more (or fewer) lengths end to end. */
@@ -302,8 +296,8 @@ export function strandLay(x0: number, y0: number, x1: number, y1: number, own: n
 export const deathClip = (kind: string): string | undefined => (BFX_CLIPS[`death-${kind}`] ? `death-${kind}` : undefined);
 /** A gun's shot: the flash at its muzzle and the bullet with its streak (both to the screen's right, turned to the shot). */
 export const GUN = { muzzle: 'shot-muzzle', tracer: 'shot-tracer', muzzleSize: 1.3, tracerSize: 1 } as const;
-/** The rendered clip a shot's missile flies as: an orb's in its element, a bullet's tracer; an arrow and a bone stay painted. */
-export const shotClip = (look: string, el: string): string | undefined => (look === 'orb' ? shotOrb(el) : look === 'tracer' && BFX_CLIPS[GUN.tracer] ? GUN.tracer : undefined);
+/** The rendered clip a shot's missile flies as: a bullet's tracer; the rest are painted (BATTLE-FX). */
+export const shotClip = (look: string): string | undefined => (look === 'tracer' && BFX_CLIPS[GUN.tracer] ? GUN.tracer : undefined);
 
 /** A blink that strikes (a teleport slash's hop): the rendered streak from where the fighter was to where it lands (`streak`, one
  *  stroke `ms` long, fitted to the hop: stretched up to `STRETCH` of its length before a second is laid) and the crossed cut on the
