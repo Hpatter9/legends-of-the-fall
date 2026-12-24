@@ -8,16 +8,16 @@
 // - TALL GROWTH: in thickets of three or more, near where it was, by water, a wall, a boulder or the board's edge.
 // - BOULDERS: at the foot of what they fell from, or against each other.
 //
-// Heights and ground are the fight's, so this is a rule behind its own switch, off for the recorded fights; it draws from no stream at all
+// Heights and ground are the fight's, so this is a rule behind its own switch (off for the recorded fights); it draws from no stream at all
 // (every choice is the nearest and lowest, ties by a hash of the seed), and `boardOk` is held after every step. Pure.
 
 import { boardOk, DEPLOY_ROWS, DIRS, LAVA_LANDS, standable, type Board, type Ground, type Tile } from './board';
 import { mixSeed } from './rng';
 
 /** The switch: with it off every board is as `makeBoard` left it. Each part has its own, so each can be measured by itself
- *  (OFF for now: it moved the Knight 8 points from the roster's average, where 6 is the most the hero balance test allows)
- *  (`node tools/map-sense/heroes.mjs`). */
-export const LAND_SENSE = { on: false, levels: true, water: true, tall: true, rocks: true };
+ *  (`node tools/map-sense/heroes.mjs`). Water, ice, lava and tall growth are gathered; the heights and the boulders are built but off, by
+ *  their measure: they move single heroes the most (docs/notes/map-sense.md). */
+export const LAND_SENSE = { on: true, levels: false, water: true, tall: true, rocks: false };
 /** The fewest tiles a body of water, ice or lava, or a thicket, is made of. */
 export const BODY_MIN = 3;
 /** How far from where it was rolled a thing may be moved (tiles, walked). */
@@ -90,6 +90,7 @@ function levelOdd(b: Board): void {
 
 /** A ford's shallows lie level with the river they cross, not a step over it. */
 function fords(b: Board): void {
+  if (LAVA_LANDS.includes(b.area)) return; // (the deep there is lava: a puddle beside it is no ford)
   b.tiles.forEach((t, i) => {
     if (t.ground !== 'water') return;
     const river = beside(b, i).map((j) => b.tiles[j]).find((n) => n.ground === 'deep');
