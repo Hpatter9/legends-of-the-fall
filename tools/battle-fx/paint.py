@@ -28,6 +28,8 @@ CELLS = {
     # (step C: what a hero does, painted pale and coloured by the element in the game: `skillDeeds.ts`)
     'wave': (288, 144, 7, .5, .56), 'whirl': (256, 144, 6, .5, .5), 'streak': (320, 56, 5, .5, .5), 'smoke': (176, 176, 8, .5, .62), 'beam': (256, 56, 4, .0, .5),
     'rope': (256, 40, 1, .0, .5), 'hook': (88, 72, 1, .5, .5), 'guard': (144, 160, 7, .5, .6), 'rise': (144, 208, 8, .5, .88), 'mark': (128, 128, 7, .5, .5),
+    # (what rises behind a fighter while a state lasts, each a loop: `STATUS_AURAS`)
+    **{k: (144, 144, 8, .5, .86) for k in ('auraFrenzy', 'auraRally', 'auraRegen', 'auraSlow', 'auraBanner', 'auraHaste')}, 'auraShield': (144, 144, 8, .5, .5), 'auraTrail': (72, 72, 8, .5, .5),
     'song': (224, 144, 7, .5, .6), 'bind': (144, 160, 7, .5, .56), 'shell': (112, 56, 2, .7, .5), 'blast': (256, 240, 8, .5, .78),
 }
 W = 2048
@@ -83,6 +85,7 @@ def crack(p0, p1, sway, rng, deep=5, keep=.52):
 RAMPS = {k: [rgb(c) for c in v] for k, v in {
     'light': ('5a3208', 'c9821c', 'ffd454', 'fff3b8', 'ffffff'), 'dusk': ('0d0719', '35145c', '7a35c4', 'c08cf5', 'f6e8ff'), 'air': ('17494a', '4f9f98', 'a2e2d6', 'e4fff8', 'ffffff'),
     'venom': ('18260a', '4c6a1c', '97b82c', 'dcee64', 'fcffd4'), 'gore': ('2a0408', '7c0c15', 'c62424', 'f2664e', 'ffdcc0'), 'bone': ('2c2119', '75624c', 'bfab8c', 'ece0c4', 'fffdf2'),
+    'rage': ('24030a', '7d0813', 'd41a1c', 'ff7a42', 'ffe9bc'), 'swift': ('0b3550', '1c7fae', '4fcdf0', 'c4f6ff', 'ffffff'),
     'rope': ('2a170c', '6b431f', 'a97a3e', 'dcb872', 'fff0c4'),
     'steel': ('2a0d18', 'a3202a', 'ff6a3c', 'ffe2b0', 'ffffff'), 'gold': ('3a1408', 'b8420e', 'ffa51e', 'ffe98a', 'ffffff'), 'fire': ('2b0a10', 'a01912', 'f4570f', 'ffb928', 'fffbe0'),
     'stone': ('241d1c', '4c403c', '85756a', 'bcab97', 'ece0cc'), 'iron': ('15171f', '3a404e', '7d8798', 'c9d2de', 'ffffff'), 'water': ('0f3a5c', '2b7fae', '79c6e6', 'd9f5ff', 'ffffff'),
@@ -541,6 +544,37 @@ def painted(k, i, n, cell):
         for m in range(9):
             if 0 < i < 7: an = -math.pi * (.1 + .8 * (m + .5) / 9); f = 40 + 80 * ease(t * 1.2); g.stone((math.cos(an) * f, math.sin(an) * f + 100 * t * t - 6), r.uniform(3.5, 7) * (1 - t * .5), 60 + m, i * .7 + m, clamp((1 - t) * 4))
         if i < 5: g.glow(rgb('ff6a1a'), 8, .4 * (1 - t))
+    elif k.startswith('aura'):
+        # (loops: `u` goes once round in the eight frames, and each piece is somewhere along its own rise, so the last frame runs into the first.
+        # All of it close in at the body's sides, where it shows from behind the body, and none of it round or soft)
+        u = i / n; r = np.random.default_rng(90)
+        def rising(m, H, near, far, seed=90):
+            """Piece `j` of `m`: which side and how far out, how far up its rise it is (0 to 1), and how large it is there."""
+            q = np.random.default_rng(seed)
+            for j in range(m): sd = -1 if j % 2 else 1; x, h, off = q.uniform(near, far), H * q.uniform(.75, 1.1), (j / m + q.uniform(-.04, .04)) % 1; e = (u + off) % 1; yield j, sd, x, -h * e, e, math.sin(math.pi * min(1, e * 1.02 + .02)) ** .7
+        if k in ('auraFrenzy', 'auraRally'):
+            low = k == 'auraRally'
+            for j, sd, x, y, e, z in rising(6 if low else 8, 46 if low else 100, 24, 50):
+                L = (24 if low else 27) * (.5 + .6 * z); lean = sd * (-.12 + .3 * math.sin(j * 1.7 + u * 2 * math.pi)); P = [np.array([sd * x, y + 6])]
+                for m in range(1, 6): P.append(P[0] + np.array([math.sin(lean + .5 * math.sin(m * 1.5 + j + u * 2 * math.pi)) * L * m / 5 * .55, -L * m / 5]))
+                g.stroke(P, np.array([1.5, 6.4, 7, 5, 2.8, .3]) * (.35 + .65 * z), 'fire' if low else 'rage', .95 if low else .66, max(0, e - .7) * 2.2, j, waver=2.5)
+                if j % 3 == 0: c = np.array([sd * (x - 5), y - L - 4]); g.stroke([c, c - [0, 7 * z]], [2.6 * z, .3], 'fire' if low else 'rage', 1.3 if low else .8, 0, j, waver=0)
+        elif k == 'auraRegen':
+            for j, sd, x, y, e, z in rising(9, 94, 24, 46, 91):
+                a = -1.2 * sd + .9 * math.sin(2 * math.pi * u + j * 2) ; c = np.array([sd * x + 4 * math.sin(2 * math.pi * u + j), y]); d = np.array([math.cos(a), math.sin(a) * .9 - .25]); L = 11.5 * z
+                g.stroke([c - d * L, c - d * L * .2, c + d * L], [.4, 6.2 * z, .3], 'leaf', .74, max(0, e - .78) * 2.6, j, waver=0); g.stroke([c - d * L * 1.5, c + d * L * .5], [1.1, .3], 'leaf', 1.7, max(0, e - .78) * 2.6, 2, waver=0)
+        elif k == 'auraSlow':
+            for j, (x, L, lean) in enumerate(((-44, 26, -.3), (-31, 40, -.12), (30, 36, .12), (43, 24, .32), (-52, 15, -.5), (52, 16, .5))): z = .78 + .22 * math.sin(2 * math.pi * u + j * 1.3); g.shard((x, 5 - abs(x) * .08), lean, L * z, 11 + L * .12, .05, j, .95, .3, 'frost')
+        elif k == 'auraBanner':
+            for j, sd, x, y, e, z in rising(9, 78, 24, 46, 93): L = 30 * z; g.stroke([[sd * x, y + 6], [sd * x, y - L * .45], [sd * x, y - L]], [.4, 4.2 * z, .2], 'light', 1.05, max(0, e - .74) * 2.6, j, waver=0)
+        elif k == 'auraHaste':
+            for m, (R, h, w2) in enumerate(((52, -12, 5.6), (46, -40, 4.4))):
+                for c in range(2): q = np.linspace(0, 1, 30); an = (2 * math.pi * u / 2 + c * math.pi + m * 1.1) + q * 1.9; g.stroke(np.stack([np.cos(an) * R, h + np.sin(an) * R * .34], -1), w2 * np.sin(np.pi * np.clip(q ** 1.7, .02, .985)) + .3, 'swift', 1.05, 0, m, waver=0)
+        elif k == 'auraTrail':
+            for j in range(4): e = (u + j * .27) % 1; x = 26 - 52 * e; L = 18 * math.sin(math.pi * e) ** .6; g.stroke([[x - L, (j - 1.5) * 9], [x, (j - 1.5) * 9], [x + L * .4, (j - 1.5) * 9]], [.2, 2.8 * math.sin(math.pi * e) + .2, .3], 'swift', 1.1, 0, j, waver=0)
+        elif k == 'auraShield':
+            for sd in (-1, 1): a = np.linspace(-1.15, 1.15, 34); g.stroke(np.stack([sd * (8 + np.cos(a) * 38), np.sin(a) * 58], -1), 4.6 * np.sin(np.pi * np.linspace(.04, .96, 34)) + .5, 'swift', .8, 0, 2, .2, waver=1)
+            for sd in (-1, 1): at = -1.05 + 2.1 * ((u + (.5 if sd > 0 else 0)) % 1); a = np.linspace(at - .22, at + .22, 10); g.stroke(np.stack([sd * (8 + np.cos(a) * 38), np.sin(a) * 58], -1), 5.4 * np.sin(np.pi * np.linspace(.06, .94, 10)), 'swift', 2.1, 0, 1, waver=0)
     elif k == 'gather':
         # (power drawn in to one point: three strokes winding inward, a few motes ahead of them; pale, coloured by the element in the game)
         r = np.random.default_rng(2); near = 1 - t

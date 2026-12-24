@@ -6,7 +6,7 @@ import { ELEMENTS, missileOf } from '../src/render/fxRules';
 import { HAZARD_LOOKS } from '../src/render/hazardLooks';
 import { TRAP_LOOKS } from '../src/render/trapLooks';
 import { BRUSH_CELLS } from '../src/render/brushFxData';
-import { BOLT_CUTS, boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, brushFrame, brushIce, brushLanding, brushMissile, BURST_STANDS, strokeWith, gatherOf, GATHER_TINT, type BrushClip } from '../src/render/brushFxRules';
+import { BOLT_CUTS, boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, brushFrame, brushIce, brushLanding, brushLoops, brushMissile, BURST_STANDS, strokeWith, gatherOf, GATHER_TINT, type BrushClip } from '../src/render/brushFxRules';
 
 /** A webp's size, from its header. */
 function webpSize(path: string): [number, number] {
@@ -20,7 +20,7 @@ const clips = Object.keys(BRUSH_CELLS) as BrushClip[];
 test('every frame lies on its sheet, over no other, and within its own cell', () => {
   const [W, H] = webpSize('src/art/fx/brush/brush.webp');
   // (well inside what any phone's graphics card takes, 4096, and smaller in memory than the old sheets it has replaced)
-  assert.ok(W <= 2048 && H <= 3200);
+  assert.ok(W <= 2048 && H <= 3600);
   assert.deepEqual(webpSize('src/art/fx/brush/half.webp'), [W / 2, H / 2], 'the half copy keeps every frame in its place');
   const boxes = clips.flatMap((k) => BRUSH_CELLS[k].at.map((a, i) => ({ k: `${k} ${i}`, c: BRUSH_CELLS[k], a })));
   for (const { k, c, a: [x, y, w, h, ox, oy] } of boxes) {
@@ -55,7 +55,7 @@ test('every hazard and trap goes off in a painted clip, and a gathering is behin
 });
 
 test('each clip is quick, runs through its frames once and ends', () => {
-  for (const k of clips) {
+  for (const k of clips.filter((c) => !brushLoops(c))) {
     const { ms, hold } = BRUSH_TIME[k], n = BRUSH_CELLS[k].n;
     assert.ok(ms <= 900, `${k} is gone inside 0.9 s`);
     assert.ok(hold < n, k);

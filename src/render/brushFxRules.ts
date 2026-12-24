@@ -60,7 +60,18 @@ export const BRUSH_TIME: Record<BrushClip, { ms: number; hold: number }> = {
   bind: { ms: 640, hold: 2 },
   shell: { ms: 160, hold: 0 },
   blast: { ms: 620, hold: 2 },
+  auraFrenzy: { ms: 720, hold: 2 },
+  auraRally: { ms: 800, hold: 2 },
+  auraRegen: { ms: 1200, hold: 2 },
+  auraSlow: { ms: 2080, hold: 2 },
+  auraBanner: { ms: 960, hold: 2 },
+  auraHaste: { ms: 440, hold: 2 },
+  auraShield: { ms: 1200, hold: 2 },
+  auraTrail: { ms: 480, hold: 2 },
 };
+
+/** The clips that go round for as long as a state lasts (`STATUS_AURAS` sets their pace), where every other plays once. */
+export const brushLoops = (clip: BrushClip): boolean => clip.startsWith('aura');
 
 /** Which frame a clip shows `t` ms in (null once it is over). */
 export function brushFrame(clip: BrushClip, t: number, still: boolean): number | null {

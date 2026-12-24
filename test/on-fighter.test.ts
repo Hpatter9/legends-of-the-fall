@@ -7,6 +7,7 @@ import { BODY, PAINT_OVER, ROW_PAINT, THROUGH, UNDER, amongPicture, behindRow, t
 import { STATUS_AURAS, STATUS_AURA_COLOUR, STATUS_AURA_KEYS, STATUS_GROUND, STATUS_NEST, statusParts, type StatusAura } from '../src/render/auraStyles';
 import { BODY_COVER } from '../src/render/bodyCover';
 import { BFX_CLIPS } from '../src/render/blenderFxData';
+import { BRUSH_CELLS } from '../src/render/brushFxData';
 import { STATUS_LOOKS, maxStatuses } from '../src/render/fxRules';
 
 test('AURA-REFRESH: a status is a small aura at the feet: every buff and the slow has its rendered ring and rising piece, nothing in front', () => {
@@ -21,7 +22,9 @@ test('AURA-REFRESH: a status is a small aura at the feet: every buff and the slo
     assert.ok(parts.some((x) => x.place !== 'ground'), `${k}: something rises or glows behind it`);
     for (const x of parts) {
       assert.ok(!x.front, `${k}.${x.role} is in front of the body`);
-      assert.ok(atlas.parts[x.key]?.[2] === 8, `${x.key} is not in the aura atlas`);
+      // (the ring is rendered; what rises is painted, a loop of eight on the battle effects' sheet, never light added over what is behind)
+      if (x.place === 'ground') assert.ok(!x.brush && atlas.parts[x.key]?.[2] === 8, `${x.key} is not in the aura atlas`);
+      else assert.ok(x.brush && !x.add && BRUSH_CELLS[x.brush].n === 8 && BRUSH_CELLS[x.brush].w === BRUSH_CELLS[x.brush].h && !atlas.parts[x.key], x.key);
     }
   }
   assert.equal(STATUS_AURA_KEYS.length, new Set(STATUS_AURA_KEYS).size);

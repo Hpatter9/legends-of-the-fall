@@ -3,7 +3,7 @@
 // films are the same fight, blow for blow, however slow the machine.
 //
 //   npm run web && node tools/battle-fx/film.mjs [--name new] --out <file.mp4>
-//     [--size 393x852] [--from 0] [--secs 12] [--fps 30] [--dpr 2] [--reduced] [--saver] [--shots <dir> --every 100] [--log <file.json>]
+//     [--size 393x852] [--from 0] [--secs 12] [--fps 30] [--dpr 2] [--reduced] [--saver] [--low] [--shots <dir> --every 100] [--log <file.json>]
 //     [--cost: no film; the page's processor held to a quarter, what each picture of the fight costs to draw and what the effects cost to work out]
 //     (`--from`: ms of the page's clock after Fight is pressed at which the camera starts; `--log`: what struck whom, and when)
 import { createRequire } from 'node:module';
@@ -37,6 +37,10 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, hasTouch: true, reducedMotion: has('--reduced') ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
 const page = await ctx.newPage();
 await page.addInitScript(() => { window.__now = performance.now.bind(performance); });
+// (`--low`: a phone short of memory, IPHONE-MEMORY: the half-size sheets; the effects' pictures it asked for are named at the end)
+if (has('--low')) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 2 }));
+const asked = new Set();
+page.on('request', (q) => { const f = new URL(q.url()).pathname; if (/\/fx\/(brush|spells)\//.test(f)) asked.add(f); });
 let errors = 0;
 page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.stack ?? e.message); });
 await page.clock.install({ time: new Date('2026-06-01T12:00:00') });
@@ -170,5 +174,6 @@ if (LOG && !cost.length) writeFileSync(LOG, JSON.stringify(log));
 if (cost.length && LOG) writeFileSync(LOG, JSON.stringify(cost));
 if (cost.length) { const by = (i) => cost.map((c) => c[i]).sort((p, q) => p - q), mean = (l) => (l.reduce((x, y) => x + y, 0) / l.length).toFixed(2), at = (l, q) => l[Math.floor(l.length * q)].toFixed(2); for (const [i, k] of [[0, 'drawing'], [1, 'effects'], [2, 'draws']]) console.log(STYLE, k, i < 2 ? 'ms a frame: mean' : 'a frame: mean', mean(by(i)), 'middle', at(by(i), 0.5), 'worst twentieth', at(by(i), 0.95), 'most', at(by(i), 0.999)); }
 console.log('ok', STYLE, n, 'frames', JSON.stringify(await page.evaluate(() => ({ t: window.__game.b.t, phase: window.__game.b.phase, heroes: window.__game.b.units.filter((u) => u.side === 'hero' && u.alive).length, foes: window.__game.b.units.filter((u) => u.side === 'foe' && u.alive).length, hp: window.__game.b.units.map((u) => u.hp).join() }))), 'casts', JSON.stringify(log.cast), 'page errors', errors);
+if (has('--low')) console.log('asked for', [...asked].sort().join(' '));
 await browser.close();
 srv.close();
