@@ -113,7 +113,7 @@ import { flicker } from './cinematicRules';
 import { coverAlpha, overFighter } from './overFighter';
 import { brushBolt, brushFrames, loadBrushFx } from './brushFx';
 import { BRUSH_CELLS } from './brushFxData';
-import { boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, BURST_STANDS, burstOver, strokeWith, brushFrame, brushIce, brushLanding, brushMissile, gatherOf, GATHER_TINT, type BrushClip, type GroundBrush } from './brushFxRules';
+import { boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, BURST_STANDS, MISSILE_SIZE, burstOver, strokeWith, brushFrame, brushIce, brushLanding, brushMissile, gatherOf, GATHER_TINT, type BrushClip, type GroundBrush } from './brushFxRules';
 import { BODY_COVER } from './bodyCover';
 import { overAlpha, PAINT_OVER, UNDER, rowsUnder, behindRow, rowCut, ROW_PAINT, amongPicture, throughAlpha } from './onFighterRules';
 import { BossFx } from './bossFx';
@@ -942,7 +942,7 @@ export class Fx {
     const sp = new Sprite(frames[0]);
     sp.anchor.set(c.ax, c.ay);
     this.root.addChild(sp);
-    const scale = BRUSH_SCALE * (clip === 'arrow' ? 0.8 : 0.72);
+    const scale = BRUSH_SCALE * (MISSILE_SIZE[clip] ?? 0.72);
     const place = (f: number): [number, number] => {
       const [x1, y1] = [to.x, to.y - to.tall * 0.45];
       return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f - Math.sin(Math.PI * f) * (m.arc.min + Math.hypot(x1 - x0, y1 - y0) * m.arc.share)];

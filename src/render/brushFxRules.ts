@@ -58,6 +58,9 @@ export function brushFrame(clip: BrushClip, t: number, still: boolean): number |
 /** What each element is thrown as. Nobody throws ice, earth or blood: those are only burst (a new shot of theirs keeps the older orb). */
 const THROWN: Partial<Record<Element, BrushClip>> = { fire: 'ball', lightning: 'dart', light: 'ray', dark: 'shade', forest: 'leaf', poison: 'spit', wind: 'gust' };
 
+/** How large each flies, where it is not 0.72: the slight ones are drawn larger, to be seen at arm's length. */
+export const MISSILE_SIZE: Partial<Record<BrushClip, number>> = { arrow: 0.8, ray: 0.9, shade: 0.85, leaf: 1.1, spit: 1.05, gust: 0.9 };
+
 /** The missile a shot flies as, or none where it keeps its older look. */
 export const brushMissile = (m: Pick<Missile, 'look' | 'el'>): BrushClip | undefined =>
   m.look === 'arrow' ? 'arrow' : m.look !== 'orb' ? undefined : THROWN[m.el];

@@ -16,7 +16,7 @@ export interface TrapLook {
 
 export const TRAP_LOOKS: Record<Trap | 'brazier', TrapLook> = {
   spikes: { rim: 'rgba(224,200,144,0.95)', colour: 0xe0c890, word: 'Spikes!', go: [{ clip: 'spikes', size: 0.7 }] },
-  snare: { rim: 'rgba(200,160,80,0.95)', colour: 0xc8a050, word: 'Snared!', go: [{ clip: 'snare', size: 1 }] },
+  snare: { rim: 'rgba(200,160,80,0.95)', colour: 0xc8a050, word: 'Snared!', go: [{ clip: 'snare', size: 0.76 }] },
   ward: { rim: 'rgba(170,130,255,0.95)', colour: 0xaa82ff, word: 'Warded!', go: [{ clip: 'rune', size: 0.95 }] },
   brambles: { rim: 'rgba(96,60,40,0.9)', colour: 0x8a5a3a, word: '', go: [{ clip: 'bite', size: 0.55, tint: 0xd0a070 }] },
   mud: { rim: 'rgba(110,84,52,0.9)', colour: 0x6e5434, word: '', go: [] },
