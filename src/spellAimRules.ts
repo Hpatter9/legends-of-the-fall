@@ -183,6 +183,8 @@ export function aimPlan(b: Battle, id: SpellId, u: number, v: number): AimPlan {
   const harm = harmsFoes(id) || (whole && foeSpell(id));
   const how: AimHow = HEALS.has(id) ? 'heal' : 'buff';
   const hits = aimHits(b, id, u, v, top).map((x) => ({ id: x.id, how: x.side === 'foe' ? ('harm' as const) : how }));
+  // (ORACLE-STILL: the first Renewal of a fight freezes every foe, wherever it is cast)
+  if (id === 'renewal' && !b.spells.renewalStill) hits.push(...foesOf(b).map((x) => ({ id: x.id, how: 'harm' as const })));
   return { tiles, whole, hits, colour: SCHOOL_COLOUR[CAST_LOOKS[id].school], harm };
 }
 /** A spell over the whole field that falls on the foes. */

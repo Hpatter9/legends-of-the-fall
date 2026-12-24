@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.817.0',
+    date: '2026-12-23',
+    title: 'Lands and Long Roads',
+    notes: ['Every battlefield is a place: farms with their pens and hay, graves in rows by the crypt, furnaces along the forge wall.', 'Each army\'s fifteen waves run along one road, with a worn track through every join and hills that slope.', 'The royal Decrees are gone: spare mana waits behind the bar for the next spell.', 'Herald\'s Horn fills the king\'s mana faster, and the Crown of the First King makes each fight\'s first two spells free.'],
+  },
+  {
     version: '0.816.0',
     date: '2026-12-23',
     title: 'The Warband\'s Stamina',
