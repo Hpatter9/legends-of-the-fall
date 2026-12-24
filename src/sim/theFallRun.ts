@@ -51,8 +51,8 @@ export function fallTwin(run: Run): void {
 
 /* ------------------------------------------------------------------ the save */
 
-/** Whether a new game opens with the Fall. Off until the owner has said yes to its story; Settings, Gameplay plays it either way. */
-export const FALL_OPENS = { on: false };
+/** Whether a new game opens with the Fall (on, the owner's yes); Settings, Gameplay plays it either way. */
+export const FALL_OPENS = { on: true };
 /** Whether a save is to be shown the Fall as it starts: a new one that has chosen no king and not yet seen it through. */
 export const fallDue = (m: Pick<Meta, 'king' | 'fall'>): boolean => !!m.king && Array.isArray(m.king.owned) && m.king.owned.length === 0 && !m.fall?.done;
 /** What the Fall can teach that the first run's tour also would (the tour's own steps: `firstStepsRules.ts`). */
