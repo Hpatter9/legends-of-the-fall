@@ -2,10 +2,9 @@ import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import url from '../art/fx/painted-fields.webp';
 import { loadImage } from './loadImage';
 import { keepReady } from './texReady';
-import { DISSOLVE, FIELD_ROWS, risingPose, type RisingSpell, WALL_RELEASE, wallPose, type SolidWall, alongRay, hazardPose, rayArrival, wardPose, type Hazard, type Point, type Ray, type Ward } from './paintedFieldRules';
-import type { At } from '../sim/board';
-import type { Particles } from './particles';
+import { commandPicture } from './paintedCommand';
 import type { UnitSprite } from './unitView';
+import { DISSOLVE, FIELD_ROWS, mistPose, type SolidWall, WALL_RELEASE, wallPose, wingsPose } from './paintedFieldRules';
 
 const CELL = 128;
 const strips = new Map<typeof FIELD_ROWS[number], Texture[]>();
@@ -26,83 +25,10 @@ export function loadPaintedFields(): Promise<void> {
   });
 }
 
-// The final two cells are the source and contact stars. The moving rays occupy the first pair.
-export function rayStar(pool: Particles, id: Ray, x: number, y: number, delay: number, width: number, still: boolean): void {
-  const frames = [strips.get('rays')![id === 'sunbeam' ? 2 : 3]];
-  const scale = width / CELL;
-  const pose = { frames, x, y, scale, half: width / 2, delay, prio: true };
-  if (!still) pool.spawn({ ...pose, life: 115, bare: true, scale: scale * 0.55, grow: scale * 0.006 });
-  pool.spawn({ ...pose, life: 335, alpha: still ? 0.85 : 0.7, grow: still ? 0 : scale * 0.001 });
-}
-
-/** One moving head per continuous line. The tip travels through the projected tile centres.
- * Aim along the last few tiles so steps in the ground don't make the tail swivel abruptly. */
-export function rayFlight(id: Ray, tiles: At[], points: Point[], pool: Particles, still: boolean, narrow: boolean) {
-  const solar = id === 'sunbeam';
-  const start = rayArrival(id, tiles[0], still);
-  const end = rayArrival(id, tiles[tiles.length - 1], still);
-  const width = narrow ? 44 : 66;
-  rayStar(pool, id, ...points[0], Math.max(0, start - 75), width, still);
-  if (points.length === 1) return;
-  rayStar(pool, id, ...points[points.length - 1], end, width * 1.22, still);
-  if (still) return;
-
-  // Stagger little fragments along the trail, alternating which side they peel off.
-  const sparks = [strips.get('rays')![solar ? 2 : 3]];
-  if (!narrow && pool.density === 1) for (let i = 1; i < points.length; i++) {
-    const [x, y] = points[i], side = i % 2 ? -1 : 1;
-    pool.spawn({ frames: sparks, x, y, delay: rayArrival(id, tiles[i], false), scale: (10 + i % 3 * 3) / CELL,
-      vx: side * 0.04, vy: -0.08 - (i % 3) * 0.025, gravity: 0.00036, life: 365, spin: side * 0.004 });
-  }
-  const view = new Sprite(strips.get('rays')![solar ? 0 : 1]);
-  view.anchor.set(solar ? 0.78 : 0.91, 0.53);
-  view.visible = false;
-  let age = 0;
-  return { view, step(dt: number) {
-    age += dt;
-    if (age < start) return true;
-    if (age >= end + 115) return false;
-    const at = (age - start) * (points.length - 1) / (end - start);
-    const [x, y] = alongRay(points, at);
-    const [bx, by] = alongRay(points, at - 4);
-    const [fx, fy] = alongRay(points, at + 0.6);
-    view.visible = true;
-    view.position.set(x, y);
-    view.rotation = Math.atan2(fy - by, fx - bx);
-    const fade = Math.min(1, (end + 115 - age) / 115);
-    const length = Math.min(1, 0.22 + at / 4);
-    view.scale.set((solar ? 190 : 212) * length * fade / CELL, (narrow ? 50 : solar ? 91 : 128) / CELL);
-    view.alpha = fade;
-    return true;
-  } };
-}
-
-/** Keep the protection on the recipient through movement. Stop when that particular shield
- * breaks, expires or is replaced, and leave the existing status wisps and bar intact. */
-export function paintedWard(id: Ward, host: UnitSprite, live: () => boolean, still: boolean) {
-  const frames = strips.get(id)!;
-  const view = new Sprite(frames[0]);
-  view.anchor.set(0.5, 0.82);
-  view.alpha = 0;
-  host.underLayer().addChild(view);
-  let age = 0, ending = 0;
-  return { view, step(dt: number) {
-    age += dt;
-    if (ending || !live()) ending += dt;
-    if (ending >= DISSOLVE) return false;
-    const pose = wardPose(age, ending, still);
-    view.texture = frames[pose.frame];
-    view.alpha = pose.alpha;
-    const width = Math.max(64, Math.min(105, host.tall * 1.46));
-    view.scale.set(width / CELL / (host.root.scale.x || 1));
-    return true;
-  } };
-}
-
 /** Both frames stand on the same point on their own tile. Blend the loop across its seam. */
-export function paintedHazard(id: Hazard, x: number, y: number, phase: number, live: () => boolean,
+export function poisonMist(x: number, y: number, phase: number, live: () => boolean,
   dim: () => number, still: boolean, saver: boolean) {
-  const frames = strips.get(id)!;
+  const frames = strips.get('poison')!;
   const view = new Container();
   const base = view.addChild(new Sprite(frames[0]));
   const next = still || saver ? undefined : view.addChild(new Sprite(frames[1]));
@@ -115,16 +41,16 @@ export function paintedHazard(id: Hazard, x: number, y: number, phase: number, l
     age += dt;
     if (ending || !live()) ending += dt;
     if (ending >= DISSOLVE) return false;
-    const pose = hazardPose(id, age, ending, phase, still, saver);
+    const pose = mistPose(age, ending, phase, still, saver);
     base.texture = frames[pose.frame];
     if (next) {
       next.texture = frames[(pose.frame + 1) % 4];
       next.alpha = pose.mix;
-      // Keep the hot core luminous halfway through the blend.
+      // Keep the mist as thick halfway through the blend.
       base.alpha = Math.min(1, (1 - pose.mix) * 1.55);
     }
     view.alpha = dim() * pose.alpha;
-    view.scale.set(61 / CELL, (id === 'firewall' ? 74 : 54) * pose.height / CELL);
+    view.scale.set(61 / CELL, 54 * pose.height / CELL);
     return true;
   } };
 }
@@ -159,7 +85,7 @@ export function paintedWall(id: SolidWall, x: number, y: number, offset: number,
   base.anchor.set(0.5, 0.75);
   base.scale.set(50 / CELL, 34 / CELL);
   base.y = 3;
-  const glint = still || saver ? undefined : view.addChild(new Sprite(strips.get('rays')![3]));
+  const glint = still || saver ? undefined : view.addChild(new Sprite(commandPicture('star')));
   if (glint) {
     glint.anchor.set(0.5);
     glint.blendMode = 'add';
@@ -212,12 +138,11 @@ function chipPose(chip: Sprite, t: number, side: number, i: number, lift: number
   chip.alpha = Math.min(1, (1 - t) * 3);
 }
 
-/** Keep the opening at the fallen unit's feet. The wings or ghostfire travel with the
+/** Keep the opening at the fallen unit's feet. The wings travel with the
  * returning fighter, on the layer behind its body and health bar. */
-export function paintedRising(id: RisingSpell, host: UnitSprite, ground: Container, x: number, y: number,
-  index: number, still: boolean, saver: boolean) {
-  const holy = id === 'resurrect';
-  const [circle, closed, open, mote] = strips.get(id)!;
+export function paintedWings(host: UnitSprite, ground: Container, x: number, y: number,
+  still: boolean, saver: boolean) {
+  const [circle, closed, open, mote] = strips.get('resurrect')!;
   const ring = ground.addChild(new Sprite(circle));
   ring.anchor.set(0.5);
   ring.position.set(x, y);
@@ -225,10 +150,10 @@ export function paintedRising(id: RisingSpell, host: UnitSprite, ground: Contain
   let groundAge = 0;
   const opening = { view: ring, step(dt: number) {
     groundAge += dt;
-    const pose = risingPose(id, groundAge, index, still);
+    const pose = wingsPose(groundAge, still);
     if (groundAge > 0 && !pose.ring) return false;
     ring.alpha = pose.ring;
-    const width = (holy ? 92 : 68) * (still ? 1 : 0.58 + 0.42 * Math.min(1, groundAge / 210));
+    const width = 92 * (still ? 1 : 0.58 + 0.42 * Math.min(1, groundAge / 210));
     ring.scale.set(width / CELL, width * 0.72 / CELL);
     return true;
   } };
@@ -237,9 +162,9 @@ export function paintedRising(id: RisingSpell, host: UnitSprite, ground: Contain
   view.visible = false;
   const first = still ? undefined : view.addChild(new Sprite(closed));
   const crown = view.addChild(new Sprite(open));
-  first?.anchor.set(0.5, holy ? 0.82 : 0.91);
-  crown.anchor.set(0.5, holy ? 0.69 : 0.91);
-  const motes = Array.from({ length: still ? 0 : saver ? 2 : holy ? 8 : 4 }, () => {
+  first?.anchor.set(0.5, 0.82);
+  crown.anchor.set(0.5, 0.69);
+  const motes = Array.from({ length: still ? 0 : saver ? 2 : 8 }, () => {
     const sp = view.addChild(new Sprite(mote));
     sp.anchor.set(0.5);
     return sp;
@@ -247,32 +172,31 @@ export function paintedRising(id: RisingSpell, host: UnitSprite, ground: Contain
   let age = 0;
   const aura = { view, step(dt: number) {
     age += dt;
-    const pose = risingPose(id, age, index, still);
+    const pose = wingsPose(age, still);
     if (pose.done || !host.unit.alive) return false;
-    const { t, lift } = pose;
-    if (t < 0) return true;
+    const { lift } = pose;
     view.visible = true;
     view.scale.set(1 / (host.root.scale.x || 1));
-    const size = holy ? Math.max(115, Math.min(157, host.tall * 2.35)) : 78;
-    const anchor = holy ? -lift * Math.min(34, host.tall * 0.54) : -lift * 4;
+    const size = Math.max(115, Math.min(157, host.tall * 2.35));
+    const anchor = -lift * Math.min(34, host.tall * 0.54);
     if (first) {
       first.y = anchor;
       first.scale.set(size * (0.34 + 0.4 * lift) / CELL);
       first.alpha = (1 - pose.open) * pose.alpha;
     }
     crown.y = anchor;
-    crown.scale.set(size * (0.72 + 0.28 * lift) / CELL, size * lift * (holy ? 0.81 : 1.07) / CELL);
+    crown.scale.set(size * (0.72 + 0.28 * lift) / CELL, size * lift * 0.81 / CELL);
     crown.alpha = pose.open * pose.alpha;
-    // Gilded feathers arc out and flutter down. Ghost lights spiral upwards past the portal.
+    // Gilded feathers arc out and flutter down.
     for (let i = 0; i < motes.length; i++) {
       const sp = motes[i], side = i % 2 ? -1 : 1;
-      const p = Math.min(1, Math.max(0, (t - 190 - i * 47) / (holy ? 740 : 640)));
+      const p = Math.min(1, Math.max(0, (age - 190 - i * 47) / 740));
       const wave = Math.sin(6 * p + i);
       sp.alpha = Math.sin(Math.PI * p) * pose.alpha;
-      sp.scale.set((holy ? 13 + i % 3 * 4 : 17 + i % 3 * 5) / CELL);
-      sp.x = side * (holy ? 22 + p * 54 + wave * 5 : 22 + wave * 12);
-      sp.y = holy ? -41 - 42 * Math.sin(Math.PI * p) + 30 * p : -7 - p * 94;
-      sp.rotation = holy ? side * (wave * 0.6 + p * 2) : Math.PI + side * 0.35 * wave;
+      sp.scale.set((13 + i % 3 * 4) / CELL);
+      sp.x = side * (22 + p * 54 + wave * 5);
+      sp.y = -41 - 42 * Math.sin(Math.PI * p) + 30 * p;
+      sp.rotation = side * (wave * 0.6 + p * 2);
     }
     return true;
   } };

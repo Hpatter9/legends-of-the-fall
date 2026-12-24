@@ -30,7 +30,7 @@ CELLS = {
     'rope': (256, 40, 1, .0, .5), 'hook': (88, 72, 1, .5, .5), 'guard': (144, 160, 7, .5, .6), 'rise': (144, 208, 8, .5, .88), 'mark': (128, 128, 7, .5, .5),
     # (what rises behind a fighter while a state lasts, each a loop: `STATUS_AURAS`)
     **{k: (144, 144, 8, .5, .86) for k in ('auraFrenzy', 'auraRally', 'auraRegen', 'auraSlow', 'auraBanner', 'auraHaste')}, 'auraShield': (144, 144, 8, .5, .5), 'auraTrail': (72, 72, 8, .5, .5),
-    'song': (224, 144, 7, .5, .6), 'bind': (144, 160, 7, .5, .56), 'shell': (112, 56, 2, .7, .5), 'blast': (256, 240, 8, .5, .78),
+    'sun': (224, 448, 4, .5, .93), 'song': (224, 144, 7, .5, .6), 'bind': (144, 160, 7, .5, .56), 'shell': (112, 56, 2, .7, .5), 'blast': (256, 240, 8, .5, .78),
 }
 W = 2048
 
@@ -353,6 +353,16 @@ def painted(k, i, n, cell):
         if i < 7:
             for m in range(9): an = m * 2 * math.pi / 9 + .2; b = np.array([math.cos(an) * 54 * z, math.sin(an) * 27 * z]); L = [18, 70, 92, 84, 66, 46, 26][i] * (.6 + .4 * ((m * 5) % 4) / 3); up = [0, 0, 6, 16, 28, 42, 56][i]; g.stroke([b - [0, up], b - [0, up + L * .5], b - [0, up + L]], [2.8 * (1 - t * .5), 2, .2], 'pale', 1.45, max(0, dry - .1), m, waver=0)
         g.glow(rgb('ffffff'), 6, .35 * (1 - t))
+    elif k == 'sun':
+        # (a broad shaft of the sun slanting down out of the sky, its edges long single strokes, the ground alight where it stands; it goes round for
+        #  as long as the beam is there: the strokes shift in it, the shape holds)
+        r = np.random.default_rng(60 + i); top = -h * ay - 8; sl = lambda x, y: [x - y * .13, y]
+        for x, w2, hot, m in ((-27, 9, .55, 1), (28, 9, .55, 2), (-13, 13, .8, 3), (14, 13, .8, 4), (0, 17, 1.35, 5)):
+            j = r.uniform(-2.5, 2.5); g.stroke([sl((x + j) * .62, top), sl((x + j) * .82, top * .5), sl(x + j, -26), sl(x * .92 + j, 2)], [w2 * .8, w2 * .95, w2 * 1.08, w2 * .55], 'light', hot, .03 + .05 * (m < 3), m * 7 + i, waver=0)
+        for m in range(4): x = r.uniform(-44, 44); a, b = sorted(r.uniform(-390, -40, 2)); g.stroke([sl(x * .8, a), sl(x * .9, (a + b) / 2), sl(x, b)], [.3, 2.4, .3], 'light', 1.2, 0, m, waver=0)
+        for m in range(13): an = 2 * math.pi * (m + .5) / 13; u = np.array([math.cos(an), math.sin(an) * .42]); L = (70, 48)[m % 2] * r.uniform(.86, 1.12); g.stroke([u * 16, u * L * .6, u * L], [1.4, (6, 4)[m % 2], .3], 'light', 1.2, 0, m, waver=0)
+        g.stroke([[-19, 0], [0, 1], [19, 0]], [5, 9, 5], 'light', 2., 0, 9, waver=0); g.glow(rgb('ffb52e'), 9, .5)
+        f = np.clip((g.y + h * ay) / 190, 0, 1) ** 1.3; g.c *= f[..., None]; g.a *= f      # (lost in the light it comes from: no end to be seen above)
     elif k == 'light':
         # (a ray comes down on the spot and breaks into long straight beams, short ones between; motes go up as it thins)
         r = np.random.default_rng(41); z = [.45, 1, 1.06, 1.08, 1.1, 1.12, 1.14][i]; dry = [0, 0, .06, .2, .42, .66, .86][i]; back = [0, 0, .12, .3, .5, .68, .84][i]; thin = 1 - t * .62

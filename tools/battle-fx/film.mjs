@@ -100,13 +100,22 @@ await page.evaluate((casts) => {
   window.__due = casts.slice();
   window.__casts = () => {
     const b = g.b, c = window.__due[0];
+    for (const u of window.__weak ?? []) if (u.alive && !u.felled) u.hp = 1; else u.felled = true;
     if (!c || !b || b.t < c.at || b.phase !== 'fight') return;
     window.__due.shift();
     const foes = b.units.filter((u) => u.side === 'foe' && u.alive), heroes = b.units.filter((u) => u.side === 'hero' && u.alive);
-    const on = c.id === 'heal' ? heroes.sort((p, q) => p.hp / p.maxHp - q.hp / q.maxHp)[0] : c.id === 'meteor' ? foes.map((f) => [f, Math.min(...heroes.map((h) => Math.abs(h.u - f.u) + Math.abs(h.v - f.v)))]).sort((p, q) => p[1] - q[1])[0]?.[0] : foes.map((f) => [f, foes.filter((x) => Math.abs(x.u - f.u) <= 1 && Math.abs(x.v - f.v) <= 1).length]).sort((p, q) => q[1] - p[1])[0]?.[0];
+    // (a spell that helps goes on the worst hurt hero, one that strikes on the foe nearest the heroes, or on the thickest of them)
+    const helps = ['heal', 'haste', 'shield', 'cleanse', 'renewal', 'foresight', 'mirage', 'resurrect', 'blink', 'wolves'].includes(c.id), worst = heroes.sort((p, q) => p.hp / p.maxHp - q.hp / q.maxHp)[0];
+    const near = () => foes.map((f) => [f, Math.min(...heroes.map((h) => Math.abs(h.u - f.u) + Math.abs(h.v - f.v)))]).sort((p, q) => p[1] - q[1])[0]?.[0];
+    const gone = c.id === 'raisedead' ? b.units.filter((u) => u.side === 'foe' && !u.alive).at(-1) : c.id === 'resurrect' ? b.units.find((u) => u.side === 'hero' && !u.alive) : undefined;
+    const bare = c.id === 'blink' ? [[0, 2], [1, 2], [2, 1], [-1, 2], [2, 0], [0, 3], [-2, 1], [3, 0]].map(([u, v]) => ({ u: worst.u + u, v: worst.v + v })).find((t) => t.u >= 0 && t.u < b.board.w && t.v >= 0 && t.v < b.board.d && !b.units.some((x) => x.alive && x.u === t.u && x.v === t.v)) : undefined;
+    const on = gone ?? bare ?? (helps ? worst : c.id === 'meteor' || window.__near ? near() : foes.map((f) => [f, foes.filter((x) => Math.abs(x.u - f.u) <= 1 && Math.abs(x.v - f.v) <= 1).length]).sort((p, q) => q[1] - p[1])[0]?.[0]);
+    // (`weaken`: the two foes in front are kept a blow from falling, and the hero furthest from them is laid down, for the spells that raise the fallen)
+    if (c.id === 'weaken') { const f = near(), way = (p) => Math.abs(p.u - f.u) + Math.abs(p.v - f.v); window.__weak = [...foes].sort((p, q) => way(p) - way(q)).slice(0, 2); const h = [...heroes].sort((p, q) => way(q) - way(p))[0]; h.hp = 0; h.alive = false; h.diedAt = b.t; return; }
     if (!on || !b.spells) return;
     if (!b.spells.known?.includes?.(c.id)) b.spells.known?.push?.(c.id);
     b.spells.mana = 99;
+    if (window.__near) { const [x, y] = g.fx.tilePos(b, on.u, on.v), p = g.fx.root.toGlobal({ x, y }), r = g.app.canvas.getBoundingClientRect(); (window.__spots ??= []).push([c.id, Math.round(window.__ms), Math.round(p.x + r.x), Math.round(p.y + r.y)]); }
     window.__cast = [...(window.__cast ?? []), c.id, window.__castSpell(b, c.id, on.u, on.v)];
   };
 }, CASTS);
@@ -131,6 +140,8 @@ else {
   enc = new Promise((ok) => ff.on('close', ok));
 }
 const MS = 1000 / FPS;
+// (`--spells`: for looking at the king's spells: each on the foe nearest the heroes, the fighters hard to fell, and where each landed in the log)
+if (has('--spells')) await page.evaluate(() => { window.__near = true; for (const u of window.__game.b.units) { u.maxHp *= u.side === 'foe' ? 30 : 6; u.hp = u.side === 'foe' ? u.maxHp : Math.round(u.maxHp * 0.5); } });
 for (let t = 0; t < FROM; t += MS) await tick(MS);
 await page.evaluate(() => (window.__filmFrom = window.__ms));
 let last = -1e9;
@@ -169,7 +180,7 @@ for (let t = 0; t < SECS * 1000; t += MS) {
 }
 if (ff) { ff.stdin.end(); await enc; }
 if (TRACK) writeFileSync(TRACK, JSON.stringify(track));
-const log = await page.evaluate(() => ({ from: window.__filmFrom, log: window.__log, cast: window.__cast }));
+const log = await page.evaluate(() => ({ from: window.__filmFrom, log: window.__log, cast: window.__cast, spots: window.__spots }));
 if (LOG && !cost.length) writeFileSync(LOG, JSON.stringify(log));
 if (cost.length && LOG) writeFileSync(LOG, JSON.stringify(cost));
 if (cost.length) { const by = (i) => cost.map((c) => c[i]).sort((p, q) => p - q), mean = (l) => (l.reduce((x, y) => x + y, 0) / l.length).toFixed(2), at = (l, q) => l[Math.floor(l.length * q)].toFixed(2); for (const [i, k] of [[0, 'drawing'], [1, 'effects'], [2, 'draws']]) console.log(STYLE, k, i < 2 ? 'ms a frame: mean' : 'a frame: mean', mean(by(i)), 'middle', at(by(i), 0.5), 'worst twentieth', at(by(i), 0.95), 'most', at(by(i), 0.999)); }

@@ -1,4 +1,5 @@
-// Keep the 13-row field atlas under 2048px. These 16 sprites share a separate 1 MiB page.
+// Twelve of the sixteen sprites, on a page of their own (BATTLE-FX step C: the king's other commands are painted in the battle's own hand now, and
+// the thread of Drain Life with them; the wolf's head stays for the ultimates that borrow it).
 import sharp from 'sharp';
 
 const layers = [];
@@ -23,5 +24,6 @@ for (const [name, split, upper, lower] of [
     }
   }
 }
-await sharp({ create: { width: 512, height: 512, channels: 4, background: '#00000000' } })
-  .composite(layers).webp({ quality: 95, alphaQuality: 96 }).toFile('src/art/fx/painted-command.webp');
+const kept = [1, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15].map((n, i) => ({ ...layers[n], left: i % 4 * 128 + 6, top: Math.floor(i / 4) * 128 + 6 }));
+await sharp({ create: { width: 512, height: 384, channels: 4, background: '#00000000' } })
+  .composite(kept).webp({ quality: 95, alphaQuality: 96 }).toFile('src/art/fx/painted-command.webp');

@@ -1,4 +1,4 @@
-// Painted magic. One 2.25 MiB texture, shared by spell contacts, healing and magical shots.
+// Painted magic. One 1.5 MiB texture: Hex and Smite, and what the ultimates and a dragon's breath borrow.
 import { Rectangle, Texture } from 'pixi.js';
 import url from '../art/fx/painted-magic.webp';
 import { loadImage } from './loadImage';
@@ -31,7 +31,7 @@ export function magicHit(pool: Particles, x: number, y: number, hit: MagicHit, s
   const { shape, ms, width } = hit;
   const frames = strips.get(shape)!;
   // The sun's ground flare sits at 86% of the cell, leaving room for the lower star point.
-  const lift = shape === 'spark' ? 0 : shape === 'sun' ? 0.36 : 0.42;
+  const lift = shape === 'sun' ? 0.36 : 0.42;
   const pose = { x, y: y - width * lift, scale: width / CELL, half: width / 2, prio: true };
   const { flash, tail } = magicTiming(ms, still);
   if (still) {

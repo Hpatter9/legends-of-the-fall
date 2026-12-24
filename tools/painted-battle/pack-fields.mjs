@@ -1,7 +1,10 @@
-// Four sprites per field spell, with one shared row for the two rays.
+// Four sprites per field spell. (BATTLE-FX step C: the king's spells that are painted in the battle's own hand now have left the sheet; what an
+// ultimate still borrows, the mist and the two walls stay: `FIELD_ROWS`.)
 import sharp from 'sharp';
 
 const cell = 128;
+const ROWS = ['shield', 'bulwark', 'poison', 'firewall', 'rays', 'icewall', 'bonewall', 'resurrect', 'raisedead', 'blink', 'mirage', 'quake', 'gale'];
+const KEPT = ['bulwark', 'poison', 'firewall', 'icewall', 'bonewall', 'resurrect', 'blink', 'mirage', 'quake', 'gale'];
 const layers = [];
 for (const [index, file] of ['wards', 'hazards', 'rays', 'walls', 'rising', 'illusions', 'elements'].entries()) {
   // The open wings and spectral wreath spread past the nominal quarter boundaries.
@@ -30,5 +33,6 @@ for (const [index, file] of ['wards', 'hazards', 'rays', 'walls', 'rising', 'ill
     }
   }
 }
-await sharp({ create: { width: 4 * cell, height: layers.length / 4 * cell, channels: 4, background: '#00000000' } })
-  .composite(layers).webp({ quality: 94, alphaQuality: 95 }).toFile('src/art/fx/painted-fields.webp');
+const kept = KEPT.flatMap((name, row) => layers.slice(ROWS.indexOf(name) * 4, ROWS.indexOf(name) * 4 + 4).map((l) => ({ ...l, top: row * cell + 6 })));
+await sharp({ create: { width: 4 * cell, height: KEPT.length * cell, channels: 4, background: '#00000000' } })
+  .composite(kept).webp({ quality: 94, alphaQuality: 95 }).toFile('src/art/fx/painted-fields.webp');
