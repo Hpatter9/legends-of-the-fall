@@ -431,8 +431,10 @@ for (const f of readdirSync('src/art/fx/royal').filter((f) => f.endsWith('.webp'
 }
 // (BATTLE-FX: the everyday battle effects' one painted sheet, tools/battle-fx/paint.py)
 mkdirSync(`${out}/fx/brush`, { recursive: true });
-copyFileSync('src/art/fx/brush/brush.webp', `${out}/fx/brush/brush.webp`);
-SPELL_ART_FILES.push('fx/brush/brush.webp');
+for (const f of ['brush.webp', 'half.webp']) {
+  copyFileSync(`src/art/fx/brush/${f}`, `${out}/fx/brush/${f}`);
+  SPELL_ART_FILES.push(`fx/brush/${f}`);
+}
 mkdirSync(`${out}/fx/spells/half`, { recursive: true });
 for (const f of readdirSync('src/art/fx/spells/half').filter((f) => f.endsWith('.webp'))) {
   copyFileSync(`src/art/fx/spells/half/${f}`, `${out}/fx/spells/half/${f}`);
@@ -529,6 +531,7 @@ const writeIndexHtml = () => {
             readFileSync('src/pixel.css', 'utf8') +
             readFileSync('src/equip.css', 'utf8') +
             readFileSync('src/twists.css', 'utf8') +
+            readFileSync('src/theFall.css', 'utf8') +
             readFileSync('src/talents.css', 'utf8') +
             readFileSync('src/codex.css', 'utf8') +
             readFileSync('src/awaken.css', 'utf8') +

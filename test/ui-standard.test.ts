@@ -64,6 +64,8 @@ const HAND_DRAWN_LAYERS = [
 
 /** Layers that are not menus, and what each is. */
 const NOT_A_MENU: Record<string, string> = {
+  '.fallRoot': 'the first fight\'s marks and lines: a ring, a chevron and one line, which take no tap (THE FALL)',
+  '.fallDark': 'the first fight\'s end: the dark, three lines and the game\'s name',
   '.rtSheet': 'a raven’s strip of frames, in the Rookery’s room', '.chestShow': 'a chest opening, a show', '.unlock': 'a film’s end card, a full-screen show', '.earnedArrival': 'a hero’s arrival, a show a tap skips',
   '#home': 'the home page', '#hmSheet': 'the hero’s page', '#ptSheet': 'the hero’s page, over the War Council', '#party': 'the War Council page', '#gacha': 'the Rookery page', '#settings': 'the Settings pages',
   '.shopView': 'the Shop page', '.stallView': 'Hester’s Stall, a page', '#stage': 'the board’s canvas', '#sky': 'the sky behind the board',

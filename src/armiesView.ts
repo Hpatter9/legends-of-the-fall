@@ -1,3 +1,4 @@
+import { landOf } from './sim/board';
 // Painted War Room campaign selection. Battle rules, rewards and tier gates remain in sim/.
 // WAR-TABLE (docs/notes/war-table.md): the page is a campaign map on a war-room table (`warTableView.ts`); a tap on an army's camp opens
 // its full page (`openArmyPage`), with everything the swipe card and its information showed.
@@ -189,7 +190,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     // (WAR-TABLE: the page's own title names the army; the strength leads the Overview)
     info.append(summary, el('p', 'asHint wtEst', 'Challenge estimate · review your party before marching'));
     const bosses = bossesOf(a);
-    info.append(el('p', 'asBlurb', a.blurb), el('p', 'asMeta', `${a.waves.length} waves · led by ${open ? `the ${boss.name}` : 'a hidden boss'}${bosses.length > 2 ? ` · ${bosses.length} bosses` : ''}${open ? ` · best wave ${Math.min(rec.best, a.waves.length)}` : ` · ${landsOf(a).map((l) => AREA_NAMES[l]).join(' and ')}`}`));
+    info.append(el('p', 'asBlurb', a.blurb), el('p', 'asMeta', `${a.waves.length} waves · led by ${open ? `the ${boss.name}` : 'a hidden boss'}${bosses.length > 2 ? ` · ${bosses.length} bosses` : ''}${open ? ` · best wave ${Math.min(rec.best, a.waves.length)}` : ` · ${landsOf(a).map((l) => AREA_NAMES[landOf(l)]).join(' and ')}`}`));
     // (ARMY-WEAKNESS: the classes the army is weak to and resists, with their sigils, `armyMatchView.ts`)
     const match = matchBlock(a.id, true, m.unlocked);
     if (match) info.append(match);

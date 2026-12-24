@@ -36,7 +36,7 @@ import { screenShakes } from './juiceRules';
 import { FrameGate, loopFps, stageRes } from '../coolRules';
 import { loadRuler, rulerPortraitTexture, rulerTextures } from './rulerArt';
 import { rulerFrame, rulerOf, rulerWords, type RulerAction } from '../rulerRules';
-import type { Area } from '../sim/board';
+import { type Area, landOf, type Land } from '../sim/board';
 import { FACES, GWEN } from '../questArt';
 import { PaintedRun } from './paintedView';
 import { ShadowStage } from './shadowStage';
@@ -68,7 +68,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 };
 
 /** The colour of each land's sky (the top of its first layer), laid under the layers. */
-const SKY: Record<Area, number> = {
+const SKY: Record<Land, number> = {
   highlands: 0xcfc7df, forest: 0x249fde, snow: 0x6b99bc, desert: 0xe9f6fa, volcano: 0x0a0406, dungeon: 0x212a36, plains: 0x3784c4, autumn: 0xd8efff, swamp: 0x336249,
   graveyard: 0x77935c, ruins: 0xc6aa93, temple: 0x98bdc3, crystal: 0x80acae, forge: 0x040204, shrine: 0x000520, warcamp: 0x351c17, oasis: 0x98bdc3,
 };
@@ -592,7 +592,7 @@ class Run {
     for (const r of this.rocks) r.destroy();
     this.photo = [];
     this.rocks = [];
-    this.sky.clear().rect(-STAGE_W, -STAGE_H, STAGE_W * 3, STAGE_H * 3).fill({ color: SKY[area] });
+    this.sky.clear().rect(-STAGE_W, -STAGE_H, STAGE_W * 3, STAGE_H * 3).fill({ color: SKY[landOf(area)] });
     Promise.all(backdropFiles(area).map((u) => textureOf(u).catch(() => null)))
       .then((tex) => {
         if (this.look !== area) return;
@@ -613,7 +613,7 @@ class Run {
       })
       .catch(() => undefined);
     // (the near foreground: the land's own boulders, large and in shadow, at the picture's edges in the wide views)
-    const urls = AREA_URLS[area]?.boulders ?? [];
+    const urls = AREA_URLS[landOf(area)]?.boulders ?? [];
     Promise.all(urls.slice(0, 2).map((u) => textureOf(u).catch(() => null)))
       .then((tex) => {
         if (this.look !== area) return;

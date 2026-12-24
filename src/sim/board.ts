@@ -37,7 +37,12 @@ export const HILL_TOP = 4;
 
 /** Every land a fight can be on: the first six are the classic lands (new lands are added at the end, so a seed's boards on the old ones stay as they were). */
 export const AREAS = ['highlands', 'forest', 'snow', 'desert', 'volcano', 'dungeon', 'plains', 'autumn', 'swamp', 'graveyard', 'ruins', 'temple', 'crystal', 'forge', 'shrine', 'warcamp', 'oasis'] as const;
-export type Area = (typeof AREAS)[number];
+/** The lands of the map. */
+export type Land = (typeof AREAS)[number];
+/** Where a fight stands: a land, or (THE FALL) the last keep but one, whole and then burning: two places only the opening fight is set in, that
+ *  no run ever draws. A table about the map's lands is by `Land`; what a keep has no entry of its own in, it takes from `landOf`. */
+export type Area = Land | 'keep' | 'keepAfire';
+export const landOf = (a: Area): Land => (a === 'keep' ? 'dungeon' : a === 'keepAfire' ? 'forge' : a);
 /** The six lands a run passes through, in turn (`areaFor` in run.ts picks by stage). */
 export const CLASSIC_AREAS: readonly Area[] = AREAS.slice(0, 6);
 
@@ -95,6 +100,8 @@ const TERRAIN: Record<Area, Partial<Record<Ground, [number, number]>>> = {
   shrine: { water: [1, 1], tall: [1, 2] },
   warcamp: { water: [0, 1], tall: [0, 1] },
   oasis: { water: [2, 3], tall: [1, 2] },
+  keep: {},
+  keepAfire: {},
 };
 /** How many shrines and powder barrels each area lays in the middle ground (min, max). Nothing for an area not named. */
 const SPECIALS: Partial<Record<Area, { shrine: [number, number]; barrel: [number, number] }>> = {
@@ -346,7 +353,7 @@ export function boardOk(b: Board): boolean {
 /** Lay the area's patches of ground on the board by a side stream of the seed (so the land and boulders are the same
  *  whatever the area). Lava stays out of the deploy rows; nothing lies under a boulder. */
 function layGround(b: Board, area: Area): void {
-  const rng = new Rng(mixSeed(b.seed, 0xa7ea, AREAS.indexOf(area)));
+  const rng = new Rng(mixSeed(b.seed, 0xa7ea, AREAS.indexOf(area as Land)));
   for (const kind of ['water', 'ice', 'lava', 'tall'] as const) {
     const range = TERRAIN[area][kind];
     if (!range) continue;
@@ -436,7 +443,7 @@ function setBlock(b: Board, rng: Rng, up: boolean, size: [number, number], cliff
 function laySpecials(b: Board, area: Area): void {
   const cfg = SPECIALS[area];
   if (!cfg) return;
-  const rng = new Rng(mixSeed(b.seed, 0x5b3c, AREAS.indexOf(area)));
+  const rng = new Rng(mixSeed(b.seed, 0x5b3c, AREAS.indexOf(area as Land)));
   const extra = Math.round(areaScale(b) - 1);
   const free = (): Tile | null => {
     const t = tileAt(b, rng.int(0, b.w - 1), rng.int(DEPLOY_ROWS, b.d - 1 - DEPLOY_ROWS));

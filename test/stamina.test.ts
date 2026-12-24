@@ -28,7 +28,7 @@ test('the numbers, the owner’s: 120 the cap, 1 back every 3 minutes, 1 a wave,
   assert.deepEqual([STAMINA.CAP, STAMINA.EVERY_MS, STAMINA.WAVE, STAMINA.REFILL], [120, 3 * MIN, 1, 120]);
 });
 
-test('what each mode costs: an army its waves, the road the ten to its next waystone, the Daily (a practice too), a quest battle and the Muster nothing', () => {
+test('what each mode costs: an army its waves, the road the ten to its next waystone, the Daily (a practice too), a quest battle, the Muster and the Fall nothing', () => {
   for (const a of ARMIES) assert.equal(runCost({ kind: 'army', army: a.id }, a.waves.length), a.waves.length);
   assert.equal(roadCost(), 10);
   assert.equal(runCost({ kind: 'daily', date: DAY, practice: false }, DAILY_WAVES), 0);
@@ -36,7 +36,9 @@ test('what each mode costs: an army its waves, the road the ten to its next ways
   assert.equal(runCost({ kind: 'quest', quest: 'x', cast: [] }, 5), 0);
   assert.equal(runCost({ kind: 'muster', army: 'orcs', chief: 1, base: 'orcGrunt' }, 3), 0);
   assert.equal(runCost({ kind: 'army', army: 'orcs' }, 15, true), 0, 'the guided run');
-  assert.deepEqual(Object.keys(STAMINA_MODES).sort(), ['army', 'daily', 'muster', 'quest', 'road']);
+  assert.deepEqual(Object.keys(STAMINA_MODES).sort(), ['army', 'daily', 'fall', 'muster', 'quest', 'road']);
+  // (THE FALL: a new save's first fight costs nothing)
+  assert.equal(runCost({ kind: 'fall' }, 3), 0);
 });
 
 test('the Daily is free however often it is played in a day', () => {

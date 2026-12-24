@@ -34,6 +34,8 @@ export interface AuraPart {
   front?: boolean;
   /** Added light (glows) rather than painted over. */
   add?: boolean;
+  /** BATTLE-FX: drawn from the painted effects' sheet by this clip, not from the aura atlas (its `key` is then only its name). */
+  brush?: 'auraFrenzy' | 'auraRally' | 'auraRegen' | 'auraSlow' | 'auraBanner' | 'auraHaste' | 'auraShield' | 'auraTrail';
   /** Dropped on battery saver. */
   extra?: boolean;
   /** A ground part drawn as a ring seen from above (squashed flat), rather than a ring already drawn flat. */
@@ -157,9 +159,10 @@ export const guardParts = (): AuraPart[] => [plain('ring2', 'ground', 1.25, 0.95
  *  Blender with the class auras (`tools/blender-fx/auras/build.py`, the `status-<buff>` strips). They took the place of the wisps of
  *  smoke that circled a fighter (and passed in front of it) over a pool, of haste's gold dust and of a slow's ice puffs. Each is a ring
  *  on the ground smaller than a class aura's (so it sits inside it when both are on) and one rising piece behind the body, in its own
- *  colour and shape: haste's wind sweeping round the feet with speed lines streaming back, the shield's six-sided ward and dome of
- *  light, the rally's triangle and low flames, the banner's square seal and shafts of gold, the frenzy's jagged star and red mist,
- *  regen's beads and green motes, the slow's dial of twelve and frost lying low. What turns fast is quick (haste), slow is slow. */
+ *  colour and shape: haste's wind sweeping round the feet with speed lines streaming back, the shield's six-sided ward and its
+ *  curved walls, the rally's triangle and low flames, the banner's square seal and shafts of gold, the frenzy's jagged star and ragged red
+ *  flames, regen's beads and rising leaves, the slow's dial of twelve and ice at the feet. BATTLE-FX: what rises is painted (`brush`), in place
+ *  of the rendered pieces, which were small frames stretched soft with their light added; the rings are the rendered ones. What turns fast is quick (haste), slow is slow. */
 export type StatusAura = 'haste' | 'shield' | 'rally' | 'banner' | 'frenzy' | 'regen' | 'slow';
 
 /** Each status aura's colour (the rendered strips' own; for the notes and the tests). */
@@ -174,17 +177,17 @@ const ring = (k: StatusAura, frameMs: number): AuraPart => sp(k, 'ground', 'grou
 
 /** Every status aura's parts. Nothing is in front of the body. */
 export const STATUS_AURAS: Readonly<Record<StatusAura, readonly AuraPart[]>> = {
-  haste: [ring('haste', 60), sp('haste', 'sweep', 'rise', 1.9, 1, { add: true, frameMs: 55 }), sp('haste', 'trail', 'trail', 0.8, 1, { count: 2, add: true, extra: true, frameMs: 60 })],
-  shield: [ring('shield', 150), sp('shield', 'dome', 'wrap', 1.45, 1, { add: true, frameMs: 150 })],
-  rally: [ring('rally', 110), sp('rally', 'flames', 'rise', 1.85, 1, { add: true, frameMs: 100 })],
-  banner: [ring('banner', 140), sp('banner', 'rays', 'rise', 1.9, 1, { add: true, frameMs: 120 })],
-  frenzy: [ring('frenzy', 85), sp('frenzy', 'mist', 'rise', 1.9, 1, { add: true, frameMs: 90 })],
-  regen: [ring('regen', 160), sp('regen', 'motes', 'rise', 1.9, 1, { add: true, frameMs: 150 })],
-  slow: [ring('slow', 280), sp('slow', 'frost', 'rise', 1.8, 1, { frameMs: 260 })],
+  haste: [ring('haste', 60), sp('haste', 'sweep', 'rise', 1.9, 1, { brush: 'auraHaste', frameMs: 55 }), sp('haste', 'trail', 'trail', 0.8, 1, { count: 2, brush: 'auraTrail', extra: true, frameMs: 60 })],
+  shield: [ring('shield', 150), sp('shield', 'dome', 'wrap', 1.45, 0.9, { brush: 'auraShield', frameMs: 150 })],
+  rally: [ring('rally', 110), sp('rally', 'flames', 'rise', 1.85, 1, { brush: 'auraRally', frameMs: 100 })],
+  banner: [ring('banner', 140), sp('banner', 'rays', 'rise', 1.9, 1, { brush: 'auraBanner', frameMs: 120 })],
+  frenzy: [ring('frenzy', 85), sp('frenzy', 'flames', 'rise', 1.9, 1, { brush: 'auraFrenzy', frameMs: 90 })],
+  regen: [ring('regen', 160), sp('regen', 'leaves', 'rise', 1.9, 1, { brush: 'auraRegen', frameMs: 150 })],
+  slow: [ring('slow', 280), sp('slow', 'frost', 'rise', 1.8, 1, { brush: 'auraSlow', frameMs: 260 })],
 };
 
-/** Every status aura's atlas keys (what the atlas must hold). */
-export const STATUS_AURA_KEYS: readonly string[] = Object.values(STATUS_AURAS).flatMap((parts) => parts.map((x) => x.key));
+/** Every status aura's atlas keys (what the atlas must hold): the rings; what rises is painted. */
+export const STATUS_AURA_KEYS: readonly string[] = Object.values(STATUS_AURAS).flatMap((parts) => parts.filter((x) => !x.brush).map((x) => x.key));
 
 /** The parts a status aura is drawn with: all of them; without the extras on battery saver; for reduced motion only its ring, held
  *  still (the caller holds the frame). */

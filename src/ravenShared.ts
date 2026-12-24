@@ -3,7 +3,7 @@
 // to it), the file each hero's token is painted in, which of a hero's letters are open, and the hand-off from the Rookery's answer to
 // the Heroes screen's walk-in. Pure: no Pixi, no DOM, nothing from the sim's fight.
 
-import type { Area } from './sim/board';
+import { type Area, landOf, type Land } from './sim/board';
 import { classOf } from './sim/armyWeakness';
 import { MAP, KEEP_AT } from './warTableRules';
 import { HERO_LETTERS, LETTER_STAGES, letterStage, type LetterStage } from './ravenLetters';
@@ -12,7 +12,7 @@ import { HERO_LETTERS, LETTER_STAGES, letterStage, type LetterStage } from './ra
  *  shows it (the pines top left, the shrine's gate top right, the war camp's tents above the keep, the volcano and the autumn wood to its
  *  left, the temple and the ruined arches to its right, the caves and the graveyard below them, the snows, the forge and the crystals at
  *  the foot); a land the painting has no place for is laid where its ground is likest (the dunes by the bones, the oasis on the green). */
-export const REGION_ON_MAP: Readonly<Record<Area, readonly [x: number, y: number]>> = {
+export const REGION_ON_MAP: Readonly<Record<Land, readonly [x: number, y: number]>> = {
   forest: [261, 261], shrine: [943, 276], highlands: [580, 435], warcamp: [740, 580], volcano: [140, 760], temple: [1020, 740],
   plains: [348, 880], ruins: [960, 905], autumn: [165, 1000], dungeon: [900, 1100], desert: [215, 1185], swamp: [665, 1215],
   graveyard: [905, 1285], oasis: [440, 1310], snow: [345, 1455], crystal: [985, 1610], forge: [700, 1670],
@@ -20,7 +20,7 @@ export const REGION_ON_MAP: Readonly<Record<Area, readonly [x: number, y: number
 
 /** A land's region on the war table's map (world px, the map `warTableRules.ts` lays), where its heroes' ravens fly. */
 export function regionAt(land: Area): [number, number] {
-  const [x, y] = REGION_ON_MAP[land];
+  const [x, y] = REGION_ON_MAP[landOf(land)];
   return [MAP.x + x, MAP.y + y];
 }
 

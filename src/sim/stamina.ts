@@ -43,6 +43,8 @@ export const STAMINA_MODES: Readonly<Record<RunMode['kind'], 'wave' | 'free'>> =
   road: 'wave',
   // (the day's own is once a day, and a practice pays nothing, so it costs nothing)
   daily: 'free',
+  // (THE FALL: a new save's first fight)
+  fall: 'free',
   // (a quest battle says "Losing costs nothing", and starts again by itself; the Muster comes seldom and is three waves)
   quest: 'free',
   muster: 'free',

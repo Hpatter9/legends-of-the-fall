@@ -292,6 +292,8 @@ export class BoardLife {
     b.tiles.forEach((t, i) => {
       if (t.brazier || t.ground === 'lava' || t.ground === 'coals' || (t.ground === 'deep' && LAVA_LANDS.includes(b.area))) this.fires.push(at(i % b.w, Math.floor(i / b.w), t.h));
     });
+    // (THE FALL: and what burns along the walls of a keep that is falling)
+    if (b.area === 'keepAfire') for (const r of rimOf(b)) if (r.pieces.some((p) => p.light)) this.fires.push(at(r.u, r.v, r.h));
     this.light();
     this.hangBats(b, saver);
     this.sky(b, weather, saver);
@@ -382,6 +384,9 @@ export class BoardLife {
     sp.scale.set(Q);
     sp.zIndex = 4300;
     this.view.root.addChild(sp);
+    // (a group of its own, as the weather's sheets are: it covers the screen, and in one batch with a dozen of the fight's pictures every
+    // pixel of it costs more; docs/notes/battle-fx.md)
+    sp.isRenderGroup = true;
     this.dark = sp;
   }
 

@@ -39,6 +39,8 @@ export interface Burst {
   add?: boolean;
   /** A big moment (a burst, a death): lets through a fuller cap than the small bits do. */
   prio?: boolean;
+  /** Never refused, however full it is: a skill's own picture, of which there are a few at a time (BATTLE-FX). */
+  must?: boolean;
   /** Keep its full strength to the end instead of thinning over its last third (BLENDER-FX: a rendered sheet's own frames carry its
    *  going, and a wind-up must be at its height as the blow lands). */
   solid?: boolean;
@@ -102,7 +104,7 @@ export class Particles {
       const k = scale / (b.scale ?? 1);
       b = { ...b, scale, ...(b.vx ? { vx: b.vx * k } : {}), ...(b.vy ? { vy: b.vy * k } : {}), ...(b.grow ? { grow: b.grow * k } : {}), ...(b.gravity ? { gravity: b.gravity * k } : {}), ...(b.half ? { half: b.half * k } : {}) };
     }
-    if (this.live.length >= (b.prio ? this.cap * 1.3 : this.cap)) return;
+    if (!b.must && this.live.length >= (b.prio ? this.cap * 1.3 : this.cap)) return;
     const low = b.bare ? null : this.under?.(b.x, b.y, b.half ?? 16 * (b.scale ?? 1) * Math.max(b.stretchX ?? 1, b.stretchY ?? 1, 1), flatOf(b));
     for (const one of low ?? []) {
       const k = one.k;

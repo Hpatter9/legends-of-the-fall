@@ -1,3 +1,4 @@
+import { landOf } from './sim/board';
 // The daily challenge's start card (opened by the camp's notice board): the boss of the day, the land, what the run is, and what
 // clearing it pays. The rules are in `src/sim/daily.ts` and `modes.ts`; this only draws them.
 
@@ -94,7 +95,7 @@ export function showDailyStart(m: Meta, date: number, go: (auto?: number) => voi
 export const DAILY_FOES = 'rise with your heroes';
 export function dailyFacts(date: number): [string, string][] {
   return [
-    ['Land', AREA_NAMES[dailyArea(date)]],
+    ['Land', AREA_NAMES[landOf(dailyArea(date))]],
     ['Run', `${DAILY_WAVES} waves, a mid-boss at ${DAILY_MID}`],
     ['Squad', dailyTheme(date) ? "the day's five, and its hires" : 'the starting five'],
     ['Lives', `${LIVES} for the party`],

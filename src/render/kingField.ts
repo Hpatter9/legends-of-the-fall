@@ -208,7 +208,7 @@ export class KingField {
     const fallen = b.units.filter((u) => u.side === 'hero' && !u.alive && u.owner === undefined && u.diedAt !== undefined && !u.fled).map((u) => ({ id: u.id, diedAt: u.diedAt! }));
     const beats = b.phase === 'fight' && b.lives ? reviveBeats(b.t, fallen, b.lives.left, b.reviveMs) : [];
     const reviving = beats.length > 0 || (this.stoodAt !== null && b.t - this.stoodAt >= 0 && b.t - this.stoodAt < REVIVE_HOLD);
-    const { pose, p } = kingPose({ phase: b.phase, t: b.t, riseAt: this.rise?.at ?? null, reviving, now: this.t, castAt: this.cast?.at ?? null });
+    const { pose, p } = kingPose({ phase: b.fall?.taken !== undefined ? 'lost' : b.phase, t: b.t, riseAt: this.rise?.at ?? null, reviving, now: this.t, castAt: this.cast?.at ?? null });
     // (a cast turns the king to its target)
     if (pose === 'cast' && this.cast) this.facing = kingFacing({ x: this.kx, y: this.ky }, [this.cast], this.facing);
     const colour = hex(rulerOf(ruler).colour);

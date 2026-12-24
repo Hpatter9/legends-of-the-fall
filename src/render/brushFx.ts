@@ -2,14 +2,15 @@
 // service worker keeps it for offline play), is handed to the graphics card ahead of a fight and held there through it (`texReady.ts`), and
 // gives its copy in memory back at the camp (`restArt.ts`). Until it is in, or while it wakes, a clip has no frames and nothing is drawn.
 
-import { Rectangle, Texture } from 'pixi.js';
+import { ImageSource, Rectangle, Texture } from 'pixi.js';
 import { loadImage } from './loadImage';
 import { keepReady, touchKept } from './texReady';
 import { canRest, resting, wakeOne } from './restArt';
 import { BRUSH_CELLS, type BrushCell } from './brushFxData';
 import { BOLT_CUTS, type BrushClip } from './brushFxRules';
+import { brushSheetUrl, spellAtlasRes } from '../memoryRules';
+import { memoryLow } from './memory';
 
-const URL = 'fx/brush/brush.webp';
 const ID = 'brush-fx';
 const CLIPS = new Map<BrushClip, Texture[]>();
 /** The bolt cut to each of its lengths, by frame. */
@@ -18,6 +19,9 @@ let asked: Promise<void> | undefined;
 
 export function loadBrushFx(): Promise<void> {
   return (asked ??= (async () => {
+    // (a phone short of memory takes the half-size copy, at a resolution that keeps every frame's place: IPHONE-MEMORY)
+    const low = memoryLow();
+    const URL = brushSheetUrl(low);
     let img: ImageBitmap | HTMLImageElement;
     let file: Blob | undefined;
     try {
@@ -33,7 +37,7 @@ export function loadBrushFx(): Promise<void> {
         return void console.warn('the battle effects did not load', err);
       }
     }
-    const { source } = Texture.from(img);
+    const { source } = low ? new Texture({ source: new ImageSource({ resource: img, resolution: spellAtlasRes(low) }) }) : Texture.from(img);
     source.style.scaleMode = 'linear';
     keepReady(ID, source);
     if (file && 'close' in img) canRest(ID, source, file, img);

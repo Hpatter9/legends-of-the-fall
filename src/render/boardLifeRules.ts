@@ -38,6 +38,8 @@ export const LAND_LIFE: Record<Area, Partial<Record<Exclude<Critter, 'fish'>, nu
   shrine: { firefly: 5, frog: 1 },
   warcamp: { bird: 2 },
   oasis: { bird: 2, butterfly: 1, frog: 1 },
+  keep: {},
+  keepAfire: {},
 };
 /** The share of a board's water tiles with a fish in them, and the most on a board. */
 export const FISH_SHARE = 0.4;
@@ -171,6 +173,8 @@ export const LAND_DECALS: Record<Area, { names: DecalName[]; n: number }> = {
   shrine: { names: ['puddle'], n: 2 },
   warcamp: { names: ['straw', 'bootTracks', 'ruts', 'bloodSpatter'], n: 5 },
   oasis: { names: ['bootTracks', 'cracks'], n: 2 },
+  keep: { names: ['puddle', 'cracks'], n: 3 },
+  keepAfire: { names: ['rubble', 'embers', 'scorch', 'timber', 'ashPatch', 'rubble'], n: 12 },
 };
 
 export interface Decal {

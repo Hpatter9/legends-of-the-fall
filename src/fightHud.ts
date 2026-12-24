@@ -164,6 +164,7 @@ export class FightHud {
 
   /** Pick a hero for the stats panel (its rows give way to it), or none to bring the skills back. */
   pick(id: number | null): void {
+    if (this.plain) id = null;
     const u = id === null ? undefined : this.b?.units.find((x) => x.id === id);
     const next = pickable(u) && this.b?.phase === 'fight' ? u.id : null;
     if (next === this.picked) return;
@@ -243,6 +244,7 @@ export class FightHud {
       c.addEventListener('click', (e) => {
         e.stopPropagation();
         if (this.press?.fired) return void (this.press = null);
+        if (this.plain) return this.tapUlt(u.id);
         this.openInfo(u.id, Number(c.dataset.skill) as 1 | 2 | 3);
       });
     }
@@ -251,6 +253,7 @@ export class FightHud {
       this.endPress();
       this.press = { fired: false, timer: window.setTimeout(() => {
         if (!this.press) return;
+        if (this.plain) return;
         this.press.fired = true;
         this.openInfo(u.id, 'ult');
       }, 500) };
@@ -271,6 +274,8 @@ export class FightHud {
     this.press = null;
   }
 
+  /** THE FALL: nothing opens over the fight: a tap anywhere on a row is the ultimate's, no skill's sheet and no stats. */
+  plain = false;
   private tapUlt(id: number): void {
     const b = this.b;
     const u = b?.units.find((x) => x.id === id);

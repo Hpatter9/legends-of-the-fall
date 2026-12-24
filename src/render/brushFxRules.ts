@@ -46,7 +46,32 @@ export const BRUSH_TIME: Record<BrushClip, { ms: number; hold: number }> = {
   spit: { ms: 240, hold: 0 },
   gust: { ms: 200, hold: 0 },
   bones: { ms: 900, hold: 5 },
+  wave: { ms: 520, hold: 3 },
+  whirl: { ms: 360, hold: 2 },
+  streak: { ms: 260, hold: 1 },
+  smoke: { ms: 620, hold: 2 },
+  beam: { ms: 360, hold: 0 },
+  rope: { ms: 460, hold: 0 },
+  hook: { ms: 460, hold: 0 },
+  guard: { ms: 620, hold: 2 },
+  rise: { ms: 720, hold: 4 },
+  mark: { ms: 680, hold: 2 },
+  song: { ms: 760, hold: 3 },
+  bind: { ms: 640, hold: 2 },
+  shell: { ms: 160, hold: 0 },
+  blast: { ms: 620, hold: 2 },
+  auraFrenzy: { ms: 720, hold: 2 },
+  auraRally: { ms: 800, hold: 2 },
+  auraRegen: { ms: 1200, hold: 2 },
+  auraSlow: { ms: 2080, hold: 2 },
+  auraBanner: { ms: 960, hold: 2 },
+  auraHaste: { ms: 440, hold: 2 },
+  auraShield: { ms: 1200, hold: 2 },
+  auraTrail: { ms: 480, hold: 2 },
 };
+
+/** The clips that go round for as long as a state lasts (`STATUS_AURAS` sets their pace), where every other plays once. */
+export const brushLoops = (clip: BrushClip): boolean => clip.startsWith('aura');
 
 /** Which frame a clip shows `t` ms in (null once it is over). */
 export function brushFrame(clip: BrushClip, t: number, still: boolean): number | null {
@@ -60,6 +85,9 @@ const THROWN: Partial<Record<Element, BrushClip>> = { fire: 'ball', lightning: '
 
 /** How large each flies, where it is not 0.72: the slight ones are drawn larger, to be seen at arm's length. */
 export const MISSILE_SIZE: Partial<Record<BrushClip, number>> = { arrow: 0.8, ray: 0.9, shade: 0.85, leaf: 1.1, spit: 1.05, gust: 0.9 };
+
+/** What an element is thrown as by a skill: its missile, or an arrow's head where it has none. */
+export const thrownOf = (el: Element): BrushClip => THROWN[el] ?? 'arrow';
 
 /** The missile a shot flies as, or none where it keeps its older look. */
 export const brushMissile = (m: Pick<Missile, 'look' | 'el'>): BrushClip | undefined =>

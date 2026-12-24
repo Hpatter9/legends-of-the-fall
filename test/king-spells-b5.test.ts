@@ -29,8 +29,9 @@ test('each of the fourteen has its painted cast and impact in the h-kings atlas,
   }
   for (const sheet of Object.values(KING_WALL)) assert.ok(spellPart(`${sheet}.stand`)?.loop, `${sheet}.stand loops`);
   assert.deepEqual(Object.keys(KING_WALL).sort(), ['fire', 'ice', 'stone']);
-  // (the prefix keeps the heroes' own `charm` its own)
-  assert.equal(spellPart('charm.impact')?.session, 'g-spells');
+  // (the prefix keeps the king's `charm` under a name of its own; the heroes' is painted in BATTLE-FX's hand now, and out of the atlas)
+  assert.equal(spellPart(`${KING_SHEET.charm}.impact`)?.session, 'h-kings');
+  assert.equal(spellPart('charm.impact'), undefined);
 });
 
 test('each has its own round emblem as its icon and as its authored art, and no first spell lost its own', () => {
