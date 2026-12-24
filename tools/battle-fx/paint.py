@@ -30,6 +30,10 @@ CELLS = {
     'rope': (256, 40, 1, .0, .5), 'hook': (88, 72, 1, .5, .5), 'guard': (144, 160, 7, .5, .6), 'rise': (144, 208, 8, .5, .88), 'mark': (128, 128, 7, .5, .5),
     # (what rises behind a fighter while a state lasts, each a loop: `STATUS_AURAS`)
     **{k: (144, 144, 8, .5, .86) for k in ('auraFrenzy', 'auraRally', 'auraRegen', 'auraSlow', 'auraBanner', 'auraHaste')}, 'auraShield': (144, 144, 8, .5, .5), 'auraTrail': (72, 72, 8, .5, .5),
+    # (step D: the rest of the falls; what is small and quick and many times a second: an ailment's tick, a blow turned aside or missed, a shield breaking)
+    'fallBurn': (160, 240, 9, .5, .88), 'fallStone': (224, 192, 8, .5, .84), 'fallLight': (160, 288, 8, .5, .92),
+    'tickBurn': (56, 72, 5, .5, .8), 'tickPoison': (56, 72, 5, .5, .7), 'tickBleed': (56, 72, 5, .5, .4), 'tickCurse': (56, 72, 5, .5, .7),
+    'parry': (112, 128, 5, .5, .5), 'dodge': (144, 128, 5, .5, .5), 'wardBreak': (192, 208, 6, .5, .46),
     'sun': (224, 448, 4, .5, .93), 'song': (224, 144, 7, .5, .6), 'bind': (144, 160, 7, .5, .56), 'shell': (112, 56, 2, .7, .5), 'blast': (256, 240, 8, .5, .78),
 }
 W = 2048
@@ -87,6 +91,7 @@ RAMPS = {k: [rgb(c) for c in v] for k, v in {
     'venom': ('18260a', '4c6a1c', '97b82c', 'dcee64', 'fcffd4'), 'gore': ('2a0408', '7c0c15', 'c62424', 'f2664e', 'ffdcc0'), 'bone': ('2c2119', '75624c', 'bfab8c', 'ece0c4', 'fffdf2'),
     'rage': ('24030a', '7d0813', 'd41a1c', 'ff7a42', 'ffe9bc'), 'swift': ('0b3550', '1c7fae', '4fcdf0', 'c4f6ff', 'ffffff'),
     'rope': ('2a170c', '6b431f', 'a97a3e', 'dcb872', 'fff0c4'),
+    'char': ('0c0808', '241a18', '4a3a34', '75655c', 'a89a8e'),
     'steel': ('2a0d18', 'a3202a', 'ff6a3c', 'ffe2b0', 'ffffff'), 'gold': ('3a1408', 'b8420e', 'ffa51e', 'ffe98a', 'ffffff'), 'fire': ('2b0a10', 'a01912', 'f4570f', 'ffb928', 'fffbe0'),
     'stone': ('241d1c', '4c403c', '85756a', 'bcab97', 'ece0cc'), 'iron': ('15171f', '3a404e', '7d8798', 'c9d2de', 'ffffff'), 'water': ('0f3a5c', '2b7fae', '79c6e6', 'd9f5ff', 'ffffff'),
     'grave': ('150d24', '35215a', '6d4fa0', 'b9a2e0', 'f3eaff'), 'white': ('4a4a50', '8d8d94', 'c4c4ca', 'eeeef0', 'ffffff'), 'pale': ('1c1c22', '5e5e68', 'a4a4ae', 'e6e6ea', 'ffffff'), 'thorn': ('0e2a16', '1f6b2e', '55b544', 'c2ec7a', 'ffffff'),
@@ -353,6 +358,63 @@ def painted(k, i, n, cell):
         if i < 7:
             for m in range(9): an = m * 2 * math.pi / 9 + .2; b = np.array([math.cos(an) * 54 * z, math.sin(an) * 27 * z]); L = [18, 70, 92, 84, 66, 46, 26][i] * (.6 + .4 * ((m * 5) % 4) / 3); up = [0, 0, 6, 16, 28, 42, 56][i]; g.stroke([b - [0, up], b - [0, up + L * .5], b - [0, up + L]], [2.8 * (1 - t * .5), 2, .2], 'pale', 1.45, max(0, dry - .1), m, waver=0)
         g.glow(rgb('ffffff'), 6, .35 * (1 - t))
+    elif k == 'fallBurn':
+        # (burnt away where it stood: a narrow flame takes the whole of it, climbs off the ground and tears; its ash goes up black, its embers after)
+        r = np.random.default_rng(81); z = [.5, .95, 1.1, 1.1, 1.04, .94, .8, .6, .4][i]; up = [0, 0, 0, 4, 14, 32, 58, 88, 120][i]; dry = [0, 0, 0, 0, .06, .18, .36, .6, .84][i]
+        for m, (x, H, w2) in enumerate(((-24, 66, 15), (24, 74, 15), (-11, 118, 21), (13, 104, 20), (0, 146, 25))):
+            H *= z * (1 + .1 * math.sin(i * 1.9 + m * 2.1)); P, W2 = tongue([x * (1 - .25 * t), 4 - up * (1 + .1 * m)], H, w2 * (1 - .35 * t), 6 * math.sin(i * 1.3 + m), 9 * math.cos(i * 1.1 + m * 1.7)); g.stroke(P, W2, 'fire', 1.02 - .1 * (m < 2), dry, m + i, .25)
+        for m in range(18):
+            at = r.uniform(.05, .45); e = clamp((t - at) / (1 - at)); x0, h, sw, big = r.uniform(-34, 34), r.uniform(70, 190), r.uniform(5, 13), r.uniform(2.4, 4.6); ember = m % 3 == 0
+            if e > 0: c = np.array([x0 * (1 + .5 * e) + sw * math.sin(e * 6 + m), -14 - h * e ** .8]); u = rot([1, 0], m + e * 5) * big; g.stroke([c - u, c, c + u], [.5, big * (1 - .5 * e), .4], 'ember' if ember else 'char', 1.3 if ember else .5, max(0, e - .74) * 2.6, m, waver=0)
+        g.glow(rgb('ff6a1a'), 7, .4 * (1 - t))
+    elif k == 'fallStone':
+        # (it breaks where it stands and drops: broken lumps fall in, bounce once and lie, dust low round them)
+        gone = [1, 1, 1, 1, 1, .9, .55, .2][i]; r = np.random.default_rng(83); g.dust(clamp(t * 1.1), ease(.1 + t), i, np.random.default_rng(16), 82, 18, .8, .5)
+        for m in sorted(range(11), key=lambda q: (q * 5) % 11):
+            x0, h0 = (-1 if m * 7 % 3 == 1 else 1 if m * 7 % 3 == 2 else .2) * r.uniform(10, 24), 12 + 9 * m; x1 = (-1 if m % 2 else 1) * r.uniform(8, 74) if m > 1 else r.uniform(-14, 14); R = r.uniform(12, 20) * (1.1 if m < 4 else .95); late = .035 * m; e = clamp((t * 1.9 - late) / .75)
+            y = -h0 * (1 - e * e) - 17 * math.sin(math.pi * clamp((t * 1.9 - late - .75) / .5)) * (m % 3 != 0) - R * .35 + 6 - abs(x1) * .07; g.stone([x0 + (x1 - x0) * ease(e * .8), y], R, 20 + m, (1 - e) * (2 if m % 2 else -2), gone)
+    elif k == 'fallLight':
+        # (a hero down: a last breath of light goes up from it, in long quiet strokes, and motes after; the ring it leaves closes on the ground)
+        r = np.random.default_rng(87); dry = [.2, 0, 0, .04, .14, .34, .6, .86][i]; a = np.linspace(0, 2 * math.pi, 46); R = 50 * (1 - .75 * ease(t)); g.stroke(np.stack([np.cos(a) * R, np.sin(a) * R * .38], -1), 4.2 * (1 - .5 * t), 'light', 1.05, clamp(t * 1.2 - .2), 1, waver=1)
+        for m in range(11):
+            x = (m - 5) * 7.5 + r.uniform(-2, 2); at = r.uniform(0, .22); e = clamp((t - at) / (1 - at)); H = r.uniform(120, 226) * (1 - abs(m - 5) * .07); L = r.uniform(46, 84) * math.sin(math.pi * clamp(e * .85 + .1)); y = -6 - H * ease(e)
+            if e > 0: g.stroke([[x * (1 - .2 * e), y + L * .5], [x * (1 - .3 * e), y], [x * (1 - .4 * e), y - L * .5]], [.4, 4.8 * (1 - .5 * e), .2], 'light', 1.3, max(dry - .1, e - .7, 0), m, waver=1)
+        for m in range(14):
+            at = r.uniform(.05, .4); e = clamp((t - at) / (1 - at)); c = np.array([r.uniform(-42, 42) * (1 - .3 * e) + 6 * math.sin(e * 5 + m), -10 - r.uniform(60, 220) * e]); R = r.uniform(2.4, 4.4) * (1 - .4 * e)
+            if e > 0: g.stroke([c - [0, R * 2], c, c + [0, R * 2]], [.2, R * .62, .2], 'light', 1.7, max(0, e - .8) * 3, m, waver=0); g.stroke([c - [R * 1.5, 0], c, c + [R * 1.5, 0]], [.2, R * .5, .2], 'light', 1.7, max(0, e - .8) * 3, m, waver=0)
+        g.glow(rgb('ffc85a'), 7, .4 * (1 - t))
+    elif k == 'tickBurn':
+        for m, (x, H, w2) in enumerate(((-9, 22, 6), (9, 26, 6), (0, 40, 9))): H *= [.6, 1, 1.05, .9, .6][i]; up = [0, 0, 3, 11, 22][i]; P, W2 = tongue([x, 4 - up], H, w2 * (1 - .3 * t), 3 * math.sin(i + m), 5 * math.cos(i * 1.6 + m)); g.stroke(P, W2, 'fire', 1.1, [0, 0, .05, .3, .7][i], m, .2, waver=1)
+    elif k == 'tickPoison':
+        for m, (x, h, R, at) in enumerate(((-9, 26, 8, 0), (9, 34, 6.5, .12), (1, 44, 5, .25))):
+            e = clamp((t - at) / (1 - at)); c = np.array([x, 6 - h * e]); a = np.linspace(0, 6.28, 16)
+            if t < at: continue
+            if e < .72: g.stroke(np.stack([c[0] + np.cos(a) * R * (.6 + .5 * e), c[1] + np.sin(a) * R * (.6 + .5 * e)], -1), 2.5, 'venom', 1.15, 0, m, waver=0); g.stroke([c + [-R * .4, -R * .3], c + [-R * .1, -R * .5]], 1.4, 'venom', 2, 0, m, waver=0)
+            else: [g.stroke([c + rot([R * 1.0, 0], q * 1.05), c + rot([R * 1.7, 0], q * 1.05)], [2.2, .4], 'venom', 1.2, clamp(t - .8) * 2, q, waver=0) for q in range(6)]
+    elif k == 'tickBleed':
+        for m, (x, h, R, at) in enumerate(((-7, 34, 5.6, 0), (7, 28, 4.6, .18), (0, 38, 3.8, .34))):
+            e = clamp((t - at) / (1 - at)); y = -14 + h * e * e
+            if t >= at: g.stroke([[x, y - R * (2 + 2.2 * e)], [x, y - R * .4], [x, y + R * .5]], [.3, R * .62, R * .8], 'gore', .72, max(0, e - .7) * 2, m, waver=0)
+    elif k == 'tickCurse':
+        q = np.linspace(0, 1, 20)
+        for sd in (-1, 1): g.stroke(np.stack([sd * (10 * np.sin(q * 5 + i * .8) * (1 - q * .4)), 6 - (16 + 34 * q) * [.6, .85, 1, 1.12, 1.24][i]], -1), taper(20, 4.6 * [.8, 1, 1, .8, .5][i], .3), 'dusk', 1.25, [0, 0, .05, .35, .72][i], sd + 3, waver=1)
+    elif k == 'parry':
+        # (a blow turned aside: the short bright arc of a guard, struck at its middle, and three sparks off it; the blow comes from +x)
+        z = [.8, 1, 1.05, 1.08, 1.1][i]; dry = [0, 0, .1, .42, .78][i]; a = np.linspace(-1.05, 1.05, 24); g.stroke(np.stack([np.cos(a) * 40 * z - 22, np.sin(a) * 46 * z], -1), 6.4 * np.sin(np.pi * np.linspace(.06, .94, 24)) ** .7 * (1 - .45 * t) + .2, 'iron', 1.35, dry, 1, waver=0)
+        for m, an in enumerate((-.95, -.2, .6, 1.25)): u = rot([1, 0], an); f = 4 + 26 * ease(t * 1.3); g.stroke([[20, 0] + u * f, [20, 0] + u * (f + 5), [20, 0] + u * (f + 17 * (1 - .5 * t))], [.4, 3 * (1 - .5 * t), .3], 'gold', 1.4, max(0, t - .6), m, waver=0)
+        if i < 2: g.stroke([[15, 0], [23, 0]], 6 - 2 * i, 'iron', 2, 0, 2, waver=0)
+    elif k == 'dodge':
+        # (the blow finds air: three thin strokes of it, bowed round where the body was)
+        for m, (R, off, w2, late) in enumerate(((56, 0, 5, 0), (44, 5, 3.6, .1), (64, -4, 2.8, .16))):
+            e = clamp((t - late) / (1 - late) * 1.25 + .3); a0 = -1.25 + 1.5 * max(0, e - .55); a = np.linspace(a0, -1.25 + 2.5 * min(1, e), 22); g.stroke(np.stack([np.cos(a) * R - 12 + off, np.sin(a) * R * .82], -1), w2 * np.sin(np.pi * np.linspace(.04, .96, 22)) ** .8 + .1, 'air', 1.25, [0, 0, .08, .4, .78][i], m, .2, waver=0)
+    elif k == 'wardBreak':
+        # (a shield giving way: its rim in seven curved pieces, flung out and turning over, thinner as they go)
+        dry = [0, 0, .06, .24, .52, .82][i]; r = np.random.default_rng(91)
+        for m in range(7):
+            an = m * 2 * math.pi / 7 + .2; f = 50 + 30 * ease(t * 1.2); c = np.array([math.cos(an) * f * .86, math.sin(an) * f + 16 * t * t]); a = np.linspace(-.36, .36, 12); turn = an + r.uniform(-1.4, 1.4) * t
+            P = np.stack([np.cos(a) * 50 - 50, np.sin(a) * 50], -1); g.stroke(rot(P, turn) + c, 6 * np.sin(np.pi * np.linspace(.1, .9, 12)) * (1 - .45 * t) + .3, 'soul', 1.2, dry, m, waver=0)
+            u = np.array([math.cos(an + .4), math.sin(an + .4)]); g.stroke([u * f * .9, u * (f * .9 + 13 * (1 - t * .5))], [2.6 * (1 - t * .6), .3], 'soul', 1.7, dry, m + 9, waver=0)
+        if i == 0: a = np.linspace(0, 6.28, 40); g.stroke(np.stack([np.cos(a) * 43, np.sin(a) * 50], -1), 4, 'soul', 1.7, 0, 1, waver=0)
     elif k == 'sun':
         # (a broad shaft of the sun slanting down out of the sky, its edges long single strokes, the ground alight where it stands; it goes round for
         #  as long as the beam is there: the strokes shift in it, the shape holds)

@@ -290,12 +290,12 @@ export const SPELL_ELEMENT: Record<SpellId, Element> = withLooks({
 export type DeathKind = 'bones' | 'burn' | 'thud' | 'stone' | 'blood' | 'light';
 
 /** From the kind's name and side: skeletons into bones, imps and demons burn away, ogres and the other big brutes thud
- *  with dust, a gorgon turns to stone chips, a hero fades in motes of light, the rest bleed. */
+ *  with dust, a gorgon and what is made of stone break into stones, a hero fades in motes of light, the rest bleed. */
 export function deathKind(name: string, side: 'hero' | 'foe'): DeathKind {
   if (/skeleton/i.test(name)) return 'bones';
   if (/^(imp|demon|devil)/i.test(name)) return 'burn';
   if (/ogre|minotaur|warlord|boar|brute|forest boss|juggernaut/i.test(name)) return 'thud';
-  if (/gorgon/i.test(name)) return 'stone';
+  if (/gorgon|golem|gargoyle|colossus|titan/i.test(name)) return 'stone';
   return side === 'hero' ? 'light' : 'blood';
 }
 

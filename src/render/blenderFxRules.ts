@@ -256,24 +256,6 @@ export function bfxDrop(held: readonly number[], now: ReadonlySet<number>, befor
   return held.filter((a) => !core.includes(a) && !now.has(a) && !before.has(a));
 }
 
-/** HIT-SPARKS (docs/notes/hit-sparks.md): what plays where a blow lands, as rendered clips in the blow's element, where the painted hand (BATTLE-FX)
- *  has none of its own:
- *  - `block`: a blow turned aside by a raised guard: a pale blue star.
- *  Each is small and quick (`ms` under 300); `size` is a multiple of the clip's own. */
-export type HitKind = 'block';
-export const HIT_SPARK: Readonly<Record<HitKind, { clip: 'block'; el?: string; size: number; grow: number; ms: number }>> = {
-  block: { clip: 'block', size: 1.1, grow: 0, ms: 220 },
-};
-/** The spark for a landing of `kind`: its clip (in `el` where the kind has no element of its own), how large it is drawn for a blow
- *  that took `share` of the target's health (0 to 1), and how long it plays. Undefined where the pipeline has not made the clip. */
-export function hitSpark(kind: HitKind, el: string, share: number): { key: string; size: number; ms: number } | undefined {
-  const h = HIT_SPARK[kind];
-  // (a block's arc is one clip, in its own pale steel whatever struck it)
-  const key = h.clip === 'block' ? 'hit-block' : `hit-${h.clip}-${h.el ?? el}`;
-  if (!BFX_CLIPS[key]) return undefined;
-  return { key, size: h.size + h.grow * Math.max(0, Math.min(1, share * 3)), ms: h.ms };
-}
-
 /** The rendered strand between two fighters, by what runs along it: a charm's thread, a hex's (lightning is painted: BATTLE-FX). */
 export const ARC_STRAND: Readonly<Record<'charm' | 'hex', string>> = { charm: 'arc-charm', hex: 'arc-hex' };
 /** How far a strand's clip may be stretched or squeezed along its length before it is laid as more (or fewer) lengths end to end. */
@@ -287,8 +269,6 @@ export function strandLay(x0: number, y0: number, x1: number, y1: number, own: n
   return { turn: Math.atan2(y1 - y0, x1 - x0), stretch: len / n / own, at };
 }
 
-/** What a fighter leaves as it falls, by its kind (`deathKind`): the rendered clip, or undefined where it is not made. */
-export const deathClip = (kind: string): string | undefined => (BFX_CLIPS[`death-${kind}`] ? `death-${kind}` : undefined);
 /** A gun's shot: the flash at its muzzle and the bullet with its streak (both to the screen's right, turned to the shot). */
 export const GUN = { muzzle: 'shot-muzzle', tracer: 'shot-tracer', muzzleSize: 1.3, tracerSize: 1 } as const;
 /** The rendered clip a shot's missile flies as: a bullet's tracer; the rest are painted (BATTLE-FX). */

@@ -47,8 +47,8 @@ import type { UnitSprite } from './unitView';
 import { Particles } from './particles';
 import { loadVfxArt, VFX } from './vfxArt';
 import { loadAuraArt } from './awakenAura';
-import { loadStatusArt, statusFrames, STATUS_CELL } from './statusArt';
-import { IMMUNE_COLOUR, SHATTER_COLOUR, STATUS_STYLES, statusKey, type AilmentKey } from './statusStyles';
+import { loadStatusArt } from './statusArt';
+import { IMMUNE_COLOUR, SHATTER_COLOUR, STATUS_STYLES, type AilmentKey } from './statusStyles';
 import { ailmentChip } from './ailmentLayer';
 
 /** An ailment's damage colour (none for a plain blow: it keeps the usual white, gold or red). */
@@ -60,7 +60,7 @@ interface AlivePatch {
   destroy(): void;
 }
 import { loadPackArt, PACK } from './fxSheets';
-import { bossEntrance, deathBurst, impactBurst, play, setBoneArt, windUp } from './combatFx';
+import { bossEntrance, impactBurst, play, windUp } from './combatFx';
 import { showDuoToast } from '../duoToast';
 import { comboGather, comboStrike, promoteBurst, ringOut, toneColour, type Spot } from './spectacle';
 import { comboById, COMBO_NAME } from '../sim/combos';
@@ -84,7 +84,7 @@ import { loadWiredStrips, wiredFrames } from './wiredStrips';
 import { GUARDIAN, guardianFrame } from './wiredStripRules';
 import { bfxFrames, bfxGlows, loadBlenderFx, warmBfx } from './blenderFxArt';
 import { ENTRANCE } from '../bossEntranceRules';
-import { hitSpark, mouthRun, MOUTH_RUN, streamSpot, lineLight, ULT_LINE, tailShare, blinkCut, deathClip, GUN, shotClip, ARC_STRAND, strandLay, type HitKind, BFX_FADE_MS, BFX_FLY_MS, BFX_GLOW_ALPHA, BFX_GLOW_SCALE, BFX_SCALE, ULT_BFX, bfxCentre, BEAT_OWN, ultPlace, ultSpots, ultLinked, ultLinkClip, ULT_LASTS, lineRun, ULT_EXTRA, ULT_EXTRA_AT, touchDelay, ULT_LINK_MS, beatBfx, beatLine, BEAT_LINE, type BeatClip, ultBfx, type UltStageName, bfxBox, bfxBudget, bfxClip, bfxFrame, groundBfx, standPhase } from './blenderFxRules';
+import { mouthRun, MOUTH_RUN, streamSpot, lineLight, ULT_LINE, tailShare, blinkCut, GUN, shotClip, ARC_STRAND, strandLay, BFX_FADE_MS, BFX_FLY_MS, BFX_GLOW_ALPHA, BFX_GLOW_SCALE, BFX_SCALE, ULT_BFX, bfxCentre, BEAT_OWN, ultPlace, ultSpots, ultLinked, ultLinkClip, ULT_LASTS, lineRun, ULT_EXTRA, ULT_EXTRA_AT, touchDelay, ULT_LINK_MS, beatBfx, beatLine, BEAT_LINE, type BeatClip, ultBfx, type UltStageName, bfxBox, bfxBudget, bfxClip, bfxFrame, groundBfx, standPhase } from './blenderFxRules';
 import { boostedScale, burstPart, epicEvent, KIT, ultScale, ULT_EPIC } from '../ultEpicRules';
 import { hasUltimatePaint, paintedBeat, paintedUltimate } from './paintedUltimate';
 import { paintBounds } from './ultimatePaintRules';
@@ -112,7 +112,7 @@ import { coverAlpha, overFighter } from './overFighter';
 import { brushBolt, brushFrames, loadBrushFx } from './brushFx';
 import { BRUSH_CELLS } from './brushFxData';
 import { deedMost, deedOf, DEED_FLY_MS, DEED_ON, deedSize, deedTint, thrownAs } from './skillDeeds';
-import { boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, BURST_STANDS, MISSILE_SIZE, thrownOf, burstOver, strokeWith, brushFrame, brushIce, brushLanding, brushMissile, gatherOf, GATHER_TINT, type BrushClip, type GroundBrush } from './brushFxRules';
+import { boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, BURST_STANDS, MISSILE_SIZE, SHIELD_SHOWN, thrownOf, tickClip, burstOver, strokeWith, brushFrame, brushIce, brushLanding, brushMissile, gatherOf, GATHER_TINT, type BrushClip, type GroundBrush } from './brushFxRules';
 import { BODY_COVER } from './bodyCover';
 import { overAlpha, PAINT_OVER, UNDER, rowsUnder, behindRow, rowCut, ROW_PAINT, amongPicture, throughAlpha } from './onFighterRules';
 import { BossFx } from './bossFx';
@@ -135,7 +135,6 @@ interface Strip {
 }
 
 let impact: Strip;
-let fire: Strip;
 let arrow: Texture;
 let bone: Texture;
 let magic: Record<MagicKey, Strip>;
@@ -143,10 +142,8 @@ let magic: Record<MagicKey, Strip>;
 export async function loadFx(): Promise<void> {
   await loadPaintedArt();
   impact = { frames: paintedStrip('light', 'hit') };
-  fire = { frames: paintedStrip('fire', 'flame') };
   arrow = paintedStrip('wind', 'orb', 'arrow')[0];
   bone = paintedStrip('earth', 'orb', 'bone')[0];
-  setBoneArt(bone);
   setSignatureSprite('arrow', arrow);
   const keys = Object.keys(MAGIC) as MagicKey[];
   // (FIX-SPEED: each strip made when first read, or in an idle moment: `lazyStrips`)
@@ -513,6 +510,8 @@ export class Fx {
     }
     // (the tick's casts, by caster: a cast's own events come before its `skill` event, so a ball it throws looks its caster's skill up here)
     this.tickCasts.clear();
+    this.shieldTold.clear();
+    for (const e of events) if (e.kind === 'spellfx') this.shieldTold.add(e.to);
     for (const e of events) if (e.kind === 'skill') this.tickCasts.set(e.by, e.name);
     // Count each chain independently. An intervening skill can change the caster's last skill
     // while a storm is still sending its own timed arcs.
@@ -537,7 +536,7 @@ export class Fx {
           // (the word only with the numbers on, as Glance and Immune: BATTLE-FEEL round 2; the whoosh shows either way)
           if (settings().numbers) this.label('Miss', to.x, to.y - to.tall - 10, 0xcfe8ff, 12);
           // (a whoosh of wind across the one that dodged)
-          this.particles.spawn({ frames: VFX.dashWhite, x: to.x, y: to.y - to.tall * 0.5, scale: 1.1, frameMs: 40, alpha: 0.8, add: true, stretchX: facesRight(to.unit.facing) ? 1 : -1 });
+          this.brushPlay('dodge', to.x, to.y - to.tall * 0.48, { size: Math.max(0.85, Math.min(1.45, to.tall / 38)), mirror: !facesRight(to.unit.facing), soft: true });
         }
       } else if (e.kind === 'relic') this.relicMark(e.to, e.id);
       else if (e.kind === 'boom') this.boom(b, e.u, e.v);
@@ -671,12 +670,11 @@ export class Fx {
         // Royal hits already have an individual spellfx or meteor landing. Poison ticks keep their own toxic motif.
         if (!by) {
           if (e.src === 'dot') {
-            const frames = abilityFrames('spell:poison', 'puff');
-            if (frames) this.particles.spawn({ frames, art: 'spell:poison', x: to.x, y: to.y - to.tall * 0.45, scale: 0.9, life: 300, alpha: 0.65 });
+            this.tick('poison', to);
           }
           const shown = (): void => {
             if (!(e.eidolon && this.strikeQuiet)) this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, false, false, e.ail);
-            if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+            if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y);
           };
           // (KF-SPELLS: a painted spell's number comes up as its picture strikes, not before)
           const wait = e.src === 'skill' ? this.royalAt.get(e.to) : undefined;
@@ -685,13 +683,10 @@ export class Fx {
           continue;
         }
         if (e.src === 'dot') {
-          // (the tick of an ailment: its own puff, and its number in its colour; an untagged tick is burning ground)
-          const burn = e.ail === 'burn' || e.ail === undefined;
-          if (e.ail === 'curse') this.particles.spawn({ frames: VFX.puffFire, x: to.x, y: to.y - to.tall * 0.45, scale: 0.8, life: 260, alpha: 0.8, add: true, tint: 0xb06aff });
-          else if (e.ail === 'poison') this.particles.spawn({ frames: PACK['poison-puff'], x: to.x, y: to.y - to.tall * 0.45, scale: 0.7, life: 300, alpha: 0.8 });
-          else if (e.ail !== 'shock') this.anim(burn ? fire : impact, to.x, to.y - to.tall * 0.45, burn ? 0.7 : 0.6, 60);
+          // (the tick of an ailment: a small lick of its own, and its number in its colour; an untagged tick is burning ground)
+          this.tick(e.ail, to);
           this.number(e.dmg, to.x, to.y - to.tall - 10, false, target.side === 'hero', false, e.ail);
-          if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+          if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y);
           continue;
         }
         // (EMIT-POINTS: the weapon's stroke, as the blow lands: with the spark, on the strike frame, where the weapon is)
@@ -708,7 +703,7 @@ export class Fx {
         // (a raised guard turns the blow aside: a bright block, and the word)
         if (e.src === 'blow' && target.guardUntil !== undefined && target.guardUntil > b.t) {
           this.label('Block', to.x, to.y - to.tall - 10, 0xbfe3ff, 12);
-          if (!this.bfxHit('block', 'ice', to.x, to.y - to.tall * 0.5, 0)) this.anim({ frames: VFX.hitLight }, to.x, to.y - to.tall * 0.5, 1.2, 50);
+          this.parry(to, this.sprites.get(e.by));
         }
         const hx = to.x;
         const hy = to.y - to.tall * 0.45;
@@ -763,7 +758,7 @@ export class Fx {
         } else if (isCrit) {
           this.microThud(to.x, to.y, 1.0, Math.cos(wayAngle), Math.sin(wayAngle) * 0.6);
         }
-        if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+        if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y);
         if (e.heavy && e.src === 'blow') {
           // (a crit, or a blow from height: a hard bright spark, where no stroke of its own tells it)
           if (!cut && !told) {
@@ -900,6 +895,7 @@ export class Fx {
         }
         if (deed === 'rise' && healed.size) continue;
         const on = [...(helped.size ? helped : [id])].slice(0, most).map((n) => this.sprites.get(n)).filter((s): s is UnitSprite => !!s);
+        if (deed === 'guard') for (const s of on) this.shieldTold.add(s.unit.id);
         // (a shield stands before the body, low enough that the face looks over it)
         on.forEach((s, i) => this.brushPlay(deed, s.x, deed === 'guard' ? s.y - s.tall * 0.24 : s.y + 2, { size: Math.max(0.8, Math.min(1.4, s.tall / 44)) * (deed === 'guard' ? 0.72 : 1), tint, ...(deed === 'guard' ? { whole: true } : { soft: true }), delay: i * 45 }));
       } else if (deed === 'mark') for (const s of struck) this.brushPlay('mark', ...chest(s), { size: Math.max(0.95, Math.min(1.5, s.tall / 40)), tint, soft: true });
@@ -1168,14 +1164,6 @@ export class Fx {
         return out < 330;
       },
     });
-  }
-
-  /** HIT-SPARKS: the rendered spark of a landing at (x, y) on a fighter (`hitSpark`): for the rule's brief flash it is over the body
-   *  as it is, then it goes on under the ON-FIGHTER rule (thin over the body, whole behind it). False when its clip is not held:
-   *  the caller plays the painted spark. */
-  private bfxHit(kind: HitKind, el: Element, x: number, y: number, share: number): boolean {
-    const h = hitSpark(kind, el, share);
-    return !!h && this.bfxFlash(h.key, x, y, h.size, h.ms);
   }
 
   /** A small quick clip on a fighter, its middle at (x, y) (a hit's spark, a swing's stroke): for the rule's brief flash it is over the
@@ -2097,28 +2085,76 @@ export class Fx {
   }
 
   /** A fighter falls, by its kind (`deathKind`): bones, a burning away, a thud of dust, stone chips, blood or motes of light. */
-  private death(target: Unit, x: number, y: number, feet: number): void {
+  private death(target: Unit, x: number, feet: number): void {
     const kind = deathKind(defOf(target).name, target.side);
-    const fall = brushFall(kind);
-    if (fall && this.brushPlay(fall, x, feet, { size: Math.min(1.5, target.size ?? 1) * (fall === 'bones' ? 0.72 : 0.95), whole: true })) {
-      if (kind === 'thud') this.trauma = Math.min(1, this.trauma + 0.2);
-      return;
+    const clip = brushFall(kind);
+    const boss = isBoss(target.def);
+    const size = Math.min(boss ? 1.9 : 1.5, (target.size ?? 1) * (boss ? 1.25 : 1)) * (clip === 'bones' ? 0.72 : clip === 'death' ? 0.95 : 1);
+    // (a boss's weight goes through the ground it falls on)
+    if (boss) this.brushPlay('wave', x, feet + 2, { size: 1.25, tint: 0xf0c890, soft: true });
+    this.brushPlay(clip, x, feet, { size, whole: true });
+    // (a tall one is whole where the fighter fell; the living it stands over are drawn again over it once the brief flash is past)
+    if (clip !== 'death' && clip !== 'bones') {
+      const c = BRUSH_CELLS[clip], [w, h] = [c.w * BRUSH_SCALE * size, c.h * BRUSH_SCALE * size];
+      this.showThrough([x - w * c.ax, feet - h * c.ay, x + w * (1 - c.ax), feet + h * (1 - c.ay)], BRUSH_TIME[clip].ms, 0, true);
     }
-    // (the rendered fall of its kind, standing on the ground at its feet. The
-    // painted burst where the clip is not held)
-    const key = deathClip(kind);
-    const c = key ? bfxClip(key) : undefined;
-    const frames = key ? bfxFrames(key) : [];
-    if (c && frames.length) {
-      const size = Math.min(1.6, target.size ?? 1);
-      const [cx, cy] = bfxCentre(c, x, feet, size);
-      // (SHOW-THROUGH: a fall is whole where the fighter fell, not thinned and tucked under a neighbour (in a melee it could not be
-      // seen at all); the living fighters it stands over are drawn again over it once the rule's brief flash is over)
-      this.particles.spawn({ frames: this.reduced ? [frames[c.hold]] : frames, x: cx, y: cy, scale: BFX_SCALE * size, frameMs: this.reduced ? c.ms : c.ms / frames.length, life: c.ms, prio: true, solid: true, bare: true });
-      this.showThrough(bfxBox(c, x, feet, size), c.ms, 0, true);
-    } else deathBurst(this.particles, kind, x, y, target.size ?? 1);
     if (kind === 'thud') this.trauma = Math.min(1, this.trauma + 0.2);
   }
+
+  /** Step D: an ailment's tick: a lick of flame, a bubble, a drop or a curl, small, at one side of the body and then the other. */
+  private tick(ail: AilmentKey | 'shatter' | undefined, s: UnitSprite): void {
+    const clip = tickClip(ail);
+    const frames = clip && brushFrames(clip);
+    if (!clip || !frames?.length || !this.particles.rate(1)) return;
+    const c = BRUSH_CELLS[clip];
+    const { ms, hold } = BRUSH_TIME[clip];
+    const side = (this.tickSide = -this.tickSide);
+    const scale = BRUSH_SCALE * 1.25 * Math.max(0.8, Math.min(1.3, s.tall / 48));
+    // (it may be refused by a full board, as the everyday sparks are; never whole over a body)
+    this.particles.spawn({ frames: this.reduced ? [frames[hold]] : frames, frameMs: this.reduced ? ms : ms / frames.length, life: ms, scale, solid: true,
+      x: s.x + side * Math.max(12, s.tall * 0.46) + (0.5 - c.ax) * c.w * scale, y: s.y - s.tall * (clip === 'tickBleed' ? 0.62 : 0.46) + (0.5 - c.ay) * c.h * scale, half: c.h * scale * 0.4 });
+  }
+  private tickSide = 1;
+
+  /** A blow turned aside: the short bright arc of a guard, on the side the blow came from (`by`; without one, the side it faces). */
+  private parry(s: UnitSprite, by?: UnitSprite, tint?: number): void {
+    const [du, dv] = DIRS[s.unit.facing];
+    const [fx, fy] = at(du, dv, 0), [ox, oy] = at(0, 0, 0);
+    const [dx, dy] = by ? [by.x - s.x, by.y - by.tall * 0.4 - (s.y - s.tall * 0.4)] : [fx - ox, fy - oy];
+    const len = Math.hypot(dx, dy) || 1;
+    const out = Math.max(10, s.tall * 0.38);
+    this.brushPlay('parry', s.x + (dx / len) * out, s.y - s.tall * 0.46 + (dy / len) * out * 0.7, { size: Math.max(0.8, Math.min(1.35, s.tall / 42)), turn: Math.atan2(dy, dx), soft: true, tint });
+  }
+
+  /** Each fighter's shield as it was last seen, and when one of its beats was last shown. */
+  private shields = new WeakMap<Unit, { shield: Unit['shield']; hp: number; raised: number; struck: number }>();
+
+  /** Step D: a shield raised, struck or broken, told by the fight itself (no event says so): a small plate towards the foe, a glint on that
+   *  side, its rim flying apart. A shield that runs out goes with its aura and nothing more. */
+  private watchShield(b: Battle, u: Unit, s: UnitSprite): void {
+    const now = u.shield && u.shield.until > b.t && u.shield.hp > 0 ? u.shield : undefined;
+    const was = this.shields.get(u);
+    if (!was) {
+      // (one it began the fight with, or came with, is no news)
+      this.shields.set(u, { shield: now, hp: now?.hp ?? 0, raised: -1e9, struck: -1e9 });
+      return;
+    }
+    if (now && !was.shield) {
+      if (b.t - was.raised > SHIELD_SHOWN.RAISED_MS && !this.shieldTold.has(u.id)) {
+        was.raised = b.t;
+        this.shieldFore(b, s, 'guard', 0.6 * Math.max(0.8, Math.min(1.5, s.tall / 46)), 0xa9d4ff, 0);
+      }
+    } else if (now && now === was.shield && now.hp < was.hp) {
+      if (b.t - was.struck > SHIELD_SHOWN.STRUCK_MS) {
+        was.struck = b.t;
+        this.parry(s, undefined, 0xbfe3ff);
+      }
+    } else if (!now && was.shield && was.shield.hp <= 0) this.brushPlay('wardBreak', s.x, s.y - s.tall * 0.46, { size: Math.max(0.75, Math.min(1.5, s.tall / 46)), soft: true });
+    was.shield = now;
+    was.hp = now?.hp ?? 0;
+  }
+  /** Who a skill or a spell of this tick has already shown a shield on. */
+  private shieldTold = new Set<number>();
 
   /** What a blow knocks off the struck: bone chips off a skeleton, drops of blood off flesh. */
   private flesh(target: Unit, x: number, y: number, share: number): void {
@@ -2174,6 +2210,7 @@ export class Fx {
     for (const u of b.units) {
       const s = this.sprites.get(u.id);
       if (!s || !u.alive) continue;
+      this.watchShield(b, u, s);
       if (u.step && !this.seenSteps.has(u.step)) {
         this.seenSteps.add(u.step);
         this.walk(b, u, u.step);
@@ -4868,14 +4905,8 @@ export class Fx {
   private shatter(id: number): void {
     const s = this.sprites.get(id);
     if (!s) return;
-    const part = STATUS_STYLES.freeze.parts.burst!;
-    const frames = statusFrames(statusKey('freeze', 'burst'));
-    if (frames.length) {
-      // (with reduced motion: one still frame of it, fading)
-      const calm = matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-      const sp = this.anim({ frames: calm ? [frames[Math.floor(frames.length * 0.6)]] : frames }, s.x, s.y - s.tall * part.at, (s.tall * part.size) / STATUS_CELL, part.frameMs);
-      sp.blendMode = 'normal';
-    }
+    this.brushPlay('wardBreak', s.x, s.y - s.tall * 0.46, { size: Math.max(0.75, Math.min(1.5, s.tall / 46)), soft: true });
+    this.brushPlay('bite', s.x, s.y - s.tall * 0.46, { size: 1.3, tint: 0xbfeaff });
     this.label('SHATTER', s.x, s.y - s.tall - 44, SHATTER_COLOUR, 9, 900);
   }
 

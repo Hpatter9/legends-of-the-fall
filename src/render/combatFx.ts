@@ -7,13 +7,10 @@ import type { Texture } from 'pixi.js';
 import type { Burst, Particles } from './particles';
 import { PACK } from './fxSheets';
 import { VFX } from './vfxArt';
-import { bits, GLOW, packKey, ULT_TINT, type DeathKind, type Element, type Family, type PackKey } from './fxRules';
+import { bits, GLOW, packKey, ULT_TINT, type Element, type Family, type PackKey } from './fxRules';
 
 const jit = (n: number) => (Math.random() * 2 - 1) * n;
 
-/** The bone sprite (the Skeleton Archer's own arrow), given by `fx.ts` once loaded. */
-let boneTex: Texture | undefined;
-export const setBoneArt = (t: Texture) => void (boneTex = t);
 
 /** One run of a strip, played where it is asked (additive, so it glows; the cap lets these through before the small bits). */
 export function play(p: Particles, key: PackKey, x: number, y: number, o: Partial<Burst> = {}): void {
@@ -78,54 +75,6 @@ export function impactBurst(p: Particles, el: Element, x: number, y: number, siz
     case 'blood':
       play(p, 'blood-hit', x, y, { scale: 1.2 * big, frameMs: 45, add: false });
       chips(p, VFX.puffBlood, 3, x, y, { scale: 0.3, life: 450, add: false });
-      break;
-  }
-}
-
-/** The bones a skeleton falls into: painted chips thrown up, tumbling (they stay painted sprites when its dust is a rendered clip). */
-export function boneBits(p: Particles, x: number, y: number): void {
-  if (boneTex) for (let i = 0; i < bits(7, p.density); i++) p.spawn({ frames: [boneTex], x: x + jit(10), y: y + jit(4), scale: 0.5, life: 1000, vx: jit(0.06), vy: -0.14 - Math.random() * 0.05, gravity: 0.0005, spin: jit(0.014), tint: 0xf4ecd8 });
-}
-
-/** A fighter falls: skeletons come apart into bones, demons burn away, the big brutes thud in a ring of dust, a gorgon
- *  crumbles to stone, a hero rises in motes of light, the rest bleed. */
-export function deathBurst(p: Particles, kind: DeathKind, x: number, y: number, size = 1): void {
-  switch (kind) {
-    case 'bones':
-      boneBits(p, x, y);
-      play(p, 'earth-puff', x, y, { scale: 1.1, add: false, alpha: 0.8 });
-      play(p, 'dark-puff', x, y - 6, { scale: 0.9 });
-      break;
-    case 'burn':
-      play(p, 'fire-explosion', x, y, { scale: 1.2, frameMs: 70 });
-      for (let i = 0; i < bits(3, p.density); i++) {
-        p.spawn({ frames: PACK['fire-flame'], x: x + jit(10), y: y + jit(4), scale: 0.9, life: 700, delay: i * 60, vy: -0.05, grow: -0.0006, loop: true, frameMs: 90, add: true });
-        p.spawn({ frames: PACK['dark-smoke'], x: x + jit(12), y: y - 6 + jit(6), scale: 1.1, life: 900, delay: i * 90, vy: -0.035, grow: 0.0006, alpha: 0.85 });
-      }
-      chips(p, PACK['fire-sparkle'], 6, x, y, { scale: 0.7, life: 900, add: true, gravity: 0, vy: -0.06 });
-      break;
-    case 'thud':
-      // (a ring of dust pushed out along the ground, and a heave of rubble)
-      play(p, 'earth-wave', x, y + 6, { scale: 1.5 * size, frameMs: 70, add: false });
-      for (let i = 0; i < bits(6, p.density); i++) {
-        const a = (i / 6) * Math.PI * 2;
-        p.spawn({ frames: VFX.puffWhite, x: x + Math.cos(a) * 6, y: y + 4 + Math.sin(a) * 3, scale: 0.8, life: 520, vx: Math.cos(a) * 0.05, vy: Math.sin(a) * 0.02 - 0.01, grow: 0.0008, alpha: 0.8 });
-      }
-      chips(p, PACK['earth-puff'], 4, x, y, { scale: 0.5, life: 700, add: false });
-      break;
-    case 'stone':
-      chips(p, PACK['earth-puff'], 6, x, y, { scale: 0.45, life: 800, add: false, tint: 0xb0b6a6 });
-      play(p, 'poison-puff', x, y, { scale: 1 });
-      play(p, 'earth-puff', x, y + 2, { scale: 1.2, add: false, alpha: 0.8 });
-      break;
-    case 'blood':
-      play(p, 'blood-hit', x, y, { scale: 1.4, add: false });
-      p.spawn({ frames: VFX.puffBlood, x, y, scale: 1.2, life: 380, vy: -0.02, grow: 0.0008, alpha: 0.9 });
-      chips(p, VFX.puffBlood, 4, x, y, { scale: 0.3, life: 500, add: false });
-      break;
-    case 'light':
-      play(p, 'light-puff', x, y, { scale: 1.1 });
-      chips(p, PACK['light-sparkle'], 6, x, y, { scale: 0.7, life: 1000, add: true, gravity: 0, vy: -0.05 });
       break;
   }
 }

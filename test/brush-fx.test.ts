@@ -20,7 +20,7 @@ const clips = Object.keys(BRUSH_CELLS) as BrushClip[];
 test('every frame lies on its sheet, over no other, and within its own cell', () => {
   const [W, H] = webpSize('src/art/fx/brush/brush.webp');
   // (well inside what any phone's graphics card takes, 4096, and smaller in memory than the old sheets it has replaced)
-  assert.ok(W <= 2048 && H <= 3600);
+  assert.ok(W <= 2048 && H <= 3900);
   assert.deepEqual(webpSize('src/art/fx/brush/half.webp'), [W / 2, H / 2], 'the half copy keeps every frame in its place');
   const boxes = clips.flatMap((k) => BRUSH_CELLS[k].at.map((a, i) => ({ k: `${k} ${i}`, c: BRUSH_CELLS[k], a })));
   for (const { k, c, a: [x, y, w, h, ox, oy] } of boxes) {
@@ -97,9 +97,9 @@ test('a heavy blow is larger than a light one, and neither grows without end', (
   assert.ok(brushBlow(5, true) <= 1.15);
 });
 
-test('a fall of flesh is painted, and a skeleton comes apart in bones', () => {
+test('each kind falls in its own stuff: dust, bones, fire, stone, and a hero in light', () => {
   assert.deepEqual([brushFall('blood'), brushFall('thud'), brushFall('bones')], ['death', 'death', 'bones']);
-  for (const k of ['burn', 'stone', 'light'] as const) assert.ok(!brushFall(k), k);
+  assert.deepEqual([brushFall('burn'), brushFall('stone'), brushFall('light')], ['fallBurn', 'fallStone', 'fallLight']);
 });
 
 test('a bolt is cut near the length it runs, and the ice spreads from the middle', () => {

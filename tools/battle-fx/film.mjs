@@ -149,6 +149,21 @@ for (let t = 0; t < SECS * 1000; t += MS) {
   if (PARADE.length && Math.floor(t / GAP) !== Math.floor((t - MS) / GAP)) await page.evaluate(([what, first]) => {
     if (!what) return;
     const g = window.__game, b = g.b, w = b.board.w, on = b.units.filter((u) => u.alive), mid = on.filter((u) => u.side === 'hero')[1] ?? on[0];
+    // (`small:<what>`: an ailment's tick, a miss, a block, a shield raised, struck or broken, on the hero tracked; `fall:<def>`: that fighter's fall on a bare tile beside it)
+    if (what.startsWith('small:') || what.startsWith('fall:')) {
+      const [how, id] = what.split(':'), me = on.find((u) => u.def === first) ?? mid, by = on.find((u) => u.side !== me.side) ?? mid;
+      if (how === 'fall') {
+        const at = [[1, 0], [0, 1], [-1, 0], [1, 1], [0, 2]].map(([u, v]) => ({ u: me.u + u, v: me.v + v })).find((t) => b.board.tiles[t.v * w + t.u] && !on.some((x) => x.u === t.u && x.v === t.v)) ?? me;
+        const [x, y] = g.fx.tilePos(b, at.u, at.v), who = { def: id, side: ['samurai', 'knight', 'wizard'].includes(id) ? 'hero' : 'foe', size: 1 };
+        return g.fx.death.length === 4 ? g.fx.death(who, x, y - 14, y) : g.fx.death(who, x, y);
+      }
+      if (id === 'miss') return g.fx.show(b, [{ kind: 'dodge', to: me.id }]);
+      if (id === 'raise') { me.shield = { hp: 500, until: b.t + 9000 }; return; }
+      if (id === 'struck') { if (me.shield) me.shield.hp -= 40; return; }
+      if (id === 'break') { if (me.shield) { me.shield.hp = 0; me.shield = undefined; } return; }
+      if (id === 'block') me.guardUntil = b.t + 150;
+      return g.fx.show(b, [{ kind: 'hit', by: by.id, to: me.id, dmg: 12, heavy: false, splash: false, killed: false, src: id === 'block' ? 'blow' : 'dot', ...(id === 'block' || id === 'ground' ? {} : { ail: id }) }]);
+    }
     if (what.startsWith('skill:')) {
       // (a skill of that name, by the first of the party, landing on the three foes nearest it: the page is told of it, the fight is not)
       const by = on.find((u) => u.def === first) ?? mid, struck = on.filter((u) => u.side === 'foe').sort((p, q) => Math.hypot(p.u - by.u, p.v - by.v) - Math.hypot(q.u - by.u, q.v - by.v)).slice(0, 3);
