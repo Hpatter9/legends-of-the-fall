@@ -158,7 +158,7 @@
 .dcStake small { font: 12.5px/1.35 var(--body); color: #e0d4bb; }
 .omChoice .dcChip { display: inline-flex; width: 32px; height: 32px; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px #c9a24a88; margin-bottom: 2px; }
 .omChoice .dcChip canvas { display: block; image-rendering: pixelated; }
-/* (in a duel the king's spells, his Decree and the War Horn are held: their row is put away, steady) */
+/* (in a duel the king's spells and the War Horn are held: their row is put away, steady) */
 body.inDuel #hudSpells, body.inDuel .ehHorn, body.inDuel #mana { visibility: hidden; }
 /* (an open challenge's champions: one row, however many the squad holds) */
 .omGrid.dcStrip { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 6px; }

@@ -68,7 +68,7 @@ export function lookOf(id: KeptId, rank: number): RelicLook {
 }
 
 /** The numbers a rank-up raised, as the rise plate's lines ("Attack +6% → +8%"). */
-const KEY_WORD: Readonly<Record<string, string>> = { atk: 'Attack', hp: 'Health', mana: 'Mana', weak: 'Weakness', rune: 'Runes', spell: 'Spells', summon: 'Summons', decree: 'Decree', guard: 'Guard', per: 'A foe', max: 'Most', lives: 'Lives', ms: 'Rise after' };
+const KEY_WORD: Readonly<Record<string, string>> = { atk: 'Attack', hp: 'Health', mana: 'Mana', weak: 'Weakness', rune: 'Runes', spell: 'Spells', summon: 'Summons', rate: 'Mana', guard: 'Guard', per: 'A foe', max: 'Most', lives: 'Lives', ms: 'Rise after' };
 export function rankDiff(id: KeptId, from: number, to: number): string[] {
   const out: string[] = [];
   // (FIX-PAID: the fight's own numbers, `rankValue`, in the card's own words: whole lives, exact shares, the rise as the fight steps it;

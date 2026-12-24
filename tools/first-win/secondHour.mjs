@@ -5,7 +5,7 @@ import { execFile } from 'node:child_process';
 const out = 'out/first-win/second-hour.cjs';
 await esbuild.build({ entryPoints: ['tools/first-win/secondHour.ts'], outfile: out, bundle: true, platform: 'node', format: 'cjs', target: 'es2023', logLevel: 'warning', loader: { '.png': 'empty', '.webp': 'empty' } });
 const saves = process.argv[2] ?? '60'; const N = Number(process.env.PROCS ?? 4);
-const all = (await Promise.all(Array.from({ length: N }, (_, i) => new Promise((ok, no) => execFile(process.execPath, [out, String(i), String(N), saves], { env: { ...process.env, LIVES: '1', BOT_SPELLS: 'decree' }, maxBuffer: 1e8 }, (e, so, se) => (e ? no(new Error(se || e.message)) : ok(so.trim().split('\n').filter((l) => l.startsWith('{')).map((l) => JSON.parse(l))))))))).flat().sort((a, b) => a.save - b.save);
+const all = (await Promise.all(Array.from({ length: N }, (_, i) => new Promise((ok, no) => execFile(process.execPath, [out, String(i), String(N), saves], { env: { ...process.env, LIVES: '1', BOT_SPELLS: 'tower' }, maxBuffer: 1e8 }, (e, so, se) => (e ? no(new Error(se || e.message)) : ok(so.trim().split('\n').filter((l) => l.startsWith('{')).map((l) => JSON.parse(l))))))))).flat().sort((a, b) => a.save - b.save);
 const probes = all.flatMap((r) => r.runs.filter((x) => x.probe));
 for (const r of all) r.runs = r.runs.filter((x) => !x.probe);
 if (probes.length) {

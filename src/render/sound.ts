@@ -356,17 +356,14 @@ export function playEvents(b: Battle, events: BattleEvent[], speed = 1): void {
   if (music.place !== 'deploy') return;
   const covered = spellBank?.ready ? coveredBySpells(events) : null;
   const casts = castsOf(events);
-  // (a Decree is cast on no tile: the spell it borrows its look from comes at 0, 0, and was panned hard to one side)
-  const decreed = events.find((e) => e.kind === 'decree');
   for (const e of events) {
     // (the fight's end has its sound in `endWave`, which knows whether a fanfare rings)
     if (e.kind === 'end') continue;
-    const wide = e.kind === 'spell' && decreed?.kind === 'decree' && decreed.look === e.id && e.u === 0 && e.v === 0;
-    if (covered && e.kind === 'spell') playSpell(b, e, events, speed, wide);
+    if (covered && e.kind === 'spell') playSpell(b, e, events, speed);
     if (covered && (e.kind === 'spell' || covered.has(e))) continue;
     const cues = cuesFor(b, e, casts);
     if (cues.length) {
-      const pan = wide ? 0 : panOfEvent(b, e);
+      const pan = panOfEvent(b, e);
       for (const q of cues) cue(q.cue, speed, q.gain ?? 1, q.delay ?? 0, pan);
     }
   }

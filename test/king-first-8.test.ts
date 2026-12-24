@@ -33,10 +33,9 @@ test('the king is shown through the deploy and the fight of an ordinary battle, 
   assert.equal(kingShown({ ...base, on: false }), false, 'Settings\' switch');
 });
 
-test('a spell cast has the king cast, the Decree too, then the king stands at ease; reduced motion holds one frame', () => {
+test('a spell cast has the king cast, then the king stands at ease; reduced motion holds one frame', () => {
   assert.equal(poseOf([{ kind: 'hit' }]), null);
   assert.equal(poseOf([{ kind: 'spell' }]), 'cast');
-  assert.equal(poseOf([{ kind: 'spell' }, { kind: 'decree' }]), 'command');
   const pose = { kind: 'cast' as const, at: 1000 };
   assert.deepEqual(kingFrame(1000, pose, false), { action: 'cast', col: 0 });
   assert.equal(kingFrame(1000 + 540, pose, false).col, 3);

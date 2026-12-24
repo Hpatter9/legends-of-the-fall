@@ -7,7 +7,7 @@ import { execFile } from 'node:child_process';
 const out = 'out/first-win/measure.cjs';
 await esbuild.build({ entryPoints: ['tools/first-win/measure.ts'], outfile: out, bundle: true, platform: 'node', format: 'cjs', target: 'es2023', logLevel: 'warning', loader: { '.png': 'empty', '.webp': 'empty' } });
 const saves = process.argv[2] ?? '40';
-const one = (i) => new Promise((ok, no) => execFile(process.execPath, [out, String(i), saves], { env: { ...process.env, LIVES: '1', BOT_SPELLS: process.env.BOT_SPELLS ?? 'decree' }, maxBuffer: 1e8 }, (e, so, se) => (e ? no(new Error(se || e.message)) : ok(JSON.parse(so.trim().split('\n').at(-1))))));
+const one = (i) => new Promise((ok, no) => execFile(process.execPath, [out, String(i), saves], { env: { ...process.env, LIVES: '1', BOT_SPELLS: process.env.BOT_SPELLS ?? 'tower' }, maxBuffer: 1e8 }, (e, so, se) => (e ? no(new Error(se || e.message)) : ok(JSON.parse(so.trim().split('\n').at(-1))))));
 const all = await Promise.all([0, 1, 2].map(one));
 const pct = (a, b) => `${Math.round((100 * a) / Math.max(1, b))}%`;
 for (const r of all) if (r.at.n) console.log(`${r.pack}: ${r.at.n} of ${r.saves} saves won the first army, ${(r.tries / r.saves).toFixed(1)} tries; then level ${(r.at.lv / r.at.n).toFixed(1)}, stars 1/2/3: ${r.at.stars.slice(1).join('/')}, ${Math.round(r.at.crowns / r.at.n)} crowns, ${(r.at.stones / r.at.n).toFixed(1)} ravens; the camp points: ${r.points.map(([k, n]) => `${k} x${n}`).join(', ')}`);

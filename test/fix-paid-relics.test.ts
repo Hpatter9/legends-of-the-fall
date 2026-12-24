@@ -26,8 +26,7 @@ import { autoDeploy, autoRound } from '../src/sim/autoplay';
 import { HEROES, UNITS } from '../src/sim/units';
 import { xpFor } from '../src/sim/levels';
 import { newCastle } from '../src/sim/castle';
-import { castSpell, DECREE_FULL, feedDecree } from '../src/sim/spells';
-import { armDecree, castDecree } from '../src/sim/decrees';
+import { canAfford, castSpell, costOf, fillMana, MANA_MAX, SPELLS } from '../src/sim/spells';
 import { ARMY_WEAKNESS, matchOf } from '../src/sim/armyWeakness';
 import { countTraits, kindsOf } from '../src/sim/traits';
 import { LIVES, partyFell, REVIVE_HP, REVIVE_MS } from '../src/sim/lives';
@@ -309,15 +308,15 @@ const MEASURES: Readonly<Record<KeptId, Measure>> = {
     return ['summon'];
   },
   heraldHorn: (c) => {
-    const want = said(c.words, /fills ([\d.]+)% faster/, 'the Decree') / 100;
+    const want = said(c.words, /mana fills ([\d.]+)% faster/, 'the mana') / 100;
     const fill = (load?: KeptLoadout): number => {
       const { b } = begun(c.mode, load);
-      armDecree(b, 'standFast');
-      feedDecree(b, 2);
-      return b.spells.decree!.fill;
+      b.spells.mana = 0;
+      for (let i = 0; i < 100; i++) fillMana(b);
+      return b.spells.mana;
     };
-    near(fill(c.load) / fill() - 1, want, 1e-3, `${c.mode} the Decree's meter`);
-    return ['decree'];
+    near(fill(c.load) / fill() - 1, want, 2e-2, `${c.mode} ten seconds' mana`);
+    return ['rate'];
   },
   lastLantern: (c) => {
     const atk = said(c.words, /\+([\d.]+)% attack/, 'attack') / 100;
@@ -518,18 +517,24 @@ const MEASURES: Readonly<Record<KeptId, Measure>> = {
     return ['ms', 'atk'];
   },
   firstCrown: (c) => {
-    assert.match(c.words, /twice a fight; the first comes full at the start/);
+    assert.match(c.words, /first two spells that cost mana each fight cost none, and are ready again at once/);
     const { b } = begun(c.mode, c.load);
-    armDecree(b, 'standFast');
-    assert.equal(b.spells.decree!.fill, DECREE_FULL, `${c.mode}: full at the start`);
-    assert.ok(castDecree(b), 'the first');
-    b.spells.decree!.fill = DECREE_FULL;
-    assert.ok(castDecree(b), 'the second');
-    b.spells.decree!.fill = DECREE_FULL;
-    assert.equal(castDecree(b), false, 'and no third');
+    const at = party(b)[0];
+    b.spells.mana = 0;
+    // (a Basic costs none in any case, and is not one of the two)
+    assert.ok(castSpell(b, 'shieldBash', at.u, at.v));
+    const held = b.spells.mana;
+    for (let i = 0; i < 2; i++) {
+      assert.equal(costOf(b, 'shield'), 0, `${c.mode}: free`);
+      assert.ok(canAfford(b, 'shield') && castSpell(b, 'shield', at.u, at.v), `${c.mode}: cast ${i + 1}`);
+      assert.equal(b.spells.mana, held, 'nothing spent');
+      assert.equal(b.spells.ready.shield <= b.t, true, 'and ready again');
+    }
+    assert.equal(costOf(b, 'shield'), SPELLS.shield.cost, 'and no third');
+    b.spells.mana = MANA_MAX;
+    assert.ok(castSpell(b, 'shield', at.u, at.v) && b.spells.ready.shield > b.t);
     const bare = begun(c.mode).b;
-    armDecree(bare, 'standFast');
-    assert.equal(bare.spells.decree!.fill, 0);
+    assert.equal(costOf(bare, 'shield'), SPELLS.shield.cost);
     return [];
   },
   gravesong: (c) => {

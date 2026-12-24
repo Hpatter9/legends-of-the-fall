@@ -26,21 +26,6 @@ body[data-phase='fight'] #ultDock { display: block; }
 #ultDock .fhAutos { display: block; padding: 0; }
 #ultDock .fhAuto { display: block; margin: 0; }
 
-/* ---- the Decree: the fan's last node, a crown that fills as its meter does and casts on a tap once full ---- */
-.sfNode.sfDecree .sfCrown { position: relative; width: 28px; height: 28px; background: url(ui/ic-crown.png) center / contain no-repeat;
-  filter: drop-shadow(0 0 5px #ffd56b); image-rendering: auto; }
-.sfNode.sfDecree.dim .sfCrown { filter: grayscale(0.7) brightness(0.7); }
-.sfNode.sfDecree .sfCost { right: 50%; translate: 50% 0; bottom: -7px; min-width: 0; padding: 0 3px; font-size: 10px; line-height: 12px;
-  background: linear-gradient(#eccb74, #b98a34); color: #1c1003; border-color: #4a3008; }
-.sfNode.sfDecree.full { filter: drop-shadow(0 0 10px #ffd56b); }
-.sfNode.sfDecree.full .sfCrown { animation: sfDecree 1.2s ease-in-out infinite; }
-@keyframes sfDecree { 50% { transform: scale(1.12); } }
-.sfNode.sfDecree[hidden] { display: none; }
-/* (the button wears a small crown while the Decree is ready to cast) */
-#spellBtn.decree::before { content: ''; position: absolute; z-index: 2; left: -4px; top: -4px; width: 22px; height: 22px;
-  background: url(ui/ic-crown.png) center / contain no-repeat; filter: drop-shadow(0 0 4px #ffd56b) drop-shadow(0 1px 1px #000); }
-@media (prefers-reduced-motion: reduce) { .sfNode.sfDecree.full .sfCrown { animation: none; } }
-
 /* HORN-QUIET: the War Horn comes and goes in a fight (only while it can be blown): Advance and the Auto ultimates switch glide up over it as
    it rises and back down as it goes, rather than jumping (`placeTopHud` sets where); at once for reduced motion */
 body[data-phase='fight'] #tacticDock, #ultDock { transition: bottom 0.32s ease-out; }

@@ -76,11 +76,12 @@ export function kinderDay(date: number): { name: string; when: string } | null {
 }
 
 /** The pointers after a lost Daily: how the day's five are fought better, the day that suits, and where the player's own heroes grow. */
-function dailyTips(d: NonNullable<ComebackContext['daily']>): ComebackTip[] {
+function dailyTips(d: NonNullable<ComebackContext['daily']>, spells: boolean): ComebackTip[] {
   const out: ComebackTip[] = [];
   if (d.runes > 0) out.push({ id: 'runes', text: `${count(d.runes, 'rune')} lay unused. Before a wave, drag one onto a hero: the day's five start small and need them.` });
   out.push({ id: 'merge', text: 'Hire the day\'s heroes and merge two of a kind. Sturdy ones in front, shooters behind them on high ground.' });
-  if (!d.runes) out.push({ id: 'king', text: 'The king fights in the Daily too: cast his Decree when its ring is full. It fills again each wave.' });
+  // (CASTLE-GATES: only a king with spells to cast: none before the Mage Tower stands)
+  if (!d.runes && spells) out.push({ id: 'king', text: 'The king fights in the Daily too: cast his spells as the mana comes back.' });
   const next = kinderDay(d.date);
   out.push({ id: 'day', text: next ? `Today's was a hard one. A kinder Daily, ${next.name}, comes ${next.when}. Another try today is practice, with no reward.` : 'Another try today is practice, with no reward. A new Daily comes tomorrow.' });
   const army = armyById(d.grow);
@@ -101,7 +102,7 @@ const the = (a: Army, start = false): string => (/^The /.test(a.name) ? (start ?
 
 /** The pointers for a defeat, most useful first: at most `max` (four), at least two. */
 export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTip[] {
-  if (ctx.daily) return dailyTips(ctx.daily);
+  if (ctx.daily) return dailyTips(ctx.daily, !ctx.shut?.includes('spells'));
   const out: ComebackTip[] = [];
   const party = ctx.party.filter((k) => UNITS[k]);
   const army = ctx.army ? armyById(ctx.army) : undefined;

@@ -57,7 +57,7 @@ m.save(${JSON.stringify(dst)}, quality=86, method=6)`]);
 
 /** In the page: put `what` on the fighter `id` (lasting all fight), or take every buff off it. */
 const wear = (page, id, what) => page.evaluate(([id, what]) => {
-  // (a card that came up (the Decree filling) is closed first)
+  // (a card that came up is closed first)
   for (const b of document.querySelectorAll('button')) if (b.offsetParent && /^(Got it|Close)$/.test(b.textContent.trim())) b.click();
   const g = window.__game;
   const u = g.b.units.find((x) => x.id === id);

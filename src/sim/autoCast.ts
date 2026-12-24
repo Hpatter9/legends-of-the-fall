@@ -24,7 +24,6 @@ import { canAfford, castSpell, cooldownLeft, fallenFoesIn, fallenIn, freeNext, H
 import { CHARGE_MAX } from './abilities';
 import { hasAil, isFrozen } from './ailments';
 import { ELITE_FOES } from './eliteFoes';
-import { autoDecree } from './decrees';
 import { inReach, reachOf } from './spellShapes';
 
 /** The least time between two spells cast on their own (ms): a beat for the eye, and no burst of three at once. */
@@ -435,11 +434,6 @@ export function autoCast(b: Battle): SpellId | undefined {
   // (and out of a duel, phase 4)
   if (!ids?.length || b.phase !== 'fight' || b.duel) return;
   if (b.spells.autoAt !== undefined && b.t - b.spells.autoAt < AUTO_GAP_MS) return;
-  // (the ruler's Decree, by its own rule, before any spell: KING-SPELLS batch 2)
-  if (autoDecree(b)) {
-    b.spells.autoAt = b.t;
-    return;
-  }
   // (KING-FIRST 6, the hand-casting bot: no more than its casts a wave)
   if (b.autoCasts !== undefined && (b.spells.autoN ?? 0) >= b.autoCasts) return;
   const pick = chooseSpell(b, ids);

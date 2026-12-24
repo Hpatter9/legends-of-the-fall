@@ -164,7 +164,7 @@ test('autoCast casts through castSpell (mana, cooldown and the gap), and the War
 
 // (KING-FIRST 6, hand casting: BATTLE-POLISH's saved Auto spells setting went with the switch; a fight the player plays never sets
 // `autoSpells`, so it casts nothing on its own: only the tools' bots and, since AUTO-PLAY-CASTS, an auto-replay set it)
-test('KING-FIRST 6: with no spells handed to Auto, a fight casts no spell and no Decree on its own', () => {
+test('KING-FIRST 6: with no spells handed to Auto, a fight casts no spell on its own', () => {
   const b = startBattle(5);
   bareBoard(b);
   b.units = [];
@@ -177,7 +177,7 @@ test('KING-FIRST 6: with no spells handed to Auto, a fight casts no spell and no
   assert.equal(b.autoSpells, undefined);
   const ev: BattleEvent[] = [];
   for (let i = 0; i < 60 && b.phase === 'fight'; i++) ev.push(...stepBattle(b));
-  const cast = [...ev, ...b.spells.events, ...(b.log ?? [])].filter((e) => e.kind === 'spell' || e.kind === 'decree');
+  const cast = [...ev, ...b.spells.events, ...(b.log ?? [])].filter((e) => e.kind === 'spell');
   assert.deepEqual(cast, []);
   assert.equal(b.spells.mana, MANA_MAX, 'not a drop spent');
   assert.equal(autoCast(b), undefined);

@@ -1,7 +1,7 @@
-// FIX-WORDS, the king and his spells: every number a spell's line, its Enhancement, its passives, a Decree or the king's tree states is
+// FIX-WORDS, the king and his spells: every number a spell's line, its Enhancement, its passives or the king's tree states is
 // held here to the sim's own constant, so the words cannot drift from the rules again. A description is parsed for its number (or asked to
 // hold the constant's own text) and compared with the table the fight reads: `spells.ts`, `spellShapes.ts`, `spellPassiveFx.ts` (`PV`),
-// `kingTree.ts`, `decrees.ts`. Pure modules only.
+// `kingTree.ts`. Pure modules only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/sim/battle';
@@ -20,7 +20,6 @@ import { reachLine, spellCard } from '../src/sim/spellStats';
 import { SPELL_PASSIVES } from '../src/sim/spellPassives';
 import { PV } from '../src/sim/spellPassiveFx';
 import { KEY_NEED, KEYS, MOD_STEP, PASSIVE_NEED, PASSIVES, passiveWords, kingFxOf, FREE_RESPEC_BELOW } from '../src/sim/kingTree';
-import { CLOCK_MS, DECREES, NOON_HEAL, STAND_FAST_MS, STAND_FAST_SHARE, TOLL_HEAL, TOLL_RISE, WINTER_MS } from '../src/sim/decrees';
 import { noMods } from '../src/sim/spells';
 import { UNITS } from '../src/sim/units';
 import { AIL } from '../src/sim/ailments';
@@ -314,15 +313,3 @@ test('the king\'s tree says what its passives and keys add', () => {
   assert.ok(Math.abs(fx.mods.ward - (3 * MOD_STEP.ward + 0.2)) < 1e-9);
 });
 
-test('the Decrees say what they do', () => {
-  says(DECREES.standFast.text, pc(STAND_FAST_SHARE), 'Stand Fast');
-  says(DECREES.standFast.text, secs(STAND_FAST_MS), 'Stand Fast');
-  says(DECREES.longWinter.text, secs(WINTER_MS), 'Long Winter');
-  says(DECREES.stopClock.text, secs(CLOCK_MS), 'Stop the Clock');
-  says(DECREES.rosePrice.text, pc(1 - HEX_MULT), "The Rose's Price");
-  says(DECREES.rosePrice.text, secs(HEX_MS), "The Rose's Price");
-  says(DECREES.highNoon.text, pc(NOON_HEAL), 'High Noon');
-  assert.ok(!/burn/.test(DECREES.highNoon.text), 'High Noon strikes; it lays no burn');
-  says(DECREES.gildedToll.text, pc(TOLL_RISE), 'The Gilded Toll');
-  says(DECREES.gildedToll.text, pc(TOLL_HEAL), 'The Gilded Toll');
-});

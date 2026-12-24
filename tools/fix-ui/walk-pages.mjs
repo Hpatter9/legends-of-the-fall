@@ -540,8 +540,8 @@ for (const school of ['iron_stag', 'ash_empress', 'sun_viper', 'frost_witch', 's
   });
 scene('king-parts', 'late', () => ({ extra: RICH.king(2) }), async (page, s) => {
   await kingPage(page);
-  // (a passive of the tree, a keystone, the Decree, a slot, the respec)
-  for (const [name, sel] of [['passive', '.kgPassive'], ['key', '.kgKey'], ['decree', '.kgDecree'], ['slot', '.kgSlot'], ['respec', '.kgRespec']]) {
+  // (a passive of the tree, a keystone, a slot, the respec)
+  for (const [name, sel] of [['passive', '.kgPassive'], ['key', '.kgKey'], ['slot', '.kgSlot'], ['respec', '.kgRespec']]) {
     const e = page.locator(sel).first();
     if (!(await e.count())) { console.log('  none: ' + sel); continue; }
     await e.evaluate((x) => x.scrollIntoView({ inline: 'center', block: 'nearest' }));

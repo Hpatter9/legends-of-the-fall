@@ -120,7 +120,7 @@ test('summoning stones waiting: the summon pointer names them, crowns or not', (
 
 test('after a lost Daily the pointers are about the day\'s five, the day that suits, and the fight the player\'s own heroes grow in', () => {
   const m = newMeta(1);
-  const at = (date: number, runes: number) => comebackTips(m, { party: m.party, daily: { date, runes, grow: 'orcs' } });
+  const at = (date: number, runes: number, shut?: string[]) => comebackTips(m, { party: m.party, shut, daily: { date, runes, grow: 'orcs' } });
   // (23 December 2026, Night of Spirits, a hard one: the next kind one is The Wild Hunt, on Friday)
   const tips = at(20261223, 6);
   assert.deepEqual(tips.map((t) => t.id), ['runes', 'merge', 'day', 'own']);
@@ -129,6 +129,7 @@ test('after a lost Daily the pointers are about the day\'s five, the day that su
   assert.deepEqual(tips[3].go, { to: 'armies', army: 'orcs' });
   assert.match(tips[3].text, /To raise your own band, fight the Orc Warband/);
   assert.deepEqual(at(20261223, 0).map((t) => t.id), ['merge', 'king', 'day', 'own']);
+  assert.deepEqual(at(20261223, 0, ['spells']).map((t) => t.id), ['merge', 'day', 'own'], 'a king with no spell yet casts none');
   assert.match(at(20261224, 1).find((t) => t.id === 'day')!.text, /comes tomorrow/);
   assert.match(at(20261225, 1).find((t) => t.id === 'day')!.text, /^Another try today is practice/, 'a kind day is not called hard');
   assert.match(at(20261231, 1).find((t) => t.id === 'day')!.text, /Way of the Blade, comes tomorrow/, 'over the New Year');

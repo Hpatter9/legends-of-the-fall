@@ -26,7 +26,6 @@ test('the page asks for the whole call, its landing included, wherever a card or
     ['a tutorial', /bindTutorials\(.*this\.eid\.playing\);/],
     ['a bubble', /muteQuips\(\(\) => this\.eid\.playing\)/],
     ["a wave's tips", /teach\(\)\) return this\.showWaveTips/],
-    ["the Decree's card", /teach\(\)\) return this\.showDecreeCard/],
     ['what teaches', /mayTeach\(\{.*call: this\.eid\.playing/],
     ['a coach mark', /const held = this\.sceneHold.*this\.eid\.playing;/],
     ['what waits', /if \(this\.eid\.playing\) this\.afterCall\.push\(\.\.\.events\.filter\(waitsForCall\)\)/],

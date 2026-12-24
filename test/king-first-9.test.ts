@@ -51,7 +51,7 @@ test('the casts are counted from the wave\'s log, a passive opens and is chosen,
   settleCasts(m);
   m.king!.xp = KING_AT[5];
   assert.equal(passiveBlock(m, 'shieldBash', 1), 'King level 4 · 0/40 casts');
-  countCasts(m, [...Array(39)].map(() => ({ kind: 'spell', id: 'shieldBash' })).concat([{ kind: 'decree' } as never, { kind: 'ult' } as never]));
+  countCasts(m, [...Array(39)].map(() => ({ kind: 'spell', id: 'shieldBash' })).concat([{ kind: 'ult' } as never]));
   assert.equal(castsOf(m, 'shieldBash'), 39);
   assert.equal(passiveBlock(m, 'shieldBash', 1), 'King level 4 · 39/40 casts');
   assert.equal(choosePassive(m, 'iron_stag', 'shieldBash', 1), false);

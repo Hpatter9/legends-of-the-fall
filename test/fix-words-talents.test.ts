@@ -1,19 +1,17 @@
 // FIX-WORDS (talents and the party's rules): the words a player reads are held to the numbers the fight runs, so they cannot drift again.
 // Every talent node's words against its own data (its stats, its abilities' chances, counts and times, its cast effects), the Last Oaths
-// against their beats, the Decrees, formations, remedies and wounds against their constants. Pure modules only.
+// against their beats, formations, remedies and wounds against their constants. Pure modules only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BANNER_MULT, GUARD_SHARE } from '../src/sim/abilities';
 import { AILMENT_SWITCH } from '../src/sim/ailments';
 import { COMBOS } from '../src/sim/combos';
-import { CLOCK_MS, DECREES, NOON_HEAL, STAND_FAST_MS, STAND_FAST_SHARE, TOLL_HEAL, TOLL_RISE, WINTER_MS } from '../src/sim/decrees';
 import { DUO_COMBOS } from '../src/sim/duoCombos';
 import { LOW_SHARE } from '../src/sim/equipFx';
 import { FORM } from '../src/sim/formations';
 import { CHARGE_TO_POOL } from '../src/sim/heroKits';
 import { MYTHIC_KINDS, MYTHIC_LIMIT_WORDS, validMythicSquad } from '../src/sim/mythicRules';
 import { REMEDY_LIST } from '../src/sim/remedies';
-import { HEX_MS, HEX_MULT } from '../src/sim/spells';
 import { FORMATION_WORDS, TACTIC_WORDS } from '../src/sim/tacticPick';
 import { TALENT_ABILITIES, TREES, type TalentNode } from '../src/sim/talents';
 import { REVIVE_SHARE, risenLine } from '../src/sim/wounds';
@@ -126,18 +124,6 @@ test('a Last Oath\'s words give its beats\' own times and shares, and say whom e
   }
   // (a duo's roar slows; nothing in it frightens)
   for (const d of DUO_COMBOS) assert.ok(!/frighten/.test(d.text) && d.text.length > 20, d.id);
-});
-
-test('each Decree\'s words give its constants', () => {
-  const t = (id: keyof typeof DECREES) => DECREES[id].text;
-  assert.ok(says(t('standFast'), STAND_FAST_SHARE) && t('standFast').includes(secs(STAND_FAST_MS / 1000)));
-  assert.ok(t('longWinter').includes(secs(WINTER_MS / 1000)) && /half speed/.test(t('longWinter')));
-  assert.ok(t('stopClock').includes(secs(CLOCK_MS / 1000)));
-  assert.ok(t('rosePrice').includes(`${Math.round((1 - HEX_MULT) * 100)}% weaker`) && t('rosePrice').includes(secs(HEX_MS / 1000)) && /three times/.test(t('rosePrice')));
-  assert.ok(t('highNoon').includes(`${NOON_HEAL * 100}%`));
-  // (High Noon's beam is a blow; only Red Sky lays the burn)
-  assert.ok(!/burn/.test(t('highNoon')) && /burns/.test(t('redSky')));
-  assert.ok(t('gildedToll').includes(`${TOLL_RISE * 100}%`) && t('gildedToll').includes(`${TOLL_HEAL * 100}%`));
 });
 
 test('the formations\' and tactics\' lines give the shapes\' numbers', () => {
