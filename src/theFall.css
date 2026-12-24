@@ -1,0 +1,28 @@
+/* THE FALL (docs/notes/the-fall.md, `theFallView.ts`): a new save's first fight. What a run needs and this does not (the gold, Hire, Home, the speed,
+   the tactics, the tabs of the deploy) is put away; what is left is the heroes, Fight! and what is taught. */
+body.theFall #gold, body.theFall #clock, body.theFall #homeBtn, body.theFall #speed, body.theFall #pause, body.theFall #gear, body.theFall #ver, body.theFall #summon, body.theFall #hireHint,
+body.theFall #tacticBtn, body.theFall #ultDock, body.theFall #traits, body.theFall #traitLine, body.theFall #status, body.theFall .seal, body.theFall #relicSeal, body.theFall #autoPlace, body.theFall #auto,
+body.theFall #top h1 { display: none !important; }
+body.theFall:not([data-fall='3']) #lives { visibility: hidden; }
+.fallRoot { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.fallRing { position: absolute; border: 2px solid #ffd98a; border-radius: 12px; box-shadow: 0 0 14px #ffcf6acc, inset 0 0 10px #ffcf6a55; opacity: 0; transition: opacity 0.2s; animation: fallPulse 1.3s ease-in-out infinite; }
+.fallHand { position: absolute; width: 28px; height: 22px; opacity: 0; filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 6px #ffcf6a); background: #ffe2a0; clip-path: polygon(50% 100%, 0 25%, 28% 25%, 50% 55%, 72% 25%, 100% 25%); }
+.fallHand.up { rotate: 180deg; }
+.fallSay { position: absolute; max-width: calc(100vw - 32px); padding: 7px 14px 8px; border: 1px solid #b98a34; border-radius: 6px; background: linear-gradient(#1a1d15f2, #0e120cf2); box-shadow: 0 3px 10px #000a;
+  color: #f6ecd2; font: 600 16px/1.25 var(--body); text-align: center; opacity: 0; transition: opacity 0.2s; }
+.fallRoot.marked .fallRing, .fallRoot.marked .fallHand, .fallRoot.marked .fallSay { opacity: 1; }
+@keyframes fallPulse { 50% { box-shadow: 0 0 22px #ffcf6a, inset 0 0 14px #ffcf6a88; } }
+.fallLine { position: absolute; left: 0; right: 0; top: 23%; padding: 10px 20px; text-align: center; color: #f6ecd2; font: 400 23px/1.25 var(--display); text-shadow: 0 0 6px #000, 0 1px 3px #000, 0 0 18px #000;
+  background: linear-gradient(90deg, transparent, #05080acc 25%, #05080acc 75%, transparent); opacity: 0; transform: translateY(6px); transition: opacity 0.5s, transform 0.5s; }
+.fallLine.on { opacity: 1; transform: none; }
+.fallSkip { position: absolute; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 8px); min-width: 64px; min-height: 44px; padding: 0 14px; pointer-events: auto; border: 1px solid #8a7440; border-radius: 8px; background: #0d110bd9; color: #e2d2a2; font: 600 15px/1 var(--body); }
+.fallDark { position: fixed; inset: 0; z-index: 900; background: #04060a; opacity: 0; transition: opacity 1s; }
+.fallDark.on { opacity: 1; }
+.fallDark.off { opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+.fallWords { position: absolute; left: 24px; right: 24px; top: 42%; text-align: center; color: #efe4c8; font: 400 25px/1.35 var(--display); opacity: 0; transition: opacity 0.45s; }
+.fallWords.on { opacity: 1; }
+.fallName { position: absolute; left: 0; right: 0; top: 36%; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #ffe2a0; opacity: 0; transform: scale(0.96); transition: opacity 0.9s, transform 2.6s ease-out; text-shadow: 0 0 22px #ffb34766; }
+.fallName small { font: 400 21px/1 var(--display); letter-spacing: 1px; color: #d8c08a; }
+.fallName b { font: 900 38px/1.05 'Cinzel Decorative', var(--display); }
+.fallName.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .fallRing { animation: none; } .fallLine, .fallName { transition: opacity 0.3s; transform: none; } }

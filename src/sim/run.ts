@@ -4,6 +4,7 @@ import { mythicFits } from './mythicRules';
 // merge button), never on their own; grade 4 is the top. At most five fight, the rest wait on the bench. Stage n meets a band of foes made tougher by n, and every fifth stage a boss (its own band, led by the boss). A win pays gold; a lost
 // fight ends the run. Pure rules: no Pixi, no DOM; the summon draws from a side stream of the run's seed.
 
+import { FALL_LIVES, fallStage, type FallMode } from './theFall';
 import { guardedSave, KEEP_KEY, saveAfter } from './saveGuard';
 import { FALL_GOLD_FALLS, HEART_LIVES, LIVES } from './lives';
 import { roomOpen } from './rooms';
@@ -254,7 +255,7 @@ export interface Run {
 }
 
 /** A run that is not an ordinary one: an army's campaign (its stages are the army's waves), today's daily challenge (`practice` for a replay that does not count), the Warchief's Muster, a quest battle or the Long Road. */
-export type RunMode = { kind: 'army'; army: string; tier?: number; scenario?: ScenarioId | 'classic'} | MusterMode | { kind: 'daily'; date: number; practice: boolean; scale?: number; theme?: string } | QuestMode | RoadMode;
+export type RunMode = { kind: 'army'; army: string; tier?: number; scenario?: ScenarioId | 'classic'} | MusterMode | { kind: 'daily'; date: number; practice: boolean; scale?: number; theme?: string } | QuestMode | RoadMode | FallMode;
 /** The Nemesis War's Warchief's Muster (`muster.ts`): three waves on the warchief's army's land; `chief` is the warchief's id and `base`
  *  his fighter, fixed as it began. */
 export type MusterMode = { kind: 'muster'; army: string; tier?: number; chief: number; base: string };
@@ -446,7 +447,7 @@ export const hasLives = (_run: Run): boolean => true;
 // (KEPT-RELICS: and the Marrow Chalice's)
 // (FIX-PAID: but not in a quest battle fought with no lives, `noHearts`: its ten are spent as it begins (`startQuestBattle`), and the
 // Chalice's one to three on top were lives left to a battle whose paper says "No lives")
-export const livesMax = (run: Run): number => Math.max(0, LIVES + (noLives(run) ? 0 : keptLives(run.keptRelics)) - heartsLost(run.orders) * HEART_LIVES);
+export const livesMax = (run: Run): number => run.mode?.kind === 'fall' ? FALL_LIVES : Math.max(0, LIVES + (noLives(run) ? 0 : keptLives(run.keptRelics)) - heartsLost(run.orders) * HEART_LIVES);
 /** Whether the run is a quest battle with no lives (`questRules.ts` `noHearts`). */
 const noLives = (run: Run): boolean => run.mode?.kind === 'quest' && !!questBattleById(run.mode.quest)?.rules?.noHearts;
 /** The lives a run has spent: its own count, and `HEART_LIVES` for each heart an older save's run had burnt. */
@@ -579,6 +580,8 @@ export function chainOf(run: Run): Section[] | null {
 /** Make the fight for the run's stage. `duchess`: whether Duchess the goat may join (`duchessFight.ts`); the page passes 'roll', and every headless
  *  caller (the tests, the balance tools) leaves it 'never', so their fights are as they were. A mode she stays out of never has her. */
 export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
+  // (THE FALL: a new save's first fight, by its own script)
+  if (run.mode?.kind === 'fall') return fallStage(run);
   const rl = relicEffects(run.relics, relicCtx(run));
   const army = waveArmyOf(run);
   const base = army ? waveBoost(army, run.stage, tierOfRun(run)) : stageBoost(run.stage);

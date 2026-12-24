@@ -1,0 +1,53 @@
+// THE FALL (docs/notes/the-fall.md): the run and the borrowed save a new player's first fight is played on, and whether a save is due it. The fight's
+// script is `theFall.ts`. Pure rules: no Pixi, no DOM.
+
+import { newCastle, type Castle } from './castle';
+import { xpFor } from './levels';
+import { newMeta, type Meta } from './meta';
+import { newRun, recruit, type Run } from './run';
+import { FALL_EIDOLON, FALL_FIVE, FALL_GRADE, FALL_LAND, FALL_LEVEL, FALL_SEED, FALL_TWIN, FALL_WAVES } from './theFall';
+
+/** The save the Fall is played on, in place of the player's own: five heroes of renown, a keep that stands whole, nothing to teach or tell. Never written. */
+export function fallMeta(): Meta {
+  const m = newMeta(FALL_SEED);
+  m.unlocked = [...FALL_FIVE];
+  m.party = [...FALL_FIVE];
+  m.xp = Object.fromEntries(FALL_FIVE.map((k) => [k, xpFor(FALL_LEVEL)]));
+  m.castle = { ...m.castle, sanctum: 1, heroHall: 1, shrine: 1, armoury: 1, mageTower: 1 } as Castle;
+  m.gatesSettled = true;
+  m.king = { xp: 0, owned: ['iron_stag'] };
+  delete m.starter;
+  m.firstSteps = { done: [], ran: true, off: true };
+  m.ultAuto = false;
+  // (the horn: silent till the third wave, `fallHorn`)
+  return m;
+}
+/** The War Horn, full, for the third wave. */
+export function fallHorn(m: Meta): void {
+  m.eidolons = { horn: 1000, bound: [FALL_EIDOLON], chosen: FALL_EIDOLON, confirmed: true };
+}
+
+/** The run, at a wave: the five, and from the second wave the one's twin. */
+export function fallRun(wave = 1): Run {
+  const run = newRun(FALL_SEED, [...FALL_FIVE], newCastle(), 0, 0);
+  run.mode = { kind: 'fall' };
+  run.area = FALL_LAND;
+  delete run.runes;
+  for (const k of FALL_FIVE) recruit(run, k, 0).grade = FALL_GRADE;
+  run.stage = Math.max(1, Math.min(FALL_WAVES, Math.floor(wave)));
+  if (run.stage > 1) run.squad = run.roster.map((h) => h.id);
+  if (run.stage > 1) fallTwin(run);
+  return run;
+}
+/** The second copy comes to the bench (once). */
+export function fallTwin(run: Run): void {
+  const of = run.roster.filter((h) => h.kind === FALL_TWIN);
+  if (of.length === 1 && of[0].grade === FALL_GRADE) recruit(run, FALL_TWIN, 0).grade = FALL_GRADE;
+}
+
+/* ------------------------------------------------------------------ the save */
+
+/** Whether a save is to be shown the Fall as it starts: a new one that has chosen no king and not yet seen it through. */
+export const fallDue = (m: Pick<Meta, 'king' | 'fall'>): boolean => !!m.king && Array.isArray(m.king.owned) && m.king.owned.length === 0 && !m.fall?.done;
+/** The wave it opens at. */
+export const fallWave = (m: Pick<Meta, 'fall'>): number => Math.max(1, Math.min(FALL_WAVES, m.fall?.wave ?? 1));
