@@ -60,7 +60,7 @@ interface AlivePatch {
   destroy(): void;
 }
 import { loadPackArt, PACK } from './fxSheets';
-import { boneBits, bossEntrance, deathBurst, impactBurst, play, setBoneArt, windUp } from './combatFx';
+import { bossEntrance, deathBurst, impactBurst, play, setBoneArt, windUp } from './combatFx';
 import { showDuoToast } from '../duoToast';
 import { comboGather, comboStrike, promoteBurst, ringOut, toneColour, type Spot } from './spectacle';
 import { comboById, COMBO_NAME } from '../sim/combos';
@@ -86,7 +86,7 @@ import { loadWiredStrips, wiredFrames } from './wiredStrips';
 import { GUARDIAN, guardianFrame } from './wiredStripRules';
 import { bfxFrames, bfxGlows, loadBlenderFx, warmBfx } from './blenderFxArt';
 import { ENTRANCE } from '../bossEntranceRules';
-import { hitSpark, mouthRun, MOUTH_RUN, streamSpot, lineLight, ULT_LINE, tailShare, blinkCut, deathClip, GUN, shotClip, SHOT_ORB_SIZE, ARC_STRAND, strandLay, type HitKind, BFX_FADE_MS, BFX_FLY_MS, BFX_GLOW_ALPHA, BFX_GLOW_SCALE, BFX_SCALE, ULT_BFX, bfxCentre, BEAT_OWN, ultPlace, ultSpots, ultLinked, ultLinkClip, ULT_LASTS, lineRun, ULT_EXTRA, ULT_EXTRA_AT, touchDelay, ULT_LINK_MS, beatBfx, beatLine, BEAT_LINE, type BeatClip, ultBfx, type UltStageName, bfxBox, bfxBudget, bfxClip, bfxFrame, groundBfx, standPhase } from './blenderFxRules';
+import { hitSpark, mouthRun, MOUTH_RUN, streamSpot, lineLight, ULT_LINE, tailShare, blinkCut, deathClip, GUN, shotClip, ARC_STRAND, strandLay, type HitKind, BFX_FADE_MS, BFX_FLY_MS, BFX_GLOW_ALPHA, BFX_GLOW_SCALE, BFX_SCALE, ULT_BFX, bfxCentre, BEAT_OWN, ultPlace, ultSpots, ultLinked, ultLinkClip, ULT_LASTS, lineRun, ULT_EXTRA, ULT_EXTRA_AT, touchDelay, ULT_LINK_MS, beatBfx, beatLine, BEAT_LINE, type BeatClip, ultBfx, type UltStageName, bfxBox, bfxBudget, bfxClip, bfxFrame, groundBfx, standPhase } from './blenderFxRules';
 import { boostedScale, burstPart, epicEvent, KIT, ultScale, ULT_EPIC } from '../ultEpicRules';
 import { hasUltimatePaint, paintedBeat, paintedUltimate } from './paintedUltimate';
 import { paintBounds } from './ultimatePaintRules';
@@ -102,7 +102,7 @@ import { rayPaths, rayArrival, wallOffset, type RisingSpell } from './paintedFie
 import { magicFrames, magicHit, loadPaintedMagic } from './paintedMagic';
 import { loadRoyalPaint, royalPiece, royalReady, royalRoll, royalWall, type RoyalPlace } from './royalPaint';
 import { isRoyal, LEAD, lineAt, ROYAL_LOOKS, RUN_MS, type Royal } from './royalPaintRules';
-import { chainStep, MAGIC_SPELL, orbHit } from './paintedMagicRules';
+import { chainStep, MAGIC_SPELL } from './paintedMagicRules';
 import { coolingRock, fallingRock, loadBattlePaint, meteorBurst, skyRock } from './battlePaint';
 /** How far round the Meteor Swarm's landing the show's dim lifts, in widths of its burst. */
 const METEOR_LIGHT = 1.8;
@@ -113,7 +113,7 @@ import { flicker } from './cinematicRules';
 import { coverAlpha, overFighter } from './overFighter';
 import { brushBolt, brushFrames, loadBrushFx } from './brushFx';
 import { BRUSH_CELLS } from './brushFxData';
-import { boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, brushFrame, brushIce, brushLanding, brushMissile, gatherOf, GATHER_TINT, type BrushClip, type GroundBrush } from './brushFxRules';
+import { boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, BURST_STANDS, burstOver, strokeWith, brushFrame, brushIce, brushLanding, brushMissile, gatherOf, GATHER_TINT, type BrushClip, type GroundBrush } from './brushFxRules';
 import { BODY_COVER } from './bodyCover';
 import { overAlpha, PAINT_OVER, UNDER, rowsUnder, behindRow, rowCut, ROW_PAINT, amongPicture, throughAlpha } from './onFighterRules';
 import { BossFx } from './bossFx';
@@ -717,7 +717,7 @@ export class Fx {
         const hx = to.x;
         const hy = to.y - to.tall * 0.45;
         // The cut carries its own contact spark. Keep the normal hit and heavy cross off it.
-        // (BATTLE-FX: a blade's, an arrow's, fire's, ice's and lightning's landings are painted ones; the other elements keep their older sparks)
+        // (BATTLE-FX: every landing is a painted one; an ultimate's keeps its own art)
         const told = this.brushHit(b, e, by, to, target, castName, melee, jumps);
         if (told) {
           // (nothing with it)
@@ -726,16 +726,11 @@ export class Fx {
           const spot = { x: hx, y: to.y, tall: to.tall };
           playSteps(signature, { p: this.particles, self: spot, foes: [spot], allies: [spot], dir: { x: 0, y: 1 }, ms: 0, size: ultKeyOf(by) === castName ? 1.25 : 1 });
         } else if (defOf(by).shot) {
-          // (a shot lands in its own element: fire bursts, frost shatters, lightning cracks, poison lingers, an arrow bites)
+          // (a shot lands in its own element)
           const m = missileOf(defOf(by).shot!, defOf(by).name);
-          // Keep the physical shots' own sparks, even where they share an element with a spell.
-          const orb = e.src === 'blow' ? orbHit(m, e.dmg / target.maxHp, e.splash) : undefined;
-          if (orb) {
-            magicHit(this.particles, hx, orb.shape === 'spark' ? hy : hy + orb.width * 0.35, orb, this.reduced);
-          } else if (!this.bfxHit('burst', impactElement(m), hx, hy, e.dmg / target.maxHp)) {
-            impactBurst(this.particles, impactElement(m), hx, hy, Math.min(1.8, 0.7 + spark * 0.5), e.splash);
-            if (m.look !== 'orb') this.anim(impact, hx, hy, 0.9 * spark, 45);
-          }
+          // (the painted landing is `brushHit`'s; this is only until its sheet is in)
+          impactBurst(this.particles, impactElement(m), hx, hy, Math.min(1.8, 0.7 + spark * 0.5), e.splash);
+          if (m.look !== 'orb') this.anim(impact, hx, hy, 0.9 * spark, 45);
         }
         if (!told && this.particles.rate(0.7)) this.puffAt(to.x, to.y - to.tall * 0.3, target.side === 'hero' ? 'white' : 'blood', 0.8 + spark * 0.2);
         if (!told) this.flesh(target, hx, hy, e.dmg / target.maxHp);
@@ -853,14 +848,15 @@ export class Fx {
 
   /* ------------------------------------------------------------------ BATTLE-FX: the painted everyday effects (docs/notes/battle-fx.md) */
 
-  /** Which of this tick's casts are drawn by what they do: those of fire, ice and lightning, a blade's, and a healer's. */
+  /** Which of this tick's casts are drawn by what they do: those of fire, ice and lightning, any that strikes, and a healer's. A cast that
+   *  strikes no one keeps its own show, and so does the ultimate of one who shoots. */
   private brushMarks(b: Battle, events: readonly BattleEvent[]): void {
     this.brushCast.clear();
     for (const [id, name] of this.tickCasts) {
       const by = b.units.find((u) => u.id === id);
       const mends = events.some((e) => e.kind === 'heal' && e.by === id && e.amount > 0);
       const strikes = events.some((e) => e.kind === 'hit' && e.by === id && e.src === 'skill');
-      if (by && (brushBurst(skillElement(name)) || mends || (strikes && !defOf(by).shot))) this.brushCast.add(id);
+      if (by && (!burstOver(skillElement(name)) || mends || (strikes && (!defOf(by).shot || ultKeyOf(by) !== name)))) this.brushCast.add(id);
     }
   }
 
@@ -892,10 +888,17 @@ export class Fx {
     const middle = to.y - to.tall * 0.45;
     if (melee) return true;
     if (e.src === 'skill') {
-      const el = brushBurst(skillElement(cast));
+      const kind = skillElement(cast);
+      const el = brushBurst(kind);
+      const own = !defOf(by).shot;
+      if (burstOver(kind)) {
+        // (an ultimate has its show: its blows are the weapon's stroke, or its own art)
+        if (ultKeyOf(by) === cast) return own && this.slash(b, e.by, e.to, 0.85, e.heavy || share > 0.3);
+        const cuts = own && strokeWith(kind) && this.slash(b, e.by, e.to, 0.85, e.heavy || share > 0.3);
+        return this.brushPlay(el, to.x, BURST_STANDS.has(el) ? to.y + 2 : middle, { size: cuts ? 0.62 : 0.8 });
+      }
       if (el === 'spark') return this.brushPlay('spark', to.x, middle, { delay: chainStep(jumps.get(e.by) ?? 0, this.reduced).delay });
-      if (el) return this.brushPlay(el, to.x, to.y, { size: 0.85 });
-      return !defOf(by).shot && this.slash(b, e.by, e.to, 0.85, e.heavy || share > 0.3);
+      return this.brushPlay(el, to.x, to.y, { size: 0.85 });
     }
     const shot = defOf(by).shot;
     const land = shot ? brushLanding(missileOf(shot, defOf(by).name)) : undefined;
@@ -903,7 +906,7 @@ export class Fx {
     const from = this.sprites.get(e.by);
     const size = land.size * (e.crit ? 1.3 : 1);
     if (land.clip === 'bite') return this.brushPlay('bite', to.x, middle, { size, turn: from ? Math.atan2(middle - (from.y - from.tall * 0.5), to.x - from.x) : 0 });
-    return this.brushPlay(land.clip, to.x, land.clip === 'fire' ? to.y - 4 : middle, { size });
+    return this.brushPlay(land.clip, to.x, BURST_STANDS.has(land.clip) ? to.y - (land.clip === 'fire' ? 4 : -2) : middle, { size });
   }
 
   /** Lightning from one point to another: a strip cut to about its length, turned along it. */
@@ -1926,11 +1929,12 @@ export class Fx {
   /** A fighter falls, by its kind (`deathKind`): bones, a burning away, a thud of dust, stone chips, blood or motes of light. */
   private death(target: Unit, x: number, y: number, feet: number): void {
     const kind = deathKind(defOf(target).name, target.side);
-    if (brushFall(kind) && this.brushPlay('death', x, feet, { size: Math.min(1.5, target.size ?? 1) * 0.95, whole: true })) {
+    const fall = brushFall(kind);
+    if (fall && this.brushPlay(fall, x, feet, { size: Math.min(1.5, target.size ?? 1) * (fall === 'bones' ? 0.72 : 0.95), whole: true })) {
       if (kind === 'thud') this.trauma = Math.min(1, this.trauma + 0.2);
       return;
     }
-    // (the rendered fall of its kind, standing on the ground at its feet; a skeleton's bones stay painted sprites over its dust. The
+    // (the rendered fall of its kind, standing on the ground at its feet. The
     // painted burst where the clip is not held)
     const key = deathClip(kind);
     const c = key ? bfxClip(key) : undefined;
@@ -1942,7 +1946,6 @@ export class Fx {
       // seen at all); the living fighters it stands over are drawn again over it once the rule's brief flash is over)
       this.particles.spawn({ frames: this.reduced ? [frames[c.hold]] : frames, x: cx, y: cy, scale: BFX_SCALE * size, frameMs: this.reduced ? c.ms : c.ms / frames.length, life: c.ms, prio: true, solid: true, bare: true });
       this.showThrough(bfxBox(c, x, feet, size), c.ms, 0, true);
-      if (kind === 'bones') boneBits(this.particles, x, y);
     } else deathBurst(this.particles, kind, x, y, target.size ?? 1);
     if (kind === 'thud') this.trauma = Math.min(1, this.trauma + 0.2);
   }
@@ -4786,12 +4789,11 @@ export class Fx {
         for (let i = 0; i < bits(3, this.particles.density); i++) this.particles.spawn({ frames: VFX.puffWhite, x: x0 + Math.cos(aim) * 10, y: y0 + Math.sin(aim) * 5, scale: 0.4, life: 420, vx: Math.cos(aim) * 0.03 + jitter(0.01), vy: -0.02, grow: 0.0008, alpha: 0.8 });
     }
     by.nudge(-Math.cos(aim) * 2, -Math.sin(aim));
-    // (an orb is the rendered one of its element and a bullet its rendered tracer, each with its tail in the clip, where the clip
-    // is held; else the painted orb and its puffs, and the bullet's streak drawn by hand)
-    const rkey = shotClip(m.look, m.el);
+    // (a bullet is its rendered tracer, its tail in the clip; else its streak drawn by hand. An orb is the pack's only until the painted sheet is in)
+    const rkey = shotClip(m.look);
     const rc = rkey ? bfxClip(rkey) : undefined;
     const rf = rkey ? bfxFrames(rkey) : [];
-    // (BATTLE-FX: the painted arrow, ball of fire or dart of lightning, its tail in the clip)
+    // (BATTLE-FX: the painted arrow, or its element's own missile, its tail in the clip)
     const own = brushMissile(m);
     const tf = own ? brushFrames(own) : [];
     if (own && tf.length) return this.brushShot(own, tf, to, x0, y0, m, ms);
@@ -4800,7 +4802,7 @@ export class Fx {
     const sp = new Sprite(made ? rf[0] : m.look === 'arrow' ? arrow : m.look === 'bone' ? bone : orb?.[0]);
     if (made) sp.anchor.set(made.ax / made.w, made.ay / made.h);
     else sp.anchor.set(0.5);
-    sp.scale.set(made ? BFX_SCALE * (m.look === 'tracer' ? GUN.tracerSize : SHOT_ORB_SIZE) * m.scale : m.scale);
+    sp.scale.set(made ? BFX_SCALE * GUN.tracerSize * m.scale : m.scale);
     if (orb) sp.blendMode = 'normal';
     const g = m.look === 'tracer' && !made ? new Graphics() : undefined;
     if (g) g.blendMode = 'add';

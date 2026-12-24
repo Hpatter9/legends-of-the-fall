@@ -24,7 +24,7 @@ const OUT = opt('--out', 'out/battle-fx.mp4');
 const ARMY = opt('--army', 'orcs'), STAGE = Number(opt('--stage', 14)), LEVEL = Number(opt('--level', 34));
 const PARTY = opt('--party', 'samurai,archer,wizard,lightningMage,cleric').split(',');
 // (the king's own casts: the spell and when, ms of the fight's clock, on the thickest of the foes or the worst hurt hero)
-// (`--parade <kinds>`: the ground's dangers set off one after another before the camera, looks only: hazards, and traps as `trap:<kind>`)
+// (`--parade <kinds>`: the ground's dangers set off one after another before the camera, looks only: hazards, traps as `trap:<kind>`, and a skill striking three as `skill:<its name>`)
 const PARADE = opt('--parade', '').split(',').filter(Boolean);
 const GAP = Number(opt('--gap', 1000));
 const CASTS = opt('--casts', 'frost@4300,heal@7000,meteor@8700,chain@10500').split(',').filter(Boolean).map((c) => { const [id, at] = c.split('@'); return { id, at: Number(at) }; });
@@ -129,12 +129,17 @@ for (let t = 0; t < FROM; t += MS) await tick(MS);
 await page.evaluate(() => (window.__filmFrom = window.__ms));
 let last = -1e9;
 for (let t = 0; t < SECS * 1000; t += MS) {
-  if (PARADE.length && Math.floor(t / GAP) !== Math.floor((t - MS) / GAP)) await page.evaluate((what) => {
+  if (PARADE.length && Math.floor(t / GAP) !== Math.floor((t - MS) / GAP)) await page.evaluate(([what, first]) => {
     if (!what) return;
     const g = window.__game, b = g.b, w = b.board.w, on = b.units.filter((u) => u.alive), mid = on.filter((u) => u.side === 'hero')[1] ?? on[0];
+    if (what.startsWith('skill:')) {
+      // (a skill of that name, by the first of the party, landing on the three foes nearest it: the page is told of it, the fight is not)
+      const by = on.find((u) => u.def === first) ?? mid, struck = on.filter((u) => u.side === 'foe').sort((p, q) => Math.hypot(p.u - by.u, p.v - by.v) - Math.hypot(q.u - by.u, q.v - by.v)).slice(0, 3);
+      return void g.fx.show(b, [...struck.map((u) => ({ kind: 'hit', src: 'skill', by: by.id, to: u.id, dmg: Math.round(u.maxHp * 0.1) })), { kind: 'skill', by: by.id, name: what.slice(6), ms: 0 }]);
+    }
     const tiles = [[0, 0], [2, 0], [0, 2], [2, 2]].map(([du, dv]) => ({ u: mid.u - 1 + du, v: mid.v - 1 - dv })).filter((q) => q.u >= 0 && q.u < w && q.v >= 0);
     g.fx.show(b, what.startsWith('trap:') ? tiles.map((q) => ({ kind: 'fieldTrap', what: what.slice(5), ...q })) : [{ kind: 'hazard', phase: 'go', what, ms: 0, tiles: tiles.map((q) => q.v * w + q.u) }]);
-  }, PARADE[Math.floor(t / GAP)]);
+  }, [PARADE[Math.floor(t / GAP)], PARTY[0]]);
   await tick(MS);
   if (has('--cost')) {
     // (the middle of seven drawings of this very moment, waited for to the last pixel)

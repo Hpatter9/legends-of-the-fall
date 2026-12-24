@@ -6,7 +6,7 @@ import { ELEMENTS, missileOf } from '../src/render/fxRules';
 import { HAZARD_LOOKS } from '../src/render/hazardLooks';
 import { TRAP_LOOKS } from '../src/render/trapLooks';
 import { BRUSH_CELLS } from '../src/render/brushFxData';
-import { BOLT_CUTS, boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, brushFrame, brushIce, brushLanding, brushMissile, gatherOf, GATHER_TINT, type BrushClip } from '../src/render/brushFxRules';
+import { BOLT_CUTS, boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, brushFrame, brushIce, brushLanding, brushMissile, BURST_STANDS, strokeWith, gatherOf, GATHER_TINT, type BrushClip } from '../src/render/brushFxRules';
 
 /** A webp's size, from its header. */
 function webpSize(path: string): [number, number] {
@@ -19,7 +19,8 @@ const clips = Object.keys(BRUSH_CELLS) as BrushClip[];
 
 test('every frame lies on its sheet, over no other, and within its own cell', () => {
   const [W, H] = webpSize('src/art/fx/brush/brush.webp');
-  assert.ok(W <= 2048 && H <= 2048);
+  // (well inside what any phone's graphics card takes, and no larger in memory than the old sheets it has replaced)
+  assert.ok(W <= 2048 && H <= 2304);
   const boxes = clips.flatMap((k) => BRUSH_CELLS[k].at.map((a, i) => ({ k: `${k} ${i}`, c: BRUSH_CELLS[k], a })));
   for (const { k, c, a: [x, y, w, h, ox, oy] } of boxes) {
     assert.ok(x >= 0 && y >= 0 && x + w <= W && y + h <= H, k);
@@ -67,13 +68,27 @@ test('each clip is quick, runs through its frames once and ends', () => {
   for (const f of BRUSH_BURN.frames) assert.ok(f < BRUSH_CELLS.fire.n);
 });
 
-test('arrows, fire and lightning fly and land as themselves; the rest keep their look', () => {
+test('each element flies, lands and bursts as itself', () => {
   assert.equal(brushMissile(missileOf('arrow', 'Archer')), 'arrow');
-  assert.equal(brushMissile(missileOf('fire', 'Fire Wizard')), 'ball');
-  assert.equal(brushMissile(missileOf('bolt', 'Mage')), 'dart');
-  assert.deepEqual([brushLanding(missileOf('arrow', 'Archer'))?.clip, brushLanding(missileOf('fire', 'x'))?.clip, brushLanding(missileOf('bolt', 'x'))?.clip], ['bite', 'fire', 'spark']);
-  for (const s of ['holy', 'leaf', 'curse', 'bullet', 'bone'] as const) assert.equal(brushMissile(missileOf(s, 'x')), undefined, s);
-  assert.deepEqual([brushBurst('fire'), brushBurst('ice'), brushBurst('lightning'), brushBurst('light')], ['fire', 'frost', 'spark', undefined]);
+  const as = { fire: 'ball', bolt: 'dart', holy: 'ray', leaf: 'leaf', curse: 'shade' } as const;
+  for (const [shot, clip] of Object.entries(as)) assert.equal(brushMissile(missileOf(shot as keyof typeof as, 'x')), clip, shot);
+  assert.equal(brushMissile(missileOf('bolt', 'Gorgon')), 'spit');
+  for (const s of ['bullet', 'bone'] as const) assert.equal(brushMissile(missileOf(s, 'x')), undefined, s);
+  // (ten elements, ten bursts, no two the same; a shot lands as its element's burst, smaller than a skill's)
+  assert.equal(new Set(ELEMENTS.map(brushBurst)).size, ELEMENTS.length);
+  for (const s of ['fire', 'holy', 'leaf', 'curse'] as const) {
+    const land = brushLanding(missileOf(s, 'x'))!;
+    assert.equal(land.clip, brushBurst(missileOf(s, 'x').el));
+    assert.ok(land.size < 0.8, s);
+  }
+  assert.deepEqual(ELEMENTS.filter(strokeWith).sort(), ['blood', 'wind']);
+  for (const c of BURST_STANDS) assert.ok(BRUSH_CELLS[c].ay > 0.8, `${c} stands on its foot`);
+});
+
+test('a cast that strikes no one keeps its own show, and so does an ultimate', () => {
+  const src = readFileSync('src/render/fx.ts', 'utf8');
+  assert.match(src, /!burstOver\(skillElement\(name\)\) \|\| mends \|\| \(strikes && \(!defOf\(by\)\.shot \|\| ultKeyOf\(by\) !== name\)\)/);
+  assert.match(src, /if \(ultKeyOf\(by\) === cast\) return own && this\.slash\(/);
 });
 
 test('a heavy blow is larger than a light one, and neither grows without end', () => {
@@ -81,9 +96,9 @@ test('a heavy blow is larger than a light one, and neither grows without end', (
   assert.ok(brushBlow(5, true) <= 1.15);
 });
 
-test('only a fall of flesh is painted so', () => {
-  assert.ok(brushFall('blood') && brushFall('thud'));
-  for (const k of ['bones', 'burn', 'stone', 'light'] as const) assert.ok(!brushFall(k), k);
+test('a fall of flesh is painted, and a skeleton comes apart in bones', () => {
+  assert.deepEqual([brushFall('blood'), brushFall('thud'), brushFall('bones')], ['death', 'death', 'bones']);
+  for (const k of ['burn', 'stone', 'light'] as const) assert.ok(!brushFall(k), k);
 });
 
 test('a bolt is cut near the length it runs, and the ice spreads from the middle', () => {

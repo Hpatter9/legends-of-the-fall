@@ -31,7 +31,21 @@ export const BRUSH_TIME: Record<BrushClip, { ms: number; hold: number }> = {
   splash: { ms: 420, hold: 1 },
   strike: { ms: 340, hold: 1 },
   gather: { ms: 600, hold: 3 },
-  snare: { ms: 700, hold: 3 },
+  snare: { ms: 760, hold: 3 },
+  rune: { ms: 820, hold: 2 },
+  light: { ms: 460, hold: 1 },
+  dark: { ms: 440, hold: 1 },
+  earth: { ms: 620, hold: 2 },
+  wind: { ms: 420, hold: 2 },
+  forest: { ms: 660, hold: 3 },
+  poison: { ms: 560, hold: 2 },
+  blood: { ms: 360, hold: 1 },
+  ray: { ms: 180, hold: 0 },
+  shade: { ms: 260, hold: 0 },
+  leaf: { ms: 260, hold: 1 },
+  spit: { ms: 240, hold: 0 },
+  gust: { ms: 200, hold: 0 },
+  bones: { ms: 900, hold: 5 },
 };
 
 /** Which frame a clip shows `t` ms in (null once it is over). */
@@ -41,21 +55,35 @@ export function brushFrame(clip: BrushClip, t: number, still: boolean): number |
   return still ? hold : Math.min(BRUSH_CELLS[clip].n - 1, Math.floor((t / ms) * BRUSH_CELLS[clip].n));
 }
 
+/** What each element is thrown as. Nobody throws ice, earth or blood: those are only burst (a new shot of theirs keeps the older orb). */
+const THROWN: Partial<Record<Element, BrushClip>> = { fire: 'ball', lightning: 'dart', light: 'ray', dark: 'shade', forest: 'leaf', poison: 'spit', wind: 'gust' };
+
 /** The missile a shot flies as, or none where it keeps its older look. */
 export const brushMissile = (m: Pick<Missile, 'look' | 'el'>): BrushClip | undefined =>
-  m.look === 'arrow' ? 'arrow' : m.look !== 'orb' ? undefined : m.el === 'fire' ? 'ball' : m.el === 'lightning' ? 'dart' : undefined;
+  m.look === 'arrow' ? 'arrow' : m.look !== 'orb' ? undefined : THROWN[m.el];
 
 /** What an element's skill breaks into on whom it strikes. */
-export const brushBurst = (el: Element): BrushClip | undefined => (el === 'fire' ? 'fire' : el === 'ice' ? 'frost' : el === 'lightning' ? 'spark' : undefined);
+export const brushBurst = (el: Element): BrushClip => (el === 'ice' ? 'frost' : el === 'lightning' ? 'spark' : el);
+
+/** The bursts that stand on the ground at the struck's feet; the others are round its middle. */
+export const BURST_STANDS: ReadonlySet<BrushClip> = new Set<BrushClip>(['fire', 'frost', 'earth', 'forest']);
+
+/** The elements a blade draws (blood and air): a skill of theirs from one who fights hand to hand keeps the weapon's stroke, and the
+ *  burst is smaller over it. */
+export const strokeWith = (el: Element): boolean => el === 'blood' || el === 'wind';
+
+/** The elements whose cast keeps its own show where it strikes no one (fire's, ice's and lightning's are drawn by what they do alone). */
+export const burstOver = (el: Element): boolean => el !== 'fire' && el !== 'ice' && el !== 'lightning';
 
 /** A shot's landing: smaller than a skill's. */
 export const brushLanding = (m: Pick<Missile, 'look' | 'el'>): { clip: BrushClip; size: number } | undefined => {
   const on = brushMissile(m);
-  return on === 'arrow' ? { clip: 'bite', size: 1.05 } : on === 'ball' ? { clip: 'fire', size: 0.68 } : on === 'dart' ? { clip: 'spark', size: 0.8 } : undefined;
+  if (m.look === 'tracer' || m.look === 'bone') return { clip: 'bite', size: 0.85 };
+  return on === 'arrow' ? { clip: 'bite', size: 1.05 } : on === 'dart' ? { clip: 'spark', size: 0.8 } : on ? { clip: brushBurst(m.el), size: m.el === 'fire' ? 0.68 : 0.62 } : undefined;
 };
 
-/** Whether a fall is painted so (flesh); bones, a burning away, stone and a hero's light keep their own. */
-export const brushFall = (kind: DeathKind): boolean => kind === 'blood' || kind === 'thud';
+/** How a fall is painted: flesh, and a skeleton's bones; a burning away, stone and a hero's light keep their own. */
+export const brushFall = (kind: DeathKind): BrushClip | undefined => (kind === 'blood' || kind === 'thud' ? 'death' : kind === 'bones' ? 'bones' : undefined);
 
 /** A blow's size: from a scratch to a heavy one. */
 export const brushBlow = (share: number, heavy: boolean): number => Math.min(1.15, (heavy ? 0.95 : 0.72) + share * 0.5);
