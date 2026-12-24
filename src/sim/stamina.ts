@@ -21,28 +21,29 @@ export const STAMINA = {
   /** The one switch. */
   on: true,
   /** A full bar. */
-  CAP: 60,
+  CAP: 120,
   /** One comes back this often (ms). */
-  EVERY_MS: 5 * 60_000,
+  EVERY_MS: 3 * 60_000,
   /** What a wave costs. */
   WAVE: 1,
   /** What one refill gives. It may go over the cap. */
-  REFILL: 60,
+  REFILL: 120,
   /** The crowns of the day's refills in turn, before the price grows with the heroes owned (as the chests' does, `PRICE_GROW`). */
-  CROWNS: [300, 600, 1200] as readonly number[],
+  CROWNS: [600, 1200, 2400] as readonly number[],
   /** The ravens of the day's refills in turn. */
-  STONES: [1, 2, 3] as readonly number[],
+  STONES: [2, 4, 6] as readonly number[],
   /** The most a save can hold, however many refills are bought (a damaged number is brought down to it). */
   MOST: 9999,
 };
 
-/** What each mode costs. `wave`: `WAVE` for each. `replay`: the first of the day free, a wave each after. `free`: nothing. */
-export const STAMINA_MODES: Readonly<Record<RunMode['kind'], 'wave' | 'replay' | 'free'>> = {
+/** What each mode costs. `wave`: `WAVE` for each. `free`: nothing. */
+export const STAMINA_MODES: Readonly<Record<RunMode['kind'], 'wave' | 'free'>> = {
   army: 'wave',
   // (a road run is asked for the waves to its next waystone as it sets out, and pays a wave at a time however far it walks)
   road: 'wave',
-  daily: 'replay',
-  // (proposed: a quest battle says "Losing costs nothing", and starts again by itself; the Muster comes seldom and is three waves)
+  // (the day's own is once a day, and a practice pays nothing, so it costs nothing)
+  daily: 'free',
+  // (a quest battle says "Losing costs nothing", and starts again by itself; the Muster comes seldom and is three waves)
   quest: 'free',
   muster: 'free',
 };
@@ -63,7 +64,7 @@ export interface StaminaMeta {
   at: number;
   /** The highest king's level that has filled the bar. */
   king: number;
-  /** The runs under way that pay, by slot. A run with no record here is free: one from before stamina, the guided run, the day's Daily. */
+  /** The runs under way that pay, by slot. A run with no record here is free: one from before stamina, the guided run, a Daily. */
   runs?: Partial<Record<StaminaSlot, StaminaRun>>;
   /** The first army run lost has been given back. */
   forgiven?: true;
@@ -118,10 +119,7 @@ export function staminaWait(m: Meta, now: number): { next: number; full: number 
 
 /** What a run of `waves` waves costs to start: 0 when it is free. `guided`: a new save's guided run. */
 export function runCost(mode: RunMode | undefined, waves: number, guided = false): number {
-  if (!STAMINA.on || !mode || guided) return 0;
-  const how = STAMINA_MODES[mode.kind];
-  if (how === 'free' || (how === 'replay' && mode.kind === 'daily' && !mode.practice)) return 0;
-  return waves * STAMINA.WAVE;
+  return !STAMINA.on || !mode || guided || STAMINA_MODES[mode.kind] === 'free' ? 0 : waves * STAMINA.WAVE;
 }
 /** A road run sets out with enough for the waves to its next waystone. */
 export const roadCost = (): number => runCost({ kind: 'road' } as RunMode, STRETCH);

@@ -17,8 +17,6 @@ import { lentLine } from './dailyLent';
 import { themeBlock } from './themeView';
 import { foeFace } from './foeFace';
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
-import { costMark, staminaGate } from './staminaView';
-import { runCost } from './sim/stamina';
 import { twoTap } from './twoTap';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -41,8 +39,6 @@ export function dayName(date: number): string {
 export function showDailyStart(m: Meta, date: number, go: (auto?: number) => void, back: () => void, running: string | null = null): void {
   const played = (m.daily[String(date)]?.plays ?? 0) > 0;
   const boss = UNITS[dailyBoss(date)];
-  // (STAMINA: the day's first is free, a practice costs its waves)
-  const cost = runCost({ kind: 'daily', date, practice: played }, DAILY_WAVES);
   // (a themed day: its block under the heading, and a smaller boss: DAILY-BUILDS)
   const theme = dailyTheme(date);
   // (a tap on Fight! leaves by its own way: the card's onClose is only for leaving without one)
@@ -81,20 +77,14 @@ export function showDailyStart(m: Meta, date: number, go: (auto?: number) => voi
   // (FIX-RUNS: not with another run going: an auto practice would take its place without the question Fight! asks)
   if (canAutoDaily(m, date) && !running) {
     const row = el('div', 'dayBtns');
-    row.append(autoButton(m, 'Daily challenge (practice, no reward)', (n) => staminaGate(m, cost) && ((leaving = true), menu.close(), go(n)), ''));
+    row.append(autoButton(m, 'Daily challenge (practice, no reward)', (n) => ((leaving = true), menu.close(), go(n)), ''));
     menu.body.append(row);
   }
-  const start = (): void => {
-    if (!staminaGate(m, cost)) return;
-    leaving = true;
-    menu.close();
-    go();
-  };
+  const start = (): void => ((leaving = true), menu.close(), go());
   const foot = menuFoot(menu, {
     back: { word: 'close' },
     primary: { label: played ? 'Practice' : 'Fight!', onClick: () => (running ? undefined : start()) },
   });
-  if (foot.primary) costMark(foot.primary, cost);
   if (running && foot.primary) twoTap(foot.primary, `Leave ${running}?`, start);
 }
 

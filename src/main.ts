@@ -4902,8 +4902,7 @@ class Game {
       this.autoPrep();
     } else if (next === 'run') {
       // (STAMINA: the next run is not begun without enough for it: the replay ends there, its summary saying so)
-      const mode: RunMode | null = a.kind === 'quest' ? null : a.kind === 'daily' ? { kind: 'daily', date: a.daily!, practice: true } : { kind: 'army', army: a.army };
-      if (mode && !staminaAllows(this.meta, this.costOf(mode, a.kind === 'daily' ? DAILY_WAVES : armyById(a.army)!.waves.length))) return void this.endAuto('stamina');
+      if ((!a.kind || a.kind === 'army') && !staminaAllows(this.meta, this.costOf({ kind: 'army', army: a.army }, armyById(a.army)!.waves.length))) return void this.endAuto('stamina');
       // (each run spends a day's auto ticket; a new day mid-replay refills them)
       if (!spendTicket(this.meta, todayKey())) return void this.endAuto('tickets');
       saveMeta(this.meta);
@@ -4974,7 +4973,7 @@ class Game {
       rows.append(Object.assign(document.createElement('span'), { textContent: label }), Object.assign(document.createElement('b'), { textContent: String(n) }));
     }
     // (FIX-RUNS: the button says where it goes: a loss goes home, and out of tickets the last fight's own card comes next)
-    const word = why === 'stopped' ? 'Back to the board' : why === 'tickets' || why === 'stamina' ? 'Continue' : why === 'loss' || (a.kind && a.kind !== 'army') ? 'Home' : 'To the armies';
+    const word = why === 'stopped' ? 'Back to the board' : why === 'tickets' ? 'Continue' : why === 'loss' || why === 'stamina' || (a.kind && a.kind !== 'army') ? 'Home' : 'To the armies';
     menuFoot(menu, { primary: { label: word, onClick: goOn } }).primary!.id = 'asumOk';
     this.refresh();
   }
@@ -4986,6 +4985,11 @@ class Game {
     // (a run that was stopped carries on by hand where it stands; a finished one goes on to the armies, a lost one home)
     if (why === 'done') !this.auto && ofArmy ? void this.armyWon() : this.goHome();
     else if (why === 'loss') this.goHome();
+    // (STAMINA: not enough for the next run: the camp, with no line of its own. The last run was cleared, and the summary has said why)
+    else if (why === 'stamina') {
+      this.closeResult();
+      this.home.open();
+    }
     // (FIX-RUNS: stopped, or out of tickets, on a fight that had already ended: its own card, held back under the summary, comes up now)
     else this.refresh();
   }

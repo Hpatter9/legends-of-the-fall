@@ -25,5 +25,5 @@ export function refillLine(kind: RefillKind, left: number, stock: number, short:
 /** The refill for real money: written ready, NOT on sale. The paid Shop is held, so it stands outside its list (`PRODUCTS` in `iapRules.ts`),
  *  where nothing shows or sells it. To sell it: a `stamina` kind and grant there (`giveStamina`), its price and art, and this line in the list. */
 export const STAMINA_PACK: Omit<Product, 'kind'> & { kind: 'stamina'; stamina: number } = {
-  id: 'stamina_draught', kind: 'stamina', name: 'Stamina refill', stamina: 120, consumable: true, usd: 0.99, art: 'shop_stamina', ready: false,
+  id: 'stamina_draught', kind: 'stamina', name: 'Stamina refill', stamina: 240, consumable: true, usd: 0.99, art: 'shop_stamina', ready: false,
 };
