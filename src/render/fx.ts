@@ -79,7 +79,7 @@ import { loadShowArt, showArt, type ShowArt } from './showArt';
 import { MOVE_LOOKS, PAINT, WALL_LOOKS, auraLook, type Look } from './toolkitLooks';
 import { KING_SHEET, KING_WALL } from './kingArt';
 import { lookOf } from '../sim/spellSounds';
-import { AREA_PAINT, SNARE, type AreaPaint, AURA_ALPHA, AURA_ALPHA_OF, AURA_MOTES, DIRGE_TINT, HANG_MULT, MOVE_PAINT, RIPOSTE, SONG_REACH, SONG_SHEET, SPIKES_SHEET, TRAVEL_MS, type StandState, lasting, SKY_FIRE } from './movePaints';
+import { AREA_PAINT, SNARE, type AreaPaint, AURA_ALPHA, AURA_ALPHA_OF, AURA_MOTES, DIRGE_TINT, HANG_MULT, MOVE_PAINT, RIPOSTE, SONG_REACH, SONG_SHEET, SPIKES_SHEET, TRAVEL_MS, type StandState, SKY_FIRE } from './movePaints';
 import { SLASH_HOP_MS, type WallKind } from '../sim/toolkit';
 import { loadSpellArt, spellFrames } from './spellArt';
 import { loadWiredStrips, wiredFrames } from './wiredStrips';
@@ -174,11 +174,6 @@ export async function loadFx(): Promise<void> {
 
 /** The healers' painted spells by skill key (`healerPaint`): where each plays and its part. */
 const HEALER_PAINT: Record<string, { on: 'caster' | 'targets'; part: string }> = {
-  Smite: { on: 'targets', part: 'guiding-bolt.impact' },
-  Benediction: { on: 'caster', part: 'prayer.ground' },
-  'Holy Light': { on: 'targets', part: 'cure-wounds.impact' },
-  'Guardian Angel': { on: 'targets', part: 'death-ward.impact' },
-  'Flask Toss': { on: 'targets', part: 'healing-draught.impact' },
   Resurrection: { on: 'caster', part: 'mass-resurrection.ground' },
 };
 /** Each healer's painted revive (the brief's session C sheets), by the healer's kind; the High Priestess's for anyone else. */
@@ -3498,9 +3493,7 @@ export class Fx {
       if (e.kind !== 'skill') continue;
       // The actual arc and hit events carry the new paint, including jumps after the first.
       if (e.name === 'Chain Lightning') continue;
-      // (a cast told in the new paint keeps only what stays: a loop held while its state lasts, a field, a ground that lies on)
-      const all = MOVE_PAINT[e.name];
-      const m = all && this.brushCast.has(e.by) ? lasting(all) : all;
+      const m = MOVE_PAINT[e.name];
       const by = this.sprites.get(e.by);
       if (!m || !by) continue;
       const delay = e.ms * 0.6;
@@ -3684,9 +3677,11 @@ export class Fx {
   private paintArea(b: Battle, e: Extract<BattleEvent, { kind: 'area' }>, p: AreaPaint): boolean {
     const [cx, cy] = this.tilePos(b, e.u, e.v);
     const by = this.sprites.get(e.by);
-    if (p.brush && this.brushArea(e, p.brush, cx, cy, by, !!p.scorch)) return true;
+    if (p.brush) return this.brushArea(e, p.brush, cx, cy, by, !!p.scorch);
+    const impact = p.impact;
+    if (!impact) return false;
     const land = () => {
-      this.paintOnce(p.impact, cx, cy - 10);
+      this.paintOnce(impact, cx, cy - 10);
       if (!this.calm()) this.stopLeft = Math.max(this.stopLeft, 34);
       this.microThud(cx, cy, 1.2, 0, 1);
       if (p.scorch) this.scorch(cx, cy);

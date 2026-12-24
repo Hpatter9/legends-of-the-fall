@@ -256,18 +256,13 @@ export function bfxDrop(held: readonly number[], now: ReadonlySet<number>, befor
   return held.filter((a) => !core.includes(a) && !now.has(a) && !before.has(a));
 }
 
-/** HIT-SPARKS (docs/notes/hit-sparks.md): what plays where a blow lands, as rendered clips in the blow's element, in place of the
- *  painted sparks (which stay as the fallback until a clip's atlas is held). The kinds of landing:
- *  - `blow`: a plain blow: a small star of sparks, larger with the share of the target's health it took;
- *  - `burst`: a shot landing, in the shot's own element: the same star, a little larger;
- *  - `block`: a blow turned aside by a raised guard: a pale blue star;
- *  - `backstab`: a killing blow from behind: two crossed strokes in the dark;
- *  - `crit`: a heavy blow: crossed strokes in gold, plainly the largest.
+/** HIT-SPARKS (docs/notes/hit-sparks.md): what plays where a blow lands, as rendered clips in the blow's element, where the painted hand (BATTLE-FX)
+ *  has none of its own:
+ *  - `block`: a blow turned aside by a raised guard: a pale blue star.
  *  Each is small and quick (`ms` under 300); `size` is a multiple of the clip's own. */
-export type HitKind = 'block' | 'backstab';
-export const HIT_SPARK: Readonly<Record<HitKind, { clip: 'cut' | 'block'; el?: string; size: number; grow: number; ms: number }>> = {
+export type HitKind = 'block';
+export const HIT_SPARK: Readonly<Record<HitKind, { clip: 'block'; el?: string; size: number; grow: number; ms: number }>> = {
   block: { clip: 'block', size: 1.1, grow: 0, ms: 220 },
-  backstab: { clip: 'cut', el: 'dark', size: 0.7, grow: 0, ms: 260 },
 };
 /** The spark for a landing of `kind`: its clip (in `el` where the kind has no element of its own), how large it is drawn for a blow
  *  that took `share` of the target's health (0 to 1), and how long it plays. Undefined where the pipeline has not made the clip. */

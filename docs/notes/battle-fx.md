@@ -88,9 +88,42 @@ Samples: `docs/samples/battle-fx/step-b/`.
 - **Flashes**: none in the worst second, before or after. The fights' logs are equal (73, 96 and 122 lines, and the traps' 7).
 - Looked at with reduced motion and the battery saver together, and at 360x780, 393x852 and 412x915. Not on a real phone.
 
+## Step C, part 1: the heroes' skills
+
+Samples: `docs/samples/battle-fx/step-c1/`.
+
+**A correction to A and B.** They showed a skill by its element alone where it struck, and so dropped what told one skill from another: the
+tentacles, the hook, the gaze all became a burst. Step C shows the deed as well.
+
+- **Every skill of every hero and foe (225) has a deed** (`src/render/skillDeeds.ts`; a test holds the table to the kits, so a new skill must be
+  given one): what its caster does, one painted picture a kind, pale on the sheet and coloured by the skill's element, with the burst on the
+  struck besides. A wave over the ground, a whirl, a rope of power, a hook on its line, a thing thrown, blow upon blow, one stroke, a shield
+  stood up, strength rising, a sign struck, a circle that calls, a cloud, a song, straps pulled tight.
+- **Runs and blinks** are a painted streak and smoke, from the fight's own events, whatever the skill. **Balls, shells and showers** (`brush` in
+  `AREA_PAINT`) fly and burst in the same hand.
+- **Where a deed lies.** A ring or a circle is on the ground of every row of tiles it covers, under all who stand there. A sign, straps and notes are round the
+  body and thin over it. A shield stands low, so the face looks over it.
+- A deed done to someone, where it finds no one, keeps the older show. Ultimates keep theirs whole.
+- **Found on the way**: a Warlord's Ground Slam rained arrows, as it shares the volley's event; the ground breaks now. The Barbarian's rage
+  stood a red pillar over him; he wears the frenzy's aura at his feet. A stab from behind that kills was still the old crossed "bird".
+- **The light burst** is thinner at its heart, so the struck one's face shows (the director's note on step B).
+- A skill's own picture is never dropped when the screen is full of small bits (`must`, `particles.ts`).
+- Out of the download: 72 painted parts of the spell atlases (`tools/spell-fx/drop-parts.py`). A phone short of memory loads the battle
+  effects' sheet at half size (`src/art/fx/brush/half.webp`), as it does the spell atlases.
+
+**Measured**, against the build before (step B):
+
+- **Cost**, a fight in a dark land with a vampire, a dragoon, a geomancer, a harpooner and a priestess, as before: drawing a frame 25.3 ms before,
+  25.1 after: level. While a ring lies on the ground (half a second) a frame costs some 2 to 3 ms more, as it is laid on each row of tiles.
+  Working the effects out 2.2 ms in both. The dark over a dark land is a render group of its own now, as the weather is: its cost swung by 2 ms with
+  what it happened to be batched with.
+- **Memory on the graphics card**: 18.6 MB of old atlas gone, 6.3 MB of new come. **Download**: about 0.8 MB more, most of it the half-size sheet.
+- **Flashes**: none in the worst second, before or after. The fights' logs are equal (83, 95 and 96 lines, and 133 with the skills set off).
+- Looked at with reduced motion and the battery saver together, and at 360x780, 393x852 and 412x915. Not on a real phone.
+
 ## The whole sweep, in order
 
-Step A is 0 to 3, step B is 4, step C is 5 and 6, step D is 7 and 8.
+Step A is 0 to 3, step B is 4, step C is 5 (part 1) and 6 (part 2), step D is 7 and 8.
 
 | | What | Before | Painted |
 |---|---|---|---|

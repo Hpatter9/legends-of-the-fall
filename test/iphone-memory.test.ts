@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { hiresFoes, LOW_MEMORY_GB, lowMemory, spellAtlasRes, spellAtlasUrl } from '../src/memoryRules';
+import { brushSheetUrl, hiresFoes, LOW_MEMORY_GB, lowMemory, spellAtlasRes, spellAtlasUrl } from '../src/memoryRules';
 import { BFX_MEM, bfxMemFor } from '../src/render/blenderFxBudget';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
@@ -24,6 +24,8 @@ test('short of memory: every iPhone and iPad, and any device reporting 4 GB or l
 test('what a device short of memory loads: the half spell atlas at 0.5, the 1x foe sheets; elsewhere as before', () => {
   assert.equal(spellAtlasUrl('g-spells', false), 'fx/spells/g-spells.webp');
   assert.equal(spellAtlasUrl('g-spells', true), 'fx/spells/half/g-spells.webp');
+  assert.equal(brushSheetUrl(false), 'fx/brush/brush.webp');
+  assert.equal(brushSheetUrl(true), 'fx/brush/half.webp');
   assert.equal(spellAtlasRes(false), 1);
   assert.equal(spellAtlasRes(true), 0.5);
   assert.ok(hiresFoes(false));

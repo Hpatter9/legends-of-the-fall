@@ -12,13 +12,13 @@ import { BODY } from '../src/render/onFighterRules';
 
 const KINDS = Object.keys(HIT_SPARK) as HitKind[];
 
-test('a block and a backstab have their spark, in the atlases every fight holds; every other landing is painted', () => {
-  assert.deepEqual(KINDS.sort(), ['backstab', 'block']);
+test('a block has its spark, in the atlases every fight holds; every other landing is painted, a stab from behind too', () => {
+  assert.deepEqual(KINDS, ['block']);
   for (const el of ELEMENTS) {
     for (const kind of KINDS) {
-      // (each has its own shape, whatever struck: an arc in pale steel, a crossed cut in shadow)
+      // (its own shape, whatever struck: an arc in pale steel)
       const key = hitSpark(kind, el, 0.2)!.key;
-      assert.equal(key, kind === 'block' ? 'hit-block' : 'hit-cut-dark');
+      assert.equal(key, 'hit-block');
       assert.ok(BFX_CORE.includes(BFX_CLIPS[key].a) && !BFX_CLIPS[key].loop);
     }
     assert.ok(brushBurst(el) in BRUSH_CELLS, el);
@@ -41,7 +41,7 @@ test('a spark is quick, grows with the blow, and a crit is plainly the largest o
 test('the renderer plays the spark, the painted one only when its clip is not held; over a body it is whole for the brief flash alone', () => {
   const fx = readFileSync('src/render/fx.ts', 'utf8');
   assert.match(fx, /if \(!this\.bfxHit\('block', 'ice', to\.x, to\.y - to\.tall \* 0\.5, 0\)\) this\.anim\(\{ frames: VFX\.hitLight \}/);
-  assert.match(fx, /if \(!this\.bfxHit\('backstab', 'dark',/);
+  assert.match(fx, /if \(!this\.brushPlay\('dark', to\.x, to\.y - to\.tall \* 0\.45, \{ size: 0\.85 \}\)\) play\(this\.particles, 'dark-strike'/);
   // (the first frames, no longer than the rule's flash, are drawn as they are; the rest goes under the ON-FIGHTER rule)
   assert.ok(BODY.FLASH_MS <= 150);
   assert.match(fx, /const first = Math\.max\(1, Math\.min\(frames\.length - 1, Math\.round\(UNDER\.FLASH_MS \/ per\)\)\);/);

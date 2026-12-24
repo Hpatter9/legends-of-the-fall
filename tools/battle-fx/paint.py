@@ -473,8 +473,8 @@ def painted(k, i, n, cell):
         N = lambda sc, kk, dx, dy: noise(kk, scale=(sc, sc))[((g.y * 2 + 500 + dy).astype(int)) % 1024, ((g.x * 2 + 500 + dx).astype(int)) % 1024] - .5
         for j in range(17):
             an = j * 2 * math.pi / 17 + r.uniform(-.2, .2); f = r.uniform(18, 56) * (.35 + .75 * q); R0 = r.uniform(17, 27) * (.55 + .6 * q); x, y = math.cos(an) * f, math.sin(an) * f * .95 - 12 - 30 * t * r.uniform(.4, 1.2)
-            d = np.hypot(g.x - x, (g.y - y) * 1.06); v = R0 - d + N(15, 70 + j % 5, j * 90, i * 6) * R0 * .8 + N(5, 76, j * 60, i * 7) * 4 - gone * (R0 * .75 + 4 * (j % 3)); al = np.clip(v / 4.5, 0, 1); al = al * al * (3 - 2 * al) * .9 * (1 - .7 * gone)
-            lit = np.clip(.52 - (g.y - y) / R0 * .34 - (g.x - x) / R0 * .14 + N(9, 74, j * 40, i * 6) * .4, .06, .98); c = g.ramp('pale', lit); g.c = g.c * (1 - al[..., None]) + c * al[..., None]; g.a = g.a * (1 - al) + al
+            d = np.hypot(g.x - x, (g.y - y) * 1.06); v = R0 - d + N(22, 70 + j % 5, j * 90, i * 6) * R0 * .7 + N(9, 76, j * 60, i * 7) * 3 - gone * (R0 * .75 + 4 * (j % 3)); al = np.clip(v / 7, 0, 1); al = al * al * (3 - 2 * al) * .9 * (1 - .7 * gone)
+            lit = np.clip(.52 - (g.y - y) / R0 * .42 - (g.x - x) / R0 * .14 + N(26, 74, j * 40, i * 6) * .22, .2, .98); c = g.ramp('pale', lit); g.c = g.c * (1 - al[..., None]) + c * al[..., None]; g.a = g.a * (1 - al) + al
     elif k == 'beam':
         # (a rope of power: two strands wound on each other round a bright heart; it joins to itself, end to end)
         x = np.linspace(-6, 262, 90); ph = i * math.pi / 2
@@ -626,6 +626,7 @@ def sheet():
             top[x:x + w + 2] = y + h + 2; put.append((one, x, y))
         return int(top.max()), put
     H, put = min((lay(k) for k in (lambda o: -o[2].shape[0], lambda o: -o[2].shape[1], lambda o: -max(o[2].shape[:2]), lambda o: -o[2].shape[0] * o[2].shape[1], lambda o: -o[2].shape[0] - o[2].shape[1])), key=lambda a: a[0])
+    H += H % 2     # (even, so the half-size copy keeps every frame's place)
     at = {(o[0], o[1]): (x, y, o[2].shape[1], o[2].shape[0], o[3], o[4]) for o, x, y in put}; put = [(o[2], x, y) for o, x, y in put]
     out = np.zeros((H, W, 4))
     for f, x, y in put: out[y:y + f.shape[0], x:x + f.shape[1]] = f
@@ -635,7 +636,7 @@ def save(im, path):
     import os
     im.save(path, quality=88, alpha_quality=92, method=6); print(path, im.size, os.path.getsize(path) // 1024, 'KB')
 if __name__ == '__main__':
-    args = sys.argv[1:]; im, at = sheet(); save(im, 'src/art/fx/brush/brush.webp')
+    args = sys.argv[1:]; im, at = sheet(); save(im, 'src/art/fx/brush/brush.webp'); save(im.convert('RGBa').resize((im.width // 2, im.height // 2), Image.Resampling.LANCZOS).convert('RGBA'), 'src/art/fx/brush/half.webp')   # (the half for a phone short of memory)
     pieces = picture(np.vstack([np.hstack([piece(k, i) for i in range(8)]) for k in PIECES])); beams = picture(np.hstack([beam(i) for i in range(5)]))
     save(pieces, 'src/art/fx/king-casts/elements.webp'); save(beams, 'src/art/fx/king-casts/beams.webp')
     if '--sheet' in args:

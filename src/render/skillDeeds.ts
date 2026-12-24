@@ -28,7 +28,7 @@ const list = (names: string): string[] => names.split('|').map((n) => n.trim());
 const BY_DEED: Record<Deed, string[]> = {
   wave: list(`Ground Slam|Horned Shove|Kanabo Smash|Crushing Slam|Forge Hammer|Shard Burst|Shard Storm|Crownfall|Rootquake|Broken Halo|Wind Gust|Bellow|Grounding|
     Earthquake|Tunnel Strike|Undertow|Bull Rush|Breaker Rush|Anchor Slam|Gargoyle Crash|Echoing Toll|Sanctuary Wings|Overload|Flak Burst|Gale Vault|Censer Swing|Halo Dive|
-    Flood|Voltage Blink|Blast Jump|Jump|Dirge|Soul Nova`),
+    Flood|Voltage Blink|Blast Jump|Jump|Dirge`),
   whirl: list('Whirlwind|Reap|Hellblade Sweep|Lance Sweep|Whirling Veils|Phalanx Sweep|Eclipse Cleave'),
   beam: list(`Hex|Soul Siphon|Petrifying Gaze|Serpent Bite|Star Hunger|Blood Chalice|Puppet Strings|Sanguine Lash|
     Riddling Glance|Echolocation|Gravity Well|Rewind|Trade Places`),
@@ -58,7 +58,7 @@ export const deedOf = (name: string): Deed | undefined => SKILL_DEED[name];
 
 /** How large the caster's wave or whirl is where it is not one: about its reach on the ground. */
 const DEED_SIZE: Readonly<Record<string, number>> = {
-  Bellow: 1.5, Earthquake: 1.5, Reap: 1.5, Undertow: 1.8, Dirge: 1.8, 'Soul Nova': 1.8, 'Broken Halo': 1.4, Flood: 1.4, 'Butting Horns': 0.8, 'Bull Rush': 0.85, 'Lance Sweep': 0.85, 'Temporal Surge': 1.6, 'Rotting Touch': 1.3,
+  Bellow: 1.5, Earthquake: 1.5, Reap: 1.5, Undertow: 1.8, Dirge: 1.8, 'Broken Halo': 1.4, Flood: 1.4, 'Butting Horns': 0.8, 'Bull Rush': 0.85, 'Lance Sweep': 0.85, 'Temporal Surge': 1.6, 'Rotting Touch': 1.3,
 };
 export const deedSize = (name: string): number => DEED_SIZE[name] ?? 1;
 
