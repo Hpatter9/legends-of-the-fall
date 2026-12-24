@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { addUnit, startBattle } from '../src/sim/battle';
 import { castSpell, MANA_MAX } from '../src/sim/spells';
 import { spellTiles } from '../src/render/fxPlace';
-import { DISSOLVE, FIELD_ROWS, alongRay, hazardPose, rayArrival, rayPaths, wardPose, wallOffset, wallPose, WALL_RELEASE, risingPose } from '../src/render/paintedFieldRules';
+import { DISSOLVE, FIELD_ROWS, alongRay, mistPose, rayArrival, rayPaths, wallOffset, wallPose, WALL_RELEASE } from '../src/render/paintedFieldRules';
 import { bareBoard } from './bare';
 
 test('all packed cells have transparent borders and a visible subject', async () => {
@@ -44,27 +44,16 @@ test('beams follow every legal tile in order and never jump between rows or over
   assert.deepEqual(alongRay([[0, 0], [32, -8]], 4), [32, -8]);
 });
 
-test('the ward closes, settles behind the wearer and scatters only on release', () => {
-  assert.deepEqual([0, 90, 200, 1900].map(t => wardPose(t, 0, false).frame), [0, 1, 2, 2]);
-  assert.ok(wardPose(300, 0, false).alpha > wardPose(3000, 0, false).alpha);
-  assert.equal(wardPose(3000, 50, false).frame, 3);
-  assert.equal(wardPose(3000, DISSOLVE, false).alpha, 0);
-  for (const ending of [0, 20, DISSOLVE]) assert.equal(wardPose(300, ending, true).frame, 2);
-});
-
-test('hazards open and fade, offset their loops and hold a steady reduced-motion pose', () => {
-  for (const id of ['firewall', 'poison'] as const) {
-    const pose = (age: number, ending = 0, phase = 0, still = false, saver = false) =>
-      hazardPose(id, age, ending, phase, still, saver);
-    assert.equal(pose(0).alpha, 0);
-    assert.equal(pose(1000).alpha, 1);
-    assert.equal(pose(6100, DISSOLVE).alpha, 0);
-    assert.ok(pose(6100, 100).height < pose(6000).height);
-    assert.notEqual(pose(900).frame, pose(900, 0, 1).frame);
-    assert.deepEqual(pose(1200, 0, 2, true), pose(5400, 0, 2, true));
-    assert.equal(pose(900, 0, 0, false, true).mix, 0);
-    assert.equal(pose(900, 0, 0, false, true).frame, pose(450).frame);
-  }
+test('the mist opens and fades, is out of step from tile to tile and holds a steady reduced-motion pose', () => {
+  const pose = (age: number, ending = 0, phase = 0, still = false, saver = false) => mistPose(age, ending, phase, still, saver);
+  assert.equal(pose(0).alpha, 0);
+  assert.equal(pose(1000).alpha, 1);
+  assert.equal(pose(6100, DISSOLVE).alpha, 0);
+  assert.ok(pose(6100, 100).height < pose(6000).height);
+  assert.notEqual(pose(900).frame, pose(900, 0, 1).frame);
+  assert.deepEqual(pose(1200, 0, 2, true), pose(5400, 0, 2, true));
+  assert.equal(pose(900, 0, 0, false, true).mix, 0);
+  assert.equal(pose(900, 0, 0, false, true).frame, pose(450).frame);
 });
 
 test('a top-rank poison cloud persists for three more seconds', () => {
@@ -138,7 +127,6 @@ test('a revival opens over the actual recipient, with the heal and a single touc
   const cues = b.spells.events;
   assert.deepEqual(cues.filter(e => e.kind === 'spellfx'), [{ kind: 'spellfx', id: 'resurrect', to: fallen.id }]);
   assert.ok(cues.some(e => e.kind === 'heal' && e.to === fallen.id));
-  assert.equal(risingPose('resurrect', 720, 0, false).alpha, 1);
 });
 
 test('Raise Dead touches the two or three new wraiths, not the fallen enemies', () => {
@@ -158,22 +146,5 @@ test('Raise Dead touches the two or three new wraiths, not the fallen enemies', 
     assert.equal(wraiths.length, rank === 1 ? 2 : 3);
     assert.deepEqual(b.spells.events.filter(e => e.kind === 'spellfx'),
       wraiths.map(u => ({ kind: 'spellfx', id: 'raisedead', to: u.id })));
-  }
-});
-
-test('spectral openings are simultaneous, their flames follow in order and both spells clear', () => {
-  const a = risingPose('raisedead', 90, 0, false);
-  const c = risingPose('raisedead', 90, 2, false);
-  assert.ok(a.ring > 0 && a.ring === c.ring);
-  assert.ok(a.alpha > 0 && c.alpha === 0);
-  for (const id of ['resurrect', 'raisedead'] as const) {
-    const still = risingPose(id, 200, 2, true);
-    assert.equal(still.lift, 1);
-    assert.equal(still.open, 1);
-    assert.deepEqual(still, risingPose(id, 200, 0, true));
-    for (const reduced of [true, false]) {
-      const end = risingPose(id, 1500, 2, reduced);
-      assert.ok(end.done && !end.alpha && !end.ring);
-    }
   }
 });

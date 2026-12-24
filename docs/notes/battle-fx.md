@@ -136,6 +136,26 @@ Sample: `docs/samples/battle-fx/status-auras/sheet.jpg`.
 **Measured** against step C part 1: drawing a frame 24.6 ms before, 22.6 after; the effects 1.6 in both. Memory on the graphics card about 1.9 MB more
 (2.4 of new, 0.6 of the aura atlas gone), a quarter of that new part on a phone short of memory. Download about 0.2 MB more. No flashes. Not on a real phone.
 
+## Step C, part 2: the king's older spells
+
+Samples: `docs/samples/battle-fx/step-c2/` (one sheet of the spells, now against after, and one clip).
+
+- **The 34 older spells are painted in the same hand** (`src/render/kingDeeds.ts`: what each lays on a fighter it touches, in its own colour;
+  `kingTouch` in `fx.ts` draws it, `test/king-deeds.test.ts` holds every older spell to one picture and no two to the same). Some examples: Shield and
+  Bulwark stand a shield before each hero, low, so the face looks over it; Rally, Battle Cry and Cleanse send strength up through each; Hex, Charm
+  and Foresight strike a sign round the head or body; Smite and Thunderclap come down as a bolt; Snare's thorns break out and hold; the Lance of
+  Dawn and the Sunbeam are one long ray down their line of tiles; Drain Life draws a red rope from the foe to the hero it mends; wolves, mirages
+  and wraiths come up out of a circle on their own tile; the king's Wall of Fire burns with the heroes' fire; Blink leaves any hero's smoke.
+- **Starfall no longer floods the board**: its many rocks each filled nine tiles with full orange fire, so that nothing under them could be read.
+  They mark their tiles by a thin rim now; the painted rocks are the show.
+- **Kept**: the 45 royal paintings, Meteor and Starfall's rocks, the poison mist, the ice wall and the bone wall.
+- **What left the download**: the king's old spell atlas (`h-kings`, which nothing drew any more), five of thirteen rows of `painted-fields`, nine of
+  sixteen cells of `painted-command`, four of nine rows of `painted-magic`. The rest of those three is borrowed by the ultimates.
+- `film.mjs --spells` casts the king's spells one after another on fighters hard to fell; `weaken` among its `--casts` fells two foes and a hero, for the
+  spells that raise the fallen.
+
+MEASURED
+
 ## The whole sweep, in order
 
 Step A is 0 to 3, step B is 4, step C is 5 (part 1) and 6 (part 2), step D is 7 and 8.

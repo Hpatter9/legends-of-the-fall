@@ -1,12 +1,10 @@
-// Geometry and timing of the king's beams, protective spells and persistent hazards.
+// Geometry and timing of the king's beams, his poison mist and his two standing walls.
 import { SPELL_LAY } from './blenderFxRules';
 import type { Wall } from '../sim/toolkit/walls';
 import type { At } from '../sim/board';
 
 export type Ray = 'sunbeam' | 'lance';
-export type Ward = 'shield' | 'bulwark';
-export type Hazard = 'poison' | 'firewall';
-export const FIELD_ROWS = ['shield', 'bulwark', 'poison', 'firewall', 'rays', 'icewall', 'bonewall', 'resurrect', 'raisedead', 'blink', 'mirage', 'quake', 'gale'] as const;
+export const FIELD_ROWS = ['bulwark', 'poison', 'firewall', 'icewall', 'bonewall', 'mirage', 'quake', 'gale'] as const;
 export const DISSOLVE = 290;
 
 /** spellTiles returns tiles in travel order. Start a new trail at a gap or a new Sunbeam row. */
@@ -36,19 +34,12 @@ export function alongRay(points: readonly Point[], index: number): Point {
   return [a[0] + (b[0] - a[0]) * (t - i), a[1] + (b[1] - a[1]) * (t - i)];
 }
 
-export function wardPose(age: number, ending: number, still: boolean) {
-  const frame = still ? 2 : ending > 0 ? 3 : age < 85 ? 0 : age < 190 ? 1 : 2;
-  const settle = Math.max(0, Math.min(1, (age - 480) / 300));
-  const alpha = Math.min(1, age / 85) * (1 - 0.57 * settle) * Math.max(0, 1 - ending / DISSOLVE);
-  return { frame, alpha };
-}
-
-export function hazardPose(id: Hazard, age: number, ending: number, phase: number, still: boolean, saver: boolean) {
-  const fire = id === 'firewall';
-  const cycle = phase + (still ? 0 : age / ((fire ? 115 : 245) * (saver ? 2 : 1)));
+/** The poison mist on its tile: it gathers, drifts from frame to frame and thins away. */
+export function mistPose(age: number, ending: number, phase: number, still: boolean, saver: boolean) {
+  const cycle = phase + (still ? 0 : age / (245 * (saver ? 2 : 1)));
   const frame = Math.floor(cycle) % 4;
   const mix = still || saver ? 0 : cycle % 1;
-  const rise = Math.min(1, age / (fire ? 175 : 320));
+  const rise = Math.min(1, age / 320);
   const fade = Math.max(0, 1 - ending / DISSOLVE);
   return { frame, mix, alpha: rise * fade, height: still ? 1 : (0.4 + 0.6 * rise) * (0.35 + 0.65 * fade) };
 }
@@ -76,20 +67,4 @@ export function wallPose(ice: boolean, offset: number, age: number, ending: numb
   const base = clamp(age / 60) * (1 - clamp((ending - 80) / 390));
   const flash = still ? 0 : ending ? 1 - clamp(ending / 180) : 1 - clamp(Math.abs(t - 145) / 145);
   return { height, base, solid: clamp(age / 80) * (1 - fall), flash };
-}
-
-export type RisingSpell = 'resurrect' | 'raisedead';
-
-/** Open the circle immediately, even when several spirits rise. Stagger only the flames.
- * The open wings hold through the end of the hero's 720 ms get-up animation. */
-export function risingPose(id: RisingSpell, age: number, index: number, still: boolean) {
-  const holy = id === 'resurrect';
-  const t = age - (still || holy ? 0 : Math.min(index, 2) * 75);
-  const ramp = (value: number) => Math.max(0, Math.min(1, value));
-  const span = still ? 760 : holy ? 1300 : 1090;
-  const ring = ramp(age / 90) * ramp((span * 0.78 - age) / 300);
-  const lift = still ? 1 : 1 - (1 - ramp(t / (holy ? 500 : 440))) ** 2;
-  const open = still ? 1 : ramp((t - (holy ? 180 : 135)) / 160);
-  const alpha = ramp(t / 130) * ramp((span - t) / (still ? 220 : 440));
-  return { t, ring, lift, open, alpha, done: t >= span };
 }

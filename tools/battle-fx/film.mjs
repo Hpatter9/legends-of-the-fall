@@ -100,13 +100,18 @@ await page.evaluate((casts) => {
   window.__due = casts.slice();
   window.__casts = () => {
     const b = g.b, c = window.__due[0];
+    for (const u of window.__weak ?? []) if (u.alive && !u.felled) u.hp = 1; else u.felled = true;
     if (!c || !b || b.t < c.at || b.phase !== 'fight') return;
     window.__due.shift();
     const foes = b.units.filter((u) => u.side === 'foe' && u.alive), heroes = b.units.filter((u) => u.side === 'hero' && u.alive);
     // (a spell that helps goes on the worst hurt hero, one that strikes on the foe nearest the heroes, or on the thickest of them)
     const helps = ['heal', 'haste', 'shield', 'cleanse', 'renewal', 'foresight', 'mirage', 'resurrect', 'blink', 'wolves'].includes(c.id), worst = heroes.sort((p, q) => p.hp / p.maxHp - q.hp / q.maxHp)[0];
     const near = () => foes.map((f) => [f, Math.min(...heroes.map((h) => Math.abs(h.u - f.u) + Math.abs(h.v - f.v)))]).sort((p, q) => p[1] - q[1])[0]?.[0];
-    const on = helps ? worst : c.id === 'meteor' || window.__near ? near() : foes.map((f) => [f, foes.filter((x) => Math.abs(x.u - f.u) <= 1 && Math.abs(x.v - f.v) <= 1).length]).sort((p, q) => q[1] - p[1])[0]?.[0];
+    const gone = c.id === 'raisedead' ? b.units.filter((u) => u.side === 'foe' && !u.alive).at(-1) : c.id === 'resurrect' ? b.units.find((u) => u.side === 'hero' && !u.alive) : undefined;
+    const bare = c.id === 'blink' ? [[0, 2], [1, 2], [2, 1], [-1, 2], [2, 0], [0, 3], [-2, 1], [3, 0]].map(([u, v]) => ({ u: worst.u + u, v: worst.v + v })).find((t) => t.u >= 0 && t.u < b.board.w && t.v >= 0 && t.v < b.board.d && !b.units.some((x) => x.alive && x.u === t.u && x.v === t.v)) : undefined;
+    const on = gone ?? bare ?? (helps ? worst : c.id === 'meteor' || window.__near ? near() : foes.map((f) => [f, foes.filter((x) => Math.abs(x.u - f.u) <= 1 && Math.abs(x.v - f.v) <= 1).length]).sort((p, q) => q[1] - p[1])[0]?.[0]);
+    // (`weaken`: the two foes in front are kept a blow from falling, and the hero furthest from them is laid down, for the spells that raise the fallen)
+    if (c.id === 'weaken') { const f = near(), way = (p) => Math.abs(p.u - f.u) + Math.abs(p.v - f.v); window.__weak = [...foes].sort((p, q) => way(p) - way(q)).slice(0, 2); const h = [...heroes].sort((p, q) => way(q) - way(p))[0]; h.hp = 0; h.alive = false; h.diedAt = b.t; return; }
     if (!on || !b.spells) return;
     if (!b.spells.known?.includes?.(c.id)) b.spells.known?.push?.(c.id);
     b.spells.mana = 99;

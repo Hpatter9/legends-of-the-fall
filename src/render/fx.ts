@@ -77,8 +77,6 @@ import { TRAP_LOOKS } from './trapLooks';
 import type { PackKey } from './fxRules';
 import { loadShowArt, showArt, type ShowArt } from './showArt';
 import { MOVE_LOOKS, PAINT, WALL_LOOKS, auraLook, type Look } from './toolkitLooks';
-import { KING_SHEET, KING_WALL } from './kingArt';
-import { lookOf } from '../sim/spellSounds';
 import { AREA_PAINT, SNARE, type AreaPaint, AURA_ALPHA, AURA_ALPHA_OF, AURA_MOTES, DIRGE_TINT, HANG_MULT, MOVE_PAINT, RIPOSTE, SONG_REACH, SONG_SHEET, SPIKES_SHEET, TRAVEL_MS, type StandState, SKY_FIRE } from './movePaints';
 import { SLASH_HOP_MS, type WallKind } from '../sim/toolkit';
 import { loadSpellArt, spellFrames } from './spellArt';
@@ -92,17 +90,16 @@ import { hasUltimatePaint, paintedBeat, paintedUltimate } from './paintedUltimat
 import { paintBounds } from './ultimatePaintRules';
 import { ultWeight } from '../ultStageRules';
 import { royalBlink } from './illusionRules';
-import { drainLinks, isCommand, royalFlight, STORM_LIFT } from './commandRules';
-import { drainFlight, loadPaintedCommand, paintedCommand, spiritGuardians, stormCloud } from './paintedCommand';
+import { drainLinks, royalFlight, STORM_LIFT } from './commandRules';
+import { loadPaintedCommand, spiritGuardians, stormCloud } from './paintedCommand';
 import { galeLinks } from './elementRules';
-import { paintedQuake, paintedGale } from './paintedElements';
-import { paintedBlink, paintedMirage } from './paintedIllusions';
-import { loadPaintedFields, paintedHazard, paintedWard, paintedWall, paintedRising, rayFlight, rayStar } from './paintedFields';
-import { rayPaths, rayArrival, wallOffset, type RisingSpell } from './paintedFieldRules';
-import { magicFrames, magicHit, loadPaintedMagic } from './paintedMagic';
+import { loadPaintedFields, paintedWall, poisonMist } from './paintedFields';
+import { alongRay, rayPaths, rayArrival, wallOffset } from './paintedFieldRules';
+import { DRAIN_ROPE, KING_APART, KING_RAY, KING_TOUCH, kingMost, kingStagger, RAY_TAIL } from './kingDeeds';
+import { magicFrames, loadPaintedMagic } from './paintedMagic';
 import { loadRoyalPaint, royalPiece, royalReady, royalRoll, royalWall, type RoyalPlace } from './royalPaint';
 import { isRoyal, LEAD, lineAt, ROYAL_LOOKS, RUN_MS, type Royal } from './royalPaintRules';
-import { chainStep, MAGIC_SPELL } from './paintedMagicRules';
+import { chainStep } from './paintedMagicRules';
 import { coolingRock, fallingRock, loadBattlePaint, meteorBurst, skyRock } from './battlePaint';
 /** How far round the Meteor Swarm's landing the show's dim lifts, in widths of its burst. */
 const METEOR_LIGHT = 1.8;
@@ -547,12 +544,10 @@ export class Fx {
       else if (e.kind === 'fieldTrap') this.fieldTrap(b, e);
       else if (e.kind === 'bossSig') this.bossFx.show(b, e);
       else if (e.kind === 'blink' && royalBlink(events, i)) {
+        this.streak(b, e);
         const host = this.sprites.get(e.by);
-        if (host) {
-          const from = this.tilePos(b, e.from.u, e.from.v), to = this.tilePos(b, e.to.u, e.to.v);
-          this.items.push(...paintedBlink(host, from, to, this.root, this.groundOf(e.to.u, e.to.v), this.reduced, saverOn()));
-          this.label('Blink', to[0], to[1] - host.tall - 35, SPELL_GLOW.blink.color, 12, 900);
-        }
+        const to = this.tilePos(b, e.to.u, e.to.v);
+        if (host) this.label('Blink', to[0], to[1] - host.tall - 35, SPELL_GLOW.blink.color, 12, 900);
       }
       else if (e.kind === 'dash' || e.kind === 'blink') this.streak(b, e, slashes.get(e));
       else if (e.kind === 'phase') this.phaseShock(e.by);
@@ -577,26 +572,27 @@ export class Fx {
           if (target) {
             const from = slide && target.step ? target.step : target;
             const to = slide?.path.at(-1) ?? target;
-            // UnitSprite draws a sliding fighter over the nearer row until it lands.
-            const row = !this.reduced && depth(from.u, from.v) > depth(to.u, to.v) ? from : to;
-            this.items.push(paintedGale(this.groundOf(row.u, row.v), this.tilePos(b, from.u, from.v), this.tilePos(b, to.u, to.v),
-              slide?.ms ?? 0, this.reduced, saverOn(), this.groundOf(to.u, to.v)));
+            this.kingGust(b, e.to, from, to, slide?.ms ?? 0);
           }
         } else if (isRoyal(e.id) && royalReady(e.id)) this.royalTouch(b, e.id, e.to, royalCast === e.id);
-        else this.spellFx(b, e, e.id === 'chain' ? royalJump++ : e.id === 'raisedead' || e.id === 'mirage' || isCommand(e.id) ? arrival++ : 0);
+        else this.spellFx(b, e, e.id === 'chain' ? royalJump++ : arrival++, royalCast === e.id);
       }
       else if (e.kind === 'heal') {
         const to = this.sprites.get(e.to);
         const source = drains?.get(e);
         const victim = source === undefined ? undefined : this.sprites.get(source);
-        if (victim && to) this.items.push(drainFlight(this.root, victim, to, this.reduced, saverOn()));
+        // (Drain Life: a red rope from the one drained, from where it stood should the blow have been its last)
+        if (victim && to) {
+          const [vx, vy] = [victim.x, victim.y - victim.tall * 0.5];
+          this.brushLine('beam', () => [vx, vy], () => [to.x, to.y - to.tall * 0.45], 620, DRAIN_ROPE);
+        }
         // (BATTLE-FEEL: a small heal, an aura's tick or a drain, waits to be shown with the fighter's other small heals, `HealPool`)
         if (to && e.amount > 0 && this.heals.add(e.to, e.amount, to.unit.maxHp, this.clock)) {
           this.label(`+${e.amount}`, to.x, to.y - to.tall - 10, 0x7dff8a, 13);
           // Drain's blossom opens as the thread reaches the recipient. Other dedicated touches stand alone.
           if (victim || !events.some(t => t.kind === 'spellfx' && t.to === e.to &&
             (t.id === 'cleanse' || (e.by === undefined && (t.id === 'heal' || t.id === 'resurrect' || (isRoyal(t.id) && ROYAL_LOOKS[t.id].lay === 'guard'))))))
-            this.brushPlay('heal', to.x, to.y, { size: Math.min(1, to.tall / 46), delay: victim && !this.reduced ? 410 : 0 });
+            this.brushPlay('heal', to.x, to.y, { size: Math.min(1, to.tall / 46), delay: victim && !this.reduced ? 160 : 0 });
         }
       } else if (e.kind === 'arc') {
         const royal = e.from === lastRoyalTarget && !e.ail;
@@ -2075,7 +2071,8 @@ export class Fx {
     if (arrival) {
       this.spellArrivals.delete(u);
       const sprite = this.sprites.get(u.id);
-      if (sprite) return this.rise(b, arrival.id, sprite, arrival.index);
+      // (its figure has not been set on its tile yet, so the tile is asked)
+      if (sprite) return this.kingTouch(arrival.id, sprite, kingStagger(arrival.id, arrival.index, this.reduced), this.tilePos(b, u.u, u.v));
     }
     const [x, y] = this.tilePos(b, u.u, u.v);
     const el = u.def === 'treant' ? 'forest' : u.def === 'decoy' ? 'dark' : 'fire';
@@ -2822,36 +2819,21 @@ export class Fx {
 
   /** The king's casts. Contacts and wall tiles have their own events. */
   private bfxSpell(b: Battle, e: Extract<BattleEvent, { kind: 'spell' }>): boolean {
-    if (MAGIC_SPELL[e.id]) {
-      // The wave travels from the chosen tile over the legal footprint, even at a board edge.
-      // All other new spells follow their actual recipients in spellFx.
-      if (e.id === 'frost') {
-        for (const t of spellTiles(b.board, e.id, e.u, e.v, rankOf(b, e.id))) {
-          const ice = brushIce(Math.abs(t.u - e.u) + Math.abs(t.v - e.v), this.reduced, saverOn());
-          if (ice) this.brushStand(b, 'frost', t.u, t.v, ice);
-        }
+    // The wave travels from the chosen tile over the legal footprint, even at a board edge.
+    // All other spells follow their actual recipients in spellFx.
+    if (e.id === 'frost') {
+      for (const t of spellTiles(b.board, e.id, e.u, e.v, rankOf(b, e.id))) {
+        const ice = brushIce(Math.abs(t.u - e.u) + Math.abs(t.v - e.v), this.reduced, saverOn());
+        if (ice) this.brushStand(b, 'frost', t.u, t.v, ice);
       }
-      return true;
     }
-    if (e.id === 'quake' || e.id === 'gale' || isCommand(e.id)) return true;
-    if (e.id === 'resurrect' || e.id === 'raisedead' || e.id === 'blink' || e.id === 'mirage') return true;
-    if (e.id === 'shield' || e.id === 'bulwark' || e.id === 'firewall' || e.id === 'icewall' || e.id === 'bonewall') return true;
-    if (e.id === 'sunbeam' || e.id === 'lance') {
-      const paths = rayPaths(e.id, spellTiles(b.board, e.id, e.u, e.v, rankOf(b, e.id)));
-      for (const path of paths) {
-        const points = path.map(({ u, v }): [number, number] => {
-          const [x, y] = this.tilePos(b, u, v);
-          return [x, y - 22];
-        });
-        const flight = rayFlight(e.id, path, points, this.particles, this.reduced, paths.length > 1);
-        if (flight) {
-          this.root.addChild(flight.view);
-          this.items.push(flight);
-        }
-      }
-      return true;
+    if (e.id === 'sunbeam' || e.id === 'lance') for (const path of rayPaths(e.id, spellTiles(b.board, e.id, e.u, e.v, rankOf(b, e.id)))) this.kingRay(b, e.id, path);
+    if (e.id === 'gale') {
+      // (dust swept up off the ground it blows over; each it throws has its own gust, `kingGust`)
+      const [x, y] = this.tilePos(b, e.u, e.v);
+      this.brushPlay('dust', x, y, { size: 1.3, tint: 0xeaf4ee, soft: true });
     }
-    if (e.id === 'poison') return true; // Lay the mist above the tile tint in spell().
+    if (KING_TOUCH[e.id] || KING_APART[e.id]) return true;
     // (a royal spell whose painted sheet is not in yet: its signature's steps stand in, in `spell()`)
     return false;
   }
@@ -3229,18 +3211,11 @@ export class Fx {
     const live = () => !!b.walls?.some((w) => w.i === i && w.kind === kind && w.until > b.t);
     // (BATTLE-FEEL round 2: a wall's loop thins while a fighter stands in it, so it does not hide them, `WALL_DIM`)
     const dim = () => (b.units.some((x) => x.alive && x.u === u && x.v === v) ? WALL_DIM : 1);
-    // (KING-SPELLS batch 5: a wall the king raised, `by` 0, stands as its spell's own painted loop)
+    // (a wall the king raised, `by` 0, has a painting of its own)
     const walls = b.walls ?? [];
     const tile = walls.find(w => w.i === i && w.kind === kind && w.until > b.t);
-    const king = tile?.by === 0 ? KING_WALL[kind] : undefined;
-    // (BATTLE-FX: a hero's wall of fire stands as painted flame on its tiles; the king's own keeps its painting)
-    if (kind === 'fire') {
-      if (!king) return this.brushStand(b, 'fire', u, v, { size: BRUSH_BURN.size * 1.25, delay: 0, live });
-      const flame = paintedHazard('firewall', x, y, standPhase(u, v, 4), live, dim, this.reduced, saverOn());
-      this.groundOf(u, v).addChild(flame.view);
-      this.items.push(flame);
-      return;
-    }
+    // (BATTLE-FX: a wall of fire, a hero's or the king's, stands as painted flame on its tiles)
+    if (kind === 'fire') return this.brushStand(b, 'fire', u, v, { size: BRUSH_BURN.size * 1.25, delay: 0, live });
     if (tile?.by === 0 && kind === 'stone' && this.pikes && royalReady('pikeWall')) {
       this.items.push(royalWall(x, y, this.groundOf(u, v), () => tile.until > b.t && !!b.walls?.includes(tile), this.reduced, 45 * Math.abs(wallOffset(walls, tile, b.board.w))));
       return;
@@ -3253,7 +3228,6 @@ export class Fx {
       this.items.push(segment);
       return;
     }
-    if (king && this.paintWall(king, x, y + 2, live, dim)) return;
     if (look.paint && this.paintWall(look.paint, x, y + 2, live, dim)) return;
     this.lookOnce(look, x, y - 8, 1.6);
     if (look.prop && kitArt) {
@@ -3953,7 +3927,9 @@ export class Fx {
     view.addChild(g);
     this.root.addChild(view);
     // (the marked tiles lie on their own tiles' ground, under the fighters standing in them; the arrows and the ball fall over them)
-    const patch = this.alivePatch(b, reach.tiles, color, meteor ? 'fire' : 'wind');
+    // (the shower's many rocks mark their tiles thinly: nine patches of full colour at once hid the board)
+    const shower = e.by === 0 && royalSky === 'starfall';
+    const patch = this.alivePatch(b, reach.tiles, color, shower ? undefined : meteor ? 'fire' : 'wind');
     const tiles: [number, number][] = reach.tiles.map((t) => this.tilePos(b, t.u, t.v));
     const [cx, cy] = this.tilePos(b, e.u, e.v);
     // volley: a dozen arrows, each falling in its own moment; meteor: one fireball from the sky
@@ -4001,7 +3977,6 @@ export class Fx {
     // separately, with room above and to the right for its entire painted tail.
     const sky = e.by === 0 && meteor ? royalSky ?? 'meteor' : undefined;
     if (sky) {
-      const shower = sky === 'starfall';
       const flight = royalFlight(shower, cy - this.view.y0, this.view.x1 - cx, BFX_FLY_MS);
       const rock = fallingRock(cx, cy, e.ms, this.reduced || flight.height === 0, () => {
         const width = shower ? 93 : 157;
@@ -4024,7 +3999,7 @@ export class Fx {
         // (the marked tiles breathe, quicker as it nears; never fading right out, and steady with reduced motion)
         const k = Math.min(1, t / e.ms);
         // (it grows surer as the blow nears)
-        patch.strength = this.calm() ? 0.8 : 0.55 + 0.45 * k;
+        patch.strength = (this.calm() ? 0.8 : 0.55 + 0.45 * k) * (shower ? 0.45 : 1);
         for (const a of arrows) {
           const f = (t - a.at) / 260;
           a.sp.visible = f >= 0 && f < 1;
@@ -4226,35 +4201,12 @@ export class Fx {
     const [svx, svy] = targetPt ? [targetPt.x - centre.x, (targetPt.y - targetPt.tall * 0.5) - (centre.y - 20)] : [0, -1];
     const slen = Math.hypot(svx, svy) || 1;
     // The painted and rendered spells both keep the tactical marks underneath.
-    if (e.id === 'gale' && !recipients?.size) {
-      this.items.push(paintedGale(this.root, [px, py], [px, py], 0, this.reduced, saverOn()));
-    }
     const rendered = this.bfxSpell(b, e);
-    if (!rendered) {
-      playSteps(SPELL_SIGNATURES[e.id].cast, { p: this.particles, self: { ...centre, tall: 40 }, foes, allies, dir: { x: svx / slen, y: svy / slen }, ms: 700, size: 1 });
-      // (KING-SPELLS batch 5: the schools' fourteen spells' painted cast, where the spell lands)
-      const sheet = KING_SHEET[lookOf(e.id)];
-      if (sheet) this.paintOnce(`${sheet}.cast`, centre.x, centre.y);
-    }
+    if (!rendered) playSteps(SPELL_SIGNATURES[e.id].cast, { p: this.particles, self: { ...centre, tall: 40 }, foes, allies, dir: { x: svx / slen, y: svy / slen }, ms: 700, size: 1 });
     if (e.id === 'quake') this.trauma = Math.max(this.trauma, 0.7);
     if (SPELLS[e.id].target === 'all') return;
     const [cx, cy] = this.tilePos(b, e.u, e.v);
     if (!rendered) for (const c of SPELL_CAST[e.id]) play(this.particles, c.key, cx, cy - 2, { scale: c.scale, frameMs: 70 });
-    // (frost ices the ground: spikes of ice rise on each tile of the 3x3)
-    if (e.id === 'frost' && !rendered)
-      for (let du = -1; du <= 1; du++)
-        for (let dv = -1; dv <= 1; dv++)
-          if (tileAt(b.board, e.u + du, e.v + dv)) {
-            const [tx, ty] = this.tilePos(b, e.u + du, e.v + dv);
-            play(this.particles, 'ice-spikes', tx, ty, { scale: 1.2, frameMs: 80, add: false, delay: (Math.abs(du) + Math.abs(dv)) * 60 });
-          }
-    // (a lance runs the whole column: a pillar of light on every other tile of it, from the far end in)
-    if (e.id === 'lance' && !rendered)
-      for (let dv = 0, row = 0; dv < b.board.d; dv++)
-        if (tileAt(b.board, e.u, dv)) {
-          const [tx, ty] = this.tilePos(b, e.u, dv);
-          play(this.particles, 'light-pillar', tx, ty, { scale: 2, frameMs: 70, delay: row++ * 40 });
-        }
     if (e.id === 'smite' || e.id === 'chain' || e.id === 'lance') this.trauma = Math.max(this.trauma, 0.45);
     const { color, ms } = SPELL_GLOW[e.id];
     const until = e.id === 'poison' ? this.cloudUntil(b, e.u, e.v) : undefined;
@@ -4266,7 +4218,7 @@ export class Fx {
     if (until !== undefined) {
       for (const { u, v } of spellTiles(b.board, e.id, e.u, e.v, rankOf(b, e.id))) {
         const dim = () => b.units.some(x => x.alive && x.u === u && x.v === v) ? ALIVE.OCCUPIED + 0.15 : 0.98;
-        const cloud = paintedHazard('poison', ...this.tilePos(b, u, v), standPhase(u, v, 4), () => b.t < until,
+        const cloud = poisonMist(...this.tilePos(b, u, v), standPhase(u, v, 4), () => b.t < until,
           dim, this.reduced, saverOn());
         this.groundOf(u, v).addChild(cloud.view);
         this.items.push(cloud);
@@ -4283,19 +4235,68 @@ export class Fx {
     });
   }
 
-  private rise(b: Battle, id: RisingSpell | 'mirage' | 'wolves', host: UnitSprite, index: number): void {
-    if (id === 'wolves') {
-      this.items.push(paintedCommand(id, host, index, this.reduced, saverOn(), true));
-      return;
+  /** Step C, part 2: what one of the king's older spells lays on a fighter it touches (`kingDeeds.ts`), `wait` ms on. */
+  private kingTouch(id: SpellId, s: UnitSprite, wait: number, [sx, sy]: readonly [number, number] = [s.x, s.y]): void {
+    const saver = saverOn();
+    const body = Math.max(0.8, Math.min(1.5, s.tall / 46));
+    // (the battery saver keeps the one that says most: the last laid, over the others)
+    const layers = KING_TOUCH[id] ?? [];
+    for (const l of saver ? layers.slice(-1) : layers) {
+      const y = l.at === 'chest' ? sy - s.tall * 0.45 : l.at === 'low' ? sy - s.tall * 0.24 : sy + 2;
+      this.brushPlay(l.clip, sx, y, { size: l.size * (l.at === 'ground' ? 1 : body), tint: l.tint, delay: wait + (this.reduced ? 0 : l.delay ?? 0), ground: l.at === 'ground', soft: l.lay === 'soft', whole: l.lay === 'whole' });
     }
-    if (id === 'mirage') {
-      this.items.push(paintedMirage(host, index, this.reduced, saverOn()));
-      return;
-    }
-    if (id === 'resurrect') host.getUp();
-    const { u, v } = host.unit;
-    const [x, y] = this.tilePos(b, u, v);
-    this.items.push(...paintedRising(id, host, this.groundOf(u, v), x, y, index, this.reduced, saverOn()));
+  }
+
+  /** The Lance of Dawn and the Sunbeam: a ray of light run down a line of tiles, its light held behind it for a moment. */
+  private kingRay(b: Battle, id: 'lance' | 'sunbeam', path: readonly { u: number; v: number }[]): void {
+    const frames = brushFrames('ray');
+    if (!frames.length || this.reduced || path.length < 2) return;
+    const points = path.map(({ u, v }): [number, number] => {
+      const [x, y] = this.tilePos(b, u, v);
+      return [x, y - 20];
+    });
+    const { tint, size } = KING_RAY[id];
+    const c = BRUSH_CELLS.ray;
+    const start = rayArrival(id, path[0], false);
+    const end = rayArrival(id, path[path.length - 1], false);
+    const sp = new Sprite(frames[0]);
+    sp.anchor.set(c.ax, c.ay);
+    sp.tint = tint;
+    sp.visible = false;
+    this.root.addChild(sp);
+    let t = 0;
+    const head = (): [number, number] => alongRay(points, ((Math.min(t, end) - start) * (points.length - 1)) / (end - start));
+    this.items.push({
+      view: sp,
+      step: (dt) => {
+        t += dt;
+        if (t < start) return true;
+        const [x, y] = head();
+        const [bx, by] = alongRay(points, Math.max(0, ((Math.min(t, end) - start) * (points.length - 1)) / (end - start) - 1.5));
+        sp.visible = true;
+        sp.position.set(x, y);
+        if (Math.hypot(x - bx, y - by) > 1) sp.rotation = Math.atan2(y - by, x - bx);
+// (its tail drawn out behind it as it goes, and let go at the end)
+        const tail = Math.max(20, Math.hypot(x - points[0][0], y - points[0][1]) * RAY_TAIL);
+        const fade = Math.max(0, 1 - Math.max(0, t - end) / 120);
+        sp.scale.set((tail / (c.ax * c.w)) * (0.4 + 0.6 * fade), BRUSH_SCALE * size);
+        sp.alpha = fade;
+        sp.texture = frames[Math.floor(t / 60) % frames.length];
+        return t < end + 120;
+      },
+    });
+  }
+
+  /** The Gale takes a fighter: a gust round it, and the streak of its slide where it is thrown. */
+  private kingGust(b: Battle, id: number, from: { u: number; v: number }, to: { u: number; v: number }, ms: number): void {
+    const [x0, y0] = this.tilePos(b, from.u, from.v);
+    const [x1, y1] = this.tilePos(b, to.u, to.v);
+    const lift = (this.sprites.get(id)?.tall ?? 40) * 0.45;
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    this.brushPlay('wind', x0, y0 - lift, { size: 0.9 });
+    if (len < 8 || this.reduced) return;
+    this.brushPlay('streak', (x0 + x1) / 2, (y0 + y1) / 2 - lift, { turn: Math.atan2(y1 - y0, x1 - x0), stretch: Math.max(0.35, len / (BRUSH_CELLS.streak.w * BRUSH_SCALE)), soft: true });
+    this.brushPlay('dust', x1, y1 + 2, { size: 0.55, soft: true, delay: ms * 0.7 });
   }
 
   /** KF-SPELLS: when each fighter struck by a painted spell this tick sees its strike (ms from the cast): its number waits for it. */
@@ -4457,50 +4458,25 @@ export class Fx {
   }
 
   /** A spell touches a fighter: its sheet plays on them (and Haste says so). */
-  private spellFx(b: Battle, e: Extract<BattleEvent, { kind: 'spellfx' }>, jump: number): void {
+  private spellFx(b: Battle, e: Extract<BattleEvent, { kind: 'spellfx' }>, jump: number, cast: boolean): void {
     const s = this.sprites.get(e.to);
     if (e.id === 'meteor' || e.id === 'blink') return;
-    if (e.id === 'quake') {
-      const target = s?.unit ?? b.units.find(x => x.id === e.to);
-      if (target) {
-        const { u, v } = target, saver = saverOn();
-        this.items.push(paintedQuake(this.groundOf(u, v), this.tilePos(b, u, v), u * 7 + v * 3,
-          this.reduced, saver, this.bfxTouches++ < bfxBudget(saver).hits));
-      }
+    const wait = kingStagger(e.id, jump, this.reduced);
+    if (!s) {
+      // (one called up has no figure yet: its arrival waits for it, `summoned`)
+      const called = b.units.find((u) => u.id === e.to);
+      if (called && (e.id === 'raisedead' || e.id === 'mirage' || e.id === 'wolves')) this.spellArrivals.set(called, { id: e.id, index: jump });
       return;
     }
-    if (e.id === 'resurrect' || e.id === 'raisedead' || e.id === 'mirage' || e.id === 'wolves') {
-      if (s) return this.rise(b, e.id, s, jump);
-      const called = b.units.find(u => u.id === e.to);
-      if (called && e.id !== 'resurrect') this.spellArrivals.set(called, { id: e.id, index: jump });
-      return;
-    }
-    if (!s) return;
-    const spot = { x: s.x, y: s.y, tall: s.tall };
-    const hitArt = MAGIC_SPELL[e.id];
-    if (isCommand(e.id)) {
-      const saver = saverOn();
-      this.items.push(paintedCommand(e.id, s, jump, this.reduced, saver, this.bfxTouches++ < bfxBudget(saver).hits));
-    } else if (e.id === 'shield' || e.id === 'bulwark') {
-      const shield = s.unit.shield;
-      if (shield) this.items.push(paintedWard(e.id, s,
-        () => s.unit.alive && s.unit.shield === shield && shield.hp > 0 && b.t < shield.until, this.reduced));
-    } else if (e.id === 'sunbeam' || e.id === 'lance') {
-      if (this.bfxTouches++ < bfxBudget(saverOn()).hits)
-        rayStar(this.particles, e.id, s.x, s.y - 22, rayArrival(e.id, s.unit, this.reduced), 65, this.reduced);
-    } else if (hitArt) {
-      if (e.id !== 'frost' && this.bfxTouches++ < bfxBudget(saverOn()).hits) {
-        const step = e.id === 'chain' ? chainStep(jump, this.reduced) : undefined;
-        const hit = step?.hit ?? hitArt;
-        if (e.id === 'heal') this.brushPlay('heal', s.x, s.y, { size: Math.min(1, s.tall / 46) });
-        else if (e.id === 'chain') this.brushPlay('spark', s.x, s.y - s.tall * 0.45, { delay: step?.delay });
-        else magicHit(this.particles, s.x, hit.shape === 'spark' ? s.y - s.tall * 0.45 : s.y, hit, this.reduced, step?.delay);
-      }
-    } else {
+    if (e.id === 'resurrect') s.getUp();
+    // (frost's ice breaks out of its tiles with its cast, `bfxSpell`; a passive's echo of it has only the struck to show it on)
+    if (e.id === 'frost' && !cast) this.brushPlay('frost', s.x, s.y + 2, { size: 0.7 });
+    else if (KING_TOUCH[e.id]) {
+      const near = e.id === 'lance' || e.id === 'sunbeam' ? rayArrival(e.id, s.unit, this.reduced) : wait;
+      if (jump < kingMost(saverOn())) this.kingTouch(e.id, s, near);
+    } else if (!KING_APART[e.id]) {
+      const spot = { x: s.x, y: s.y, tall: s.tall };
       playSteps(SPELL_SIGNATURES[e.id].hit, { p: this.particles, self: spot, foes: [spot], allies: [spot], dir: { x: 0, y: -1 }, ms: 500, size: 1 });
-      // (KING-SPELLS batch 5: the painted impact on each fighter the spell touches)
-      const sheet = KING_SHEET[lookOf(e.id)];
-      if (sheet) this.paintOnce(`${sheet}.impact`, s.x, s.y - s.tall * 0.4);
     }
     if (e.id === 'haste') this.label('Haste', s.x, s.y - s.tall - 20, SPELL_GLOW.haste.color, 12, 900);
     if (e.id === 'rally') this.label('Rally', s.x, s.y - s.tall - 20, SPELL_GLOW.rally.color, 12, 900);

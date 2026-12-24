@@ -67,13 +67,13 @@ export const mayWarm = (fighting: boolean, still = true): boolean => !fighting &
 /** How many fights a sheet a fight drew from is kept after it: that fight and the next. */
 export const KEEP_RECENT = 2;
 
-/** The large kept sheets a fight keeps only when it can draw them: the four spell atlases of 9 MB and more (`g-spells` 23, `f-martial`
- *  18, `a-toolkit` 10, `h-kings` 9) and the KING-FIRST spells' painted sheets (KF-SPELLS: `royal-<school>`, 2.3 to 4.1 MB each; the two
- *  Blender atlases of 26 MB they had before are gone), about 87 MB. The six
+/** The large kept sheets a fight keeps only when it can draw them: the three spell atlases of 9 MB and more (`g-spells` 23, `f-martial`
+ *  18, `a-toolkit` 10) and the KING-FIRST spells' painted sheets (KF-SPELLS: `royal-<school>`, 2.3 to 4.1 MB each; the two
+ *  Blender atlases of 26 MB they had before are gone), about 78 MB. The six
  *  small spell atlases (4 to 6.5 MB, 32 MB in all), the aura pools' atlas (`bfx-px-1`, drawn in every fight) and the old spells' and
  *  ultimates' (`bfx-px-0`, 17 MB) are kept as before: in WAVE-DELAY's hand-played waves they were the sheets a fight drew without its
  *  record saying so (an ultimate's full show by hand), handed over in the fight. */
-export const LEAN_SHEETS: readonly string[] = ['spell-sheet-g-spells', 'spell-sheet-f-martial', 'spell-sheet-a-toolkit', 'spell-sheet-h-kings', 'royal-steel', 'royal-fire', 'royal-sun', 'royal-ice', 'royal-storm', 'royal-thorns', 'royal-stars', 'royal-death'];
+export const LEAN_SHEETS: readonly string[] = ['spell-sheet-g-spells', 'spell-sheet-f-martial', 'spell-sheet-a-toolkit', 'royal-steel', 'royal-fire', 'royal-sun', 'royal-ice', 'royal-storm', 'royal-thorns', 'royal-stars', 'royal-death'];
 const LEAN = new Set(LEAN_SHEETS);
 
 /** Whether a kept sheet is one of the large ones a fight keeps only when it can draw it (`LEAN_SHEETS`). */

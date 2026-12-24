@@ -4,7 +4,7 @@ import { addUnit, startBattle, type BattleEvent } from '../src/sim/battle';
 import { tileAt } from '../src/sim/board';
 import { castSpell, MANA_MAX } from '../src/sim/spells';
 import { MOVE } from '../src/sim/toolkit/move';
-import { galeLinks, galePose, quakePose } from '../src/render/elementRules';
+import { galeLinks } from '../src/render/elementRules';
 import { bareBoard } from './bare';
 
 function stage() {
@@ -65,19 +65,4 @@ test('no extra gust on a blocked target, a drag or a later skill shove', () => {
   const links = galeLinks([...start, saved, move, { ...move }])!;
   assert.equal(links.claimed.size, 1);
   assert.equal(links.slides.get(contact), move);
-});
-
-test('the trail catches the crest, stationary versions stay still, and both finish fully faded', () => {
-  for (const still of [false, true]) {
-    const end = quakePose(1370, still);
-    assert.ok(end.done && !end.crack && !end.burst);
-    assert.equal(quakePose(65, still).spread === 1, still);
-    for (const ms of [0, 120, 240, 360]) {
-      const mid = galePose(ms / 2, ms, still);
-      assert.equal(mid.head, still || !ms ? 1 : 0.5);
-      assert.ok(mid.tail <= mid.head);
-      const final = galePose(ms + 790, ms, still);
-      assert.ok(final.done && final.tail === 1 && !final.curl && !final.ring);
-    }
-  }
 });
