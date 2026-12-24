@@ -685,7 +685,7 @@ class Game {
     settleTutorials(this.meta);
     // (LONG-ROAD 3: a page's advice waits for a hero's reveal, for a notice owed or up (QUIET-NOTICES: a relic's reveal among them) and for
     // any card on the screen, so it never opens over another)
-    bindTutorials(() => this.meta, () => saveMeta(this.meta), () => revealing() || this.notices.due || this.cardUp() || this.eid.playing);
+    bindTutorials(() => this.meta, () => saveMeta(this.meta), () => !!this.fall || revealing() || this.notices.due || this.cardUp() || this.eid.playing);
     // (nothing is said over an Eidolon's call or its landing: `callHoldRules.ts`)
     muteQuips(() => this.eid.playing || !!this.fall);
     // (FIRST-STEPS: a new save is guided through its first run and the camp; a save from before that has played past its first run is not.
@@ -1352,7 +1352,7 @@ class Game {
       placeAll: () => this.fallPlace(),
       begin: () => (this.fallPlace(), this.begin()),
       blow: () => this.eid.blowFor(FALL_EIDOLON),
-      busy: () => !!this.readying || !!this.intro || this.eid.playing || !!this.ultm.queue.current || this.chain.active || this.sceneHold > 0,
+      busy: () => !!this.readying || this.homeUp || $('home').classList.contains('handoff') || !!this.intro || this.eid.playing || !!this.ultm.queue.current || this.chain.active || this.sceneHold > 0,
       skip: () => void this.endFall(false),
     });
   }
@@ -3236,7 +3236,7 @@ class Game {
     if (b.phase !== 'deploy') this.ultm.stage();
     // (DUEL-SHOW: the walk-in's poses, the crowd, the bar)
     if (b.duel) this.duelShow.frame(dt, b);
-    const inspected = this.inspect?.shown !== null ? deployShown(b.phase, this.chosen, !!this.drag?.moved) : null;
+    const inspected = !this.fall && this.inspect?.shown !== null ? deployShown(b.phase, this.chosen, !!this.drag?.moved) : null;
     for (const [id, s] of this.sprites) {
       if (this.walking.has(id)) s.root.visible = false;
       else {
@@ -3847,6 +3847,7 @@ class Game {
 
   /** The player zooms to `z` about a screen point (client px), the world under it held still or carried to `(tx, ty)`: the camera is theirs now. */
   private zoomTo(z: number, sx: number, sy: number, tx = sx, ty = sy): void {
+    if (this.fall && this.b.phase === 'deploy') return;
     const midX = colLeft() + this.safe.x + this.safe.w / 2;
     const midY = this.safe.y + this.safe.h / 2;
     const k0 = this.scale * this.zoom;
@@ -5858,6 +5859,7 @@ class Game {
     if (d.pan && d.moved) this.hover = null;
     else this.aim(e);
     if (d.pan) {
+      if (this.fall && this.b.phase === 'deploy') return;
       if (!d.moved && !pastDrag(e.clientX - d.x, e.clientY - d.y)) return;
       d.moved = true;
       // (a manual pan pauses the fight camera's follow for a few seconds; in a fight, the camera is the player's until the next wave)
@@ -5887,7 +5889,8 @@ class Game {
       if (twin?.tag !== undefined && h && !canMerge(this.run, h.id, twin.tag)) twinNote(isDown(this.run, h.id) ? downWords(heroName(h.kind)) : sitsOut(this.run, h.id) ? sitOutWords(heroName(h.kind)) : twinWords(heroName(h.kind), false), e.clientX, e.clientY - 40);
     }
     // (a card dragged off the bench in the deploy phase shows the recycle area; over it the card is let go to sell it)
-    if (!d.fromBoard && this.b.phase === 'deploy') {
+    // (THE FALL: nobody is sent away, the camera keeps to the tiles, and no panel lies over the bench)
+    if (!d.fromBoard && this.b.phase === 'deploy' && !this.fall) {
       $('recycleGold').textContent = `+${recycleValue(this.run)}`;
       // (RECYCLE-SPOT: in the board's top-left corner under the top bar, far from the bench and its matches)
       const z = zoneSpot(Math.round($('top').getBoundingClientRect().bottom));
@@ -6058,7 +6061,7 @@ class Game {
    *  battle itself never changes. Rewritten when the hero changes, or with `force` (the page's refresh: a merge, a rune set, a level). */
   private syncInspect(force = false): void {
     if (!this.inspect) return;
-    const id = deployShown(this.b.phase, this.chosen, !!this.drag?.moved);
+    const id = this.fall ? null : deployShown(this.b.phase, this.chosen, !!this.drag?.moved);
     const h = id !== null ? heroOf(this.run, Number(id)) : undefined;
     // (opening: the panel takes the height the traits, relics and bench had, so the board above stays where it is)
     if (h && !document.body.classList.contains('deployInspect')) {

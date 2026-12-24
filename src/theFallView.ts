@@ -26,8 +26,8 @@ export const FALL_WORDS = {
   skip: 'Skip',
 } as const;
 
-/** How long the page waits on a still hand (ms): before it sets the heroes out, and before it begins the fight. */
-export const FALL_IDLE = { place: 16_000, fight: 9_000, horn: 11_000 } as const;
+/** How long the page waits on a still hand (ms): before it sets the heroes out, and before it begins the fight; and on a busy one that gets nowhere. */
+export const FALL_IDLE = { place: 16_000, fight: 9_000, horn: 11_000, stuck: 45_000 } as const;
 
 export interface FallHost {
   battle(): Battle;
@@ -82,6 +82,9 @@ export class FallView {
   private readonly onTouch = (): void => void (this.touched = performance.now());
   private said = new Set<string>();
   private wave = 0;
+  /** What was left to set out, and since when. */
+  private left = '';
+  private leftAt = 0;
   private lineAt = 0;
   private hornAt = 0;
 
@@ -167,7 +170,12 @@ export class FallView {
   }
 
   private deploy(b: Battle, run: Run, now: number): void {
-    const still = now - this.touched;
+    const left = `${run.stage}:${run.roster.length}:${b.units.filter((u) => u.side === 'hero').length}`;
+    if (left !== this.left) {
+      this.left = left;
+      this.leftAt = now;
+    }
+    const still = now - this.leftAt > FALL_IDLE.stuck ? Infinity : now - this.touched;
     const on = new Set(b.units.filter((u) => u.side === 'hero').map((u) => u.tag));
     const twins = run.roster.filter((h) => h.kind === FALL_TWIN);
     const waiting = run.roster.filter((h) => !on.has(h.id) && !(h.kind === FALL_TWIN && twins.some((t) => on.has(t.id))));
