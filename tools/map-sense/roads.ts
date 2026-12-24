@@ -49,7 +49,7 @@ if (!isMainThread) {
     return { team, won: play(seed, waveFoes(army, wave) as never, { foes: { hp: k, atk: k }, area: s.board.area, board: s.board, foeArmy: id } as never, team).won };
   };
   // (each wave's strength, by halving, on the road as planned and on fights of its own)
-  const strength = new Map(waves.map((wave) => {
+  const strength = new Map<number, number>(workerData.strength ?? waves.filter((_, i) => i % parts === part).map((wave) => {
     let [lo, hi] = [0.1, 6];
     for (let i = 0; i < 8; i++) {
       const k = Math.sqrt(lo * hi);
@@ -61,6 +61,8 @@ if (!isMainThread) {
     return [wave, Math.sqrt(lo * hi)];
   }));
   const out: Record<number, Part> = {};
+  if (!workerData.strength) parentPort!.postMessage([...strength]);
+  else {
   for (const how of ways) {
     const p = { won: { all: 0 } as Record<string, number>, n: 0, inN: new Map<string, number>(), inW: new Map<string, number>() };
     for (let g = part; g < games; g += parts) {
@@ -76,6 +78,7 @@ if (!isMainThread) {
     out[how] = { ...p, inN: [...p.inN], inW: [...p.inW] };
   }
   parentPort!.postMessage(out);
+  }
 } else void (async () => {
   const games = Number(val('--games') ?? 4800);
   const ways = (val('--ways') ?? '0,1,2').split(',').map(Number) as RoadSense[];
@@ -92,7 +95,11 @@ if (!isMainThread) {
   const tally = ways.map(() => ({ inN: new Map(SWEEP_POOL.map((h) => [h, 0])), inW: new Map(SWEEP_POOL.map((h) => [h, 0])) }));
   const PARTS = 4;
   for (const id of ids) {
-    const parts = await Promise.all(Array.from({ length: PARTS }, (_, part) => new Promise<Record<number, Part>>((ok, no) => { const w = new Worker(__filename, { workerData: { id, ways, games, offset: Number(val('--offset') ?? 0), part, parts: PARTS } }); w.once('message', ok); w.once('error', no); })));
+    // (a road with no lava of its own is the same road with the lava's part on: not fought twice)
+    const has = roadOf(id, 1, 0).some((x) => x.board.tiles.some((t) => t.ground === 'lava' && !t.stream));
+    const run = <T>(strength?: [number, number][]) => Promise.all(Array.from({ length: PARTS }, (_, part) => new Promise<T>((ok, no) => { const w = new Worker(__filename, { workerData: { strength, id, ways: ways.filter((w) => w < 2 || has || !ways.includes(1)), games, offset: Number(val('--offset') ?? 0), part, parts: PARTS } }); w.once('message', ok); w.once('error', no); })));
+    const parts = await run<Record<number, Part>>((await run<[number, number][]>()).flat());
+    for (const p of parts) p[2] ??= p[1];
     const rate = ways.map((how, k) => {
       for (const p of parts) for (const m of ['inN', 'inW'] as const) for (const [h, n] of p[how][m]) tally[k][m].set(h, tally[k][m].get(h)! + n);
       return (100 * parts.reduce((n, p) => n + p[how].won.all, 0)) / parts.reduce((n, p) => n + p[how].n, 0);
