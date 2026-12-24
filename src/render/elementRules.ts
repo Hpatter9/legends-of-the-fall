@@ -32,24 +32,3 @@ export function galeLinks(events: readonly BattleEvent[]) {
 }
 
 export const fraction = (t: number) => Math.min(1, Math.max(0, t));
-
-export function quakePose(t: number, still: boolean) {
-  const spread = still ? 1 : 1 - (1 - fraction(t / 165)) ** 3;
-  return {
-    spread,
-    crack: fraction(t / 55) * fraction((1370 - t) / 800),
-    burst: fraction((t - 42) / 72) * fraction((545 - t) / 340),
-    done: t >= 1370,
-  };
-}
-
-export function galePose(t: number, ms: number, still: boolean) {
-  const head = ms && !still ? fraction(t / ms) : 1;
-  const tail = ms && !still ? fraction((t - 235) / ms) : 1;
-  return {
-    head, tail,
-    curl: fraction(t / 80) * fraction((ms + 370 - t) / 370),
-    ring: fraction(t / 110) * fraction((ms + 590 - t) / 465),
-    done: t >= ms + 790,
-  };
-}

@@ -20,8 +20,7 @@ import { STAGE_ART, STAGE_NAMES, ULT_STAGES, ultWeight } from '../src/ultStageRu
 import { SHOWCASES } from '../src/ultShowRules';
 import { ELEMENTS } from '../src/render/fxRules';
 import { isRoyal } from '../src/render/royalPaintRules';
-import { MAGIC_SPELL } from '../src/render/paintedMagicRules';
-import { isCommand } from '../src/render/commandRules';
+import { KING_APART, KING_TOUCH } from '../src/render/kingDeeds';
 
 
 const clips = Object.entries(BFX_CLIPS);
@@ -150,9 +149,8 @@ test('a staged clip says which stage a frame is in (a wind-up, a strike, an afte
 
 test('the king\'s spells are painted: none of their old rendered sheets is left to download, and a line is laid tile by tile', () => {
   assert.deepEqual(clips.filter(([k]) => k.startsWith('spell-')).map(([k]) => k), []);
-  // (every spell has a painting of its own: a royal one's, the painted magic's, a command's, or one the renderer draws by name)
-  const NAMED = ['meteor', 'starfall', 'quake', 'gale', 'resurrect', 'raisedead', 'blink', 'mirage', 'shield', 'bulwark', 'firewall', 'icewall', 'bonewall', 'sunbeam', 'lance', 'poison'];
-  for (const id of SPELL_IDS) assert.ok(isRoyal(id) || MAGIC_SPELL[id] || isCommand(id) || NAMED.includes(id), id);
+  // (every spell has a painting of its own: a royal one's, or one in the hand of the battle's other effects, `test/king-deeds.test.ts`)
+  for (const id of SPELL_IDS) assert.ok(isRoyal(id) || KING_TOUCH[id] || KING_APART[id], id);
   // (the Lance runs down its column and the Sunbeam along its row: one piece a tile, each a beat after the one before)
   const board = makeBoard(1);
   assert.ok(SPELL_LAY.lance?.tiles && SPELL_LAY.lance.flip && spellTiles(board, 'lance', 3, 5).every((t) => t.u === 3));

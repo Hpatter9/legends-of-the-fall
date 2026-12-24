@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.821.0',
+    date: '2026-12-24',
+    title: 'The King\'s Older Spells',
+    notes: ['Sunbeam is a shaft of sun that comes down and sweeps along its row.', 'Shield and Bulwark stand behind each hero, so the hero is always seen.', 'Starfall no longer floods the board with orange, and its falling rocks are the show.', 'Lance of Dawn, Renewal, Deep Freeze, Thunderclap, Gale and Raise Dead are painted afresh.', 'The spirit wolves rise higher and leave sooner, clear of the fight.'],
+  },
+  {
     version: '0.820.0',
     date: '2026-12-24',
     title: 'Every Skill Its Own Shape',

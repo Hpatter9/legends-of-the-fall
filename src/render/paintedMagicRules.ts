@@ -1,40 +1,29 @@
-// All widths are world pixels. The frost wave follows the spell's actual footprint. Other
-// spells follow their spellfx events so a jump or single-target spell always lands on its victim.
+// The painted magic's rows, the two of the king's spells that keep theirs, and the beat of a chain of lightning.
+
 import type { SpellId } from '../sim/spells';
 import { BODY } from './onFighterRules';
 
-export const MAGIC_ROWS = ['bolt', 'ice', 'leaves', 'arc', 'rift', 'sun', 'venom', 'flame', 'spark'] as const;
-export type MagicShape = Exclude<typeof MAGIC_ROWS[number], 'arc'>;
+export const MAGIC_ROWS = ['bolt', 'leaves', 'rift', 'sun', 'venom', 'flame'] as const;
+
 export interface MagicHit {
-  shape: MagicShape;
+  shape: typeof MAGIC_ROWS[number];
   width: number;
   ms: number;
 }
-
-export const MAGIC_SPELL: Readonly<Partial<Record<SpellId, MagicHit>>> = {
-  chain: { shape: 'bolt', width: 126, ms: 460 },
-  thunderclap: { shape: 'spark', width: 90, ms: 410 },
-  frost: { shape: 'ice', width: 86, ms: 600 },
-  deepfreeze: { shape: 'ice', width: 108, ms: 780 },
-  shatter: { shape: 'ice', width: 78, ms: 350 },
-  heal: { shape: 'leaves', width: 83, ms: 740 },
-  renewal: { shape: 'leaves', width: 96, ms: 940 },
+/** Hex's rift behind the hexed and Smite's pillar out of the sky. Widths are world pixels. */
+export const MAGIC_SPELL = {
   hex: { shape: 'rift', width: 95, ms: 690 },
   smite: { shape: 'sun', width: 130, ms: 530 },
-  venom: { shape: 'venom', width: 97, ms: 670 },
-};
+} as const satisfies Partial<Record<SpellId, MagicHit>>;
 
-/** Only the first two poses may cross the fighter, for at most the usual flash.
- * Once the flash ends the third and fourth poses break up at their own rate. */
+/** Only the first two poses may cross the fighter, for at most the usual flash. Once it ends the third and fourth break up at their own rate. */
 export function magicTiming(ms: number, still: boolean) {
   const flash = still ? 0 : Math.min(BODY.FLASH_MS, ms / 2);
   return { flash, tail: still ? Math.min(ms, 360) : ms - flash };
 }
 
-/** Follow the order of actual contacts. Only the first victim gets a cloud.
- * The fork leaves just before the next spark, with no stagger for reduced motion. */
+/** Follow the order of actual contacts: the fork leaves just before the next spark, with no stagger for reduced motion. */
 export function chainStep(index: number, still: boolean) {
   const delay = still ? 0 : Math.min(index, 5) * 80;
-  const hit: MagicHit = index === 0 ? MAGIC_SPELL.chain! : { shape: 'spark', width: Math.max(52, 86 - index * 8), ms: 320 };
-  return { hit, delay, arcDelay: Math.max(0, delay - 42) };
+  return { delay, arcDelay: Math.max(0, delay - 42) };
 }

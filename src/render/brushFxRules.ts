@@ -53,6 +53,7 @@ export const BRUSH_TIME: Record<BrushClip, { ms: number; hold: number }> = {
   beam: { ms: 360, hold: 0 },
   rope: { ms: 460, hold: 0 },
   hook: { ms: 460, hold: 0 },
+  sun: { ms: 320, hold: 0 },
   guard: { ms: 620, hold: 2 },
   rise: { ms: 720, hold: 4 },
   mark: { ms: 680, hold: 2 },
