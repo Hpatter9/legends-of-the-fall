@@ -5,17 +5,18 @@
 .omChoice .stCost { margin-left: 0; color: var(--ornate-brass-say); font-size: 14px; }
 /* (three chips now share the top row with the king's badge, the trophy and the gear: each no wider than its number, on every phone; closer still
    where the Shop's medallion stands there too) */
-#hmTop > .chip { gap: 2px; padding: 2px 11px 2px 1px; font: 700 14px/1 var(--body); font-variant-numeric: tabular-nums; }
-#hmTop > .chip img { width: 25px; height: 25px; margin: 0; }
+/* (`body`: painted buttons come last in the build and set the chips too; these win) */
+body #hmTop > .chip { gap: 2px; padding: 2px 11px 2px 1px; font: 700 14px/1 var(--body); font-variant-numeric: tabular-nums; }
+body #hmTop > .chip img { width: 25px; height: 25px; margin: 0; }
 #hmTop #hmStamina { position: relative; cursor: pointer; }
 #hmTop #hmStamina::after { content: ''; position: absolute; inset: -6px -3px; }
 @media (max-width: 380px) {
-  #hmTop > .chip { gap: 1px; font-size: 13px; }
-  #hmTop > .chip img { width: 22px; height: 22px; }
+  body #hmTop > .chip { gap: 1px; font-size: 13px; }
+  body #hmTop > .chip img { width: 22px; height: 22px; }
 }
 #hmTop.withShop { column-gap: 3px; padding-left: 6px; padding-right: 6px; }
-#hmTop.withShop > .chip { gap: 1px; padding: 2px 9px 2px 0; font-size: 11px; }
-#hmTop.withShop > .chip img { width: 18px; height: 18px; }
+body #hmTop.withShop > .chip { gap: 1px; padding: 2px 9px 2px 0; font-size: 11px; }
+body #hmTop.withShop > .chip img { width: 18px; height: 18px; }
 .stWell { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .stCount { white-space: nowrap; display: flex; align-items: center; gap: 6px; margin: 0; font: 400 20px/1 var(--display); color: var(--ornate-brass-say); }
 .stCount b { font: 400 34px/1 var(--display); color: #ffe3a2; }

@@ -5218,10 +5218,10 @@ class Game {
   }
 
   private startRun(run: Run): void {
-    // (STAMINA: the run's own record begins, nothing paid yet: each wave pays as its fight begins, `begin`)
-    beginStamina(this.meta, slotOf(run.mode), run.seed, roadStageOf(run), run.mode ? this.costOf(run.mode, wavesOf(run)) : 0, Date.now());
     // (RUNE-FLOAT-END: nothing of the last run's drops is carried into a new one)
     this.runeFloat?.dropAll(true);
+    // (STAMINA: the run's own record begins, nothing paid yet: each wave pays as its fight begins, `begin`)
+    beginStamina(this.meta, slotOf(run.mode), run.seed, roadStageOf(run), run.mode ? this.costOf(run.mode, wavesOf(run)) : 0, Date.now());
     // (POPUP-GUARD: a new run's notices start empty; its recap lists what its toasts said)
     if (this.noticeRun !== run.seed || !run.recap?.fights) clearNotices();
     this.noticeRun = run.seed;
