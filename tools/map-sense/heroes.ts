@@ -5,15 +5,19 @@ import { LAND_SENSE } from '../../src/sim/landSense';
 import { addTallies, heroTally, liftsOf, type Tally } from '../heroSweep';
 
 const PARTS = 4;
-const WAYS = ['off', 'on', 'levels', 'water', 'tall', 'rocks'] as const;
-const set = (way: (typeof WAYS)[number]) => Object.assign(LAND_SENSE, { on: way !== 'off', levels: way === 'on' || way === 'levels', water: way === 'on' || way === 'water', tall: way === 'on' || way === 'tall', rocks: way === 'on' || way === 'rocks' });
+const WAYS = ['off', 'on', 'levels', 'water', 'tall', 'rocks'];
+/** A way is `off`, `on` (every part), or parts joined with a plus: `water+tall`. */
+const set = (way: string) => {
+  const has = (part: string) => way === 'on' || way.split('+').includes(part);
+  Object.assign(LAND_SENSE, { on: way !== 'off', levels: has('levels'), water: has('water'), tall: has('tall'), rocks: has('rocks') });
+};
 if (!isMainThread) {
   set(workerData.way);
   parentPort!.postMessage(heroTally(12000, workerData.stage, 0, workerData.level, workerData.part, PARTS));
 } else {
   void (async () => {
     const [level, stage] = [Number(process.argv[2] ?? 1), Number(process.argv[3] ?? 5)];
-    const ways = (process.argv[4]?.split(',') as typeof WAYS[number][] | undefined) ?? [...WAYS];
+    const ways = process.argv[4]?.split(',') ?? WAYS;
     const rows = new Map<string, number[]>();
     const means: number[] = [];
     for (const way of ways) {
@@ -22,8 +26,8 @@ if (!isMainThread) {
       means.push(lifts.reduce((n, h) => n + h.win, 0) / lifts.length);
       for (const h of lifts) rows.set(h.kind, [...(rows.get(h.kind) ?? []), h.lift]);
     }
-    console.log(`level ${level}, stage ${stage}`.padEnd(18) + ways.map((w) => w.padStart(8)).join(''));
-    console.log('average win'.padEnd(18) + means.map((x) => x.toFixed(1).padStart(8)).join(''));
-    for (const [kind, xs] of [...rows].filter(([, xs]) => xs.some((x) => Math.abs(x) > 4)).sort((a, b) => b[1][0] - a[1][0])) console.log(kind.padEnd(18) + xs.map((x) => x.toFixed(1).padStart(8)).join(''));
+    console.log(`level ${level}, stage ${stage}`.padEnd(18) + ways.map((w) => w.slice(0, 11).padStart(12)).join(''));
+    console.log('average win'.padEnd(18) + means.map((x) => x.toFixed(1).padStart(12)).join(''));
+    for (const [kind, xs] of [...rows].filter(([, xs]) => xs.some((x) => Math.abs(x) > 4)).sort((a, b) => b[1][0] - a[1][0])) console.log(kind.padEnd(18) + xs.map((x) => x.toFixed(1).padStart(12)).join(''));
   })();
 }
