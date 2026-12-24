@@ -7,10 +7,11 @@
 // on that land. A land's set is: its ground, a second ground laid in patches, its path, the top of its raised ground, the rock that shows
 // through on a height, its shore, its water and its bridge's planks; and the faces under each kind of top.
 
-import { DEPLOY_ROWS, DIRS, LAVA_LANDS, RAMP, canStep, standable, type Area, type Board, type Tile } from '../sim/board';
-import { mixSeed, Rng } from '../sim/rng';
+import { LAVA_LANDS, type Area, type Board, type Tile } from '../sim/board';
 import { hash, noise } from './tileNoise';
 import { wetLow } from './landRimRules';
+import { dryLand } from './roadScenes';
+import { pathOf } from './trackRules';
 
 /** The painted hold sheets, by their folder under `src/art/assault/`. */
 export const HOLDS = ['orc', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems'] as const;
@@ -74,37 +75,37 @@ export const FLOORS: Record<Area, FloorSet> = {
   // (moor: grass, some of it in flower, a dirt track, heather on the heights)
   highlands: { hold: 'orc', ground: 0, second: 1, share: 0.35, path: 9, high: 0, stone: false, outcrop: 2, shore: 14, water: 15, waterTone: 'rgba(40,110,170,0.42)', deepTone: 'rgba(10,40,90,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'earth', tall: 'cliff', stone: 'cliff', wet: 'riverBank' }, lip: true, tint: { ground: 0x6b8f42, high: 0x6b8f42, second: 0x8f8552, path: 0xa58a5c, outcrop: 0x8e9086, shore: 0x9c9478 } },
   // (the wood's floor: grass and ferns, leaf mould on the path, moss and roots on the rises)
-  forest: { hold: 'wildwood', ground: 0, second: 2, share: 0.3, path: 5, high: 8, stone: false, outcrop: 7, shore: 14, water: 15, deepTone: 'rgba(6,30,30,0.5)', lava: -1, coals: 4, planks: 12, dais: 11, faces: { low: 'earth', tall: 'cliff', stone: 'cliff', wet: 'riverBank' }, lip: true, tint: { ground: 0x3a7c3a, second: 0x6e5c36, path: 0x80683f, high: 0x447f3c, outcrop: 0x5c6a52, shore: 0x6c6c50 }, faceTint: 'rgba(72,52,32,0.7)' },
+  forest: { hold: 'wildwood', ground: 0, second: 2, share: 0.3, path: 5, high: 8, stone: false, outcrop: 7, shore: 14, water: 15, waterTone: 'rgba(30,92,96,0.45)', deepTone: 'rgba(6,30,30,0.5)', lava: -1, coals: 4, planks: 12, dais: 11, faces: { low: 'earth', tall: 'cliff', stone: 'cliff', wet: 'riverBank' }, lip: true, tint: { ground: 0x3a7c3a, second: 0x6e5c36, path: 0x80683f, high: 0x447f3c, outcrop: 0x5c6a52, shore: 0x6c6c50 }, faceTint: 'rgba(72,52,32,0.7)' },
   // (snow, trodden snow on the path, iced rock on the heights)
   snow: { hold: 'beasts', ground: 9, second: 8, share: 0.3, path: 10, high: 9, stone: false, outcrop: 11, shore: 10, water: 15, deepTone: 'rgba(10,40,80,0.45)', lava: -1, coals: 7, planks: 12, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWall', stone: 'stoneWall', wet: 'stoneWall' }, lip: true },
   // (sand and cracked clay, a pebbled track, sandstone blocks on the heights)
-  desert: { hold: 'labyrinth', ground: 9, second: 6, share: 0.25, path: 10, high: 9, stone: false, outcrop: 13, shore: 14, water: 15, deepTone: 'rgba(0,40,50,0.45)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWall', stone: 'stoneWall', wet: 'riverBank' }, lip: false, tint: { ground: 0xd4ac68, high: 0xd4ac68, second: 0xb88a52, path: 0xa88c6c, outcrop: 0xd4b47e, shore: 0xa8905c } },
+  desert: { hold: 'labyrinth', ground: 9, second: 6, share: 0.25, path: 10, high: 9, stone: false, outcrop: 13, shore: 14, water: 15, waterTone: 'rgba(20,110,130,0.45)', deepTone: 'rgba(0,40,50,0.45)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWall', stone: 'stoneWall', wet: 'riverBank' }, lip: false, tint: { ground: 0xd4ac68, high: 0xd4ac68, second: 0xb88a52, path: 0xa88c6c, outcrop: 0xd4b47e, shore: 0xa8905c } },
   // (ash and scorched shards, cracked ground on the heights, basalt; its water slot is lava)
   volcano: { hold: 'infernal', ground: 0, second: 2, share: 0.4, path: 3, high: 4, stone: false, outcrop: 10, shore: -1, water: -1, waterTone: 'rgba(30,14,10,0.6)', deepTone: 'rgba(30,6,0,0.25)', lava: 15, coals: 14, planks: 12, dais: 11, faces: { low: 'earth', tall: 'cliff', stone: 'cliff', wet: 'basalt' }, lip: false, tint: { ground: 0x442521, second: 0x7a5044, path: 0x704437, high: 0x833925, outcrop: 0x3b2a28 }, faceTint: 'rgba(110,44,28,0.55)' },
   // (the crypt: brick and mossed flags, cobbles for its path, dark flooded floor)
-  dungeon: { hold: 'undead', ground: 12, second: 11, share: 0.4, path: 10, high: 12, stone: true, outcrop: 11, shore: -1, water: 15, deepTone: 'rgba(4,8,20,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWall', stone: 'stoneWall', wet: 'stoneWall' }, lip: false, tint: { ground: 0x4c4c66, high: 0x585874, second: 0x586a5e, path: 0x626278, outcrop: 0x6a7272 }, faceTint: 'rgba(60,60,92,0.5)' },
+  dungeon: { hold: 'undead', ground: 12, second: 11, share: 0.4, path: 10, high: 12, stone: true, outcrop: 11, shore: -1, water: 15, waterTone: 'rgba(20,70,90,0.4)', deepTone: 'rgba(4,8,20,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWall', stone: 'stoneWall', wet: 'stoneWall' }, lip: false, tint: { ground: 0x4c4c66, high: 0x585874, second: 0x586a5e, path: 0xa8946c, outcrop: 0x6a7272 }, faceTint: 'rgba(60,60,92,0.5)' },
   // (meadow: grass in flower, a dirt track)
   plains: { hold: 'orc', ground: 1, second: 0, share: 0.45, path: 9, high: 1, stone: false, outcrop: 3, shore: 14, water: 15, waterTone: 'rgba(50,130,180,0.42)', deepTone: 'rgba(10,40,90,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'earth', tall: 'earth', stone: 'cliff', wet: 'riverBank' }, lip: true, tint: { ground: 0x6ca83c, high: 0x6ca83c, second: 0x8cb84a, path: 0xa88e5a, outcrop: 0x7e9052, shore: 0xa09a72 } },
   // (the autumn wood: russet grass and bracken, leaf litter on the path)
-  autumn: { hold: 'beasts', ground: 0, second: 2, share: 0.4, path: 13, high: 1, stone: false, outcrop: 14, shore: 14, water: 15, waterTone: 'rgba(60,70,60,0.3)', deepTone: 'rgba(10,30,50,0.5)', lava: -1, coals: 7, planks: 12, dais: 14, faces: { low: 'earth', tall: 'earth', stone: 'earth', wet: 'riverBank' }, lip: false, tint: { ground: 0xac641e, high: 0xac641e, second: 0xc88c32, path: 0x7e5432, outcrop: 0x8e745a, shore: 0x8e745a } },
+  autumn: { hold: 'beasts', ground: 0, second: 2, share: 0.4, path: 13, high: 1, stone: false, outcrop: 14, shore: 14, water: 15, waterTone: 'rgba(24,84,120,0.55)', deepTone: 'rgba(10,30,50,0.5)', lava: -1, coals: 7, planks: 12, dais: 14, faces: { low: 'earth', tall: 'earth', stone: 'earth', wet: 'riverBank' }, lip: false, tint: { ground: 0xac641e, high: 0xac641e, second: 0xc88c32, path: 0x7e5432, outcrop: 0x8e745a, shore: 0x8e745a } },
   // (the mire: glowing moss and sodden grass, mud for its path and its banks, lily water)
-  swamp: { hold: 'wildwood', ground: 8, second: 10, share: 0.4, path: 4, high: 9, stone: false, outcrop: 7, shore: 6, water: 15, deepTone: 'rgba(4,20,10,0.5)', lava: -1, coals: 4, planks: 12, dais: 11, faces: { low: 'mudBank', tall: 'earth', stone: 'earth', wet: 'riverBank' }, lip: true, tint: { ground: 0x285a48, second: 0x4a7036, path: 0x524e36, high: 0x2c5e4c, outcrop: 0x3e5648, shore: 0x44543b }, faceTint: 'rgba(30,70,58,0.6)' },
+  swamp: { hold: 'wildwood', ground: 8, second: 10, share: 0.4, path: 4, high: 9, stone: false, outcrop: 7, shore: 6, water: 15, waterTone: 'rgba(16,78,72,0.5)', deepTone: 'rgba(4,20,10,0.5)', lava: -1, coals: 4, planks: 12, dais: 11, faces: { low: 'mudBank', tall: 'earth', stone: 'earth', wet: 'riverBank' }, lip: true, tint: { ground: 0x285a48, second: 0x4a7036, path: 0x8c7848, high: 0x2c5e4c, outcrop: 0x3e5648, shore: 0x44543b }, faceTint: 'rgba(30,70,58,0.6)' },
   // (the graveyard: grey grass, packed earth, old flags on the rises)
-  graveyard: { hold: 'undead', ground: 0, second: 1, share: 0.45, path: 9, high: 3, stone: false, outcrop: 11, shore: 14, water: 15, deepTone: 'rgba(4,8,20,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'earth', tall: 'moundEarth', stone: 'stoneWall', wet: 'riverBank' }, lip: true, tint: { ground: 0x40524a, second: 0x5c6a44, path: 0x74664c, high: 0x4a5650, outcrop: 0x54546a } },
+  graveyard: { hold: 'undead', ground: 0, second: 1, share: 0.45, path: 9, high: 3, stone: false, outcrop: 11, shore: 14, water: 15, waterTone: 'rgba(28,60,72,0.45)', deepTone: 'rgba(4,8,20,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'earth', tall: 'moundEarth', stone: 'stoneWall', wet: 'riverBank' }, lip: true, tint: { ground: 0x40524a, second: 0x5c6a44, path: 0x927c56, high: 0x4a5650, outcrop: 0x54546a } },
   // (the fallen city: block paving and rubble, ash on the path, carved flags on its terraces)
-  ruins: { hold: 'labyrinth', ground: 13, second: 10, share: 0.35, path: 8, high: 11, stone: true, outcrop: 11, shore: 14, water: 15, deepTone: 'rgba(0,40,50,0.45)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWallDamaged', stone: 'stoneWallDamaged', wet: 'riverBank' }, lip: false, tint: { ground: 0x8a7c5e, second: 0x9e9478, path: 0x70685c, high: 0x908876, outcrop: 0x908876 } },
+  ruins: { hold: 'labyrinth', ground: 13, second: 10, share: 0.35, path: 8, high: 11, stone: true, outcrop: 11, shore: 14, water: 15, waterTone: 'rgba(20,110,130,0.45)', deepTone: 'rgba(0,40,50,0.45)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWallDamaged', stone: 'stoneWallDamaged', wet: 'riverBank' }, lip: false, tint: { ground: 0x8a7c5e, second: 0x9e9478, path: 0xb29a70, high: 0x908876, outcrop: 0x908876 } },
   // (the temple in its scrub: green scrub and dry grass, a sand path, carved flags on its terraces)
-  temple: { hold: 'labyrinth', ground: 2, second: 0, share: 0.3, path: 9, high: 11, stone: true, outcrop: 11, shore: 14, water: 15, deepTone: 'rgba(0,40,50,0.45)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'earth', tall: 'terrace', stone: 'terrace', wet: 'riverBank' }, lip: false, tint: { ground: 0x3a7e46, second: 0x6c983e, path: 0xcab886, high: 0xc8ba8c, outcrop: 0xd2c69c, shore: 0x8a9a5c } },
+  temple: { hold: 'labyrinth', ground: 2, second: 0, share: 0.3, path: 9, high: 11, stone: true, outcrop: 11, shore: 14, water: 15, waterTone: 'rgba(20,110,130,0.45)', deepTone: 'rgba(0,40,50,0.45)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'earth', tall: 'terrace', stone: 'terrace', wet: 'riverBank' }, lip: false, tint: { ground: 0x3a7e46, second: 0x6c983e, path: 0xcab886, high: 0xc8ba8c, outcrop: 0xd2c69c, shore: 0x8a9a5c } },
   // (the caves: bare rock and cobbled rock under a violet light)
-  crystal: { hold: 'golems', ground: 2, second: 10, share: 0.4, path: 14, high: 2, stone: true, outcrop: 8, shore: -1, water: 15, deepTone: 'rgba(10,6,40,0.5)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'cliff', tall: 'cliff', stone: 'cliff', wet: 'cliff' }, lip: false, tint: { ground: 0x4a48a8, second: 0x6a66c8, path: 0x6464b4, high: 0x5a60b4, outcrop: 0x6e74c8 }, faceTint: 'rgba(72,66,176,0.65)' },
+  crystal: { hold: 'golems', ground: 2, second: 10, share: 0.4, path: 14, high: 2, stone: true, outcrop: 8, shore: -1, water: 15, waterTone: 'rgba(40,90,190,0.4)', deepTone: 'rgba(10,6,40,0.5)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'cliff', tall: 'cliff', stone: 'cliff', wet: 'cliff' }, lip: false, tint: { ground: 0x4a48a8, second: 0x6a66c8, path: 0xb0a4d4, high: 0x5a60b4, outcrop: 0x6e74c8 }, faceTint: 'rgba(72,66,176,0.65)' },
   // (the forge: cobbles and iron-banded flags, iron plate for its path)
-  forge: { hold: 'golems', ground: 10, second: 9, share: 0.3, path: 13, high: 11, stone: true, outcrop: 11, shore: -1, water: 15, deepTone: 'rgba(30,6,0,0.4)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWall', stone: 'stoneWall', wet: 'stoneWall' }, lip: false, tint: { ground: 0x62493f, second: 0x7c7068, path: 0x8a8684, high: 0x5c524e, outcrop: 0x5c524e } },
+  forge: { hold: 'golems', ground: 10, second: 9, share: 0.3, path: 13, high: 11, stone: true, outcrop: 11, shore: -1, water: 15, deepTone: 'rgba(30,6,0,0.4)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWall', stone: 'stoneWall', wet: 'stoneWall' }, lip: false, tint: { ground: 0x62493f, second: 0x7c7068, path: 0xa89a8a, high: 0x5c524e, outcrop: 0x5c524e } },
   // (the shrine by night: blue grass strewn with petals, raked gravel for its path, mossed flags on its terraces, a red bridge)
-  shrine: { hold: 'yokai', ground: 0, second: 1, share: 0.45, path: 9, high: 10, stone: true, outcrop: 11, shore: 14, water: 15, deepTone: 'rgba(4,6,30,0.45)', lava: -1, coals: 7, planks: 13, dais: 11, faces: { low: 'earth', tall: 'stoneWall', stone: 'stoneWall', wet: 'riverBank' }, lip: true, tint: { ground: 0x574487, second: 0x7a62a8, path: 0x7c7294, high: 0x6a6284, outcrop: 0x7c769a, shore: 0x5a5478 } },
+  shrine: { hold: 'yokai', ground: 0, second: 1, share: 0.45, path: 9, high: 10, stone: true, outcrop: 11, shore: 14, water: 15, waterTone: 'rgba(40,60,140,0.4)', deepTone: 'rgba(4,6,30,0.45)', lava: -1, coals: 7, planks: 13, dais: 11, faces: { low: 'earth', tall: 'stoneWall', stone: 'stoneWall', wet: 'riverBank' }, lip: true, tint: { ground: 0x574487, second: 0x7a62a8, path: 0x7c7294, high: 0x6a6284, outcrop: 0x7c769a, shore: 0x5a5478 } },
   // (the war camp: trampled grass and churned mud, packed dirt for its path)
-  warcamp: { hold: 'orc', ground: 3, second: 4, share: 0.35, path: 9, high: 3, stone: false, outcrop: 10, shore: 6, water: 15, deepTone: 'rgba(20,16,6,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'earth', tall: 'rampart', stone: 'rampart', wet: 'mudBank' }, lip: true, tint: { ground: 0x726832, high: 0x726832, second: 0x6a4a34, path: 0x94744a, outcrop: 0x726654, shore: 0x5e4e32 } },
+  warcamp: { hold: 'orc', ground: 3, second: 4, share: 0.35, path: 9, high: 3, stone: false, outcrop: 10, shore: 6, water: 15, waterTone: 'rgba(44,74,84,0.55)', deepTone: 'rgba(20,16,6,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'earth', tall: 'rampart', stone: 'rampart', wet: 'mudBank' }, lip: true, tint: { ground: 0x726832, high: 0x726832, second: 0x6a4a34, path: 0x94744a, outcrop: 0x726654, shore: 0x5e4e32 } },
   // (the oasis: green round its water, sand beyond; `oasisRole` says which)
-  oasis: { hold: 'labyrinth', ground: 9, second: 2, share: 0, path: 10, high: 9, stone: false, outcrop: 13, shore: 2, water: 15, deepTone: 'rgba(0,40,50,0.4)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWall', stone: 'stoneWall', wet: 'riverBank' }, lip: false, tint: { ground: 0xdcbc84, high: 0xdcbc84, shore: 0x62a04e, path: 0xb09474, outcrop: 0xe0c690 } },
+  oasis: { hold: 'labyrinth', ground: 9, second: 2, share: 0, path: 10, high: 9, stone: false, outcrop: 13, shore: 2, water: 15, waterTone: 'rgba(20,120,140,0.4)', deepTone: 'rgba(0,40,50,0.4)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWall', stone: 'stoneWall', wet: 'riverBank' }, lip: false, tint: { ground: 0xdcbc84, high: 0xdcbc84, shore: 0x62a04e, path: 0xb09474, outcrop: 0xe0c690 } },
 };
 
 /** From this height up a tile is raised ground. */
@@ -113,6 +114,10 @@ export const RAISED = 3;
 export const OASIS_GREEN = 1;
 /** The share of a raised land's tiles (not a land of stone) where rock shows through. */
 export const OUTCROP_SHARE = 0.22;
+/** MAP-SENSE: the lands of bare rock, where it shows through on the heights; a meadow's or a wood's rise is meadow or wood. */
+export const ROCKY: readonly Area[] = ['highlands', 'snow', 'desert', 'volcano'];
+/** How large the second ground's patches are (tiles). */
+export const PATCH_SCALE = 5.5;
 
 const wet = (t: Tile | undefined) => !!t && (t.ground === 'water' || t.ground === 'deep' || t.scene === 'water');
 
@@ -124,61 +129,12 @@ function waterNear(b: Board, u: number, v: number, max: number): number {
         if (Math.max(Math.abs(du), Math.abs(dv)) !== r) continue;
         const x = u + du;
         const y = v + dv;
-        if (x >= 0 && y >= 0 && x < b.w && y < b.d && wet(b.tiles[y * b.w + x])) return r;
+        if (x >= 0 && y >= 0 && x < b.w && y < b.d && wet(b.tiles[y * b.w + x]) && !dryLand(b, b.tiles[y * b.w + x])) return r;
       }
   return max + 1;
 }
 
-/** The worn path across a board's middle ground (looks only): the cheapest walk, for a fighter that climbs one level, from the middle of
- *  the heroes' edge to the middle of the foes', wandering a little by a side stream of the seed (`0xf100a`). The tiles' indices; empty on
- *  an army's road (it has its own track, `Tile.trail`) and on a board no such walk crosses. */
-export function pathOf(b: Board): Set<number> {
-  const out = new Set<number>();
-  if (b.tiles.some((t) => t.scene || t.trail || t.paved)) return out;
-  const rng = new Rng(mixSeed(b.seed, 0xf100a));
-  const { w, d } = b;
-  // (each tile's own extra cost, so the path wanders; ground that is not plain earth costs more, so it keeps to dry land)
-  const extra = b.tiles.map((t) => rng.next() * 1.5 + (t.ground ? 3 : 0));
-  const pick = (v: number): number => {
-    const mid = Math.floor(w / 2) + rng.int(-1, 1);
-    for (let k = 0; k < w; k++)
-      for (const u of [mid + k, mid - k]) if (u >= 0 && u < w && standable(b.tiles[v * w + u])) return v * w + u;
-    return -1;
-  };
-  const from = pick(d - 1);
-  const to = pick(0);
-  if (from < 0 || to < 0) return out;
-  const cost = new Float64Array(w * d).fill(Infinity);
-  const prev = new Int32Array(w * d).fill(-1);
-  const done = new Uint8Array(w * d);
-  cost[from] = 0;
-  for (;;) {
-    let i = -1;
-    for (let k = 0; k < w * d; k++) if (!done[k] && cost[k] < Infinity && (i < 0 || cost[k] < cost[i])) i = k;
-    if (i < 0 || i === to) break;
-    done[i] = 1;
-    for (const [du, dv] of DIRS) {
-      const u = (i % w) + du;
-      const v = Math.floor(i / w) + dv;
-      if (u < 0 || v < 0 || u >= w || v >= d) continue;
-      const j = v * w + u;
-      const step = canStep(b.tiles[i], b.tiles[j], RAMP);
-      if (step === null) continue;
-      const c = cost[i] + step + extra[j];
-      if (c < cost[j]) {
-        cost[j] = c;
-        prev[j] = i;
-      }
-    }
-  }
-  if (cost[to] === Infinity) return out;
-  // (the path is the middle ground's: it fades out in the two sides' own rows, where the fighters stand)
-  for (let i = to; i >= 0; i = prev[i]) {
-    const v = Math.floor(i / w);
-    if (v >= DEPLOY_ROWS - 1 && v <= d - DEPLOY_ROWS) out.add(i);
-  }
-  return out;
-}
+export { pathOf } from './trackRules';
 
 /** What every tile's top is made of (`ROLES`' index), for the land's set. `path` is the worn path's tiles (`pathOf(b)` when not given: a
  *  board drawn turned passes its own, walked before the turn). */
@@ -192,10 +148,11 @@ export function floorRoles(b: Board, path: ReadonlySet<number> = pathOf(b)): Uin
     for (let u = 0; u < w; u++) {
       const i = v * w + u;
       const t = b.tiles[i];
-      const n = noise(u, v, 3.1, salt);
+      // (MAP-SENSE: the second ground lies in a few large shapes, not a speckle)
+      const n = noise(u, v, PATCH_SCALE, salt);
       let r: Role;
-      if (t.ground === 'deep' || t.scene === 'water') r = LAVA_LANDS.includes(b.area) && t.ground === 'deep' ? 'lava' : 'deep';
-      else if (t.scene === 'lava' || t.ground === 'lava') r = 'lava';
+      if (t.ground === 'deep' || (t.scene === 'water' && !dryLand(b, t))) r = LAVA_LANDS.includes(b.area) && t.ground === 'deep' ? 'lava' : 'deep';
+      else if ((t.scene === 'lava' && !dryLand(b, t)) || t.ground === 'lava') r = 'lava';
       else if (t.ground === 'water') r = 'water';
       else if (t.bridge) r = 'planks';
       else if (t.ground === 'ice') r = 'ice';
@@ -208,7 +165,7 @@ export function floorRoles(b: Board, path: ReadonlySet<number> = pathOf(b)): Uin
       // (LAND-IDENTITY: a wet land's lowest open ground lies sodden: its shore's wet mud, `landRimRules.ts`)
       else if (wetLow(b, i)) r = 'shore';
       else if (t.ground === 'tall') r = 'second';
-      else if (t.h >= RAISED && !t.scene) r = set.stone ? (n < set.share ? 'outcrop' : 'high') : noise(u, v, 2.3, salt + 9) < OUTCROP_SHARE ? 'outcrop' : n < set.share ? 'second' : 'high';
+      else if (t.h >= RAISED && !t.scene) r = set.stone ? (n < set.share ? 'outcrop' : 'high') : ROCKY.includes(b.area) && !b.road && noise(u, v, 3.4, salt + 9) < OUTCROP_SHARE ? 'outcrop' : n < set.share ? 'second' : 'high';
       else r = n < set.share ? 'second' : 'ground';
       out[i] = R(r);
     }
@@ -297,7 +254,8 @@ export function fringesOf(b: Board, roles: Uint8Array, u: number, v: number): Fr
     const n = ROLES[roles[j]];
     if (liquid) {
       if (!isLiquid(n) && n !== 'lava' && n !== 'planks' && n !== 'ice') {
-        out.push({ role: n, turn }, { role: 'water', turn, foam: true });
+        // (MAP-SENSE: the waterline alone: the bank's ragged edge from both sides covered a stream one tile wide, and it read as gravel)
+        out.push({ role: 'water', turn, foam: true });
         over.add(turn);
       }
       return;
@@ -319,7 +277,7 @@ export function fringesOf(b: Board, roles: Uint8Array, u: number, v: number): Fr
     if (j < 0) return;
     const n = ROLES[roles[j]];
     if (liquid) {
-      if (!isLiquid(n) && n !== 'lava' && n !== 'planks' && n !== 'ice') out.push({ role: n, turn, corner: true }, { role: 'water', turn, corner: true, foam: true });
+      if (!isLiquid(n) && n !== 'lava' && n !== 'planks' && n !== 'ice') out.push({ role: 'water', turn, corner: true, foam: true });
     } else if (!isLiquid(n) && n !== 'lava' && n !== 'ice' && n !== 'planks' && n !== 'coals' && RANK[n] > RANK[me]) out.push({ role: n, turn, corner: true });
   });
   return out;
