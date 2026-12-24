@@ -84,10 +84,35 @@ Checked again: the three films' logs are equal; drawing a frame 30.5 and 30.1 ms
 and 3.5 ms now, 2.9 and 2.9 painted, measured in the same sitting; no flash in B's worst second; B looked at in the opening four seconds of
 the clip at 360x780, 412x915, and with reduced motion and the battery saver together.
 
+**Frost**, after that pass: today's crystal in B's paint. A low splash of points, then one crowded mass, a tall spire with shards stepped
+down either side, each with a lit face and a shaded one; it bursts and the splinters fly. It stands on the tiles' ground, so the foes in it
+stay clear, which today's does not always do. A is untouched by this. Filmed again (the three logs equal, no flash in B's worst second),
+and run at 360x780 and 412x915 without a fault.
+
 ## Which I would pick
 
 **B, painted.** It sits in the world with the painted lands and the fighters, reads at arm's length, and its fire is the best single
 thing in the trial. A is bolder in a still, but at a fighter's size its leads turn to black outline, and it looks like a sticker laid on
 the board; keep glass for the Eidolons, where it is large, and rare.
 
-A whole sweep would then take in the other elements, each hero's own skills, the king's spells, shields and the remaining falls.
+## What a full sweep would cover, in order
+
+A list only: nothing here is built. It takes B as chosen. Each step can ship by itself, and what is not reached keeps today's look. "Kept"
+is what is already good, to be left or only matched in colour.
+
+| | What | Now | In B |
+|---|---|---|---|
+| 0 | **What the trial made** | a sheet only the tools load | shipped: in the offline list, among the kept sheets and those let go at the camp, credited, its cost measured on a real phone |
+| 1 | **Rockfall's blobs**, and the other field hazards (lava flare, geyser, spikes, grasp, stampede, spring, blades, lightning) | white pixel blobs and rings | falling rock and B's dust; the lightning and fire are the trial's; four or five new clips |
+| 2 | **The king's orbs**, his spell's flight from his hand | a string of orange discs and a square pixel flash | one flying brand in the spell's element, and a small landing |
+| 3 | **The wind-up glows** under a caster and round its hands | soft puffs, circles and white bursts | one gathering stroke, in ten colours; quiet, behind the body |
+| 4 | **The other elements**: light, dark, earth, wind, forest, poison, blood | orbs that differ only by colour | for each a missile, a landing and a burst with a shape of its own: ray, claw, shard, crescent of air, thorn, drip, splash; about 21 clips |
+| 5 | **Hero skills by family** (158 names in `SKILL_ELEMENT`) | 166 or so signatures over three older kits | by element, most used first: light 29, dark 25, earth 22, fire 21, blood 15, wind 11, ice 11, forest 9, lightning 9, poison 6. Most take the clips of 4 as they are; perhaps 25 to 30 need a clip of their own |
+| 6 | **The king's spells** | 45 are the owner's paintings; 34 are older | the 45 **kept**, and Meteor; the older 34 brought to them, a school at a time |
+| 7 | **Shields, buffs and ailments** | wards, blocks and status loops of several kinds | the shield's raising, its block and its breaking; Block and Miss; then each ailment's tick. The auras at the feet **kept** |
+| 8 | **The remaining falls**: bones, burning away, stone, a hero's light, a boss | several kits | the same last breath, in each one's stuff |
+
+Left alone throughout: the Eidolons' films and landings, the ultimates' full shows, the class auras, the numbers and words.
+
+Two things to settle first: whether the white screen wash goes for good (the trial drops it), and whether the old kits' sheets are taken
+out of the download as each step replaces them, which would pay for the new ones.

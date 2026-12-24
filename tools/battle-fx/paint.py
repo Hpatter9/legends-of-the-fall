@@ -249,7 +249,7 @@ def crack(p0, p1, sway, rng, deep=5, keep=.52):
     return np.array(P)
 RAMPS = {k: [rgb(c) for c in v] for k, v in {
     'steel': ('2a0d18', 'a3202a', 'ff6a3c', 'ffe2b0', 'ffffff'), 'gold': ('3a1408', 'b8420e', 'ffa51e', 'ffe98a', 'ffffff'), 'fire': ('2b0a10', 'a01912', 'f4570f', 'ffb928', 'fffbe0'),
-    'ice': ('0b1c44', '1c5cb4', '54b9ee', 'c0efff', 'ffffff'), 'volt': ('1c0d45', '6a2be0', 'a070ff', 'fff08a', 'ffffff'), 'leaf': ('06301f', '12804a', '4fcf62', 'e2f78c', 'ffffff'),
+    'frost': ('0a2a4c', '0f5f90', '2aa9d0', 'a2ecf5', 'ffffff'), 'ice': ('0b1c44', '1c5cb4', '54b9ee', 'c0efff', 'ffffff'), 'volt': ('1c0d45', '6a2be0', 'a070ff', 'fff08a', 'ffffff'), 'leaf': ('06301f', '12804a', '4fcf62', 'e2f78c', 'ffffff'),
     'storm': ('1b2788', '3f5cf0', '6f9bff', 'd4e6ff', 'ffffff'), 'dust': ('33241c', '6e5542', 'a58a69', 'cfb994', 'efe2c4'), 'ember': ('8a1c0a', 'e2440f', 'ff8a22', 'ffc04a', 'fff3c0'),
     'ink': ('1c0a18', '5a1430', 'a8202e', 'e8553a', 'ffd0a0'), 'soul': ('14254a', '3c78b8', '8fd4f2', 'dcf8ff', 'ffffff'), 'arrow': ('24140c', '6b4424', 'c9a06a', 'fff0cc', 'ffffff')}.items()}
 class Paint:
@@ -286,6 +286,19 @@ class Paint:
         v = f + streak * (7 + 9 * gone); al = np.clip(v * 1.1, 0, 1); hot = np.clip(v / deep + streak * .16, 0, 1)
         c = s.ramp(ramp, hot * .84 + .13); c = RAMPS[ramp][0] + (c - RAMPS[ramp][0]) * np.clip((v - 1.2) / 1.6, 0, 1)[..., None]
         s.c = s.c * (1 - al[..., None]) + c * al[..., None]; s.a = s.a * (1 - al) + al
+    def shard(s, foot, lean, L, w, light=0., seed=0, whole=1., belly=.34):
+        """One crystal, from its foot along its lean (radians from upright): a lit face and a shaded one, streaked by the brush along its length,
+        dark at its edge, and lit from its root as if the cold came up through it."""
+        if L < 3 or whole <= 0: return
+        u = np.array([math.sin(lean), -math.cos(lean)]); dx, dy = s.x - foot[0], s.y - foot[1]; al = (dx * u[0] + dy * u[1]) / L; ac = (-dx * u[1] + dy * u[0]) / (w * .5)
+        half = np.where(al < belly, .62 + .38 * np.clip(al, 0, 1) / belly, np.clip((1 - al) / (1 - belly), 0, 1)); depth = (half - np.abs(ac)) * w * .5; depth = np.minimum(depth, al * L * .8)
+        m = depth > 0
+        if not m.any(): return
+        ridge = .18 * (1 if seed % 2 else -1) + .1 * np.sin(al * 5 + seed); streak = noise(80 + seed % 5, scale=(70, 4))[np.clip((al * L * 2 + 300).astype(int), 0, 1023), np.clip((ac * w + 400 + seed * 37).astype(int), 0, 1023)] - .5
+        face = np.where(ac < ridge, .6, .24) + light; edge = np.exp(-((ac - ridge) * w * .5 / 1.3) ** 2) * .22
+        v = face + edge + .3 * np.clip(1 - al * 1.7, 0, 1) + .16 * np.clip(al - .72, 0, 1) + streak * .26
+        c = s.ramp('frost', v); c = RAMPS['frost'][0] + (c - RAMPS['frost'][0]) * np.clip(depth / 1.7 - .25, 0, 1)[..., None]
+        a = np.clip(depth * 1.3, 0, 1) * whole * m; s.c = s.c * (1 - a[..., None]) + c * a[..., None]; s.a = s.a * (1 - a) + a
     def glow(s, col, soft, k):
         """Light behind what has been painted so far, soft and in one colour."""
         g = np.clip(cv2.GaussianBlur(s.a, (0, 0), soft * 2) * k, 0, 1) * (1 - s.a); s.c = s.c + col * g[..., None]; s.a = s.a + g
@@ -338,14 +351,20 @@ def painted(k, i, n, cell):
             if i < 1: break
             x = (((j * 29) % 8) - 3.5) * 16 + (j * 13 % 9); q = ease(t * 1.1); b = np.array([x * (1 + q * .8) + 6 * math.sin(i + j), -40 - 84 * q - ((j * 53 + 11) % 47)]); g.stroke([b + [0, 6 * (1 - t)], b, b - [-3, 8 * (1 - t) + 1]], [1, 2.9 * (1 - t * .7), .4], 'fire', .9, max(0, t - .7), j)
     elif k == 'frost':
-        z = [.35, 1.08, 1, 1, 1, 1, 1, 1, 1][i]; dry = [0, 0, 0, .03, .1, .24, .42, .64, .86][i]
-        for j in (0, 5, 1, 4, 3, 2):
-            deg, L, wd = ICE[j]; an = math.radians(deg); b = np.array([deg * .62, 3 - abs(deg) * .06]); u = rot([0, -1], an); L *= z; nn = np.array([-u[1], u[0]]); dn = np.array([0, 20 * dry * dry])
-            g.stroke([b + dn, b + u * L * .66 + dn, b + u * L + dn], [wd * .42, wd * .5, .4], 'ice', .85, dry, j, 0, .8)
-            g.stroke([b + nn * wd * .12 + dn, b + u * L * .6 + nn * wd * .12 + dn, b + u * L * .92 + dn], [.6, wd * .16, .3], 'ice', 2.2, dry * 1.1, j + 2)
-        for j in range(8):
-            if i < 1: break
-            an = math.radians(-78 + j * 22); u = rot([0, -1], an); f = 60 + 48 * ease(t); b = u * f * [1, .92] + [0, 60 * t * t]; g.stroke([b, b + u * 5, b + u * 14 * (1 - t * .5)], [.8, 3.6 * (1 - t * .5), .3], 'ice', 1.6, max(0, t - .6), j)
+        # (the game's own frost, in this paint: a low splash of points, then one crowded mass, a tall spire with shards stepped down either side of
+        # it, lit from its root; then it bursts from the root up, and the splinters fly)
+        z = [.34, 1.06, 1, 1, 1, .9, .74, .52, .3][i]; go = clamp((i - 4) / 4)
+        MASS = ((-26, -.2, 116, 38), (20, .3, 138, 40), (-50, -.5, 94, 32), (50, .4, 74, 34), (-4, -.05, 172, 52), (-66, -.86, 60, 24), (72, .8, 66, 24), (-34, -.36, 72, 36), (30, .2, 100, 34), (-56, -.7, 38, 24), (52, .55, 54, 26), (10, .16, 48, 34), (-14, -.1, 66, 30))
+        for j, (x, lean, L, wd) in enumerate(MASS):
+            if i == 0: lean, L, wd = lean * 1.9 + .001 * x, L * .34 + 14, wd * .8
+            else: L = L * (z if go == 0 else (1 - clamp(go * 1.5 - .16 * (j * 5 % 4)) * .92))
+            g.shard((x * (1 + .06 * go), 10 - abs(x) * .16 + (4 if j > 6 else 0)), lean, L, wd * (1 - .25 * go), -.1 if j < 4 else .02 if j < 7 else .1, j, 1 - clamp((go - .7) / .3) * .85)
+        if go > 0:
+            r = np.random.default_rng(9); e = ease(go * .95)
+            for j in range(17):
+                an = r.uniform(-1.35, 1.35); far = r.uniform(46, 104); st = r.uniform(.1, .4); b = np.array([math.sin(an) * (far * (st + (1 - st) * e)), -30 - math.cos(an) * far * .95 * (st + (1 - st) * e) + 62 * go * go]); size = r.uniform(26, 46) * (1 - .55 * go)
+                g.shard(b, an + go * r.uniform(-1.2, 1.2), size, size * .42, .12, j, 1 - clamp((go - .55) / .45) * .8, .45)
+        if i < 6: g.glow(rgb('8fe9ff'), 5, [.6, .42, .28, .24, .24, .15][i])
     elif k == 'bolt':
         # (a real bolt's shape: thin, broken at every scale, thickest where it leaves, and small forks that die away; it holds, jumps once, and fades)
         r = np.random.default_rng((8, 8, 14, 14, 14)[i]); wd = [4.6, 5.4, 4.6, 3.4, 2.2][i]; dry = [0, 0, .04, .22, .5][i]
