@@ -1,7 +1,7 @@
 // THE FALL (docs/notes/the-fall.md): does it play with no connection? The page opened once with one, the service worker left to fetch its files, the
 // server stopped, and the page opened again: the whole of it played to the king's pick, every request the browser could not answer named. Then the
 // intro watched from its row in Settings, on a save on its way.
-//   npm run web && node tools/the-fall/offline.mjs
+//   npm run web && node tools/the-fall/offline.mjs [--intro: only the intro's row]
 import { chromiumPath, midSave, playwright, serve } from '../hero-field/lib.mjs';
 const server = serve();
 const url = `http://localhost:${server.address().port}/`;
@@ -42,30 +42,33 @@ for (const from = Date.now(); !(await page.evaluate(() => !!document.querySelect
   await passFilm();
   await page.waitForTimeout(300);
 }
+const onlyIntro = process.argv.includes('--intro');
 const waves = {};
 let film = false;
 const from = Date.now();
+if (onlyIntro) await page.locator('.fallSkip').tap();
 while (!(await page.evaluate(() => !!document.querySelector('#kingPick'))) && Date.now() - from < 480e3) {
   const v = await page.evaluate(() => ({ s: window.__game.run.stage, p: window.__game.b.phase, film: (document.querySelector('.ecFilm')?.readyState ?? 0) >= 2 }));
   waves[v.s] = v.p;
   film ||= v.film;
   await page.waitForTimeout(200);
 }
-check(`the whole of it, untouched: ${JSON.stringify(waves)}`, waves[3] === 'lost' && await page.evaluate(() => !!document.querySelector('#kingPick')));
-check('Aurelan\'s film played', film);
-await page.evaluate((s) => { localStorage.clear(); localStorage.setItem('legends.meta', JSON.stringify(s)); localStorage.setItem('lotf-tips-off', '1'); }, { ...midSave(), king: { xp: 0, owned: ['iron_stag'] } });
+if (!onlyIntro) check(`the whole of it, untouched: ${JSON.stringify(waves)}`, waves[3] === 'lost' && await page.evaluate(() => !!document.querySelector('#kingPick')));
+if (!onlyIntro) check('Aurelan\'s film played', film);
+// (laid as the next page opens: the page going away writes its own save)
+await page.addInitScript((s) => { localStorage.clear(); localStorage.setItem('legends.meta', JSON.stringify(s)); localStorage.setItem('lotf-tips-off', '1'); }, { ...midSave(), king: { xp: 0, owned: ['iron_stag'] } });
 await page.goto(url, { timeout: 120000 });
 await page.waitForFunction(() => window.__game?.home?.isOpen, null, { timeout: 120000 });
 await page.waitForTimeout(2500);
 await page.evaluate(() => { document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))); document.getElementById('gear').click(); });
 await page.waitForTimeout(300);
 await page.evaluate(() => { document.querySelector('#settings [data-page=gameplay]').click(); [...document.querySelectorAll('#settings .setting')].find((r) => /^The intro/.test(r.textContent)).querySelector('button').click(); });
-const seen = await page.waitForFunction(() => [...document.querySelectorAll('video')].some((v) => /intro/.test(v.src) && v.currentTime > 1), null, { timeout: 60000 }).then(() => true, () => false);
+const seen = await page.waitForFunction(() => [...document.querySelectorAll('video')].some((v) => Math.abs(v.duration - 36.5) < 1 && v.currentTime > 6), null, { timeout: 60000 }).then(() => true, () => false);
 check('the intro plays from its row', seen);
 await page.screenshot({ path: 'out/the-fall-intro.png' });
 await passFilm();
 await page.waitForTimeout(1500);
-check('and leaves the camp as it was', await page.evaluate(() => window.__game.home.isOpen && ![...document.querySelectorAll('video')].some((v) => /intro/.test(v.src))));
+check('and leaves the camp as it was', await page.evaluate(() => window.__game.home.isOpen && ![...document.querySelectorAll('video')].some((v) => Math.abs(v.duration - 36.5) < 1)));
 check(`nothing asked for and not had: ${[...new Set(lost)].slice(0, 8).join(', ')}`, !lost.length);
 check(`no errors ${errors.slice(0, 3).join(' | ')}`, !errors.length);
 await browser.close();
