@@ -105,6 +105,13 @@ describe('FIX-FIRST-HOUR: the first loss\'s pointers', () => {
     assert.deepEqual(tips.find((t) => t.id === 'train')?.go, { to: 'heroes' });
     assert.ok(tips.some((t) => t.id === 'summon'));
   });
+  it('a band with a Front-liner is never told that nobody stood at the front (FIRST-HOUR-4: the Paladin)', () => {
+    const m = lost();
+    const front = (party: string[]) => comebackTips(m, { army: 'orcs', tier: 0, party, shut: [] }, 10).some((t) => t.id === 'front');
+    assert.equal(front(['paladin', 'inquisitor', 'cleric']), false);
+    assert.equal(front(['knight', 'ranger']), false);
+    assert.equal(front(['inquisitor', 'cleric']), true);
+  });
   it('a pointer to a hero opens no sheet under the Hall\'s shut card', () => {
     const home = readFileSync('src/home.ts', 'utf8');
     const go = home.slice(home.indexOf('goTo(go: ComebackGo)'), home.indexOf('goTo(go: ComebackGo)') + 600);
@@ -230,10 +237,3 @@ describe('SECOND-HOUR: the king\'s magic mark', () => {
   });
 });
 
-describe('FIX-FIRST-HOUR: a page\'s card and a tip\'s bubble', () => {
-  it('the card waits for the bubble to go, as it does for a hero\'s reveal', () => {
-    const view = readFileSync('src/tutorialView.ts', 'utf8');
-    assert.equal(view.match(/if \(revealing\(\) \|\| tipUp\(\)\)/g)?.length, 2);
-    assert.match(view, /#tip:not\(\[hidden\]\)/);
-  });
-});

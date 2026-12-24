@@ -188,7 +188,8 @@ import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
 import { grantSpells } from './sim/spellSources';
 import { clockSeed, todayKey } from './modes';
-import { hireHintWords, tips, tipsHeld, type Box } from './tips';
+import { hireHintWords } from './hireHint';
+import type { CoachBox as Box } from './firstStepsRules';
 import { FightHud } from './fightHud';
 import { HoldPress, UnitInfoCard } from './unitInfo';
 import { heroFace } from './heroFace';
@@ -339,7 +340,7 @@ import { autoMergeCount, bandShown, dropsShown } from './runeFloatRules';
 import { bagWords, autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
-import { coachOn, COVERED_TIPS, runeCardWaits, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
+import { runeCardWaits, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
 import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
 import { keptMode, settleKept } from './sim/keptFeats';
@@ -691,9 +692,6 @@ class Game {
     settleFirstSteps(this.meta);
     // (FILM-WIRE-2: a save from before the keep's films counts its keep's stage as told, so only a stage still to come plays)
     settleKeepFilm(this.meta, keepStage(castleRank(this.meta), castleTopRank()));
-    tips.covered = () => (coachOn(this.meta.firstSteps) ? COVERED_TIPS : []);
-    tips.cover(tips.covered());
-    tips.quiet = () => tipsHeld({ mark: coach.showing, firstRun: runPartOn(this.meta.firstSteps), call: this.eid.playing, cutIn: this.bossm.showing || !!this.phaseBoss });
     saveMeta(this.meta);
     initQuips(this.meta.seed);
     // (a new save, or one after Start over, picks its first three heroes before anything else; an address with a seed is a test page and takes the first pack)
@@ -1223,7 +1221,6 @@ class Game {
     // (the tips on the home screen are still looked after, a few times a second; and the new version's card, when one is waiting)
     setInterval(() => {
       if (!this.homeUp || document.hidden) return;
-      tips.update();
       offerUpdate();
     }, 250);
     new MutationObserver(sync).observe(home, { attributes: true, attributeFilter: ['hidden'] });
@@ -2565,7 +2562,7 @@ class Game {
   private cardUp(): boolean {
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
     return !!document.querySelector(
-      `.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
+      `.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
     );
   }
 
@@ -2838,7 +2835,6 @@ class Game {
 
   private frame(dt: number, elapsed = dt): void {
     const b = this.b;
-    tips.update();
     if (this.homeUp && b.phase !== 'fight') {
       diagRest();
       // (MARCH-STUTTER: the board is left: the sheets kept on the graphics card for it may be taken back now)
@@ -4571,7 +4567,6 @@ class Game {
         const y = Math.min(...boxes.map((r) => r.y));
         return { x, y, w: Math.min(innerWidth, Math.max(...boxes.map((r) => r.x + r.w))) - x, h: Math.max(...boxes.map((r) => r.y + r.h)) - y };
       },
-      skipped: () => tips.skipAll(),
       shown: (id) => {
         if (this.b.phase === 'fight' && !this.fightCards.includes(id)) this.fightCards.push(id);
         if (this.b.phase === 'deploy' && !this.homeUp && !this.deployShown().includes(id)) this.deployShown().push(id);
@@ -4647,7 +4642,7 @@ class Game {
     const b = this.b;
     // (anything else up: a card or sheet (not the coach's own), an event, a film, a reveal, a chest, the party picker, Settings)
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
-    const over = !!document.querySelector(`.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
+    const over = !!document.querySelector(`.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #revealHost:not(:empty)`);
     if (this.homeUp) {
       const h = this.home.coachInfo();
       const gacha = !$('gacha').hidden;
@@ -4694,7 +4689,6 @@ class Game {
     //  hero", and the marks' dim covered the rune and took every drag until the wave was fought. It comes as the last mark is done)
     const runeWaits = runeCardWaits(this.meta.firstSteps, !!this.meta.runeMet, this.run.runes?.bag.length ?? 0);
     if (!this.meta.runeMet && (this.run.runes?.bag.length ?? 0) > 0) {
-      tips.cover(['runes']);
       if (!runeWaits) {
         this.meta.runeMet = true;
         saveMeta(this.meta);
@@ -6644,10 +6638,6 @@ class Game {
     // (FIRST-HOUR-3: the spells came mid-run, as the Mage Tower stood: the book arrives with a flourish)
     if (!this.fan.open && !this.fan.pressing && this.fan.stale()) this.buildSpells();
     this.fan.refresh();
-    if (b.spells.mana >= 3 && featureOpen(this.meta, 'spells')) tips.offer('mana', this.fan.button);
-    const caster = b.phase === 'fight' ? b.units.find((u) => u.side === 'hero' && u.alive && u.ks?.at1 !== undefined) : undefined;
-    if (caster) tips.offer('skill', () => this.spriteBox(caster.id));
-    if (b.phase === 'fight' && !b.autoUlt && b.units.some((u) => u.alive && ultFull(u))) tips.offer('ult', $('fightHud'));
     // (one short line beside the spell button, off the board; the spell's full words are on its node's title and in the spellbook)
     const hint = this.spell ? (this.fan.pressing ? `${SPELLS[this.spell].name}: let go on the board · back here to cancel` : `${SPELLS[this.spell].name}: tap a tile · ✕ to cancel`) : '';
     if (this.fan.hint.textContent !== hint) this.fan.hint.textContent = hint;
@@ -7114,7 +7104,6 @@ class Game {
     if (!result.hidden) this.drawHeld(held);
     this.frameResult();
     this.refreshAuto();
-    if (b.phase === 'deploy' && !this.auto) tips.atDeploy(n, run.stage, () => this.deployBox(), run.roster.length, block === null);
     this.buildBench();
     this.markTiles();
     this.refreshBench();

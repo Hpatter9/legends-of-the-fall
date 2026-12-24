@@ -218,9 +218,6 @@ export const RUN_ORDER: readonly string[] = STEPS.filter((s) => s.part === 'run'
 
 export const stepOf = (id: string): CoachStep | undefined => STEPS.find((s) => s.id === id);
 
-/** The old speech-bubble tips the guided run says better; they are kept quiet once it starts (`tips.ts`). */
-export const COVERED_TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'summon', 'retry', 'crowns'] as const;
-
 /** Whether the coach is on for this save (not skipped, not an old save). */
 export const coachOn = (fs: FirstSteps | undefined): fs is FirstSteps => !!fs && !fs.off;
 
