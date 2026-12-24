@@ -239,15 +239,24 @@ def noise(seed, shape=(1024, 1024), scale=(1, 1)):
         r = np.random.default_rng(seed); a = r.random((int(shape[0] / scale[0]) + 2, int(shape[1] / scale[1]) + 2)).astype(np.float32)
         NOISE[key] = cv2.resize(a, shape[::-1], interpolation=cv2.INTER_CUBIC)
     return NOISE[key]
+def crack(p0, p1, sway, rng, deep=5, keep=.52):
+    """A bolt's own path: a line broken in two again and again, each break half as wide as the last."""
+    P = [np.array(p0, float), np.array(p1, float)]
+    for _ in range(deep):
+        Q = [P[0]]
+        for a, b in zip(P, P[1:]): d = b - a; Q += [(a + b) / 2 + np.array([-d[1], d[0]]) / (np.hypot(*d) + 1e-6) * rng.normal(0, .62) * sway + d * rng.uniform(-.12, .12), b]
+        P, sway = Q, sway * keep
+    return np.array(P)
 RAMPS = {k: [rgb(c) for c in v] for k, v in {
     'steel': ('2a0d18', 'a3202a', 'ff6a3c', 'ffe2b0', 'ffffff'), 'gold': ('3a1408', 'b8420e', 'ffa51e', 'ffe98a', 'ffffff'), 'fire': ('2b0a10', 'a01912', 'f4570f', 'ffb928', 'fffbe0'),
     'ice': ('0b1c44', '1c5cb4', '54b9ee', 'c0efff', 'ffffff'), 'volt': ('1c0d45', '6a2be0', 'a070ff', 'fff08a', 'ffffff'), 'leaf': ('06301f', '12804a', '4fcf62', 'e2f78c', 'ffffff'),
+    'storm': ('1b2788', '3f5cf0', '6f9bff', 'd4e6ff', 'ffffff'), 'dust': ('33241c', '6e5542', 'a58a69', 'cfb994', 'efe2c4'), 'ember': ('8a1c0a', 'e2440f', 'ff8a22', 'ffc04a', 'fff3c0'),
     'ink': ('1c0a18', '5a1430', 'a8202e', 'e8553a', 'ffd0a0'), 'soul': ('14254a', '3c78b8', '8fd4f2', 'dcf8ff', 'ffffff'), 'arrow': ('24140c', '6b4424', 'c9a06a', 'fff0cc', 'ffffff')}.items()}
 class Paint:
     def __init__(s, w, h, ax, ay):
         s.w, s.h = w, h; yy, xx = np.mgrid[0:h * 2, 0:w * 2].astype(np.float32); s.x, s.y = (xx + .5) / 2 - w * ax, (yy + .5) / 2 - h * ay
         s.c = np.zeros((h * 2, w * 2, 3), np.float32); s.a = np.zeros((h * 2, w * 2), np.float32)
-    def stroke(s, P, width, ramp, heat=.8, dry=0., seed=0, tail=0., edge=0.):
+    def stroke(s, P, width, ramp, heat=.8, dry=0., seed=0, tail=0., edge=0., waver=3.):
         """One stroke of the brush along P (its width a number or one a point). `heat`: how hot its heart; `dry`: how far the paint has run
         out (the bristles show, then break up), more towards its start by `tail`; `edge`: its hot side (-1 left of the way, 1 right)."""
         P = np.asarray(P, float); ww = np.broadcast_to(np.asarray(width, float), len(P)); L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); tot = L[-1] + 1e-6
@@ -256,8 +265,8 @@ class Paint:
         ix = np.where((s.x[0] > x0) & (s.x[0] < x1))[0]; iy = np.where((s.y[:, 0] > y0) & (s.y[:, 0] < y1))[0]
         if not len(ix) or not len(iy): return
         sl = (slice(iy[0], iy[-1] + 1), slice(ix[0], ix[-1] + 1)); X, Y = s.x[sl], s.y[sl]
-        # (the hand's own waver)
-        X = X + (noise(77, scale=(24, 24))[iy[:, None] % 1024, ix[None] % 1024] - .5) * 3; Y = Y + (noise(78, scale=(24, 24))[iy[:, None] % 1024, ix[None] % 1024] - .5) * 3
+        # (the hand's own waver; none for a blade or a bolt)
+        X = X + (noise(77, scale=(24, 24))[iy[:, None] % 1024, ix[None] % 1024] - .5) * waver; Y = Y + (noise(78, scale=(24, 24))[iy[:, None] % 1024, ix[None] % 1024] - .5) * waver
         best = np.full(X.shape, 1e9, np.float32); S = np.zeros_like(best); O = np.zeros_like(best); WW = np.ones_like(best)
         for j in range(len(P) - 1):
             d = P[j + 1] - P[j]; l2 = d @ d + 1e-9; u = np.clip(((X - P[j][0]) * d[0] + (Y - P[j][1]) * d[1]) / l2, 0, 1)
@@ -269,7 +278,7 @@ class Paint:
         lay = depth * (1 - gone * .35) + (bri - .5) * .3 - np.clip((gone * 1.25 - bri) * 2.4, 0, 2)   # (the paint goes streak by streak, not from the edge in)
         al = np.clip(lay * np.clip(WW, 3, 40) * 1.1, 0, 1) * (best < 1.25)
         hot = np.clip((depth + edge * O * .55) * (1.15) * heat + (bri - .5) * .30 - gone * .5, 0, 1)
-        rim = np.clip(lay * WW / 3.1, 0, 1)       # (the dark edge, a brush's width of it, whatever the stroke's)
+        rim = np.clip(lay * WW / np.clip(WW * .5, .6, 3.1), 0, 1)       # (the dark edge, a brush's width of it, whatever the stroke's)
         c = s.ramp(ramp, hot * .86 + .14); c = RAMPS[ramp][0] + (c - RAMPS[ramp][0]) * np.maximum(np.clip(rim * 1.5 - .5, 0, 1), np.clip(gone * 1.2, 0, .75))[..., None]
         s.c[sl] = s.c[sl] * (1 - al[..., None]) + c * al[..., None]; s.a[sl] = s.a[sl] * (1 - al) + al
     def field(s, f, streak, ramp, deep, gone=0.):
@@ -277,31 +286,43 @@ class Paint:
         v = f + streak * (7 + 9 * gone); al = np.clip(v * 1.1, 0, 1); hot = np.clip(v / deep + streak * .16, 0, 1)
         c = s.ramp(ramp, hot * .84 + .13); c = RAMPS[ramp][0] + (c - RAMPS[ramp][0]) * np.clip((v - 1.2) / 1.6, 0, 1)[..., None]
         s.c = s.c * (1 - al[..., None]) + c * al[..., None]; s.a = s.a * (1 - al) + al
+    def glow(s, col, soft, k):
+        """Light behind what has been painted so far, soft and in one colour."""
+        g = np.clip(cv2.GaussianBlur(s.a, (0, 0), soft * 2) * k, 0, 1) * (1 - s.a); s.c = s.c + col * g[..., None]; s.a = s.a + g
     def ramp(s, name, v):
         R = np.array(RAMPS[name]); v = np.clip(v, 0, .9999) * 4; i = v.astype(int); f = v - i; f = np.clip((f - .28) / .44, 0, 1); f = f * f * (3 - 2 * f)   # (steps with a soft turn: laid paint, not a gradient)
         return R[i] + (R[np.minimum(i + 1, 4)] - R[i]) * f[..., None]
-    def done(s): a = cv2.resize(s.a, (s.w, s.h), interpolation=cv2.INTER_AREA); c = cv2.resize(s.c * s.a[..., None], (s.w, s.h), interpolation=cv2.INTER_AREA); return np.dstack([c / np.maximum(a, 1e-4)[..., None], a])
+    def done(s): a = cv2.resize(s.a, (s.w, s.h), interpolation=cv2.INTER_AREA); c = cv2.resize(s.c, (s.w, s.h), interpolation=cv2.INTER_AREA); return np.dstack([c / np.maximum(a, 1e-4)[..., None], a])   # (colour already times its cover)
 
 def taper(n, w, head=.3): s = np.linspace(0, 1, n); return w * np.where(s < head, (s / head) ** .6, ((1 - s) / (1 - head)) ** .8)
 def painted(k, i, n, cell):
     w, h, _, ax, ay = cell; g = Paint(w, h, ax, ay); t = i / max(1, n - 1)
     if k in ('slash', 'crit'):
-        big = k == 'crit'; R, wide = (112, 20) if big else (86, 13.5); off = 26 if big else 10
-        s, a, wd = crescent(R, wide, -1.2, 1.12); reach = [.55, 1, 1, 1, 1, 1, 1, 1][i]; dry = ([0, 0, .06, .22, .42, .64, .82, .95] if big else [0, 0, .16, .42, .68, .9])[i]
-        m = (s <= reach) & (s >= ([0, 0, .05, .16, .3, .45, .6, .75] if big else [0, 0, .14, .34, .55, .74])[i])
+        # (a blade's own arc, struck from the one who swings it: long, thin, drawn to nothing at both ends, its edge white and its back red; it
+        # runs along the arc, and what is left of it runs dry behind)
+        big = k == 'crit'; R, wide = (118, 11.5) if big else (90, 7.5); off = 26 if big else 12
+        s, a, wd = crescent(R, wide, -1.34, 1.2, .66, 72); reach = [.62, 1, 1, 1, 1, 1, 1, 1][i]; back = ([0, .04, .1, .2, .34, .5, .66, .82] if big else [0, .06, .24, .46, .66, .84])[i]
+        dry = ([0, 0, .04, .16, .34, .54, .74, .9] if big else [0, 0, .12, .34, .58, .82])[i]
+        q = np.linspace(back, reach, 48); aa = np.interp(q, s, a); ww = np.interp(q, s, wd) * np.clip((q - back) / .22 + .12, 0, 1) ** .8 * np.clip((reach - q) / .05, .04, 1)
         if big:
-            for j, (an, L, ww) in enumerate(((.42, 116, 11), (.42 + math.pi, 84, 9), (-1.05, 92, 9), (-1.05 + math.pi, 74, 8))):
-                z = [.6, 1, 1, 1, 1, 1, 1, 1][i]; u = rot([1, 0], an); st = 4 + 46 * clamp((i - 1) / 6)
-                g.stroke([u * st * z + [20, 0], u * (st + L * .3) * z + [20, 0], u * (L + st * .4) * z + [20, 0]], [ww * .5, ww * (1 - t * .5), .5], 'gold', 1.15, dry * .9, j + 3)
-        g.stroke(arc_pt(R, a[m], wd[m]) + [off, 0], wd[m] + .3, 'steel', 1.0 if i < 3 else .85, dry, 1, .35 if i > 1 else 0, -.6)
+            for j, (an, L, w2) in enumerate(((.42, 112, 6), (.42 + math.pi, 76, 5), (-1.05, 84, 5), (-1.05 + math.pi, 62, 4))):
+                u = rot([1, 0], an); st = 6 + 50 * clamp((i - 1) / 6); z = .7 if i == 0 else 1
+                g.stroke([u * st * z + [20, 0], u * (st + L * .22) * z + [20, 0], u * (L + st * .4) * z + [20, 0]], [.6, w2 * (1 - t * .5), .4], 'gold', 1.15, dry * .8, j + 3, waver=0)
+        # (the air drawn after it: two hair-lines inside the arc)
+        for o, w2, late in ((13, 1.7, .1), (21, 1.1, .2)) if i else ():
+            e = np.linspace(min(.98, back + late), .9, 30); g.stroke(arc_pt(R * (.97 if big else .96), np.interp(e, s, a), np.interp(e, s, wd) + o) + [off, 0], w2 * np.sin(np.pi * np.linspace(.03, .97, 30)), 'steel', .7, min(.95, dry + .15), 3 + o, waver=0)
+        g.stroke(arc_pt(R, aa, ww) + [off, 0], ww + .25, 'steel', 1.08 if i < 3 else .92, dry, 1, .3 if i > 1 else 0, -.75, waver=.8)
         for j in range(5 if big else 3):
-            an = (-.9 + j * (.45 if big else .8)); u = np.array([math.cos(an), math.sin(an)]); f = 12 + (52 if big else 34) * ease(t * 1.2); b = u * f + [off + 14, 0]
-            if i: g.stroke([b, b + u * 9, b + u * (24 if big else 17) * (1 - t * .5)], [1, 3.8 * (1 - t * .6), .4], 'gold', 1.1, max(0, t - .55), j)
-        if i < 2: g.stroke([[off - 14, 0], [off + 6, 0], [off + 24, 0]], [6, 13 if big else 8, 5], 'gold', 1.7, 0, 5)
+            an = -.75 + j * (.38 if big else .7); u = np.array([math.cos(an), math.sin(an)]); f = 14 + (54 if big else 34) * ease(t * 1.2); b = u * f + [off + 16, 0]
+            if i: g.stroke([b, b + u * 6, b + u * (24 if big else 16) * (1 - t * .5)], [.4, 2.2 * (1 - t * .5), .3], 'gold', 1.2, max(0, t - .55), j, waver=0)
     elif k == 'bite':
-        for j, (an, L) in enumerate(((math.pi + .05, 58), (math.pi - .42, 29), (math.pi + .62, 22))):
-            u = rot([1, 0], an); st = 3 + 20 * ease(t); g.stroke([u * st, u * (st + L * .4), u * (st + L * (1 - t * .3))], [4, 7.5 * (1 - t * .6), .4], 'steel', 1.25, max(0, t * 1.1 - .35), j)
-        if i < 2: g.stroke([[-10, 0], [2, 0], [15, 0]], [4, 9, 3], 'gold', 1.7, 0, 2)
+        # (a small hard spark: two long needles crossed, a hot point, and three flecks thrown on the way the arrow came)
+        z = [.8, 1, .9, .7, .5][i]; hole = [0, 0, 5, 12, 18][i]
+        for an, L, w2 in ((math.pi, 44, 5), (0, 26, 4.6), (math.pi / 2 + .12, 28, 4.4), (-math.pi / 2 + .12, 28, 4.4), (math.pi * .75, 13, 2.2), (-math.pi * .72, 13, 2.2)):
+            u = rot([1, 0], an); g.stroke([u * hole, u * (hole + 5), u * (hole + L * z)], [1.6 if hole else w2, w2 * (1 - t * .5), .3], 'gold', 1.25, max(0, t - .6), 3, waver=0)
+        for j, an in enumerate((math.pi - .5, math.pi + .35, math.pi + .85)):
+            u = rot([1, 0], an); f = 14 + 30 * ease(t); g.stroke([u * f, u * (f + 4), u * (f + 11 * (1 - t * .5))], [.4, 1.9 * (1 - t * .4), .3], 'gold', 1.2, max(0, t - .6), j, waver=0) if i else None
+        if i < 2: g.stroke([[-5, 0], [5, 0]], 5.5 - i * 1.5, 'gold', 1.9, 0, 2, waver=0)
     elif k == 'arrow':
         g.stroke([[-120, 0], [-70, 0], [-10, 0]], [.6, 4.4, 6], 'steel', .9, .05, 2, .5); g.stroke([[-44, 0], [8, 0]], [3, 3], 'arrow', .7, 0, 1)
         for sg in (-1, 1): g.stroke([[-28, sg], [-54, sg * 10]], [5, 3.6], 'steel', .55, 0, 3)
@@ -326,15 +347,26 @@ def painted(k, i, n, cell):
             if i < 1: break
             an = math.radians(-78 + j * 22); u = rot([0, -1], an); f = 60 + 48 * ease(t); b = u * f * [1, .92] + [0, 60 * t * t]; g.stroke([b, b + u * 5, b + u * 14 * (1 - t * .5)], [.8, 3.6 * (1 - t * .5), .3], 'ice', 1.6, max(0, t - .6), j)
     elif k == 'bolt':
-        r = np.random.default_rng(5 + i // 2 * 3); wd = [9.5, 9, 7.5, 5.5, 3.4][i]; dry = [0, 0, .08, .3, .55][i]; P = jag([0, 0], [w, 0], 14, 21, r)
-        for f in (3, 6, 9): g.stroke(jag(P[f], P[f] + [70, (1 if f % 2 else -1) * 46], 3, 9, r), [wd * .6, wd * .5, wd * .35, .3], 'volt', .9, dry, f)
-        ww = np.full(len(P), wd); ww[0] = ww[-1] = wd * .5; g.stroke(P, ww, 'volt', .86, dry, i)
+        # (a real bolt's shape: thin, broken at every scale, thickest where it leaves, and small forks that die away; it holds, jumps once, and fades)
+        r = np.random.default_rng((8, 8, 14, 14, 14)[i]); wd = [4.6, 5.4, 4.6, 3.4, 2.2][i]; dry = [0, 0, .04, .22, .5][i]
+        P = crack([0, 0], [w, 0], 27, r, 5, .6); P[:, 1] = np.clip(P[:, 1], -44, 44); ww = wd * np.linspace(1.1, .62, len(P)); ww[0] = ww[-1] = 1
+        for f, L, y in ((5, 74, 34), (10, 92, -40), (16, 70, 38), (21, 60, -30), (26, 40, 24)):
+            q = crack(P[f], P[f] + [L * r.uniform(.8, 1.15), y * r.uniform(.7, 1.2)], 9, r, 4); g.stroke(q, wd * np.linspace(.55, .06, len(q)) + .15, 'storm', 1., min(.95, dry + .06), f, waver=0)
+            q2 = crack(q[7], q[7] + [L * .4, -y * .35], 5, r, 3); g.stroke(q2, wd * np.linspace(.3, .05, len(q2)) + .1, 'storm', .9, min(.95, dry + .1), f + 1, waver=0)
+        g.stroke(P, ww, 'storm', 1.5, dry, i, waver=0); g.glow(rgb('4a6cff'), 6, [.75, .7, .55, .32, .12][i])
     elif k in ('spark', 'dart'):
-        r = np.random.default_rng(3 + i); wd = [9.5, 9.5, 8, 6, 3.8][i]
-        if k == 'dart': g.stroke(jag([-78, 0], [34, 0], 4, 11, r), [.5, wd * .7, wd, wd, .5], 'volt', 1.15, 0, i)
+        r = np.random.default_rng(3 + i // 2); wd = [4.4, 5, 4.2, 3, 2][i]; dry = [0, 0, .06, .28, .5][i]
+        if k == 'dart':
+            r = np.random.default_rng(20 + i); P = crack([-82, 0], [34, 0], 11, r, 4); g.stroke(P, np.linspace(.4, 5.2, len(P)), 'storm', 1.45, 0, i, waver=0)
+            for f, y in ((6, 17), (10, -18), (13, 12)): q = crack(P[f], P[f] + [-26, y], 5, r, 3); g.stroke(q, np.linspace(2.2, .3, len(q)), 'storm', 1., 0, f, waver=0)
+            g.stroke([[20, 0], [36, 0]], [6, 1], 'storm', 1.8, 0, 2, waver=0); g.glow(rgb('4a6cff'), 6, .75)
         else:
-            hole = [0, 3, 13, 24, 32][i]
-            for m, (an, L) in enumerate(((-.35, 78), (.75, 54), (1.9, 72), (3.0, 56), (4.2, 76), (5.2, 50))): g.stroke(rot(jag([hole, 0], [hole + L * [.8, 1, .95, .8, .6][i], 0], 3, 10, r), an + .2 * (i // 2)), [wd, wd * .8, wd * .5, .3], 'volt', .88, [0, 0, .06, .28, .5][i], m)
+            hole = [0, 2, 12, 24, 34][i]
+            for m, (an, L) in enumerate(((-.35, 80), (.6, 52), (1.55, 66), (2.5, 54), (3.6, 74), (4.5, 48), (5.35, 62))):
+                Q = rot(crack([hole, 0], [hole + L * [.75, 1, .95, .75, .5][i], 0], 11, r, 4), an); g.stroke(Q, wd * np.linspace(1, .08, len(Q)) + .15, 'storm', 1.4, dry, m, waver=0)
+                if m % 2 == 0: q = crack(Q[7], Q[7] + rot([24, 0], an + (.7 if m % 4 else -.7)), 5, r, 3); g.stroke(q, wd * np.linspace(.5, .06, len(q)) + .1, 'storm', 1., min(.95, dry + .08), m + 1, waver=0)
+            if i < 2: g.stroke([[-5, 0], [5, 0]], 8 - i * 2, 'storm', 2., 0, 1, waver=0)
+            g.glow(rgb('4a6cff'), 7, [.7, .7, .5, .3, .1][i])
     elif k == 'heal':
         for j, (x, y, at) in enumerate(LEAVES):
             q = (t * 1.25 - at) / .72
@@ -345,12 +377,30 @@ def painted(k, i, n, cell):
         dry = clamp(t * 1.5 - .1); a = np.linspace(.2, 2 * math.pi - .5, 40); z = ease(i / 3); r0 = 62 * (.35 + .65 * z)
         if i < 7: g.stroke(np.stack([np.cos(a) * r0, np.sin(a) * r0 * .42], -1), 5.5 * np.sin(np.pi * np.linspace(.04, .96, 40)) ** .5, 'leaf', 1.5, dry, 4)
     elif k == 'death':
-        r = np.random.default_rng(21); q = ease(t * 1.15); dry = clamp(t * 1.15 - .2)
-        for j in range(11):
-            a = -math.pi * (.02 + .96 * (j + .5) / 11) + r.uniform(-.1, .1); far = r.uniform(60, 104); u = np.array([math.cos(a), math.sin(a) * .85]); b = np.array([0, -24]) + u * far * .62 * q * [1, 1] + [0, 40 * t * t]
-            g.stroke([b, b + u * 10, b + u * far * .42 * (1 - t * .5)], [2, r.uniform(8, 13) * (1 - .55 * t), .5], 'ink', .95 if i < 2 else .7, dry, j)
-        z = math.sin(math.pi * clamp((i + .2) / 8.6)) ** .6; y = -14 - 70 * ease(t)
-        if i: P, ww = tongue((0, y + 30 * z), 84 * z, 15 * z, 7 * math.sin(i), 13 * math.cos(i * .9)); g.stroke(P, ww * .85, 'soul', .92, clamp(t * 1.3 - .75), 2 + i // 2)
+        # (a body's weight comes down: dust rolls out low on both sides and lifts, embers are shaken loose and drift up, and one thin pale breath goes)
+        r = np.random.default_rng(21); q = ease(t * 1.25)
+        N = lambda sc, k, dx, dy: noise(k, scale=(sc, sc))[((g.y * 2 + 500 + dy).astype(int)) % 1024, ((g.x * 2 + 500 + dx).astype(int)) % 1024] - .5
+        gone = clamp((t - .3) / .7); order = []
+        for j in range(24):
+            sd = -1 if j % 2 else 1; far = (j // 2 + r.uniform(.1, .9)) / 12 * 86; order.append((sd * far, r.uniform(11, 21), r.uniform(0, 1), r.uniform(0, 1), j))
+        for x0, R0, up, deep, j in sorted(order, key=lambda o: o[3]):
+            # (each roll of dust its own round of paint: soft at its edge, lit from above, one over another)
+            x = x0 * (.25 + .8 * q); R = R0 * (.5 + .75 * q) * (1.1 - abs(x0) / 200); y = 3 + 7 * (deep - .5) - R * .55 - (8 + 26 * up) * t * (1.1 - abs(x0) / 130)
+            d = np.hypot((g.x - x) * .9, (g.y - y) * 1.18); v = R - d + N(13, 70 + j % 5, j * 90, i * 5) * R * .75 + N(5, 76, j * 60, i * 7) * 3.5 - gone * (R * .55 + 5 * (j % 3))
+            al = np.clip(v / 6.5, 0, 1); al = al * al * (3 - 2 * al) * .78 * (1 - .75 * gone)
+            lit = np.clip(.5 - (g.y - y) / R * .3 - (g.x - x) / R * .1 + N(9, 74, j * 40, i * 6) * .34, .1, .95); c = g.ramp('dust', lit); c = c * .72 + RAMPS['dust'][2] * .28
+            g.c = g.c * (1 - al[..., None]) + c * al[..., None]; g.a = g.a * (1 - al) + al
+        if i < 4:
+            for j in range(9):
+                a = -math.pi * (.05 + .9 * (j + .5) / 9) + r.uniform(-.12, .12); u = np.array([math.cos(a), math.sin(a) * .8]); L = r.uniform(24, 46) * (1 - .15 * i); b = u * (10 + 46 * ease(t * 2)) + [0, -20]
+                g.stroke([b, b + u * L * .35, b + u * L], [.6, 5.2 * (1 - i * .2), .4], 'ink', 1.05, max(0, i * .22 - .1), j, waver=0)
+        for j in range(16):
+            at = r.uniform(0, .3); x0, h0, sway = r.uniform(-50, 50), r.uniform(40, 118), r.uniform(4, 10); e = clamp((t - at) / (1 - at)); size = r.uniform(2., 3.8)
+            if t <= at * .6 or i == 0: continue
+            pt = lambda k: np.array([x0 * (.45 + .7 * k) + sway * math.sin(k * 7 + j), -12 - h0 * k ** .75]); g.stroke([pt(max(0, e - .09)), pt(e)], [.5, size * (1 - e * .55)], 'ember', 1.55 - e * .7, max(0, e - .72) * 2.4, j, waver=0)
+        z = clamp(t * 3) * (1 - .3 * t); y = -26 - 58 * ease(t); m = np.linspace(0, 1, 22)
+        if i: g.stroke(np.stack([9 * np.sin(m * 5.2 - i * .75) * (.35 + m), y + 26 - 74 * z * m], -1), 5.4 * z * np.sin(np.pi * (m * .88 + .1)) ** .9 * (1 - .5 * m) + .3, 'soul', 1.05, clamp(t * 1.5 - .75), 2, waver=1)
+        g.glow(rgb('ff6a1a'), 5, .22 * (1 - t))
     return g.done()
 
 def sheet(style):

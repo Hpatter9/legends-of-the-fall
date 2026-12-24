@@ -29,12 +29,12 @@ def frame(i, note=''):
     return np.vstack([head, np.hstack([films['now'][i][Y:Y + CH, X:X + CW], bar, films['glass'][i][Y:Y + CH, X:X + CW], bar, films['painted'][i][Y:Y + CH, X:X + CW]])])
 first = frame(0); ff = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{first.shape[1]}x{first.shape[0]}', '-r', '30', '-i', '-', '-vf', 'scale=1680:-2', '-c:v', 'libx264', '-crf', '25', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', f'{out}/compare.mp4'], stdin=subprocess.PIPE)
 for i in range(n): ff.stdin.write(frame(i).tobytes())
-for a, b in ((4330, 5200), (6230, 6700), (7130, 8000), (10000, 10700)):
+for a, b in ((4330, 5200), (6230, 6700), (7130, 8000), (8400, 8900), (9700, 9950)):
     for i in range(at(a), at(b)):
         f = frame(i, 'quarter speed').tobytes()
         for _ in range(4): ff.stdin.write(f)
 ff.stdin.close(); ff.wait()
-STILLS = (('Sword, critical', 7340, 330, 380), ('Arrow', 9833, 120, 470), ('Fire', 10170, 210, 350), ('Frost', 4530, 330, 440), ('Lightning', 6290, 250, 520), ('Heal', 7390, 50, 560), ('A fall', 6430, 300, 480))
+STILLS = (('Sword, critical', 7340, 330, 380), ('Arrow', 9833, 120, 470), ('Fire', 8770, 386, 230), ('Frost', 4530, 330, 440), ('Lightning', 6290, 250, 520), ('Heal', 7390, 50, 560), ('A fall', 6530, 310, 460))
 C = 400; W = Image.new('RGB', (C * 3 + 230, 60 + (C + 6) * len(STILLS)), (22, 14, 16)); d = ImageDraw.Draw(W)
 for j, (_, label) in enumerate(STYLES): d.text((230 + j * C + C / 2, 30), label, font=font(24), fill=(238, 220, 176), anchor='mm')
 for r, (label, ms, x, y) in enumerate(STILLS):

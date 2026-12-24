@@ -33,12 +33,12 @@ Both lay the same moments in the same places for the same times, so only the dra
 |---|---|---|
 | Sword blow | one crescent, wiped across the foe along the blow | 0.25 s |
 | Critical | a longer crescent and a star of long points | 0.42 s |
-| Arrow | an arrow; where it lands, a long splinter and two short | 0.22 s |
+| Arrow | an arrow; where it lands, splinters (A) or a small hard spark (B) | 0.22 s |
 | Fire | one licking flame with torn tips, standing on the ground | 0.56 s |
 | Frost | a fan of straight crystals out of each tile, then broken | 0.64 s |
-| Lightning | a forked zigzag, and a jagged star where it strikes | 0.26 s |
+| Lightning | a forked bolt, and a jagged star where it strikes | 0.3 s |
 | Heal | leaves rising either side of the body, a ring at the feet | 0.76 s |
-| A foe's fall | shards or blood thrown low, one pale flame rising | 0.62 s |
+| A foe's fall | shards or dust thrown low, one pale breath rising | 0.78 s |
 
 The heal keeps the middle open, so the face shows. Frost and burning ground are drawn on their tiles' own ground, under whoever stands
 there. A stroke, star or burst is whole over a body for the rule's brief flash, then thin over it and whole behind it (ON-FIGHTER). The
@@ -67,13 +67,27 @@ whole-screen white is not drawn in either look.
 - `npm run typecheck`, `npm run web`, and the tests touching effects, credits, offline and unshipped art, with `test/trial-fx.test.ts`.
   The full suite was not run, and it has not been on a real phone. The clips have no sound.
 
+## B's second pass
+
+Asked for by the director once B was the pick of both of us; A's drawing is as it was (its bolt and fall run a little longer, as the
+times are shared).
+
+- **Lightning**: today's own shape in B's paint. A thin bolt broken at every scale (`crack`), thickest where it leaves, with small forks
+  that die away, a white heart in blue; it holds, jumps once and fades. The spark where it lands and the mage's shot are made the same way.
+- **Sword stroke**: long and thin, drawn to nothing at both ends, white on its cutting edge and red behind, with two hair-lines of air
+  inside the arc. It runs along the arc and what is left runs dry behind it.
+- **Arrow's mark**: a small hard spark of crossed needles, about half the size it was, in place of the petals.
+- **A fall**: dust rolls out low on both sides and lifts, embers shake loose and drift up, and one thin pale breath rises.
+- **Meteor**: today's burst, in both looks; the trial's own is taken out.
+
+Checked again: the three films' logs are equal; drawing a frame 30.5 and 30.1 ms now, 29.5 and 31.6 painted, working the effects out 3.6
+and 3.5 ms now, 2.9 and 2.9 painted, measured in the same sitting; no flash in B's worst second; B looked at in the opening four seconds of
+the clip at 360x780, 412x915, and with reduced motion and the battery saver together.
+
 ## Which I would pick
 
 **B, painted.** It sits in the world with the painted lands and the fighters, reads at arm's length, and its fire is the best single
 thing in the trial. A is bolder in a still, but at a fighter's size its leads turn to black outline, and it looks like a sticker laid on
-the board; keep glass for the Eidolons, where it is large, and rare. Two things to hold to if B goes ahead:
-
-- Keep today's **Meteor burst** (or paint B's to match its throw of rock); it is better than either trial's.
-- B's **lightning** and **sword stroke** are the weakest of its set: the first is still a little even, the second a little like a tusk.
+the board; keep glass for the Eidolons, where it is large, and rare.
 
 A whole sweep would then take in the other elements, each hero's own skills, the king's spells, shields and the remaining falls.

@@ -1032,44 +1032,6 @@ export class Fx {
     });
   }
 
-  /** The trial's fire from the sky: its ball down on to the middle of the marked tiles as the count runs out, a great burst there and a
-   *  smaller one on each corner's ground, under whoever stands nearer. */
-  private trialMeteor(b: Battle, e: Extract<BattleEvent, { kind: 'area' }>, tiles: readonly { u: number; v: number }[], color: number, shower: boolean): void {
-    const [cx, cy] = this.tilePos(b, e.u, e.v);
-    const patch = this.alivePatch(b, tiles, color, 'fire');
-    const frames = this.trial.frames('ball');
-    const c = TRIAL_CELLS.ball;
-    const sp = new Sprite(frames[0]);
-    sp.anchor.set(c.ax, c.ay);
-    this.root.addChild(sp);
-    const fly = Math.min(e.ms, 520);
-    const size = shower ? 0.8 : 1.35;
-    sp.rotation = Math.atan2(230, -120);
-    let t = 0;
-    this.items.push({
-      view: sp,
-      step: (dt) => {
-        t += dt;
-        patch.strength = this.calm() ? 0.8 : 0.55 + 0.45 * Math.min(1, t / e.ms);
-        const f = Math.max(0, 1 - (e.ms - t) / fly);
-        sp.visible = f > 0 && f < 1 && !this.reduced;
-        sp.position.set(cx + 120 * (1 - f), cy - 8 - 230 * (1 - f));
-        sp.scale.set(TRIAL_SCALE * size);
-        sp.texture = frames[Math.floor(t / 70) % frames.length];
-        if (t < e.ms) return true;
-        patch.destroy();
-        const wide = shower ? 1 : 1.55;
-        this.trialPlay('fire', cx, cy + 6, { size: wide, whole: true });
-        // (whole, with whoever stands in it drawn again over it once the flash is past: SHOW-THROUGH)
-        this.showThrough([cx - 50 * wide, cy - 84 * wide, cx + 50 * wide, cy + 12], TRIAL_TIME.fire.ms, 0, true);
-        for (const q of tiles) if (Math.abs(q.u - e.u) === 1 && Math.abs(q.v - e.v) === 1) this.trialStand(b, 'fire', q.u, q.v, { size: 0.6, delay: this.reduced ? 0 : 60 });
-        if (!this.calm()) this.stopLeft = Math.max(this.stopLeft, 34);
-        this.trauma = Math.min(1, this.trauma + (shower ? 0.35 : 0.6));
-        return false;
-      },
-    });
-  }
-
   /** One of the trial's clips standing on a tile's own ground, under whoever stands there and nearer: ice breaking out of it, or
    *  (`live`) fire that burns on. */
   private trialStand(b: Battle, clip: 'frost' | 'fire', u: number, v: number, o: { size: number; delay: number; live?: () => boolean }): void {
@@ -4013,7 +3975,6 @@ export class Fx {
       this.items.push(rock);
       return;
     }
-    if (meteor && this.trial.on) return this.trialMeteor(b, e, reach.tiles, color, royalSky === 'starfall');
     const view = new Container();
     const g = new Graphics();
     view.addChild(g);
