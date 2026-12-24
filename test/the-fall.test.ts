@@ -14,6 +14,8 @@ import { heroStats } from '../src/sim/talents';
 import { levelOfKind } from '../src/sim/levels';
 import { FALL_EIDOLON, FALL_FOES, FALL_SPELL, FALL_ULT, LAST_STAND_MS } from '../src/sim/theFall';
 import { fallDue, fallMeta, fallRun, fallTwin, fallWave } from '../src/sim/theFallRun';
+import { keepLastWave, mayFightAgain } from '../src/sim/lastWave';
+import { runCost } from '../src/sim/stamina';
 import { UNITS } from '../src/sim/units';
 
 interface Play { heroes?: number; ult?: number; spell?: number; horn?: number; back?: boolean; }
@@ -118,4 +120,11 @@ test('the twin comes once, for the second wave, and opened again at the third th
   const third = fallRun(3);
   assert.equal(third.roster.length, 5);
   assert.deepEqual(third.roster.map((h) => h.grade).sort(), [3, 3, 3, 3, 4]);
+});
+
+test('it costs no stamina and its last wave is not offered again', () => {
+  const run = fallRun(3);
+  assert.equal(runCost(run.mode!, 3), 0);
+  assert.ok(!keepLastWave(run));
+  assert.ok(!mayFightAgain(run));
 });
