@@ -163,6 +163,26 @@ now, and only the Earthquake's ring is laid across the rows.) Memory on the grap
 fights' logs are equal. Looked at with reduced motion and the battery saver together at 393x852; the half-size mode, 360x780 and 412x915 were looked at before
 the second pass only. Not on a real phone.
 
+## Step D: the small things, and the remaining falls
+
+Samples: `docs/samples/battle-fx/step-d/`. These happen many times a second, so each is small, at the side of the body, gone within a third of a second, and
+never whole over a fighter (`test/hit-sparks.test.ts`).
+
+- **An ailment's tick** (`tick`, `tickClip`): a lick of flame, bubbles, drops of blood, a violet curl, on one side of the body and then the other.
+- **A miss** is three strokes of air bowed past the body; **a block** a short steel arc with three sparks on the side the blow came from (`parry`).
+- **A shield** (`watchShield`; no event tells of one, so the fight is asked each tick): raised, a small plate stands behind the body towards the foe, unless a
+  skill or a spell has already shown one; struck, a glint on that side, three a second at most; broken, its rim flies apart. One that runs out just fades.
+  A frozen fighter's ice shatters by the same clip.
+- **Falls**: a demon burns away in one tall flame and ash, a gorgon breaks into stones, and so do golems and what else is made of stone (they fell as flesh
+  before; their sound is stone's too), a hero goes up in quiet strokes of light. A boss's fall is its own kind's, larger, with a ring through the ground.
+- **What left**: the last rendered falls and the block's spark, out of the Blender atlas.
+- **Left as they are**: the ailments' standing looks round a body (their own atlas), and small puffs of dust underfoot.
+- `film.mjs --parade small:<what>,fall:<fighter>` sets each off.
+
+**Measured**: drawing a frame 25.1 ms before, 25.2 after with the new build run first; 24.3 and 25.1 with it run second: level, but for the order of the runs.
+The same number of draws. No flashes; the fights' logs are equal. The painted sheet is 2048x3808 now, about 2.4 MB more on the graphics card, a quarter of that on a phone short of memory; download
+about 0.3 MB more. Looked at with reduced motion and the battery saver, in the half-size mode at 360x780, and at 412x915. Not on a real phone.
+
 ## The whole sweep, in order
 
 Step A is 0 to 3, step B is 4, step C is 5 (part 1) and 6 (part 2), step D is 7 and 8.

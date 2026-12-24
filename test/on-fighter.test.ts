@@ -190,7 +190,7 @@ test('SHOW-THROUGH: a fighter among a strike\'s one large picture is drawn again
   // (one copy a fighter, and it goes with the fighter or the fight)
   assert.match(fx, /const had = list\.find\(\(h\) => h\.id === s\.unit\.id\);/);
   // (a fall is whole where the fighter fell, on the fight's own clock, with the living fighters it stands over shown through it)
-  assert.match(fx, /life: c\.ms, prio: true, solid: true, bare: true \}\);\n      this\.showThrough\(bfxBox\(c, x, feet, size\), c\.ms, 0, true\);/);
+  assert.match(fx, /this\.showThrough\(\[x - w \* c\.ax, feet - h \* c\.ay, x \+ w \* \(1 - c\.ax\), feet \+ h \* \(1 - c\.ay\)\], BRUSH_TIME\[clip\]\.ms, 0, true\);/);
   assert.match(fx, /this\.fightThroughs = this\.stepThrough\(this\.fightThroughs, dt\);/);
   assert.match(fx, /if \(h\.t >= h\.life \|\| !s \|\| !s\.unit\.alive \|\| h\.sp\.destroyed\) \{/);
 });
