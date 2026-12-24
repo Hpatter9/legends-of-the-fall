@@ -694,12 +694,6 @@ class Game {
     settleFirstSteps(this.meta);
     // (FILM-WIRE-2: a save from before the keep's films counts its keep's stage as told, so only a stage still to come plays)
     settleKeepFilm(this.meta, keepStage(castleRank(this.meta), castleTopRank()));
-<<<<<<< HEAD
-    tips.covered = () => (coachOn(this.meta.firstSteps) ? COVERED_TIPS : []);
-    tips.cover(tips.covered());
-    tips.quiet = () => !!this.fall || tipsHeld({ mark: coach.showing, firstRun: runPartOn(this.meta.firstSteps), call: this.eid.playing, cutIn: this.bossm.showing || !!this.phaseBoss });
-=======
->>>>>>> origin/claude/next-820
     saveMeta(this.meta);
     initQuips(this.meta.seed);
     // (a new save, or one after Start over, picks its first three heroes before anything else; an address with a seed is a test page and takes the first pack)

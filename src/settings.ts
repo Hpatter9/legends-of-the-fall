@@ -324,11 +324,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
         toggleRow('Pause while aiming', 'On, the fight stops while you aim a spell. Off, it runs at a quarter of its pace until the spell lands or is put back', 'aimPause', s.aimPause === true),
         toggleRow('King on the field', 'On, your king rides a magic disc behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),
         toggleRow('Full Eidolon calls', 'On, an Eidolon called by the War Horn plays its whole scene: the horn, the summoning circle, the sky torn open and its attack in beats. Off, a short version of about two seconds. The first call of each Eidolon always plays in full', 'eidolonFull', s.eidolonFull),
-<<<<<<< HEAD
         ...storyRows(),
-        resetTipsRow(),
-=======
->>>>>>> origin/claude/next-820
       ];
     case 'ruler':
       // (COSMETICS: Starfall's row where the Shop sells it, or once it is owned)
@@ -888,7 +884,6 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
   return r;
 }
 
-<<<<<<< HEAD
 /** THE FALL (docs/notes/the-fall.md): the intro and the first fight, to see again; from the camp only (a run going on is not left for them). */
 let story: { intro: () => void; fall: () => void; here: () => boolean } | null = null;
 export const onStoryAgain = (fns: typeof story): void => void (story = fns);
@@ -910,20 +905,6 @@ function storyRows(): HTMLElement[] {
   return [one('The intro', 'The film the game opens with', 'Watch', () => story!.intro()), one('The last keep but one', 'The battle the game opens with. It pays nothing and costs nothing', 'Play', () => story!.fall())];
 }
 
-function resetTipsRow(): HTMLElement {
-  const [r] = row('Tips', 'The first-run tips show again, one at a time');
-  const b = document.createElement('button');
-  b.textContent = 'Reset tips';
-  b.addEventListener('click', () => {
-    tips.reset();
-    b.textContent = 'Tips reset';
-  });
-  r.append(b);
-  return r;
-}
-
-=======
->>>>>>> origin/claude/next-820
 /** The saves "Start over" wipes: the meta (heroes, crowns, castle, armies, gear, chests), every run in progress (the
  *  ordinary one, a quest battle's, the Muster's and the Long Road's own slots), the tips, the tavern's camera and what the achievements page
  *  has shown. The settings (volume, speed and the rest) and the sound switch are kept. */
