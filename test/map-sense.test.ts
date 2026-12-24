@@ -7,7 +7,7 @@ import { BODY_MIN, LAND_SENSE, senseLand } from '../src/sim/landSense';
 import { startBattle } from '../src/sim/battle';
 import { rimOf, RIM_PIECES_MAX } from '../src/render/landRimRules';
 import { PLANS, sceneAt, stripsFor } from '../src/render/landScenes';
-import { roadNames, ROADS, roadsideOf, roadTrack } from '../src/render/roadScenes';
+import { dryLand, roadNames, ROADS, roadsideOf, roadTrack } from '../src/render/roadScenes';
 import { sceneDepth } from '../src/sim/armyRoad';
 import { contactPairs } from '../src/sim/chain';
 import { ARMIES, landOf } from '../src/sim/armies';
@@ -161,10 +161,21 @@ test('nothing tall stands before the road or by a join, and the road\'s own tile
         if (!x.pieces.length) continue;
         n++;
         const [u, v] = [i % b.w, Math.floor(i / b.w)];
-        const low = key.some((m) => m.low && [m.name, ...Object.values(m.by ?? {})].flat().includes(x.pieces[0].name));
+        const low = key.some((m) => m.low && [m.name, ...Object.values(m.by ?? {}).map((x) => (typeof x === 'string' || Array.isArray(x) ? x : x.name))].flat().includes(x.pieces[0].name));
         if (!low) for (const p of [b.road!.in, b.road!.out]) assert.ok(Math.hypot(p[0] - u, p[1] - v) >= 4.6, `${theme}: ${x.pieces[0].name} by a join`);
       }
       assert.ok(n <= 90, `${theme}/${s.wave}: ${n} pieces`);
     }
   }
+});
+
+test('beside a road only a stream and a lake are drawn as water: no pool stands by itself on a hillside', () => {
+  let dry = 0;
+  for (const theme of ['labyrinth', 'infernal', 'yokai'] as const)
+    for (const { board: b } of planScenario(4, theme, 15, boss).sections)
+      for (const t of b.tiles) {
+        if (dryLand(b, t)) dry++;
+        else if ((t.scene === 'water' || t.scene === 'lava') && !t.ring) assert.ok(t.stream || t.ground === 'deep');
+      }
+  assert.ok(dry > 50, `${dry} pools drawn as land`);
 });

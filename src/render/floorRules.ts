@@ -10,6 +10,7 @@
 import { LAVA_LANDS, type Area, type Board, type Tile } from '../sim/board';
 import { hash, noise } from './tileNoise';
 import { wetLow } from './landRimRules';
+import { dryLand } from './roadScenes';
 import { pathOf } from './trackRules';
 
 /** The painted hold sheets, by their folder under `src/art/assault/`. */
@@ -82,7 +83,7 @@ export const FLOORS: Record<Area, FloorSet> = {
   // (ash and scorched shards, cracked ground on the heights, basalt; its water slot is lava)
   volcano: { hold: 'infernal', ground: 0, second: 2, share: 0.4, path: 3, high: 4, stone: false, outcrop: 10, shore: -1, water: -1, waterTone: 'rgba(30,14,10,0.6)', deepTone: 'rgba(30,6,0,0.25)', lava: 15, coals: 14, planks: 12, dais: 11, faces: { low: 'earth', tall: 'cliff', stone: 'cliff', wet: 'basalt' }, lip: false, tint: { ground: 0x442521, second: 0x7a5044, path: 0x704437, high: 0x833925, outcrop: 0x3b2a28 }, faceTint: 'rgba(110,44,28,0.55)' },
   // (the crypt: brick and mossed flags, cobbles for its path, dark flooded floor)
-  dungeon: { hold: 'undead', ground: 12, second: 11, share: 0.4, path: 10, high: 12, stone: true, outcrop: 11, shore: -1, water: 15, waterTone: 'rgba(20,70,90,0.4)', deepTone: 'rgba(4,8,20,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWall', stone: 'stoneWall', wet: 'stoneWall' }, lip: false, tint: { ground: 0x4c4c66, high: 0x585874, second: 0x586a5e, path: 0x626278, outcrop: 0x6a7272 }, faceTint: 'rgba(60,60,92,0.5)' },
+  dungeon: { hold: 'undead', ground: 12, second: 11, share: 0.4, path: 10, high: 12, stone: true, outcrop: 11, shore: -1, water: 15, waterTone: 'rgba(20,70,90,0.4)', deepTone: 'rgba(4,8,20,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWall', stone: 'stoneWall', wet: 'stoneWall' }, lip: false, tint: { ground: 0x4c4c66, high: 0x585874, second: 0x586a5e, path: 0x82786c, outcrop: 0x6a7272 }, faceTint: 'rgba(60,60,92,0.5)' },
   // (meadow: grass in flower, a dirt track)
   plains: { hold: 'orc', ground: 1, second: 0, share: 0.45, path: 9, high: 1, stone: false, outcrop: 3, shore: 14, water: 15, waterTone: 'rgba(50,130,180,0.42)', deepTone: 'rgba(10,40,90,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'earth', tall: 'earth', stone: 'cliff', wet: 'riverBank' }, lip: true, tint: { ground: 0x6ca83c, high: 0x6ca83c, second: 0x8cb84a, path: 0xa88e5a, outcrop: 0x7e9052, shore: 0xa09a72 } },
   // (the autumn wood: russet grass and bracken, leaf litter on the path)
@@ -92,7 +93,7 @@ export const FLOORS: Record<Area, FloorSet> = {
   // (the graveyard: grey grass, packed earth, old flags on the rises)
   graveyard: { hold: 'undead', ground: 0, second: 1, share: 0.45, path: 9, high: 3, stone: false, outcrop: 11, shore: 14, water: 15, waterTone: 'rgba(28,60,72,0.45)', deepTone: 'rgba(4,8,20,0.5)', lava: -1, coals: 8, planks: 13, dais: 11, faces: { low: 'earth', tall: 'moundEarth', stone: 'stoneWall', wet: 'riverBank' }, lip: true, tint: { ground: 0x40524a, second: 0x5c6a44, path: 0x74664c, high: 0x4a5650, outcrop: 0x54546a } },
   // (the fallen city: block paving and rubble, ash on the path, carved flags on its terraces)
-  ruins: { hold: 'labyrinth', ground: 13, second: 10, share: 0.35, path: 8, high: 11, stone: true, outcrop: 11, shore: 14, water: 15, waterTone: 'rgba(20,110,130,0.45)', deepTone: 'rgba(0,40,50,0.45)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWallDamaged', stone: 'stoneWallDamaged', wet: 'riverBank' }, lip: false, tint: { ground: 0x8a7c5e, second: 0x9e9478, path: 0x70685c, high: 0x908876, outcrop: 0x908876 } },
+  ruins: { hold: 'labyrinth', ground: 13, second: 10, share: 0.35, path: 8, high: 11, stone: true, outcrop: 11, shore: 14, water: 15, waterTone: 'rgba(20,110,130,0.45)', deepTone: 'rgba(0,40,50,0.45)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'stoneWall', tall: 'stoneWallDamaged', stone: 'stoneWallDamaged', wet: 'riverBank' }, lip: false, tint: { ground: 0x8a7c5e, second: 0x9e9478, path: 0xb29a70, high: 0x908876, outcrop: 0x908876 } },
   // (the temple in its scrub: green scrub and dry grass, a sand path, carved flags on its terraces)
   temple: { hold: 'labyrinth', ground: 2, second: 0, share: 0.3, path: 9, high: 11, stone: true, outcrop: 11, shore: 14, water: 15, waterTone: 'rgba(20,110,130,0.45)', deepTone: 'rgba(0,40,50,0.45)', lava: -1, coals: 8, planks: 12, dais: 11, faces: { low: 'earth', tall: 'terrace', stone: 'terrace', wet: 'riverBank' }, lip: false, tint: { ground: 0x3a7e46, second: 0x6c983e, path: 0xcab886, high: 0xc8ba8c, outcrop: 0xd2c69c, shore: 0x8a9a5c } },
   // (the caves: bare rock and cobbled rock under a violet light)
@@ -128,7 +129,7 @@ function waterNear(b: Board, u: number, v: number, max: number): number {
         if (Math.max(Math.abs(du), Math.abs(dv)) !== r) continue;
         const x = u + du;
         const y = v + dv;
-        if (x >= 0 && y >= 0 && x < b.w && y < b.d && wet(b.tiles[y * b.w + x])) return r;
+        if (x >= 0 && y >= 0 && x < b.w && y < b.d && wet(b.tiles[y * b.w + x]) && !dryLand(b, b.tiles[y * b.w + x])) return r;
       }
   return max + 1;
 }
@@ -150,8 +151,8 @@ export function floorRoles(b: Board, path: ReadonlySet<number> = pathOf(b)): Uin
       // (MAP-SENSE: the second ground lies in a few large shapes, not a speckle)
       const n = noise(u, v, PATCH_SCALE, salt);
       let r: Role;
-      if (t.ground === 'deep' || t.scene === 'water') r = LAVA_LANDS.includes(b.area) && t.ground === 'deep' ? 'lava' : 'deep';
-      else if (t.scene === 'lava' || t.ground === 'lava') r = 'lava';
+      if (t.ground === 'deep' || (t.scene === 'water' && !dryLand(b, t))) r = LAVA_LANDS.includes(b.area) && t.ground === 'deep' ? 'lava' : 'deep';
+      else if ((t.scene === 'lava' && !dryLand(b, t)) || t.ground === 'lava') r = 'lava';
       else if (t.ground === 'water') r = 'water';
       else if (t.bridge) r = 'planks';
       else if (t.ground === 'ice') r = 'ice';

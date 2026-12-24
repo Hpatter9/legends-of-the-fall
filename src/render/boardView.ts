@@ -20,7 +20,7 @@ import { loadLifeArt } from './boardLife';
 import { darkTint, dressingOf, rimOf, torchLight, puddleOn, RIMS, wallTorches, type RimPiece } from './landRimRules';
 import { holdPiece, holdSpritesReady, loadHoldSprites } from './holdSprites';
 import { growsAt, LOOKS } from './landScenes';
-import { ROADS, roadsideOf } from './roadScenes';
+import { dryLand, ROADS, roadsideOf } from './roadScenes';
 import { saverOn } from '../settings';
 import { sceneDepth } from '../sim/armyRoad';
 import { mixSeed } from '../sim/rng';
@@ -306,11 +306,12 @@ const BAKED_MAX = 20;
 /** MAP-SENSE: which sides of a tile of an army's road are one step to more plain ground (`FloorTile.slope`, `up`). */
 function slopeOf(b: Board, U: number, V: number): { slope: [boolean, boolean]; up: [boolean, boolean] } {
   const t = b.tiles[V * b.w + U];
-  const wet = (x: Tile) => x.ground === 'water' || x.ground === 'deep' || x.scene === 'water';
-  const soft = (x: Tile) => !x.ground && !x.bridge && !x.paved && !x.perch && x.scene !== 'water' && x.scene !== 'lava';
+  const wet = (x: Tile) => x.ground === 'water' || x.ground === 'deep' || (x.scene === 'water' && !dryLand(b, x));
+  const hot = (x: Tile) => x.ground === 'lava' || (x.scene === 'lava' && !dryLand(b, x));
+  const soft = (x: Tile) => !x.ground && !x.bridge && !x.paved && !x.perch && !wet(x) && !hot(x);
   const step = (du: number, dv: number, by: number) => {
     const n = tileAt(b, U + du, V + dv);
-    return !!n && ((soft(t) && soft(n)) || (wet(t) && wet(n))) && t.h - n.h === by;
+    return !!n && ((soft(t) && soft(n)) || (wet(t) && wet(n)) || (hot(t) && hot(n))) && t.h - n.h === by;
   };
   return { slope: [step(0, 1, 1), step(1, 0, 1)], up: [step(-1, 0, -1), step(0, -1, -1)] };
 }
@@ -321,7 +322,7 @@ function slopeOf(b: Board, U: number, V: number): { slope: [boolean, boolean]; u
 function trimmedAt(b: Board, depth: readonly number[], held: ReadonlySet<number>, roadside: ReadonlyMap<number, { pieces: unknown[] }> | null, u: number, v: number): boolean {
   const i = v * b.w + u;
   const t = b.tiles[i];
-  if (depth[i] < 3 || held.has(i) || t.scene === 'water' || t.scene === 'lava') return false;
+  if (depth[i] < 3 || held.has(i) || (!dryLand(b, t) && (t.scene === 'water' || t.scene === 'lava'))) return false;
   if (Math.min(u, v, b.w - 1 - u, b.d - 1 - v) >= 1 + ((mixSeed(b.seed, 0xed9e, u, v) >>> 0) % 3)) return false;
   if (!roadside) return true;
   const kept = (j: number) => held.has(j) || !!roadside.get(j)?.pieces.length;
@@ -1044,7 +1045,7 @@ export class BoardView {
         if (only) {
           const trimmed = !!depth && trimmedAt(b, depth, held, roadside, u, v);
           const sink = raw.scene ? Math.min(2, Math.max(0, far - 1)) : 0;
-          const now: Tile = raw.scene === 'water' || raw.scene === 'lava' ? { ...raw, h: raw.h - sink, ground: raw.scene === 'water' ? 'deep' : 'lava' } : sink ? { ...raw, h: raw.h - sink } : raw;
+          const now: Tile = !dryLand(b, raw) && (raw.scene === 'water' || raw.scene === 'lava') ? { ...raw, h: raw.h - sink, ground: raw.scene === 'water' ? 'deep' : 'lava' } : sink ? { ...raw, h: raw.h - sink } : raw;
           if (!trimmed) only.out.push(this.column(now, u, v, b.area, depth ? !!now.paved : !!look.boss, !!depth, floor?.[v * b.w + u], strikes.get(v * b.w + u)));
           continue;
         }
@@ -1067,7 +1068,7 @@ export class BoardView {
         // (the tile as it is drawn; read again when it is repainted, for a tile whose ground has changed in the fight)
         const shown = (): Tile => {
           const raw = tileAt(b, u, v)!;
-          return raw.scene === 'water' || raw.scene === 'lava' ? { ...raw, h: raw.h - sink, ground: raw.scene === 'water' ? 'deep' : 'lava' } : sink ? { ...raw, h: raw.h - sink } : raw;
+          return !dryLand(b, raw) && (raw.scene === 'water' || raw.scene === 'lava') ? { ...raw, h: raw.h - sink, ground: raw.scene === 'water' ? 'deep' : 'lava' } : sink ? { ...raw, h: raw.h - sink } : raw;
         };
         const t = shown();
         const [x, y] = project(f, u, v, t.h);
@@ -1102,7 +1103,7 @@ export class BoardView {
         grounds.push(ground);
         const set = art?.areas[b.area];
         const beside = roadside?.get(v * b.w + u);
-        if (roadside && t.scene && !t.ring && t.scene !== 'grave') {
+        if (roadside && t.scene && !t.ring && !(t.scene === 'grave' && b.arenaMid)) {
           // (MAP-SENSE: the road's own scenes, chapter by chapter: `roadScenes.ts`)
           for (const p of beside?.pieces ?? []) {
             const sp = own(tile, p.name, x + p.dx, y + p.dy, p.scale, p.flip);
@@ -2013,12 +2014,12 @@ export class BoardView {
           g.drawImage(pic, mod4(fl.U) * 64, mod4(fl.V) * 64, 64, 24, 0, -2, 64, 26);
           g.setTransform(1, 0, 0, 1, 0, 0);
         } else if (ground >= 0) g.drawImage(fa.ground, (ground % 4) * 256 + mod4(fl.U) * 64, Math.floor(ground / 4) * 256 + mod4(fl.V) * 64, 64, 64, 0, TH / 2, TW, TH);
-        const run = role === 'water' || role === 'deep';
+        const run = role === 'water' || role === 'deep' || role === 'lava';
         if (run) {
           // (a stream coming down a step: its own water, lighter where it runs)
-          g.fillStyle = 'rgba(64,140,190,0.55)';
+          g.fillStyle = role === 'lava' ? 'rgba(240,96,24,0.9)' : 'rgba(64,140,190,0.55)';
           g.fillRect(0, 0, TW, TH + deep);
-          g.strokeStyle = 'rgba(225,242,255,0.55)';
+          g.strokeStyle = role === 'lava' ? 'rgba(255,214,110,0.7)' : 'rgba(225,242,255,0.55)';
           g.lineWidth = 1;
           for (let k = 1; k < 5; k++) {
             const x = x0 + ((x1 - x0) * k) / 5;
@@ -2264,7 +2265,7 @@ export class BoardView {
       const wide = g.lineWidth;
       fl.seams.forEach((seam, k) => {
         // (MAP-SENSE: on a road's slope, a step to more of the same ground is a soft line)
-        const soft = !!fl.slope && seam && (wide === 1 || t.ground === 'water' || t.ground === 'deep') && (k === 1 ? fl.slope[1] : k === 2 ? fl.slope[0] : fl.up?.[k === 0 ? 1 : 0]);
+        const soft = !!fl.slope && seam && (wide === 1 || t.ground === 'water' || t.ground === 'deep' || t.ground === 'lava') && (k === 1 ? fl.slope[1] : k === 2 ? fl.slope[0] : fl.up?.[k === 0 ? 1 : 0]);
         g.strokeStyle = soft ? 'rgba(20,14,8,0.16)' : seam ? strong : 'rgba(20,14,8,0.1)';
         g.lineWidth = seam ? wide : 1;
         g.beginPath();

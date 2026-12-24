@@ -10,7 +10,7 @@
 // - Nothing tall stands on the side nearer the screen, where it would hide a fighter, nor by a join.
 // - One worn track runs the whole way, from the edge the heroes came in by to the edge they leave by.
 
-import { DIRS, RAMP, canStep, standable, type Area, type Board, type PieceKind } from '../sim/board';
+import { DIRS, RAMP, canStep, standable, type Area, type Board, type PieceKind, type Tile } from '../sim/board';
 import { turnDir, type Rot } from '../sim/turn';
 import type { Role } from './floorRules';
 import type { RimPiece } from './landRimRules';
@@ -21,7 +21,7 @@ import { hash, noise } from './tileNoise';
 export interface RoadMark extends Mark {
   low?: boolean;
   /** What it is on one of the army's lands, where that land's is another (an oak on the meadows, a maple in the autumn wood). */
-  by?: Partial<Record<Area, string | string[]>>;
+  by?: Partial<Record<Area, string | string[] | Partial<RoadMark>>>;
 }
 export interface Chapter {
   /** The last wave of it. */
@@ -82,15 +82,15 @@ export const ROADS: Partial<Record<string, RoadPlan>> = {
   undead: {
     arena: { mausoleum: { name: 'mausoleum', scale: 1 }, lamp: { name: 'skullTorch', scale: 0.55 }, skulls: { name: 'skullPile', scale: 0.85 } },
     key: {
-      h: { name: ['longhouse', 'hideHut'], scale: 0.85, still: true },
-      T: { name: ['gnarledTree', 'bareTree'], scale: 0.85 },
-      p: { name: 'pine1', scale: 0.8 },
-      f: { name: 'land:fenceFB', scale: 0.36, dy: 9, runs: 'v', still: true, low: true },
+      h: { name: ['longhouse', 'hideHut'], by: { dungeon: ['crypt', 'mausoleum'] }, scale: 0.85, still: true },
+      T: { name: ['gnarledTree', 'bareTree'], by: { dungeon: { name: 'land:cobwebPillar', scale: 0.72, still: true } }, scale: 0.85 },
+      p: { name: 'pine1', by: { dungeon: { name: 'land:cobwebPillar', scale: 0.72, still: true } }, scale: 0.8 },
+      f: { name: 'land:fenceFB', by: { dungeon: { name: 'crenelInner', scale: 0.85, dy: 4, runs: 'u' } }, scale: 0.36, dy: 9, runs: 'v', still: true, low: true },
       w: { name: 'well', scale: 0.85, still: true },
       c: { name: 'prop6', scale: 0.85, low: true },
       g: { name: 'prop1', scale: 0.85, still: true, low: true },
       x: { name: 'prop2', scale: 0.72, still: true },
-      F: { name: 'land:ironFenceFB', scale: 0.36, dy: 9, runs: 'v', still: true, low: true },
+      F: { name: 'land:ironFenceFB', by: { dungeon: { name: 'crenelInner', scale: 0.85, dy: 4, runs: 'u' } }, scale: 0.36, dy: 9, runs: 'v', still: true, low: true },
       C: { name: 'chapel', scale: 0.95, still: true },
       a: { name: 'prop9', scale: 0.95, still: true, low: true },
       e: { name: 'prop5', scale: 0.8, low: true },
@@ -200,7 +200,7 @@ export const ROADS: Partial<Record<string, RoadPlan>> = {
       f: { name: 'land:fenceFB', scale: 0.36, dy: 9, runs: 'v', still: true, low: true },
       R: { name: 'land:mossBoulder', by: { snow: 'land:iceBoulder' }, scale: 0.8 },
       r: { name: 'land:mossBoulder', by: { snow: 'land:snowDrift' }, scale: 0.48, low: true },
-      a: { name: 'land:cairn', scale: 0.5, still: true, low: true },
+      a: { name: 'land:cairn', by: { snow: { name: 'rocks', scale: 0.8 } }, scale: 0.5, still: true, low: true },
       H: { name: ['boneHut', 'hideHut'], scale: 0.9, still: true },
       m: { name: 'meatRacks', scale: 0.8, still: true },
       c: { name: 'cauldron', scale: 0.95, still: true, low: true, light: { colour: WARM, up: 14, reach: 1.5 } },
@@ -304,6 +304,10 @@ export const ROADS: Partial<Record<string, RoadPlan>> = {
   },
 };
 
+/** Whether a tile the sim calls water or lava beside a road is drawn as land: only a stream's own tiles and a lake at its level are
+ *  water. The rest were single pools up a hillside, each at a height of its own (looks only: to the rules it is what it was). */
+export const dryLand = (b: Board, t: Tile): boolean => !!b.road && b.road.theme in ROADS && !t.stream && !t.ring && t.ground !== 'deep' && (t.scene === 'water' || t.scene === 'lava');
+
 export interface Roadside {
   pieces: RimPiece[];
   role?: Role;
@@ -331,7 +335,7 @@ export function roadsideOf(b: Board, depth: readonly number[], rot: Rot): Map<nu
   const [a1, a2] = away;
   const seed = road.seed & 0xffff;
   b.tiles.forEach((t, i) => {
-    if (!t.scene || t.ring || t.scene === 'water' || t.scene === 'lava' || t.scene === 'grave') return;
+    if (!t.scene || t.ring || (!dryLand(b, t) && (t.scene === 'water' || t.scene === 'lava')) || (t.scene === 'grave' && b.arenaMid)) return;
     const u = i % w;
     const v = Math.floor(i / w);
     const far = depth[i];
@@ -343,7 +347,8 @@ export function roadsideOf(b: Board, depth: readonly number[], rot: Rot): Map<nu
     const side = u < mid[v] ? 0 : 1;
     const rows = chapter.strips[(side + n) % chapter.strips.length];
     const row = rows[Math.max(0, 3 - far)];
-    const m = plan.key[row[along % row.length]];
+    const mark = plan.key[row[along % row.length]];
+    const m = mark && onLand(mark, b.area);
     // (a wall or a fence is one line, at its own distance from the road; what stands thick behind goes on to the land's edge)
     if (!m || (m.runs && far > 3)) return;
     // (in front of the road, or by a join, only what is low)
@@ -351,16 +356,21 @@ export function roadsideOf(b: Board, depth: readonly number[], rot: Rot): Map<nu
     for (let k = 1; k <= 3 && !hides; k++) hides = open(u + (a1[0] + a2[0]) * k, v + (a1[1] + a2[1]) * k) || open(u + a1[0] * k, v + a1[1] * k) || open(u + a2[0] * k, v + a2[1] * k);
     const join = [road.in, road.out].some((p) => !!p && Math.hypot(p[0] - u, p[1] - v) < 4.6);
     const stands = m.name && (m.low || (!hides && !join));
-    out.set(i, { pieces: stands ? [lay(m, b.area, u, v, rot, seed + road.wave)] : [], role: m.role });
+    out.set(i, { pieces: stands ? [lay(m, u, v, rot, seed + road.wave)] : [], role: m.role });
   });
   kept.set(b.tiles, out);
   return out;
 }
 
 /** A mark's piece on a tile: a run lies the way the road does. */
-const namesOf = (m: RoadMark, area: Area): string[] => { const n = m.by?.[area] ?? m.name ?? []; return Array.isArray(n) ? n : [n]; };
-function lay(m: RoadMark, area: Area, u: number, v: number, rot: Rot, salt: number): RimPiece {
-  const names = namesOf(m, area);
+/** A mark as it is on a land. */
+function onLand(m: RoadMark, area: Area): RoadMark {
+  const x = m.by?.[area];
+  return x === undefined ? m : typeof x === 'string' || Array.isArray(x) ? { ...m, name: x } : { ...m, ...x };
+}
+const namesOf = (m: RoadMark, area: Area): string[] => { const n = onLand(m, area).name ?? []; return Array.isArray(n) ? n : [n]; };
+function lay(m: RoadMark, u: number, v: number, rot: Rot, salt: number): RimPiece {
+  const names = Array.isArray(m.name) ? m.name : [m.name!];
   const j = (k: number, by: number) => (m.still ? 0 : Math.round((hash(u + 40, v + 40, salt + k) - 0.5) * by));
   const runs = rot % 2 ? 'u' : 'v';
   return {
