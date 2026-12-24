@@ -1,7 +1,7 @@
 // E. The campfire: the strongest five round the fire at dusk, the rest of the warband at the tents behind.
 import { card } from './card.js';
 export default (c) => { const { v, all, add, bg, fig, nm, up, head, chips, pips, owned, not, plea, I, S, btn } = c;
- const fire = (x, y, w, z) => `<div class=a style="left:${x - w * 1.9}px;top:${y - w * 1.55}px;width:${w * 3.8}px;height:${w * 2.7}px;z-index:${z - 1};background:radial-gradient(#ffb24ccc,#ff7a2466 28%,#ff5a1022 52%,transparent 68%);mix-blend-mode:screen"></div><div class=a style="left:${x - w / 2}px;top:${y - w * .86}px;width:${w}px;height:${w}px;z-index:${z};background:url(/src/art/fx/royal/fire.webp) ${-w}px ${-5 * w}px/400% 700%"></div>`;
+ const fire = (x, y, w, z) => `<div class=a style="left:${x - w * 1.9}px;top:${y - w * 1.55}px;width:${w * 3.8}px;height:${w * 2.7}px;z-index:${v === "tap" ? z - 1 : 346};background:radial-gradient(#ffb24ccc,#ff7a2466 28%,#ff5a1022 52%,transparent 68%);mix-blend-mode:screen"></div><div class=a style="left:${x - w / 2}px;top:${y - w * .86}px;width:${w}px;height:${w}px;z-index:${z};background:url(/src/art/fx/royal/fire.webp) ${-w}px ${-5 * w}px/400% 700%"></div>`;
  const tent = (n, x, y, w, z, f = '') => `<img class=a src=/w/${n}.png style="left:${x - w / 2}px;bottom:${700 - y}px;width:${w}px;z-index:${z};filter:brightness(.8) ${f}">`;
  const back = (k, x, y, h) => add(fig(k, x, y, h, { f: 'brightness(.86) saturate(.92)', lit: 'linear-gradient(0deg,#ff9a3c,#ffb45a66 60%,transparent)' }));
  const from = (d) => `linear-gradient(${d}deg,#ffb84e,#ff9a3c88 42%,#1a1430cc 88%)`;
