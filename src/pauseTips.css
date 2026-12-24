@@ -31,6 +31,8 @@ body.settingsUp :is(.ecLayer, .umLayer, .bmLayer, .hfLayer, .tcLayer, .dsVeil, .
 /* (the Tutorials page: a row a tutorial, the picture small at its left) */
 .tuRow .omIco img { width: 28px; height: 28px; object-fit: contain; }
 .tuRow.unseen b::after { content: ' · not yet met'; font-weight: 400; opacity: 0.7; }
+/* (FIRST-HOUR-4: open and not read: the quiet cards are told by this mark alone) */
+.tuRow.unseen.unread b::after { content: ' · new'; font-weight: 700; opacity: 1; color: var(--ornate-brass-say); }
 /* (a narrow phone: four medallions and the clock leave the gold little room, so the medallions are a touch smaller and the gold is cut
    short rather than run under the clock) */
 body[data-phase='fight'] #top #gold { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

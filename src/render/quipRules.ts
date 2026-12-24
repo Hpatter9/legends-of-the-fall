@@ -20,8 +20,9 @@ export const quipHold = (text: string): number => Math.max(HOLD_MS, readMs(text)
 export const GAP_MS = 5000;
 /** The most bubbles in one scene (a fight, or a visit to a screen). */
 export const SCENE_MAX = 5;
-/** How likely each moment is to get a line at all. */
-export const CHANCE: Record<QuipKind, number> = { hired: 0.7, placed: 0.5, won: 0.9, lost: 0.9, levelUp: 0.4, ultimate: 0.15, revived: 1, lowHp: 0.6 };
+/** How likely each moment is to get a line at all. (FIRST-HOUR-4: a hire and a placing were 0.7 and 0.5, and half of an hour's bubbles came
+ *  up over the deploy screen, where the player is reading and dragging.) */
+export const CHANCE: Record<QuipKind, number> = { hired: 0.25, placed: 0.15, won: 0.9, lost: 0.9, levelUp: 0.4, ultimate: 0.15, revived: 1, lowHp: 0.6 };
 /** The most lines of a kind in one scene (a kind not named here has only the scene's own limit). */
 export const KIND_MAX: Partial<Record<QuipKind, number>> = { levelUp: 2, ultimate: 2, lowHp: 2, revived: 1 };
 /** The moments that may speak inside the gap, once: the end of a fight, and a heart bringing the party back. */

@@ -40,5 +40,5 @@ test('the old way did spoil it: a lost fight settled with no battle marks the wa
 test('the page looks at the run with checkRun after a raven, and settles a run only where a fight ends', () => {
   const main = readFileSync('src/main.ts', 'utf8');
   assert.equal(main.match(/settleRun\(this\.meta/g)?.length, 1, 'one settle: the fight\'s end');
-  assert.ok(main.includes('toastAchievements(checkRun(this.meta, this.run))'));
+  assert.ok(main.includes('noteAchievements(checkRun(this.meta, this.run))'));
 });

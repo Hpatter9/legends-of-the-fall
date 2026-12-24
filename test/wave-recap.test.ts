@@ -1,6 +1,7 @@
 import { heroName } from '../src/sim/heroNames';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { newRun, type Run } from '../src/sim/run';
 import { heartsBurned, newRecap, noteWave, recapOf, RECAP_FOUND, RECAP_WAVES } from '../src/sim/runRecap';
 import { waveHeadline, waveNotes } from '../src/sim/waveCard';
@@ -53,4 +54,17 @@ test('the short card says only the notable moments: levels, an ultimate, finds, 
   assert.equal(notes[3].text, `Fell: ${heroName('archer')} ×2`);
   // (TEN-LIVES: the hearts are lives now)
   assert.equal(notes[4].text, 'A life spent · 2 left');
+});
+
+test('FIRST-HOUR-4: the king\'s level and the army a clear opens are lines on the card, the army first; an army beaten has one screen', () => {
+  const quiet = { ups: [], fell: [], hearts: 0, heartsLeft: 10, found: [] };
+  const n = waveNotes({ ...quiet, ups: [{ kind: 'knight', from: 1, to: 2 }], king: 'King level 2 · A skill point to spend on the King page', opened: 'Undead Legion' });
+  assert.deepEqual(n.map((x) => x.kind), ['army', 'king', 'level']);
+  assert.equal(n[0].head, 'A new army marches');
+  assert.equal(n[0].text, 'Undead Legion: its camp is on the war table');
+  assert.equal(waveNotes(quiet).length, 0);
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.doesNotMatch(main, /showKingMoment\(levelMoment\(toldBefore/, 'no plate over the wave\'s card');
+  assert.match(main, /this\.armyDone\(\) \? void this\.revealEarned\(\)\.then\(\(\) => this\.afterResult\(\)\) : this\.showRunRecap\(\)/);
+  assert.match(main, /kind === 'nextArmy' && !this\.auto && !this\.homeUp && this\.armyDone\(\)\) return;/);
 });
