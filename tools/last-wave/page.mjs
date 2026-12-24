@@ -1,7 +1,7 @@
 // LAST-WAVE RETRY in the built page (docs/notes/last-wave-retry.md):   npm run web && node tools/last-wave/page.mjs [--sizes 393x852,360x780,412x915] [--shots docs/samples/last-wave]
 // An army run is lost on its last wave: the loss card's choice, nothing paid or recorded while it stands; the page killed on it and opened again; the
 // camp's Continue asking it; the wave fought again as it opened, for one stamina; lost again, the ordinary card, settled once. Then the choice
-// declined, and a run left waiting on it written over by another. The switch is turned on for the look (`__lastWave`).
+// declined, and a run left waiting on it written over by another.
 import { mkdirSync } from 'node:fs';
 import { serve, launch, open, richSave, facts } from '../fix-runs/lib.mjs';
 
@@ -15,7 +15,7 @@ const browser = await launch();
 let faults = 0;
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) faults++; };
 // (an army's film card, or a tutorial's, is put away as it comes: they are not what is looked at)
-const on = async (p) => (await p.page.evaluate(() => { window.__lastWave.on = true; setInterval(() => document.querySelectorAll('.omVeil:not(#resultCard):not(#lastWaveCard)').forEach((v) => v.dispatchEvent(new Event('omclose'))), 60); }), p);
+const on = async (p) => (await p.page.evaluate(() => { setInterval(() => document.querySelectorAll('.omVeil:not(#resultCard):not(#lastWaveCard)').forEach((v) => v.dispatchEvent(new Event('omclose'))), 60); }), p);
 const start = async (size) => on(await open(browser, server.address().port, { ...size, save: richSave({ level: 40, extra: { castle: { ...facts().maxed(), chapel: 0 }, stamina: { n: 120, at: Date.now(), king: 30, forgiven: true }, films: ['intro', 'orcs-warlord', 'army-broken-orcs', 'the-ending'] } }) }));
 async function killed(p, size) {
   const kept = await p.page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));

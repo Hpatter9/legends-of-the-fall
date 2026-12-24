@@ -71,7 +71,7 @@ import { cardStay, END_WAIT_MS, endWaitMs, MARCH_RATE, waitingOnBench, waitingWo
 import { showCopyCode } from './saveCodeView';
 import { stopForNewerSave } from './newerSave';
 import { showFallen } from './fallenCard';
-import { fightAgain, keepLastWave, LAST_WAVE, mayFightAgain } from './sim/lastWave';
+import { fightAgain, keepLastWave, mayFightAgain } from './sim/lastWave';
 import { AGAIN_WORD, againLine, END_WORD } from './lastWaveRules';
 import { keepFall, keepLives, keptKey, owedBy, settleFallen } from './sim/livesKept';
 import { flushPlan } from './flushRules';
@@ -1235,8 +1235,6 @@ class Game {
     gameIsUp();
     this.loadRest();
     toolHook('__game', this);
-    // (LAST-WAVE RETRY: its switch, so its tool can look at it while it is off)
-    toolHook('__lastWave', LAST_WAVE);
     toolHook('__sheets', () => ({ misses: sheetMisses.n, last: sheetMisses.last, behind: behindLeft(), readying: !!this.readying }));
     toolHook('__screens', openScreens);
     // (PHONE-BACK: the phone's Back and Escape close the topmost thing open, else go to the Battle tab, else open the place's own leave or

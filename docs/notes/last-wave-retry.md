@@ -1,7 +1,7 @@
 # LAST-WAVE RETRY: the last wave, once more
 
-The owner's yes: an army run lost on its last wave may fight that wave once more, once a run. **Built and off** (`LAST_WAVE.on` in `src/sim/lastWave.ts`): it makes two armies much easier (below), which the
-director asked to hear of before it ships.
+The owner's yes: an army run lost on its last wave may fight that wave once more, once a run. On since the owner's yes to what it
+measures (`LAST_WAVE.on` in `src/sim/lastWave.ts`): it makes two late armies much easier (below), one of which was a wall.
 
 ## The rule
 
@@ -38,6 +38,8 @@ Two things of the lost fight do stand: **a party fall** (the star for a clear wi
 | **Infernal Host** | 58 | 2.23 | 1.44 | **-36%** | 35%, 65% | 24, 79% |
 | **Yokai Night Parade** | 65 | 11.88 | 5.56 | **-53%** | 4%, 15% | 93, 29% |
 | Golem Forge | 74 | 1.52 | 1.29 | -15% | 65%, 81% | 13, 69% |
+
+Run again on MAP-SENSE's ground (48 saves): Orc Warband 1.19 to 1.10 (-7%), Infernal Host 2.02 to 1.40 (-31%), Yokai Night Parade 10.83 to 4.96 (-54%).
 
 **A fresh player** (`RETRY=1 node tools/first-win/secondHour.mjs 60`): the pace does not move. The first three armies still fall on runs 1, 4 and 6 (medians), after 6, 21 and 26 minutes of fighting. The Undead
 Legion's runs are won 73% of the time where it was 64%, and nine in ten saves now lose no more than one run in a row, where it was two.

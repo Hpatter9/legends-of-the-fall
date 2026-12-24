@@ -8,8 +8,8 @@ import { duelOffer } from './duel';
 import { armyOfRun, hasLives, livesLeft, livesMax, livesSpent, ownHeroes, type Run } from './run';
 
 export const LAST_WAVE = {
-  /** The one switch. Off until the owner has seen what it does to the Infernal Host and the Yokai Night Parade (docs/notes/last-wave-retry.md). */
-  on: false,
+  /** The one switch (on, the owner's yes to what it measures: docs/notes/last-wave-retry.md). */
+  on: true,
   /** The fewest lives the try is given, though never more than one for each hero: the owner's "never fewer than one for each hero" (a full party's five; `run.ts` and this
    *  file load each other, so the number is written here and a test holds it to `SQUAD`). */
   FLOOR: 5,
