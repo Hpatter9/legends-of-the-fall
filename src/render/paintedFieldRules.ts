@@ -4,7 +4,7 @@ import type { Wall } from '../sim/toolkit/walls';
 import type { At } from '../sim/board';
 
 export type Ray = 'sunbeam' | 'lance';
-export const FIELD_ROWS = ['bulwark', 'poison', 'firewall', 'icewall', 'bonewall', 'mirage', 'quake', 'gale'] as const;
+export const FIELD_ROWS = ['bulwark', 'poison', 'firewall', 'icewall', 'bonewall', 'resurrect', 'mirage', 'quake', 'gale'] as const;
 export const DISSOLVE = 290;
 
 /** spellTiles returns tiles in travel order. Start a new trail at a gap or a new Sunbeam row. */
@@ -67,4 +67,17 @@ export function wallPose(ice: boolean, offset: number, age: number, ending: numb
   const base = clamp(age / 60) * (1 - clamp((ending - 80) / 390));
   const flash = still ? 0 : ending ? 1 - clamp(ending / 180) : 1 - clamp(Math.abs(t - 145) / 145);
   return { height, base, solid: clamp(age / 80) * (1 - fall), flash };
+}
+
+/** Resurrect's wings: the circle opens at once, the wings unfold behind the hero and hold through the end of its 720 ms get-up. */
+export function wingsPose(t: number, still: boolean) {
+  const ramp = (value: number) => Math.max(0, Math.min(1, value));
+  const span = still ? 760 : 1300;
+  return {
+    ring: ramp(t / 90) * ramp((span * 0.78 - t) / 300),
+    lift: still ? 1 : 1 - (1 - ramp(t / 500)) ** 2,
+    open: still ? 1 : ramp((t - 180) / 160),
+    alpha: ramp(t / 130) * ramp((span - t) / (still ? 220 : 440)),
+    done: t >= span,
+  };
 }

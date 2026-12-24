@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { addUnit, startBattle } from '../src/sim/battle';
 import { castSpell, MANA_MAX } from '../src/sim/spells';
 import { spellTiles } from '../src/render/fxPlace';
-import { DISSOLVE, FIELD_ROWS, alongRay, mistPose, rayArrival, rayPaths, wallOffset, wallPose, WALL_RELEASE } from '../src/render/paintedFieldRules';
+import { DISSOLVE, FIELD_ROWS, alongRay, mistPose, rayArrival, rayPaths, wallOffset, wallPose, WALL_RELEASE, wingsPose } from '../src/render/paintedFieldRules';
 import { bareBoard } from './bare';
 
 test('all packed cells have transparent borders and a visible subject', async () => {
@@ -127,6 +127,8 @@ test('a revival opens over the actual recipient, with the heal and a single touc
   const cues = b.spells.events;
   assert.deepEqual(cues.filter(e => e.kind === 'spellfx'), [{ kind: 'spellfx', id: 'resurrect', to: fallen.id }]);
   assert.ok(cues.some(e => e.kind === 'heal' && e.to === fallen.id));
+  assert.equal(wingsPose(720, false).alpha, 1);
+  for (const still of [true, false]) assert.ok(wingsPose(1500, still).done && !wingsPose(1500, still).alpha && !wingsPose(1500, still).ring);
 });
 
 test('Raise Dead touches the two or three new wraiths, not the fallen enemies', () => {

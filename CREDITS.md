@@ -858,6 +858,12 @@ Original game artwork created with ChatGPT image generation. The [art brief](doc
 describes `art-source/battle-effects/walls.png`. Its eight sprites follow in `src/art/fx/painted-fields.webp`,
 packed by `tools/painted-battle/pack-fields.mjs`.
 
+## Resurrect
+
+Original artwork made for this game with ChatGPT image generation. The [art brief](docs/notes/painted-rising-art-prompts.md)
+describes `art-source/battle-effects/rising.png`. Its four winged sprites follow the wall sprites in the shared
+`src/art/fx/painted-fields.webp` sheet, built by `tools/painted-battle/pack-fields.mjs`.
+
 ## Mirage
 
 Original magic effects created with ChatGPT image generation. The [art brief](docs/notes/painted-illusions-art-prompts.md)
@@ -870,10 +876,10 @@ Original artwork created with ChatGPT image generation. The [art brief](docs/not
 describes `art-source/battle-effects/elements.png`. Its eight sprites follow Mirage's in
 `src/art/fx/painted-fields.webp`, built by `tools/painted-battle/pack-fields.mjs`.
 
-## Spirit Guardians and Call Lightning
+## Haste, Foresight, Charm, Spirit Guardians and Call Lightning
 
 Original fantasy magic artwork created with ChatGPT image generation. The [art briefs](docs/notes/painted-completion-art-prompts.md)
-describe `art-source/battle-effects/command.png` and `art-source/battle-effects/spirits.png`. Seven of their sprites share
+describe `art-source/battle-effects/command.png` and `art-source/battle-effects/spirits.png`. Ten of their sprites share
 `src/art/fx/painted-command.webp`, built with `tools/painted-battle/pack-command.mjs`.
 ## ART-WIRE-SMALL: the owner's art for eight requests (`docs/notes/art-wire-small.md`)
 

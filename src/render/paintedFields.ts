@@ -3,7 +3,8 @@ import url from '../art/fx/painted-fields.webp';
 import { loadImage } from './loadImage';
 import { keepReady } from './texReady';
 import { commandPicture } from './paintedCommand';
-import { DISSOLVE, FIELD_ROWS, mistPose, type SolidWall, WALL_RELEASE, wallPose } from './paintedFieldRules';
+import type { UnitSprite } from './unitView';
+import { DISSOLVE, FIELD_ROWS, mistPose, type SolidWall, WALL_RELEASE, wallPose, wingsPose } from './paintedFieldRules';
 
 const CELL = 128;
 const strips = new Map<typeof FIELD_ROWS[number], Texture[]>();
@@ -135,6 +136,71 @@ function chipPose(chip: Sprite, t: number, side: number, i: number, lift: number
   chip.y = -start * (1 - t) - 4 * lift * t * (1 - t) + side * t * 5;
   chip.rotation = side * (t * 5 + i);
   chip.alpha = Math.min(1, (1 - t) * 3);
+}
+
+/** Keep the opening at the fallen unit's feet. The wings travel with the
+ * returning fighter, on the layer behind its body and health bar. */
+export function paintedWings(host: UnitSprite, ground: Container, x: number, y: number,
+  still: boolean, saver: boolean) {
+  const [circle, closed, open, mote] = strips.get('resurrect')!;
+  const ring = ground.addChild(new Sprite(circle));
+  ring.anchor.set(0.5);
+  ring.position.set(x, y);
+  ring.alpha = 0;
+  let groundAge = 0;
+  const opening = { view: ring, step(dt: number) {
+    groundAge += dt;
+    const pose = wingsPose(groundAge, still);
+    if (groundAge > 0 && !pose.ring) return false;
+    ring.alpha = pose.ring;
+    const width = 92 * (still ? 1 : 0.58 + 0.42 * Math.min(1, groundAge / 210));
+    ring.scale.set(width / CELL, width * 0.72 / CELL);
+    return true;
+  } };
+
+  const view = host.underLayer().addChild(new Container());
+  view.visible = false;
+  const first = still ? undefined : view.addChild(new Sprite(closed));
+  const crown = view.addChild(new Sprite(open));
+  first?.anchor.set(0.5, 0.82);
+  crown.anchor.set(0.5, 0.69);
+  const motes = Array.from({ length: still ? 0 : saver ? 2 : 8 }, () => {
+    const sp = view.addChild(new Sprite(mote));
+    sp.anchor.set(0.5);
+    return sp;
+  });
+  let age = 0;
+  const aura = { view, step(dt: number) {
+    age += dt;
+    const pose = wingsPose(age, still);
+    if (pose.done || !host.unit.alive) return false;
+    const { lift } = pose;
+    view.visible = true;
+    view.scale.set(1 / (host.root.scale.x || 1));
+    const size = Math.max(115, Math.min(157, host.tall * 2.35));
+    const anchor = -lift * Math.min(34, host.tall * 0.54);
+    if (first) {
+      first.y = anchor;
+      first.scale.set(size * (0.34 + 0.4 * lift) / CELL);
+      first.alpha = (1 - pose.open) * pose.alpha;
+    }
+    crown.y = anchor;
+    crown.scale.set(size * (0.72 + 0.28 * lift) / CELL, size * lift * 0.81 / CELL);
+    crown.alpha = pose.open * pose.alpha;
+    // Gilded feathers arc out and flutter down.
+    for (let i = 0; i < motes.length; i++) {
+      const sp = motes[i], side = i % 2 ? -1 : 1;
+      const p = Math.min(1, Math.max(0, (age - 190 - i * 47) / 740));
+      const wave = Math.sin(6 * p + i);
+      sp.alpha = Math.sin(Math.PI * p) * pose.alpha;
+      sp.scale.set((13 + i % 3 * 4) / CELL);
+      sp.x = side * (22 + p * 54 + wave * 5);
+      sp.y = -41 - 42 * Math.sin(Math.PI * p) + 30 * p;
+      sp.rotation = side * (wave * 0.6 + p * 2);
+    }
+    return true;
+  } };
+  return [opening, aura];
 }
 
 /** Four cells per row, sharing the same uploaded texture as the other field spells. */

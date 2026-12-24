@@ -140,17 +140,19 @@ Sample: `docs/samples/battle-fx/status-auras/sheet.jpg`.
 
 Samples: `docs/samples/battle-fx/step-c2/` (one sheet of the spells, now against after, and one clip).
 
-- **The 34 older spells are painted in the same hand** (`src/render/kingDeeds.ts`: what each lays on a fighter it touches, in its own colour;
-  `kingTouch` in `fx.ts` draws it, `test/king-deeds.test.ts` holds every older spell to one picture and no two to the same). Some examples: Shield and
-  Bulwark stand a shield before each hero, low, so the face looks over it; Rally, Battle Cry and Cleanse send strength up through each; Hex, Charm
-  and Foresight strike a sign round the head or body; Smite and Thunderclap come down as a bolt; Snare's thorns break out and hold; the Lance of
-  Dawn and the Sunbeam are one long ray down their line of tiles; Drain Life draws a red rope from the foe to the hero it mends; wolves, mirages
-  and wraiths come up out of a circle on their own tile; the king's Wall of Fire burns with the heroes' fire; Blink leaves any hero's smoke.
+- **Thirty of the 34 older spells are drawn in the battle's own hand** (`src/render/kingDeeds.ts`: what each lays on a fighter it touches, in its
+  own colour; `kingTouch` in `fx.ts` draws it; `test/king-deeds.test.ts` holds every older spell to one picture and no two to the same). Shield
+  and Bulwark stand a shield before each hero, low, so the face looks over it; Rally, Battle Cry and Cleanse send strength up through each;
+  Smite and Thunderclap come down as a bolt; Snare's thorns break out and hold; the Lance of Dawn is one long ray down its column and the Sunbeam a
+  long tongue of fire along its row; Drain Life draws a red rope from the foe to the hero it mends; wolves, mirages and wraiths come up out of a
+  circle on their own tile (the giant wolves' heads over the fight are gone); the king's Wall of Fire burns with the heroes' fire; Blink leaves
+  the smoke of any hero's blink. The poison mist, the ice wall, the bone wall and Starfall's rocks are the older paintings still.
+- **Four keep their own painting whole**: Haste's wings, Foresight's eye, Charm's butterfly and Resurrect's wings. They were repainted first and
+  looked at side by side: each is a picture of its own that says what the spell is and hides nobody, and what replaced it said less.
 - **Starfall no longer floods the board**: its many rocks each filled nine tiles with full orange fire, so that nothing under them could be read.
-  They mark their tiles by a thin rim now; the painted rocks are the show.
-- **Kept**: the 45 royal paintings, Meteor and Starfall's rocks, the poison mist, the ice wall and the bone wall.
-- **What left the download**: the king's old spell atlas (`h-kings`, which nothing drew any more), five of thirteen rows of `painted-fields`, nine of
-  sixteen cells of `painted-command`, four of nine rows of `painted-magic`. The rest of those three is borrowed by the ultimates.
+  They mark their tiles by a thin rim now; the rocks are the show.
+- **What left the download**: the king's old spell atlas (`h-kings`, which nothing drew any more), four of thirteen rows of `painted-fields`, six of
+  sixteen cells of `painted-command`, four of nine rows of `painted-magic`. Most of what stays in those three is borrowed by the ultimates.
 - `film.mjs --spells` casts the king's spells one after another on fighters hard to fell; `weaken` among its `--casts` fells two foes and a hero, for the
   spells that raise the fallen.
 
@@ -168,7 +170,7 @@ Step A is 0 to 3, step B is 4, step C is 5 (part 1) and 6 (part 2), step D is 7 
 | 3 | **The wind-up glows** under a caster and round its hands | soft puffs, circles and white bursts | one gathering stroke, in ten colours; quiet, behind the body |
 | 4 | **The other elements**: light, dark, earth, wind, forest, poison, blood | orbs that differ only by colour | a burst for each with a shape of its own (ray, claw, slab, crescent of air, thorn, drip, splash), and a missile for the five that are thrown |
 | 5 | **Hero skills by family** (158 names in `SKILL_ELEMENT`) | 166 or so signatures over three older kits | by element, most used first: light 29, dark 25, earth 22, fire 21, blood 15, wind 11, ice 11, forest 9, lightning 9, poison 6. Most take the clips of 4 as they are; perhaps 25 to 30 need a clip of their own |
-| 6 | **The king's spells** | 45 are the owner's paintings; 34 are older | the 45 **kept**, and Meteor; the older 34 brought to them, a school at a time |
+| 6 | **The king's spells** | 45 are the owner's paintings; 34 are older | the 45 **kept**, and Meteor; of the older 34, 30 drawn in the battle's hand and four paintings kept |
 | 7 | **Shields, buffs and ailments** | wards, blocks and status loops of several kinds | the shield's raising, its block and its breaking; Block and Miss; then each ailment's tick. The auras at the feet **kept** |
 | 8 | **The remaining falls**: bones, burning away, stone, a hero's light, a boss | several kits | the same last breath, in each one's stuff |
 

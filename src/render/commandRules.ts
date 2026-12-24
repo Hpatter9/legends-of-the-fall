@@ -1,4 +1,22 @@
 import type { BattleEvent } from '../sim/battle';
+import { fraction } from './elementRules';
+
+/** The king's spells whose own painting is kept, a short entrance behind each it touches (BATTLE-FX step C): a wing, an eye, a butterfly. */
+export const EMBLEMS = ['charm', 'foresight', 'haste'] as const;
+export type Emblem = typeof EMBLEMS[number];
+export const isEmblem = (id: string): id is Emblem => (EMBLEMS as readonly string[]).includes(id);
+
+export const emblemLife: Record<Emblem, number> = { charm: 1320, foresight: 1280, haste: 940 };
+
+export function emblemPose(id: Emblem, t: number, still: boolean) {
+  const life = emblemLife[id];
+  const enter = fraction(t / 235);
+  return {
+    p: fraction(t / life), rise: still ? 1 : 1 - (1 - enter) ** 3,
+    alpha: fraction(t / 85) * fraction((life - t) / (life * 0.34)),
+    done: t >= life,
+  };
+}
 
 /** mendUnit emits a self heal for each actual recipient, just after the King's hit.
  * A full-health team gets no threads. Stop at a new cast or any unrelated action. */

@@ -90,12 +90,12 @@ import { hasUltimatePaint, paintedBeat, paintedUltimate } from './paintedUltimat
 import { paintBounds } from './ultimatePaintRules';
 import { ultWeight } from '../ultStageRules';
 import { royalBlink } from './illusionRules';
-import { drainLinks, royalFlight, STORM_LIFT } from './commandRules';
-import { loadPaintedCommand, spiritGuardians, stormCloud } from './paintedCommand';
+import { drainLinks, isEmblem, royalFlight, STORM_LIFT } from './commandRules';
+import { loadPaintedCommand, paintedEmblem, spiritGuardians, stormCloud } from './paintedCommand';
 import { galeLinks } from './elementRules';
-import { loadPaintedFields, paintedWall, poisonMist } from './paintedFields';
+import { loadPaintedFields, paintedWall, paintedWings, poisonMist } from './paintedFields';
 import { alongRay, rayPaths, rayArrival, wallOffset } from './paintedFieldRules';
-import { DRAIN_ROPE, KING_APART, KING_RAY, KING_TOUCH, kingMost, kingStagger, RAY_TAIL } from './kingDeeds';
+import { DRAIN_ROPE, KING_APART, KING_RAY, KING_TOUCH, kingMost, kingStagger } from './kingDeeds';
 import { magicFrames, loadPaintedMagic } from './paintedMagic';
 import { loadRoyalPaint, royalPiece, royalReady, royalRoll, royalWall, type RoyalPlace } from './royalPaint';
 import { isRoyal, LEAD, lineAt, ROYAL_LOOKS, RUN_MS, type Royal } from './royalPaintRules';
@@ -4249,19 +4249,18 @@ export class Fx {
 
   /** The Lance of Dawn and the Sunbeam: a ray of light run down a line of tiles, its light held behind it for a moment. */
   private kingRay(b: Battle, id: 'lance' | 'sunbeam', path: readonly { u: number; v: number }[]): void {
-    const frames = brushFrames('ray');
+    const { clip, size, tail: share } = KING_RAY[id];
+    const frames = brushFrames(clip);
     if (!frames.length || this.reduced || path.length < 2) return;
     const points = path.map(({ u, v }): [number, number] => {
       const [x, y] = this.tilePos(b, u, v);
       return [x, y - 20];
     });
-    const { tint, size } = KING_RAY[id];
-    const c = BRUSH_CELLS.ray;
+    const c = BRUSH_CELLS[clip];
     const start = rayArrival(id, path[0], false);
     const end = rayArrival(id, path[path.length - 1], false);
     const sp = new Sprite(frames[0]);
     sp.anchor.set(c.ax, c.ay);
-    sp.tint = tint;
     sp.visible = false;
     this.root.addChild(sp);
     let t = 0;
@@ -4277,7 +4276,7 @@ export class Fx {
         sp.position.set(x, y);
         if (Math.hypot(x - bx, y - by) > 1) sp.rotation = Math.atan2(y - by, x - bx);
 // (its tail drawn out behind it as it goes, and let go at the end)
-        const tail = Math.max(20, Math.hypot(x - points[0][0], y - points[0][1]) * RAY_TAIL);
+        const tail = Math.max(20, Math.hypot(x - points[0][0], y - points[0][1]) * share);
         const fade = Math.max(0, 1 - Math.max(0, t - end) / 120);
         sp.scale.set((tail / (c.ax * c.w)) * (0.4 + 0.6 * fade), BRUSH_SCALE * size);
         sp.alpha = fade;
@@ -4468,7 +4467,12 @@ export class Fx {
       if (called && (e.id === 'raisedead' || e.id === 'mirage' || e.id === 'wolves')) this.spellArrivals.set(called, { id: e.id, index: jump });
       return;
     }
-    if (e.id === 'resurrect') s.getUp();
+    if (isEmblem(e.id)) this.items.push(paintedEmblem(e.id, s, wait, this.reduced, saverOn(), jump < bfxBudget(saverOn()).hits));
+    if (e.id === 'resurrect') {
+      s.getUp();
+      const { u, v } = s.unit;
+      this.items.push(...paintedWings(s, this.groundOf(u, v), ...this.tilePos(b, u, v), this.reduced, saverOn()));
+    }
     // (frost's ice breaks out of its tiles with its cast, `bfxSpell`; a passive's echo of it has only the struck to show it on)
     if (e.id === 'frost' && !cast) this.brushPlay('frost', s.x, s.y + 2, { size: 0.7 });
     else if (KING_TOUCH[e.id]) {

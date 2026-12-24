@@ -40,5 +40,5 @@ test('a spell goes along those it touches quickly, all at once with reduced moti
     assert.equal(kingStagger(id, 4, true), 0);
   }
   assert.ok(kingMost(true) < kingMost(false));
-  assert.notEqual(KING_RAY.lance.tint, KING_RAY.sunbeam.tint);
+  assert.notEqual(KING_RAY.lance.clip, KING_RAY.sunbeam.clip);
 });

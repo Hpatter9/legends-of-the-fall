@@ -4,13 +4,13 @@ import { loadImage } from './loadImage';
 import { keepReady } from './texReady';
 import { centred } from './paintedFields';
 import { fraction } from './elementRules';
-import { orbit, STORM_LIFT } from './commandRules';
+import { type Emblem, emblemPose, orbit, STORM_LIFT } from './commandRules';
 import type { UnitSprite } from './unitView';
 import { AURA_MOTES } from './movePaints';
 import { TW } from './iso';
 
 const cell = 128;
-const names = ['wolves', 'guardian', 'cloud', 'feather', 'ring', 'petal', 'star'] as const;
+const names = ['charm', 'foresight', 'haste', 'wolves', 'guardian', 'cloud', 'feather', 'ring', 'petal', 'star'] as const;
 const art = {} as Record<typeof names[number], Texture>;
 let loading: Promise<void> | undefined;
 
@@ -25,6 +25,66 @@ export function loadPaintedCommand(): Promise<void> {
       art[name] = new Texture({ source, frame: new Rectangle(i % 4 * cell, Math.floor(i / 4) * cell, cell, cell) });
     });
   });
+}
+
+const size: Record<Emblem, number> = { charm: 69, foresight: 78, haste: 69 };
+
+/** A short entrance behind each recipient. Follow the body while it walks, but keep the artwork in world pixels even on a body still growing
+ *  to its full size. */
+export function paintedEmblem(id: Emblem, host: UnitSprite, delay: number, still: boolean, saver: boolean, rich: boolean) {
+  const view = host.underLayer().addChild(new Container());
+  view.visible = false;
+  const motion = !still && rich;
+  const width = size[id] * (rich ? 1 : 0.68);
+  const main = centred(view, art[id], width);
+  const wing = id === 'haste' ? centred(view, art.haste, width) : undefined;
+  const motif = id === 'charm' ? art.petal : id === 'haste' ? art.feather : art.star;
+  const flecks = Array.from({ length: !motion ? 0 : saver ? 2 : 7 }, (_, i) => centred(view, motif, 9 + (i * 7) % 11));
+  const echoes = id === 'charm' && motion ? Array.from({ length: saver ? 1 : 3 }, (_, i) => centred(view, art.charm, 20 + i * 5)) : [];
+  const height = host.tall;
+  let age = 0;
+  return { view, step(dt: number) {
+    age += dt;
+    const t = age - delay;
+    if (t <= 0) return true;
+    const { p, rise, alpha, done } = emblemPose(id, t, !motion);
+    if (done) return false;
+    view.visible = true;
+    view.alpha = alpha;
+    view.scale.set(1 / Math.max(0.25, host.root.scale.x));
+    const wave = motion ? Math.sin(t / 110) : 0;
+    const lift = motion ? p : 0.4;
+    const k = width / cell;
+    if (id === 'charm') {
+      main.position.set(10 * wave, -height + 12 - 36 * rise - 10 * lift);
+      main.scale.set(k * rise * (motion ? 0.55 + 0.45 * Math.abs(Math.cos(t / 95)) : 1), k * rise);
+      main.rotation = wave * 0.17;
+      echoes.forEach((sprite, i) => {
+        const angle = 2.1 * i + t / 250;
+        sprite.position.set(43 * Math.cos(angle), -15 - 61 * p + Math.sin(angle) * 14);
+        sprite.rotation = Math.sin(angle) * 0.57;
+        sprite.scale.x = sprite.scale.y * (0.24 + 0.76 * Math.abs(Math.sin(i + t / 80)));
+      });
+    } else if (id === 'foresight') {
+      main.y = -height - 24 * rise - 3 * wave;
+      main.scale.set(k * rise, k * rise * (motion ? fraction((1 - p) * 6) : 1));
+    } else for (const [i, sp] of [main, wing!].entries()) {
+      const side = i ? 1 : -1;
+      sp.anchor.x = 0.9;
+      sp.position.set(side * 6, -height * 0.55 - 7 * lift);
+      sp.rotation = side * (0.6 - rise * 0.95 + wave * 0.13);
+      sp.scale.set(-side * k * rise, k * 0.78);
+    }
+    flecks.forEach((sp, i) => {
+      const q = fraction((p - i * 0.042) * 1.45);
+      const side = i % 2 ? 1 : -1;
+      const a = i * 2.4 + q * 3;
+      sp.alpha = Math.sin(Math.PI * q);
+      sp.rotation = side * q * 3 + i;
+      sp.position.set(side * (17 + i * 3 + 9 * Math.cos(a)), -6 - q * (65 + 6 * i));
+    });
+    return true;
+  } };
 }
 
 // A refresh extends the existing orbit or cloud. Release every part on the same clock.

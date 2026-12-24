@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { addUnit, startBattle, type BattleEvent } from '../src/sim/battle';
 import { castSpell, MANA_MAX } from '../src/sim/spells';
 import { bareBoard } from './bare';
-import { drainLinks, orbit, royalFlight } from '../src/render/commandRules';
+import { drainLinks, emblemLife, emblemPose, EMBLEMS, orbit, royalFlight } from '../src/render/commandRules';
 
 function stage() {
   const b = bareBoard(startBattle(3));
@@ -14,11 +14,11 @@ function stage() {
   return b;
 }
 
-test('the seven cells still borrowed have a solid silhouette, transparent padding and cutout corners', async () => {
+test('the ten cells still borrowed have a solid silhouette, transparent padding and cutout corners', async () => {
   const sharp: typeof import('sharp').default = createRequire(__filename)('sharp');
   const { data, info } = await sharp('src/art/fx/painted-command.webp').extractChannel('alpha').raw().toBuffer({ resolveWithObject: true });
-  assert.deepEqual([info.width, info.height], [512, 256]);
-  for (let i = 0; i < 7; i++) {
+  assert.deepEqual([info.width, info.height], [512, 384]);
+  for (let i = 0; i < 10; i++) {
     let solid = 0, border = 0, corners = 0;
     for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
       const a = data[(Math.floor(i / 4) * 128 + y) * 512 + i % 4 * 128 + x];
@@ -54,7 +54,7 @@ test('Drain Life only connects the struck foe and actual heals, including rank-t
   }
 });
 
-// (the spells that reach a fighter by their `spellfx` event, each with its picture laid there: `KING_TOUCH`)
+// (the spells that reach a fighter by their `spellfx` event, each with its picture laid there)
 const COMMANDS = ['charm', 'snare', 'foresight', 'haste', 'rally', 'warcry', 'cleanse', 'wolves'] as const;
 test('both wolf counts and the real spell recipients survive staging', () => {
   for (const id of COMMANDS) for (const rank of [1, 3]) {
@@ -95,5 +95,14 @@ test('royal meteors leave room for the entire tail or keep the ground warning al
       assert.ok(travel + 1.1 * width <= above, 'top');
       assert.ok(travel * 135 / 245 + 0.81 * width <= right, 'right edge');
     }
+  }
+});
+
+test("the kept emblems stand still with reduced motion and are gone by their time", () => {
+  for (const id of EMBLEMS) {
+    assert.equal(emblemPose(id, 70, true).rise, 1);
+    assert.equal(emblemPose(id, 0, false).alpha, 0);
+    const end = emblemPose(id, emblemLife[id], false);
+    assert.ok(end.done && end.alpha === 0 && emblemLife[id] < 1500);
   }
 });
