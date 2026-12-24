@@ -8,28 +8,40 @@ const url = `http://localhost:${server.address().port}/`;
 const browser = await playwright.chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
 const page = await context.newPage();
+// (as the installed app is opened: a browser's tab keeps only part of the game, by design)
+await (await context.newCDPSession(page)).send('Emulation.setEmulatedMedia', { features: [{ name: 'display-mode', value: 'standalone' }] });
 let bad = 0;
 const check = (what, ok) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) bad++; };
 await page.goto(url, { timeout: 240000 });
-await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+await page.evaluate(() => navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ kind: 'installed' })));
+let was0 = 0;
 for (let was = -1, n = 0, same = 0; same < 4; ) {
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(4000);
   n = await page.evaluate(async () => { let n = 0; for (const k of await caches.keys()) n += (await (await caches.open(k)).keys()).length; return n; });
   same = n === was && n > 0 ? same + 1 : 0;
-  was = n;
+  was = was0 = n;
 }
+console.log(`the worker holds ${was0} files`);
 server.close();
 server.closeAllConnections?.();
 await context.setOffline(true);
 const lost = [];
-page.on('requestfailed', (r) => lost.push(r.url().replace(url, '')));
+page.on('requestfailed', (r) => !/^blob:/.test(r.url()) && !/ERR_ABORTED/.test(r.failure()?.errorText ?? '') && lost.push(r.url().replace(url, '')));
 page.on('response', (r) => r.status() >= 400 && lost.push(`${r.status()} ${r.url().replace(url, '')}`));
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(`${url}?fall=1`, { timeout: 120000 });
 await page.locator('#titleBeat button').last().click({ timeout: 120000 });
 const passFilm = () => page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^Skip/.test(b.textContent ?? '') && !b.classList.contains('fallSkip'))?.click());
-while (!(await page.evaluate(() => !!document.querySelector('.fallRoot')))) { await passFilm(); await page.waitForTimeout(300); }
+for (const from = Date.now(); !(await page.evaluate(() => !!document.querySelector('.fallRoot'))); ) {
+  if (Date.now() - from > 90e3) {
+    await page.screenshot({ path: 'out/the-fall-offline.png' });
+    console.log('FAIL the Fall never opened (out/the-fall-offline.png)', lost.slice(0, 8), errors.slice(0, 5), await page.evaluate(() => [...document.body.children].filter((e) => e.getClientRects().length).map((e) => `${e.tagName}#${e.id}.${e.className}`).join(' ')));
+    process.exit(1);
+  }
+  await passFilm();
+  await page.waitForTimeout(300);
+}
 const waves = {};
 let film = false;
 const from = Date.now();
