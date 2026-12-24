@@ -38,7 +38,8 @@ const KIT = `spell-sheet-${KIT_SESSION}`;
 const left = (needs: ReadonlySet<string>, underWay: boolean) => { const gone = new Set(restsAtCamp(IDS.filter((id) => id !== KIT), needs, underWay)); return mb(IDS.filter((id) => !gone.has(id))); };
 
 test('the camp holds no more effect atlases than its budget', () => {
-  assert.ok(mb(IDS) > 130, 'the atlases were measured');
+  // (more than 130 MB once; BATTLE-FX took the king's old spell atlas, 9 MB, out of the download)
+  assert.ok(mb(IDS) > 115, 'the atlases were measured');
   assert.ok(left(new Set(), false) <= CAMP_BUDGET_MB.fresh, `${left(new Set(), false)}`);
   // (the heaviest fight there could be: every hero, spell and army at once)
   const all = predictKept(KEPT_NEEDS, { heroes: Object.keys(KEPT_NEEDS.hero), spells: Object.keys(KEPT_NEEDS.spell), army: 'yokai' });

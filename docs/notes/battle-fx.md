@@ -156,7 +156,10 @@ Samples: `docs/samples/battle-fx/step-c2/` (one sheet of the spells, now against
 - `film.mjs --spells` casts the king's spells one after another on fighters hard to fell; `weaken` among its `--casts` fells two foes and a hero, for the
   spells that raise the fallen.
 
-MEASURED
+**Measured** against the build before it, a fight with nine of these spells cast in eleven seconds: drawing a frame 31.2 ms before, 30.3 after; the effects
+3.2 and 2.8. (A first cut laid circles over every row of tiles and cost 5 to 8 ms a frame while they lay there: the summoning circles keep to one tile
+now, and only the Earthquake's ring is laid across the rows.) Memory on the graphics card about 2 MB less, download about 1 MB less. No flashes. The
+fights' logs are equal. Looked at with reduced motion and the battery saver together, in the half-size mode, and at 360x780, 393x852 and 412x915. Not on a real phone.
 
 ## The whole sweep, in order
 

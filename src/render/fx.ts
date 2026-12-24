@@ -2072,7 +2072,7 @@ export class Fx {
       this.spellArrivals.delete(u);
       const sprite = this.sprites.get(u.id);
       // (its figure has not been set on its tile yet, so the tile is asked)
-      if (sprite) return this.kingTouch(arrival.id, sprite, kingStagger(arrival.id, arrival.index, this.reduced), this.tilePos(b, u.u, u.v));
+      if (sprite) return this.kingTouch(b, arrival.id, sprite, kingStagger(arrival.id, arrival.index, this.reduced), this.tilePos(b, u.u, u.v));
     }
     const [x, y] = this.tilePos(b, u.u, u.v);
     const el = u.def === 'treant' ? 'forest' : u.def === 'decoy' ? 'dark' : 'fire';
@@ -4236,12 +4236,16 @@ export class Fx {
   }
 
   /** Step C, part 2: what one of the king's older spells lays on a fighter it touches (`kingDeeds.ts`), `wait` ms on. */
-  private kingTouch(id: SpellId, s: UnitSprite, wait: number, [sx, sy]: readonly [number, number] = [s.x, s.y]): void {
+  private kingTouch(b: Battle, id: SpellId, s: UnitSprite, wait: number, [sx, sy]: readonly [number, number] = [s.x, s.y]): void {
     const saver = saverOn();
     const body = Math.max(0.8, Math.min(1.5, s.tall / 46));
     // (the battery saver keeps the one that says most: the last laid, over the others)
     const layers = KING_TOUCH[id] ?? [];
     for (const l of saver ? layers.slice(-1) : layers) {
+      if (l.at === 'tile') {
+        this.brushStand(b, l.clip, s.unit.u, s.unit.v, { size: l.size, tint: l.tint, delay: wait });
+        continue;
+      }
       const y = l.at === 'chest' ? sy - s.tall * 0.45 : l.at === 'low' ? sy - s.tall * 0.24 : sy + 2;
       this.brushPlay(l.clip, sx, y, { size: l.size * (l.at === 'ground' ? 1 : body), tint: l.tint, delay: wait + (this.reduced ? 0 : l.delay ?? 0), ground: l.at === 'ground', soft: l.lay === 'soft', whole: l.lay === 'whole' });
     }
@@ -4477,7 +4481,7 @@ export class Fx {
     if (e.id === 'frost' && !cast) this.brushPlay('frost', s.x, s.y + 2, { size: 0.7 });
     else if (KING_TOUCH[e.id]) {
       const near = e.id === 'lance' || e.id === 'sunbeam' ? rayArrival(e.id, s.unit, this.reduced) : wait;
-      if (jump < kingMost(saverOn())) this.kingTouch(e.id, s, near);
+      if (jump < kingMost(saverOn())) this.kingTouch(b, e.id, s, near);
     } else if (!KING_APART[e.id]) {
       const spot = { x: s.x, y: s.y, tall: s.tall };
       playSteps(SPELL_SIGNATURES[e.id].hit, { p: this.particles, self: spot, foes: [spot], allies: [spot], dir: { x: 0, y: -1 }, ms: 500, size: 1 });

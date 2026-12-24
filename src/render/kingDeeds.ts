@@ -10,8 +10,8 @@ import type { BrushClip } from './brushFxRules';
 
 export interface KingLayer {
   clip: BrushClip;
-  /** At its feet, round its middle, before its body below the face, or flat on the ground under all who stand there. */
-  at: 'feet' | 'chest' | 'low' | 'ground';
+  /** At its feet, round its middle, before its body below the face, on its own tile alone, or flat over the ground under all who stand there. */
+  at: 'feet' | 'chest' | 'low' | 'tile' | 'ground';
   size: number;
   tint?: number;
   /** `soft`: never whole over a body; `whole`: whole for all its time (its middle is open). Neither: whole for a flash, then thin over the body. */
@@ -23,14 +23,15 @@ const GOLD = 0xffd879;
 const ICE = 0xbfeaff;
 const GRAVE = 0xa6f0b4;
 
-/** What each touch lays on the fighter. */
+/** What each touch lays on the fighter. (A piece on the `ground` is laid on every row of tiles it covers, several ms a frame while it lies there: kept to
+ *  the Earthquake.) */
 export const KING_TOUCH: Partial<Record<SpellId, readonly KingLayer[]>> = {
   // what mends and lifts
   heal: [{ clip: 'heal', at: 'feet', size: 1 }],
-  renewal: [{ clip: 'rune', at: 'ground', size: 0.85, tint: 0x9dff9a }, { clip: 'heal', at: 'feet', size: 1.1, delay: 60 }],
-  cleanse: [{ clip: 'wave', at: 'ground', size: 0.6, tint: 0xfff3cf }, { clip: 'light', at: 'chest', size: 0.8 }, { clip: 'rise', at: 'feet', size: 1.5, tint: 0xfff3cf, lay: 'soft', delay: 60 }],
-  rally: [{ clip: 'wave', at: 'ground', size: 0.6, tint: 0xffa24a }, { clip: 'rise', at: 'feet', size: 1.5, tint: 0xffa24a, lay: 'soft', delay: 40 }],
-  warcry: [{ clip: 'wave', at: 'ground', size: 0.95, tint: GOLD }, { clip: 'rise', at: 'feet', size: 1.3, tint: GOLD, lay: 'soft', delay: 60 }],
+  renewal: [{ clip: 'rune', at: 'tile', size: 0.55, tint: 0x9dff9a }, { clip: 'heal', at: 'feet', size: 1.1, delay: 60 }],
+  cleanse: [{ clip: 'light', at: 'chest', size: 0.8 }, { clip: 'rise', at: 'feet', size: 1.5, tint: 0xfff3cf, lay: 'soft', delay: 60 }],
+  rally: [{ clip: 'rise', at: 'feet', size: 1.5, tint: 0xffa24a, lay: 'soft', delay: 40 }],
+  warcry: [{ clip: 'wave', at: 'feet', size: 0.95, tint: GOLD, lay: 'soft' }, { clip: 'rise', at: 'feet', size: 1.3, tint: GOLD, lay: 'soft', delay: 60 }],
   shield: [{ clip: 'guard', at: 'low', size: 0.52, tint: 0xa9d4ff, lay: 'whole' }],
   bulwark: [{ clip: 'guard', at: 'low', size: 0.58, tint: 0xf0b860, lay: 'whole' }],
   // what strikes
@@ -48,9 +49,9 @@ export const KING_TOUCH: Partial<Record<SpellId, readonly KingLayer[]>> = {
   lance: [{ clip: 'light', at: 'chest', size: 0.8 }],
   sunbeam: [{ clip: 'light', at: 'chest', size: 0.8, tint: 0xffc070 }],
   // who comes when called
-  wolves: [{ clip: 'rune', at: 'ground', size: 0.9, tint: ICE }, { clip: 'smoke', at: 'feet', size: 0.65, tint: 0xd6ecff, lay: 'soft', delay: 40 }],
-  mirage: [{ clip: 'rune', at: 'ground', size: 0.9, tint: 0xc79bff }, { clip: 'smoke', at: 'feet', size: 0.75, tint: 0xc9b0ff, lay: 'soft', delay: 40 }],
-  raisedead: [{ clip: 'rune', at: 'ground', size: 0.9, tint: GRAVE }, { clip: 'grasp', at: 'feet', size: 0.85, tint: GRAVE, delay: 80 }],
+  wolves: [{ clip: 'rune', at: 'tile', size: 0.55, tint: ICE }, { clip: 'smoke', at: 'feet', size: 0.65, tint: 0xd6ecff, lay: 'soft', delay: 40 }],
+  mirage: [{ clip: 'rune', at: 'tile', size: 0.55, tint: 0xc79bff }, { clip: 'smoke', at: 'feet', size: 0.75, tint: 0xc9b0ff, lay: 'soft', delay: 40 }],
+  raisedead: [{ clip: 'rune', at: 'tile', size: 0.55, tint: GRAVE }, { clip: 'grasp', at: 'feet', size: 0.85, tint: GRAVE, delay: 80 }],
 };
 
 /** How each of the rest is drawn, by its own ground, its fall or its wall. */
