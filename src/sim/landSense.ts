@@ -14,8 +14,9 @@
 import { boardOk, DEPLOY_ROWS, DIRS, LAVA_LANDS, standable, type Board, type Ground, type Tile } from './board';
 import { mixSeed } from './rng';
 
-/** The switch: with it off every board is as `makeBoard` left it. */
-export const LAND_SENSE = { on: true };
+/** The switch: with it off every board is as `makeBoard` left it. Each part has its own, so each can be measured by itself
+ *  (`node tools/map-sense/heroes.mjs`). */
+export const LAND_SENSE = { on: true, levels: true, water: true, tall: true, rocks: true };
 /** The fewest tiles a body of water, ice or lava, or a thicket, is made of. */
 export const BODY_MIN = 3;
 /** How far from where it was rolled a thing may be moved (tiles, walked). */
@@ -26,11 +27,13 @@ const plain = (t: Tile): boolean => standable(t) && !t.ground && !t.bridge && !t
 /** Put a board's ground in order (in place). Returns whether anything was done. */
 export function senseLand(b: Board): boolean {
   if (!LAND_SENSE.on || b.w * b.d > 400 || b.tiles.some((t) => t.scene) || !boardOk(b)) return false;
-  levelOdd(b);
-  fords(b);
-  for (const kind of ['water', 'ice', 'lava'] as const) gather(b, kind);
-  gather(b, 'tall');
-  settleRocks(b);
+  if (LAND_SENSE.levels) levelOdd(b);
+  if (LAND_SENSE.water) {
+    fords(b);
+    for (const kind of ['water', 'ice', 'lava'] as const) gather(b, kind);
+  }
+  if (LAND_SENSE.tall) gather(b, 'tall');
+  if (LAND_SENSE.rocks) settleRocks(b);
   return true;
 }
 
