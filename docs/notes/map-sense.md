@@ -186,6 +186,8 @@ Looks only: no rule, height or tile of the road is changed, so saved runs and wi
 ## Left
 
 - An odd single step, a boulder in the open and a single tile of lava are still there on a single battlefield (`levels`, `rocks`, `lava` are off).
+- An army's road is not put in order, so the snow road (the ogres') still has single tiles of ice about it (`road-ogres.jpg`).
+- `road-orcs-above.jpg` and `road-orcs-crossing.mp4` are from before the looks' last pass.
 - The Knight is the hero nearest the balance test's line (5.7 of 6 on its own seeds).
 - The road's ground still climbs a step nearly every tile. That was asked for (`world-001.md`), and it is the fight's, so only its look changed.
 - An army keeps the one land its seed picked, so a chapter changes what stands there, not the ground's colour.
