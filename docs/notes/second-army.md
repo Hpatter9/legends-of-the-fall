@@ -20,11 +20,11 @@ After the first win the camp says "The Undead Legion comes after." where it said
 | A first try at the Undead Legion | Won |
 | --- | --- |
 | after one win (level 2 to 5) | 0 of 48, at about wave 4 |
-| after two, or as soon as the gate opens (run 3 for nine in ten) | 65 of 144, 45% |
-| of those, called Matched | 57 of 111 |
+| after two, or as soon as the gate opens (run 3 for nine in ten) | 66 of 144, 46% |
+| of those, called Matched | 58 of 111 |
 | of those, called Stretch | 7 of 32 |
 
-Most of the lost ones fall at wave 14 or 15 of 15. (Under the old gate the first tries came a run later and were won 75% of the time.) The
+Four in five of the lost ones fall on the last wave, the Lich King's. (Under the old gate the first tries came a run later and were won 75% of the time.) The
 second army is beaten on run 4, as before, and the third on run 5 where it was run 6; the longest run of losses in a row is one for half the
 saves and three for nine in ten, where it was none and two. A run lost on its last wave may now fight that wave once more
 (LAST-WAVE RETRY), which these figures do not count: they are the first loss.
