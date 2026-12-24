@@ -290,7 +290,7 @@ import { readMs } from './popupGuardRules';
 import { markReady, playMergeThread } from './mergeMark';
 import { tapMerge } from './mergeMarkRules';
 import { GATE_U, FALL_EIDOLON, FALL_KING, FALL_SPELL, FALL_TWIN, FALL_WAVES, isFall } from './sim/theFall';
-import { fallDid, fallDue, fallOver, fallHorn, fallMeta, fallRun, fallTwin, fallWave } from './sim/theFallRun';
+import { FALL_OPENS, fallDid, fallDue, fallOver, fallHorn, fallMeta, fallRun, fallTwin, fallWave } from './sim/theFallRun';
 import { FALL_BEAT, FALL_WORDS, fallEnding, FallView } from './theFallView';
 import { onDevEidolons, onDevGrant, onSettings, onStoryAgain, openSettings, refreshUpdatesDot, SAVE_KEYS, setSetting, settings, saverOn } from './settings';
 import { devGrant, unlockAllEidolons } from './sim/devGrant';
@@ -698,7 +698,7 @@ class Game {
     initQuips(this.meta.seed);
     // (a new save, or one after Start over, picks its first three heroes before anything else; an address with a seed is a test page and takes the first pack)
     // (THE FALL: before either, on a new save, the battle that opens the game: `theFall.ts`. The picks wait for its end, `endFall`)
-    const falls = !seed && fallDue(this.meta) && (!toolsOn() || query.has('fall'));
+    const falls = !seed && fallDue(this.meta) && (toolsOn() ? query.has('fall') : FALL_OPENS.on);
     let firstSession = false;
     if (falls) {
       await this.opening(!!title);
