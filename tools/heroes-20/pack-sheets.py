@@ -74,6 +74,8 @@ VIEWS = ['front', 'back']  # the views a sheet or strips can give (the plain her
 # (the two strips with no idle begin with one plain standing figure, `ref`, painted at the strip's scale: measured for the scale, then dropped)
 STRIPS = [('idle-walk', [('idle', 4), ('walk', 8)]), ('attacks', [('ref', 1), ('attack', 4), ('attack2', 4)]), ('hurt-dead', [('ref', 1), ('hurt', 4), ('dead', 4)])]
 CODE_DRAWN = {'hemomancer', 'bloodGargoyle', 'dhampir', 'banneret', 'geomancer', 'bellWarden'}  # their single frames are not used
+# (ONE-FIGURE, docs/notes/one-figure.md: these three's single frames are another figure than their whole sheet's, and not a full set: they mixed two figures in one sheet)
+OTHER_FIGURE = {'inquisitor', 'seaReaver', 'nightstalker'}
 NOMINAL = 600  # a single frame's standing figure, soles to head, as the frame prompts ask (when the view has no idle-1 of its own)
 ALPHA_CUT = 128  # alpha at or above this is solid; below it is clear (main's sheets are 0 or 255)
 SPECK = 6  # a solid island this many pixels or fewer, away from the figure, is dropped
@@ -441,8 +443,8 @@ def gather(hero: str, form: str, found_dir: Path | None = None) -> tuple[dict, l
                 size = (max(1, round(im.width * k)), max(1, round(im.height * k)))
                 frames[key] = Frame(harden(im.resize(size, Image.Resampling.LANCZOS)), ax * k, ay * k, f'{path.name} {key[0]}-{key[1]}')
     singles = [(row, n, p) for row, n, p in frame_paths(hero, form) if p.exists()]
-    if singles and hero in CODE_DRAWN:
-        notes.append(f'{len(singles)} single frames ignored (a code-drawn set, not used)')
+    if singles and (hero in CODE_DRAWN or (hero in OTHER_FIGURE and form in VIEWS)):
+        notes.append(f'{len(singles)} single frames ignored ({"a code-drawn set" if hero in CODE_DRAWN else "another figure"}, not used)')
         singles = []
     if singles:
         own = SRC / hero / form / 'idle-1.png'

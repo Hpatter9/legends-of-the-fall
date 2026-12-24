@@ -13,6 +13,7 @@ import { play } from './render/sound';
 import { ravens } from './ravenWords';
 import { count } from './sim/numWords';
 import { chestCardLine } from './summonOdds';
+import { staminaShopCards } from './staminaView';
 
 const CSS = `
 .shopView { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px); background: #06110d; color: #e8e5d4; overflow: hidden auto; overscroll-behavior: contain; }
@@ -90,6 +91,8 @@ export function chestShopCards(m: Meta, changed: () => void, redraw: () => void)
     card.append(buy);
     list.append(card);
   }
+  // (STAMINA: the day's refills under the chests, in the same dress)
+  list.append(...staminaShopCards(m, changed, redraw));
   return [note, list];
 }
 

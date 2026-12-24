@@ -19,8 +19,8 @@ layout = json.load(open(os.path.join(ROOT, 'src', 'art', 'units', 'sheets.json')
 found = {}
 # (DUCHESS-EIDOLON: her two sheets are kept as .webp among the units)
 for path in sorted(glob.glob(os.path.join(ROOT, 'src', 'art', '**', '*.png'), recursive=True)) + sorted(glob.glob(os.path.join(ROOT, 'src', 'art', 'units', '*.webp'))):
-    # (the attack in-betweens share their sheets' names but are strips of their own, not sheets)
-    if os.sep + 'attack-inbetweens' + os.sep in path:
+    # (the attack in-betweens and the swings share their sheets' names but are strips of their own, not sheets)
+    if os.sep + 'attack-inbetweens' + os.sep in path or os.sep + 'swings' + os.sep in path:
         continue
     # (FOE-HIRES-WIRE: the foe sheets painted at twice the density, under units/hires/, are the board's pictures only; the pages, and
     # so these boxes, read the 1x sheet of the same name, in the old units the board also measures in)

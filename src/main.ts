@@ -25,7 +25,7 @@ import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, TIME_LIMIT_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
 // (`saveSlot`, through this file's `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
-import { hasLives, livesLeft, livesMax, settleLives, isCastHero, isDown, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
+import { wavesOf, type RunMode, hasLives, livesLeft, livesMax, settleLives, isCastHero, isDown, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
 import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
 import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
@@ -108,7 +108,7 @@ import { flickToBench, inReturnZone, pushTrail, type DragPoint } from './benchDr
 import { canSwapTwin, fieldTwin, swapTwin } from './sim/oneEach';
 import { farewellOf, guestBoost, guestLevel, guestOf, guestOwned, splitGuestXp } from './sim/guest';
 import { downWords, sitOutWords, twinNote, twinWords } from './oneEachNote';
-import { afterFight, canAutoQuest, maxSpeed, spendTicket, startAuto, startAutoDaily, startAutoQuest, stopAuto, type AutoReplay } from './sim/autoReplay';
+import { afterFight, canAutoQuest, maxSpeed, spendTicket, startAuto, startAutoDaily, startAutoQuest, stopAuto, type AutoEnd, type AutoReplay } from './sim/autoReplay';
 import { Gacha } from './gacha';
 import { queueReveal, revealing } from './summonTarot';
 import { Events } from './events';
@@ -157,7 +157,9 @@ import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { medal } from './paintedButton';
-import { countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
+import { beginStamina, chargeWave, forgiveFirstLoss, roadCost, runCost, slotOf } from './sim/stamina';
+import { staminaAllows } from './staminaView';
+import { guidedFree, countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
 import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
 import { warmGearTextures } from './render/gearTex';
@@ -887,7 +889,7 @@ class Game {
           // (WAR-TABLE-BACK: Back goes to the war table, the camp looked at in view, not the home screen's Battle tab)
           this.home.open();
           this.home.openArmies(undefined, { centre: id });
-        });
+        }, this.costOf({ kind: 'army', army: id }, armyById(id)!.waves.length));
       },
       onParty: () =>
         this.party.open('edit', () => {
@@ -2407,6 +2409,8 @@ class Game {
     // (FORMATIONS-FIT: the shape picked is read first, so heroes set out in it stand in it)
     setFormations(this.b, autoPlaceOpen(this.meta), pickedFormation(this.meta.formations, this.run.mode));
     if (!fight(this.b)) return;
+    // (STAMINA: the wave's price, taken once however often it is opened again; a run is never stopped for want of it)
+    if (chargeWave(this.meta, slotOf(this.run.mode), this.run.seed, roadStageOf(this.run), Date.now())) saveMeta(this.meta);
     // (FIX-FINGERS: a fight that ended with a spell half aimed left the aim's slow pace (or, with Pause while aiming, its stop) behind:
     // the pace is stepped only while a fight is on, so the next fight opened slowed or stopped until it eased back. Each fight begins at its own pace)
     this.aimPace = 1;
@@ -4897,6 +4901,8 @@ class Game {
     if (next === 'wave') {
       this.autoPrep();
     } else if (next === 'run') {
+      // (STAMINA: the next run is not begun without enough for it: the replay ends there, its summary saying so)
+      if ((!a.kind || a.kind === 'army') && !staminaAllows(this.meta, this.costOf({ kind: 'army', army: a.army }, armyById(a.army)!.waves.length))) return void this.endAuto('stamina');
       // (each run spends a day's auto ticket; a new day mid-replay refills them)
       if (!spendTicket(this.meta, todayKey())) return void this.endAuto('tickets');
       saveMeta(this.meta);
@@ -4930,7 +4936,7 @@ class Game {
   }
 
   /** The replay is over (the count ran out, a run was lost, or Stop was tapped): the banner goes and the summary card shows the totals. */
-  private endAuto(why: 'done' | 'loss' | 'stopped' | 'tickets'): void {
+  private endAuto(why: AutoEnd): void {
     const a = this.auto;
     if (!a) return;
     if (why === 'stopped') stopAuto(a);
@@ -4947,6 +4953,8 @@ class Game {
           ? `${theArmy(army.name)} held at wave ${a.lostAt}. ${a.totals.runs} of ${count(a.count, 'run')} cleared first`
           : why === 'tickets'
             ? `No auto runs left today. ${a.totals.runs} of ${count(a.count, 'run')} cleared`
+            : why === 'stamina'
+              ? `Not enough stamina for the next run. ${a.totals.runs} of ${count(a.count, 'run')} cleared`
             : `You stopped it. ${a.totals.runs} of ${count(a.count, 'run')} cleared`;
     // (CLOSE-SCREENS: a flow screen; one already up is closed first. FIX-UI: a standard ornate menu, whose one button is its way on, as
     // Back and Escape are; the music lowered while it is up)
@@ -4965,18 +4973,23 @@ class Game {
       rows.append(Object.assign(document.createElement('span'), { textContent: label }), Object.assign(document.createElement('b'), { textContent: String(n) }));
     }
     // (FIX-RUNS: the button says where it goes: a loss goes home, and out of tickets the last fight's own card comes next)
-    const word = why === 'stopped' ? 'Back to the board' : why === 'tickets' ? 'Continue' : why === 'loss' || (a.kind && a.kind !== 'army') ? 'Home' : 'To the armies';
+    const word = why === 'stopped' ? 'Back to the board' : why === 'tickets' ? 'Continue' : why === 'loss' || why === 'stamina' || (a.kind && a.kind !== 'army') ? 'Home' : 'To the armies';
     menuFoot(menu, { primary: { label: word, onClick: goOn } }).primary!.id = 'asumOk';
     this.refresh();
   }
   private autoSumCloser: (() => void) | null = null;
 
   /** The summary left: `why` the replay ended, and whether it was an army's. */
-  private closeAutoSummary(why: 'done' | 'loss' | 'stopped' | 'tickets', ofArmy: boolean): void {
+  private closeAutoSummary(why: AutoEnd, ofArmy: boolean): void {
     this.autoSumCloser?.();
     // (a run that was stopped carries on by hand where it stands; a finished one goes on to the armies, a lost one home)
     if (why === 'done') !this.auto && ofArmy ? void this.armyWon() : this.goHome();
     else if (why === 'loss') this.goHome();
+    // (STAMINA: not enough for the next run: the camp, with no line of its own. The last run was cleared, and the summary has said why)
+    else if (why === 'stamina') {
+      this.closeResult();
+      this.home.open();
+    }
     // (FIX-RUNS: stopped, or out of tickets, on a fight that had already ended: its own card, held back under the summary, comes up now)
     else this.refresh();
   }
@@ -5081,7 +5094,7 @@ class Game {
     // (LONG-ROAD 5: a waystone with its snapshot takes the run up exactly as it stood there: no party to pick, the same heroes)
     const kept = s.id === 'waystone' ? loadStone(s.from) : null;
     if (kept) return this.startRun(kept);
-    this.party.open('start', () => this.startRun(startRoad(this.meta.party, this.meta.castle, clockSeed(), s.from)));
+    this.party.open('start', () => this.startRun(startRoad(this.meta.party, this.meta.castle, clockSeed(), s.from)), undefined, undefined, roadCost());
   }
 
   /** LONG-ROAD: a road run has stopped (LONG-ROAD 5: a waystone no longer ends it): the loss card, to restart from the waystone (the run as
@@ -5199,9 +5212,16 @@ class Game {
   /** LONG-ROAD: what the waystone the last wave reached paid (its card shows it), or null. */
   private roadPay: WaystonePay | null = null;
 
+  /** STAMINA: what a run of this mode costs to begin (0: free). */
+  private costOf(mode: RunMode, waves: number): number {
+    return runCost(mode, waves, mode.kind === 'army' && guidedFree(this.meta));
+  }
+
   private startRun(run: Run): void {
     // (RUNE-FLOAT-END: nothing of the last run's drops is carried into a new one)
     this.runeFloat?.dropAll(true);
+    // (STAMINA: the run's own record begins, nothing paid yet: each wave pays as its fight begins, `begin`)
+    beginStamina(this.meta, slotOf(run.mode), run.seed, roadStageOf(run), run.mode ? this.costOf(run.mode, wavesOf(run)) : 0, Date.now());
     // (POPUP-GUARD: a new run's notices start empty; its recap lists what its toasts said)
     if (this.noticeRun !== run.seed || !run.recap?.fights) clearNotices();
     this.noticeRun = run.seed;
@@ -6723,6 +6743,8 @@ class Game {
       // (the heroes' skills keep their charge for the next wave)
       if (won) keepCharges(run, b);
       finish(run, won, rating.stars);
+      // (STAMINA: the save's first army run lost gives back what it took; saved with the wave's pay below)
+      if (army && run.over && !run.cleared) forgiveFirstLoss(this.meta, run.seed, Date.now());
       // (LONG-ROAD: a stage won is the road's best; the stretch's last boss is a waystone: it pays once, ever, and the run is saved walked
       // on to the next stretch with its warband, so leaving for the camp carries on from there)
       this.roadPay = null;

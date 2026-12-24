@@ -22,6 +22,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | --- | --- | --- | --- | --- | --- |
 | 1 | TWO-RULERS: the Ember Sovereign and the Starlit Empress, one person each | 2 | below, under TWO-RULERS | `art/two-rulers` | Each was painted as two different people. The owner's word: he is the older, bearded man of the Terrace and the battlefield; her hair is silver everywhere |
 | 3 | DUCHESS-COSTUMES 2: the Shop's three costumes on the new Duchess | 3 | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) (18 to 20) | `art/duchess-costumes-2` | The Regalia, the Knight and the Lantern, painted on the goat she used to be; until these land she goes without and the Shop does not sell them |
+| 2 | STAMINA: the stamina icon, and the Shop's picture of a refill | 2 | [stamina-art-prompts.md](notes/stamina-art-prompts.md) | `art/stamina` | Stamina's own icon beside the crowns and ravens (a lightning bolt from the fight stands in); the refill's picture for the paid Shop, which is held |
 
 Every other request has landed and is wired in (the last, the 45 newer royal spells, by KF-SPELLS). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
 
@@ -31,6 +32,37 @@ Every other request has landed and is wired in (the last, the 45 newer royal spe
 
 Every open request's prompts, in full, in the list's order. Each fenced block is one image: paste it to ChatGPT as it is, with the reference
 files it names attached. (The builders' notes keep the same prompts with their reasoning.)
+
+<!-- stamina -->
+### STAMINA (`art/stamina`, files under `art-source/stamina/`)
+
+#### 1. The stamina icon, for the top bar, the buttons and the card (`stamina.png`, 1024 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/stamina. Save as art-source/stamina/stamina.png, exactly 1024 x 1024 px. A fully
+transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: src/art/ui/sweep/crown.webp, src/art/ui/sweep/stone.webp and src/art/ui/sweep/rested.webp (the finish, the light
+and the weight of line to match: it stands in a row with them).
+STAMINA: a small round-bellied travelling flask of dark leather bound in brass, its stopper out, a warm gold light burning inside it and rising
+from the neck as one bright curl. It is drawn at 18 to 36 px in the game, so: one bold shape filling the canvas to 40 px of every edge, a
+strong bright outline against dark green and dark gold, three or four tones at most, no fine detail. It must not read as a health potion:
+no red, no glass bottle.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, gilded brass, rich colour, a clean silhouette. No text, no logo, no
+frame, no watermark; original work.
+```
+
+#### 2. The Shop's picture of a stamina refill (`shop_stamina.png`, 1024 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/stamina. Save as art-source/stamina/shop_stamina.png, exactly 1024 x 1024 px. A fully
+transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/stamina/stamina.png (the flask: match it exactly) and src/art/treasury/shop_crowns_2.webp (the framing,
+the light and the richness to match: it stands on the same shelf).
+A STAMINA REFILL: three of the same brass-bound leather flasks standing close together on a folded dark green cloth, the middle one open and
+glowing gold, a loaf and a sprig of green herb beside them. The whole group inside the canvas, nothing touching an edge.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, gilded brass, rich colour, deep shadow, a clean silhouette. No text, no
+logo, no frame, no watermark; original work.
+```
 
 <!-- two-rulers -->
 ### TWO-RULERS (`art/two-rulers`, files under `art-source/two-rulers/`)
