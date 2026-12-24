@@ -138,7 +138,7 @@ import { castleRank, castleTopRank, sitesToPlace } from './sim/keepMap';
 import { showSpellTier } from './spellTierCard';
 import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
-import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, toldNotices } from './achievementsView';
+import { clearNotices, noteAchievements, noteLines, noteNotice, toastLines, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
 import { marchCrowns, marchDef, ordersLine, withVigil } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
@@ -158,7 +158,7 @@ import { noteWar } from './sim/council';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { medal } from './paintedButton';
 import { countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
-import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
+import { dueAtDeploy, markTutorialSeen, settleTutorials, tutorialSeen } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
 import { warmGearTextures } from './render/gearTex';
 import { tauntFor, wavesTaunts } from './tauntCutRules';
@@ -353,10 +353,11 @@ import { showWatchtowerGone } from './watchtowerGoneCard';
 import { midArmy } from './sim/armies';
 import { count } from './sim/numWords';
 
-/** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
-const toastQuests = (ids: readonly string[]): void => toastLines(ids.map((id) => `Quest done: ${questById(id)?.title ?? id} · claim it on the quest board`));
-/** A toast for a quest a fight has turned up (QUESTS-1b: spoils on a boss): it waits on the quest board. */
-const toastFound = (ids: readonly string[]): void => toastLines(ids.map((id) => `Spoils found: ${questById(id)?.title ?? id} · see the quest board`));
+/** Each quest a fight has just completed, told in the run's recap (FIRST-HOUR-4: no toast): its paper is stamped on the quest board, to be
+ *  claimed (QUESTS, QUEST-BOARD), and the board's bundle glows. */
+const noteQuests = (ids: readonly string[]): void => noteLines(ids.map((id) => `Quest done: ${questById(id)?.title ?? id} · claim it on the quest board`));
+/** A quest a fight has turned up (QUESTS-1b: spoils on a boss), told on the wave's card and in the recap: it waits on the quest board. */
+const noteFound = (ids: readonly string[]): void => noteLines(ids.map((id) => `Spoils found: ${questById(id)?.title ?? id} · see the quest board`));
 
 TextureSource.defaultOptions.scaleMode = 'nearest';
 
@@ -844,7 +845,7 @@ class Game {
       this.syncPool();
       // (a pull can earn an achievement too)
       // (FIX-PAID: a look, not a settled fight: `checkRun`)
-      toastAchievements(checkRun(this.meta, this.run));
+      noteAchievements(checkRun(this.meta, this.run));
       saveMeta(this.meta);
       // (FIX-SAVES: only a run the storage already holds: the board behind the home screen is a run never begun, and writing it here
       // had the camp offer to carry on a run the player had not started)
@@ -2459,8 +2460,6 @@ class Game {
     }
     this.refresh();
     reclearQuip();
-    // (PAUSE-TIPS: what has opened since the last wave is explained before this one's first tick; an auto-replay explains nothing)
-    this.waveTips = this.auto ? [] : dueAtFight(this.meta).slice(0, WAVE_CAP);
     // (FIRST-HOUR-2: the cards over this fight, counted afresh)
     this.fightCards = [];
   }
@@ -2886,15 +2885,9 @@ class Game {
     // (DUEL-SHOW: a duel's show is dropped once the board is another fight's; through its walk-in the fight is held)
     if (this.duelShow.on && this.duelShow.battle !== b) this.duelShow.clear();
     const held = this.sceneHold > 0 || this.hud.holding || this.eid.sheetOpen || this.duelShow.holding;
-    // (PAUSE-TIPS: the wave's unlock tutorials, before its first tick, once nothing else has the screen: never over an ultimate, a call,
-    // a cut-in, the boss's card or a duel's walk-in)
-    // (and the deploy screen's own, once a wave, as its deploy opens and nothing else is over it: Auto merge, Auto place, the trait perks)
+    // (PAUSE-TIPS, FIRST-HOUR-4: a card due as a deploy opens, one at the most, once nothing else is over it; none is told over a fight)
     if (b.phase === 'deploy' && this.deployTipsFor !== b && !this.auto && !this.homeUp && !held && !this.intro) this.deployTips();
     const teach = () => mayTeach({ held, boss: !!this.intro || !$('bossCard').hidden, ult: !!this.ultm.queue.current, call: this.eid.playing, taunt: this.taunts.busy });
-    if (this.waveTips.length && b.phase === 'fight') {
-      if (b.t > 0) this.waveTips = [];
-      else if (teach()) return this.showWaveTips();
-    }
     // (DECREE-EXPLAIN: the first time a Decree fills in a fight the player plays, its card, the fight held: once a save, never over a show)
     if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && mayStopFight(this.meta, this.fightCards, 'decree') && !document.getElementById('coachCard') && teach()) return this.showDecreeCard(true);
     // (EIDOLONS: the call's cinematic moves on in real time; it may outlast the fight its strike ended)
@@ -4454,11 +4447,15 @@ class Game {
   // (FIX-FINGERS, the director's call: 'settings', Settings open over a running fight; it runs on as Settings closes)
   private paused: 'player' | 'tips' | 'settings' | null = null;
   private pauseCard: OrnateMenu | null = null;
-  /** The tutorials due as this wave's fight begins (`dueAt`: at most `WAVE_CAP`), shown before its first tick. */
-  private waveTips: TutorialId[] = [];
   /** FIRST-HOUR-2: the cards shown over this fight so far (coach marks by id, 'decree', the tutorials' ids); in a save's first runs one at
    *  most (`mayStopFight`). */
   private fightCards: string[] = [];
+  /** FIRST-HOUR-4: the cards and marks shown on this board's deploy screen so far: one at the most after the first deploy (`roomAtDeploy`). */
+  private deployCards: { on: Battle | null; ids: string[] } = { on: null, ids: [] };
+  private deployShown(): string[] {
+    if (this.deployCards.on !== this.b) this.deployCards = { on: this.b, ids: [] };
+    return this.deployCards.ids;
+  }
 
   /** Hold the fight where it is: the renderer stops stepping the battle (the sim is never touched), the shows and effects stand still,
    *  the sound's clock stops, and the picture is drawn at a few frames a second. `asked`: the player's own tap (else the page hid). */
@@ -4559,11 +4556,10 @@ class Game {
       meta: () => this.meta,
       save: () => saveMeta(this.meta),
       screen: () => this.coachScreen(),
-      hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !this.waveTips.length && !document.getElementById('tutorialCard') && !document.getElementById('decreeCard') && this.resumeFight()),
+      hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !document.getElementById('tutorialCard') && !document.getElementById('decreeCard') && this.resumeFight()),
       tiles: () => this.coachBox(this.b.phase === 'deploy' ? this.deployBox() : null),
       spot: () => this.coachSpot(),
       pair: () => this.coachPair(),
-      lone: () => this.coachLone(),
       board: () => {
         const top = $('top').getBoundingClientRect().bottom;
         const foot = $('panel').getBoundingClientRect().top;
@@ -4594,6 +4590,7 @@ class Game {
       skipped: () => tips.skipAll(),
       shown: (id) => {
         if (this.b.phase === 'fight' && !this.fightCards.includes(id)) this.fightCards.push(id);
+        if (this.b.phase === 'deploy' && !this.homeUp && !this.deployShown().includes(id)) this.deployShown().push(id);
       },
     });
   }
@@ -4645,20 +4642,6 @@ class Game {
     return spot && { x: spot.x - 1, y: spot.y + fingerUnder(0) - 1, w: 2, h: 2 };
   }
 
-  /** FIRST-STEPS 2: the bench card of a hero that can be neither placed nor merged: one of its kind stands on the field (at another grade:
-   *  one of each), and no other of its kind and grade is in the run to merge it with. */
-  private coachLone(): HTMLElement | null {
-    const b = this.b;
-    if (b.phase !== 'deploy') return null;
-    const paired = new Set(mergeReady(this.run).flat());
-    for (const card of $('bench').querySelectorAll<HTMLElement>('.card:not(.placed)')) {
-      const h = heroOf(this.run, Number(card.dataset.id));
-      if (!h || paired.has(h.id)) continue;
-      if (b.units.some((u) => u.side === 'hero' && u.alive && u.def === h.kind && u.tag !== undefined && u.tag !== h.id && u.owner === undefined)) return card;
-    }
-    return null;
-  }
-
   /** The first pair ready to merge: a bench card of it, and where its twin stands (on the board, or its own card). */
   private coachPair(): { from: HTMLElement | null; to: CoachBox | null } {
     if (this.b.phase !== 'deploy') return { from: null, to: null };
@@ -4684,12 +4667,12 @@ class Game {
     if (this.homeUp) {
       const h = this.home.coachInfo();
       const gacha = !$('gacha').hidden;
-      return { where: 'home', clear: !over && !h.covered && !gacha && !this.notices.due, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, sanctumFirst: h.sanctumFirst, dailyNext: h.dailyNext, shut: shutFeatures(this.meta) };
+      return { where: 'home', clear: !over && !h.covered && !gacha && !this.notices.due, tab: h.tab, runOn: h.runOn, gateCall: h.gateCall, shut: shutFeatures(this.meta) };
     }
     const run = this.run;
     const armyRun = run.mode?.kind === 'army' && !this.auto;
     const held = this.sceneHold > 0 || this.hud.holding || this.eid.sheetOpen || this.duelShow.holding || !!this.ultm.queue.current || this.eid.playing;
-    const busy = !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || !!this.duelWait || !!this.duelCard || this.chain.active || !!this.intro || this.paused === 'player' || this.waveTips.length > 0;
+    const busy = !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || !!this.duelWait || !!this.duelCard || this.chain.active || !!this.intro || this.paused === 'player';
     const where = b.phase === 'deploy' ? 'deploy' : b.phase === 'fight' ? 'fight' : 'other';
     const placed = b.units.filter((u) => u.side === 'hero' && u.alive && u.tag !== undefined).length;
     return {
@@ -4703,10 +4686,10 @@ class Game {
       canHire: hireBlock(run) === null,
       pair: mergeReady(run).length > 0,
       fits: b.phase === 'deploy' ? this.coachSpot() !== null : undefined,
-      lone: b.phase === 'deploy' && this.coachLone() !== null,
       fightMs: b.t,
       fightCards: this.fightCards,
       fightCap: fightCardCap(this.meta),
+      deployCards: this.deployShown(),
       shut: shutFeatures(this.meta),
       // (SECOND-HOUR: and the button holds them already: the Mage Tower finished mid-fight, the mark went up in the same moment and held the
       //  fight, the button still the Decree's alone, and "Cast to go on" could never be done)
@@ -4735,25 +4718,12 @@ class Game {
     }
     // (the screen is asked again while the rune's card waits; any other card due is told now)
     if (runeWaits) this.deployTipsFor = null;
+    // (FIRST-HOUR-4: a mark has had this deploy: the card waits for the next)
+    if (this.deployShown().length) return;
     const ids = dueAtDeploy(this.meta);
+    this.deployShown().push(...ids);
     const next = (i: number): void => {
       if (i >= ids.length) return;
-      showTutorial(ids[i], { index: i, count: ids.length }, () => {
-        markTutorialSeen(this.meta, ids[i]);
-        saveMeta(this.meta);
-        next(i + 1);
-      });
-    };
-    next(0);
-  }
-
-  /** The wave's tutorials, one after another (at most `WAVE_CAP`), the fight held until the last is closed. Each is seen once a save. */
-  private showWaveTips(): void {
-    const ids = this.waveTips.splice(0);
-    this.fightCards.push(...ids);
-    this.pauseFight('tips', false);
-    const next = (i: number): void => {
-      if (i >= ids.length) return this.resumeFight();
       showTutorial(ids[i], { index: i, count: ids.length }, () => {
         markTutorialSeen(this.meta, ids[i]);
         saveMeta(this.meta);
@@ -6791,8 +6761,8 @@ class Game {
       const earned = settleRun(this.meta, run, settled);
       // (NEMESIS-DEPTH, idea 6: an auto-replay never spares: one kneeling is slain at once)
       if (NEMESIS.on && this.auto && this.meta.war?.kneel) slayKneeler(this.meta);
-      // (DEPTH-BUILD: a clue found or a Hunter's mark won, as toasts)
-      toastLines([...weakLines(settled.weak), ...bondLines(settled.bonds, (k) => UNITS[k]?.name ?? k), ...(settled.trialShards ? [trialShardsLine(heroName(settled.trialShards.kind), settled.trialShards.n)] : [])]);
+      // (DEPTH-BUILD: a clue found or a Hunter's mark won, in the recap)
+      noteLines([...weakLines(settled.weak), ...bondLines(settled.bonds, (k) => UNITS[k]?.name ?? k), ...(settled.trialShards ? [trialShardsLine(heroName(settled.trialShards.kind), settled.trialShards.n)] : [])]);
       // (the Nemesis War's lines go on the wave card below)
       this.nemNote = settled.war;
       // (and what slaying a nemesis paid counts in the wave's crowns)
@@ -6928,9 +6898,10 @@ class Game {
       }
       saveMeta(this.meta);
       saveRun(run);
-      toastAchievements(earned);
-      if (questsDone.length) setTimeout(() => toastQuests(questsDone), earned.length * 2800);
-      if (questsFound.length) setTimeout(() => toastFound(questsFound), (earned.length + (questsDone.length ? 1 : 0)) * 2800);
+      // (FIRST-HOUR-4: what a fight earned is told in the run's recap, and the trophy wears its mark at the camp: no toast crosses the next fight)
+      noteAchievements(earned);
+      noteQuests(questsDone);
+      noteFound(questsFound);
       // (EIDOLON-CHAINS: a piece found: its card over the result, a moment after it shows; an auto-replay keeps going, and the log has it)
       const pieces = (this.meta.quests?.pieces ?? []).filter((id) => !piecesBefore.includes(id)).map(pieceInfo).filter((p) => !!p);
       // (a quest battle's piece waits for its beat after: the card shows over the quest log, `questEnd`)

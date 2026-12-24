@@ -16,7 +16,7 @@ import { musterOpen } from '../src/sim/muster';
 import { armyRun, finish, loadRun, saveRun, startStage } from '../src/sim/run';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { settleRun } from '../src/sim/modes';
-import { TUTORIALS, dueAt, dueOnPage, tutorialShown } from '../src/tutorialRules';
+import { TUTORIALS, dueAtDeploy, dueOnPage, unreadTutorials, tutorialShown } from '../src/tutorialRules';
 import { sceneList } from '../src/sim/sceneRules';
 
 /** Both switches on for `f` (the systems as they were), then off again. */
@@ -128,8 +128,10 @@ test('the War off: its tutorials are neither told nor listed, and its end is not
   m.war!.kneel = undefined;
   m.war!.trophies = 5;
   for (const page of ['council'] as const) assert.deepEqual(dueOnPage(m, page), []);
-  for (const at of ['deploy', 'fight'] as const) assert.ok(!dueAt(m, at).some((id) => war.includes(id)));
-  assert.ok(on(() => dueOnPage(m, 'council').length > 0), 'on, the Council tells its own');
+  assert.ok(!dueAtDeploy(m).some((id) => war.includes(id)));
+  assert.ok(!unreadTutorials(m).some((id) => war.includes(id)));
+  // (FIRST-HOUR-4: to read on the Tutorials page; no page raises it)
+  assert.ok(on(() => unreadTutorials(m).includes('council')), 'on, the Council\'s is there to read');
   assert.ok(!sceneList(m).some((r) => r.id === 'warEnd'));
 });
 

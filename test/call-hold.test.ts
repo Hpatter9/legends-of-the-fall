@@ -25,12 +25,13 @@ test('the page asks for the whole call, its landing included, wherever a card or
   for (const [what, ask] of [
     ['a tutorial', /bindTutorials\(.*this\.eid\.playing\);/],
     ['a bubble', /muteQuips\(\(\) => this\.eid\.playing\)/],
-    ["a wave's tips", /teach\(\)\) return this\.showWaveTips/],
     ["the Decree's card", /teach\(\)\) return this\.showDecreeCard/],
     ['what teaches', /mayTeach\(\{.*call: this\.eid\.playing/],
     ['a coach mark', /const held = this\.sceneHold.*this\.eid\.playing;/],
     ['what waits', /if \(this\.eid\.playing\) this\.afterCall\.push\(\.\.\.events\.filter\(waitsForCall\)\)/],
   ] as const) assert.match(main, ask, what);
+  // (FIRST-HOUR-4: a wave's tips are told on the deploy screen alone: none can rise in a fight)
+  assert.doesNotMatch(main, /showWaveTips/);
   // (each thing that waits is shown when the call is over)
   const due = main.slice(main.indexOf('const due = this.afterCall'), main.indexOf('const due = this.afterCall') + 900);
   for (const f of ['startPhase', 'bossm.note', 'greetDuchess', 'playComboMega', 'roadBeat']) assert.ok(due.includes(f), f);

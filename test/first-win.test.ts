@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { firstWinLine, overmatchAdvice, campWarning } from '../src/campAdviceRules';
-import { currentStep, STEPS, type CoachScreen } from '../src/firstStepsRules';
 import { nextFight, pointedArmy } from '../src/nextFightRules';
 import { ARMIES } from '../src/sim/armies';
 import { armyChallenge } from '../src/sim/armyChallenge';
@@ -109,13 +108,6 @@ describe('FIRST-WIN: the fight after the first win', () => {
     const harder = winner();
     beat(harder, 0, 2);
     assert.equal(newcomer(harder), false);
-  });
-  it('the coach marks the Daily before the war table when the Daily is the fight', () => {
-    const fs = { done: STEPS.map((x) => x.id).filter((id) => id !== 'campDaily' && id !== 'campBattle'), ran: true };
-    const camp = { where: 'home', clear: true, tab: 'battle', runOn: false, claimable: 0, stones: 0, castleOpen: false } as CoachScreen;
-    const at = (dailyNext: boolean, done: string[] = []) => currentStep({ ...fs, done: [...fs.done, ...done] }, { ...camp, dailyNext })?.id;
-    assert.equal(at(true), 'campDaily');
-    assert.equal(at(false), 'campBattle');
   });
 });
 

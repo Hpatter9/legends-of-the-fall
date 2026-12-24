@@ -53,6 +53,11 @@ describe('SECOND-HOUR: the camp\'s one call', () => {
     assert.deepEqual(campCall(m), { kind: 'chests', line: 'A chest waits. Open it' });
     m.stash.push({ ...m.stash[0], seed: 2 });
     assert.equal(campCall(m)!.line, '2 chests wait. Open them');
+    // (FIRST-HOUR-4: achievements to claim before the chests: their ravens are the first a new Rookery sends)
+    m.achievements.push('firstWin');
+    assert.deepEqual(campCall(m), { kind: 'deeds', line: 'An achievement waits. Claim it' });
+    m.achievements.push('perfect');
+    assert.equal(campCall(m)!.line, '2 achievements wait. Claim them');
     delete (m.castle as Partial<typeof m.castle>).mageTower;
     assert.equal(campCall(m)!.kind, 'gate', 'the feature\'s building before either');
   });

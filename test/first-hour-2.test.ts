@@ -11,7 +11,7 @@ import { newMeta, useStones, type Meta } from '../src/sim/meta';
 import { firstPullHero, gateHeld, gateHold, holdForGate, sanctumFirst, sanctumStones, wholeLine, WHOLE_UNTIL } from '../src/sim/firstSummon';
 import { GATES } from '../src/sim/castleGates';
 import { countRunBegun, fightCardCap, firstRuns, FIRST_RUNS, mayStopFight } from '../src/firstHourRules';
-import { dueAt, dueAtDeploy, dueAtFight, dueOnPage, markTutorialSeen, settleTutorials, TUTORIALS } from '../src/tutorialRules';
+import { settleTutorials, tutorialOf, TUTORIALS } from '../src/tutorialRules';
 import { aimPlace, currentStep, goOnWord, roomInFight, RUN_ORDER, stepOf, type CoachScreen } from '../src/firstStepsRules';
 import { fillParty, suggestParty } from '../src/sim/suggest';
 import { GROWN } from '../src/sim/firstWin';
@@ -79,56 +79,23 @@ describe('FIRST-HOUR-2: one card a fight in the first runs', () => {
   });
 
   it('a coach mark over a fight waits for a fight with room; off a fight it is never held back', () => {
-    const skills = stepOf('skills')!;
+    const spell = stepOf('spell')!;
     const fight = (o: Partial<CoachScreen>): CoachScreen => ({ where: 'fight', clear: true, armyRun: true, fightMs: 2000, spellReady: true, fightCap: 1, ...o });
-    assert.ok(roomInFight(skills, fight({ fightCards: [] })));
-    assert.equal(roomInFight(skills, fight({ fightCards: ['decree'] })), false);
-    assert.ok(roomInFight(skills, fight({ fightCards: ['skills'] })));
-    assert.ok(roomInFight(skills, { where: 'deploy', clear: true, fightCards: ['decree'], fightCap: 1 }));
+    assert.ok(roomInFight(spell, fight({ fightCards: [] })));
+    assert.equal(roomInFight(spell, fight({ fightCards: ['decree'] })), false);
+    assert.ok(roomInFight(spell, fight({ fightCards: ['spell'] })));
+    assert.ok(roomInFight(spell, { where: 'deploy', clear: true, fightCards: ['decree'], fightCap: 1 }));
     // (the guided run's first fight: only the spell's mark)
-    const fs = { done: ['hire', 'place', 'hire2', 'place2', 'fight'] };
+    const fs = { done: ['hire', 'place', 'hire2', 'fight'] };
     assert.equal(currentStep(fs, fight({ fightCards: [] }))!.id, 'spell');
   });
 
-  it('in the first runs no tutorial holds a fight: those meant for its start are told on the deploy screen instead', () => {
-    const m = pastGuide(fresh());
-    beat(m, 4);
-    m.opened = ['castle'];
-    const fightOnes = dueAt(m, 'fight');
-    assert.ok(fightOnes.length > 0);
-    assert.deepEqual(dueAtFight(m), []);
-    for (const id of dueAt(m, 'deploy')) markTutorialSeen(m, id);
-    const atDeploy = dueAtDeploy(m);
-    assert.ok(atDeploy.length > 0 && atDeploy.length <= 2);
-    assert.ok(atDeploy.some((id) => fightOnes.includes(id)), `${atDeploy}`);
-    // (past the first runs, as before)
-    m.runsBegun = FIRST_RUNS;
-    assert.deepEqual(dueAtFight(m), fightOnes);
-    assert.deepEqual(dueAtDeploy(m), dueAt(m, 'deploy'));
-  });
-
-  it('the Pause and the Daily are told at the camp, the talent points on the Hero Field, the first rune at a deploy', () => {
-    const of = (id: string) => TUTORIALS.find((t) => t.id === id)!;
-    assert.equal(of('pause').at, 'camp');
-    assert.equal(of('daily').at, 'camp');
-    assert.equal(of('talents').at, 'tavern');
-    const m = fresh();
-    beat(m, 1);
-    // (FIRST-HOUR-3: the Castle's card is told on the camp too)
-    assert.deepEqual(dueOnPage(m, 'camp'), ['pause', 'daily', 'castle']);
-    assert.equal(TUTORIALS.find((t) => t.id === 'castle')!.at, 'camp');
-    // (a save whose guided camp tour told the Daily is not told it twice)
-    m.firstSteps = { done: ['campDaily'], ran: true };
-    assert.deepEqual(dueOnPage(m, 'camp'), ['pause', 'castle']);
-    // (the first rune: once a rune has floated over the bar)
-    const r = of('runeFirst');
-    assert.equal(r.at, 'deploy');
-    assert.equal(r.open(fresh()), false);
-    assert.equal(r.open({ ...fresh(), runeMet: true }), true);
-    assert.match(r.lines.join(' '), /Drag it onto a hero/);
-    markTutorialSeen(m, 'pause');
-    markTutorialSeen(m, 'castle');
-    assert.deepEqual(dueOnPage(m, 'camp'), []);
+  it('the first rune is told at a deploy, once a rune has floated over the bar', () => {
+    const rune = TUTORIALS.find((t) => t.id === 'runeFirst')!;
+    assert.equal(rune.at, 'deploy');
+    assert.equal(rune.open(fresh()), false);
+    assert.equal(rune.open({ ...fresh(), runeMet: true }), true);
+    assert.match(rune.lines.join(' '), /Drag it onto a hero/);
     // (a page's cards wait for a hero's reveal, showing or queued, to close)
     const view = readFileSync('src/tutorialView.ts', 'utf8');
     assert.match(view, /if \(revealing\(\)(?: \|\| tipUp\(\))?\) \{\n\s*setTimeout\(\(\) => offerPageTutorials\(page\), 1000\);/);
@@ -145,12 +112,11 @@ describe('FIRST-HOUR-2: the coach card and the words on screen', () => {
     assert.doesNotMatch(css, /button\.omPrimary:disabled \{[^}]*plate-primary/);
     assert.equal(goOnWord(stepOf('spell')!), 'Cast to go on');
     assert.equal(goOnWord(stepOf('hire')!), 'Hire to go on');
-    assert.equal(goOnWord(stepOf('lives')!), 'Next');
     assert.match(css, /\.coVeil \.coCard \.omFoot button\.omBack\.omDanger \{[^}]*border-image: none;[^}]*text-decoration: underline/);
   });
 
   it('Recycle is said where it comes from, and the chests where they are (no cart)', () => {
-    assert.match(stepOf('lone')!.line, /drag it off the bench onto the Recycle spot/);
+    assert.match(tutorialOf('spareCopy')!.lines.join(' '), /drag it off the bench: a Recycle spot appears/);
     assert.doesNotMatch(TIPS.stash.text, /cart/);
     assert.match(TIPS.stash.text, /Battle tab/);
     assert.doesNotMatch(readFileSync('src/sim/comeback.ts', 'utf8'), /on the cart/);
@@ -389,15 +355,11 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     assert.equal(sanctumStones(old), 0);
   });
 
-  it('the camp holds its cards, the next army\'s page and the coach\'s War Room and Daily while the Sanctum comes first', () => {
+  it('the camp holds its cards and the next army\'s page while the Sanctum comes first', () => {
     const home = readFileSync('src/home.ts', 'utf8');
     assert.match(home, /else if \(tab === 'battle' && !sanctumFirst\(this\.meta\) && !gateHeld\(this\.meta\)\) offerPageTutorials\('camp'\);/);
     assert.match(home, /battle\.classList\.toggle\('hmQuiet', sanctumFirst\(m\) \|\| gateHeld\(m\)\);/);
     assert.match(readFileSync('src/main.ts', 'utf8'), /if \(sanctumFirst\(this\.meta, true\)\) return;[\s\S]{0,200}if \(holdForGate\(this\.meta\)\) \{[\s\S]{0,120}return;\s*\}[\s\S]{0,240}if \(newcomer\(this\.meta\)\) return;\s*[\s\S]{0,320}const focus = focusAfterClear\(this\.meta/);
-    const s: CoachScreen = { where: 'home', clear: true, tab: 'battle', sanctumFirst: true };
-    assert.equal(stepOf('campBattle')!.due(s), false);
-    assert.equal(stepOf('campDaily')!.due(s), false);
-    assert.equal(stepOf('campBattle')!.due({ ...s, sanctumFirst: false }), true);
   });
 
   it('with no spell to cast the book hides and the Decree\'s crown stands in its place; the book arrives with a flourish', () => {

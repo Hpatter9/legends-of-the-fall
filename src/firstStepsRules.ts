@@ -3,10 +3,9 @@
 // teach a new player how to play, one coach mark at a time: a spotlight on the one thing to do, a pointer, a line or two, and the step
 // waits until the player has done it (hired, dragged a hero to a tile, merged, pressed Fight, cast a spell), then the next.
 //
-// - The run's steps, in order, from the first deploy through the second wave's fight, for the first army run a save makes; `merge` waits
-//   apart and comes whenever two of a kind first stand ready in that run.
-// - The camp's steps, after the first run has ended, each the first time it matters (stones to spend, achievements to claim, the Castle
-//   open), one at a time; the tabs' own explanations (the tavern, the Recruit tab, the War Room) follow the tap, so nothing is said twice.
+// - The run's steps, in order, on the first deploy and the second, for the first army run a save makes; `merge` waits apart and comes on the
+//   first deploy with room where two of a kind stand ready.
+// - The camp's one, after the first run has ended: the Rookery to raise.
 // - Skip (with a confirm) ends it; Settings › Replay the tutorial starts it again; a save from before that has played past its first run
 //   never sees it (`settleFirstSteps`).
 // Pure: no Pixi, no DOM. The page reads the screen into a `CoachScreen` a few times a second and tells the events (`CoachEvent`); the coach
@@ -43,34 +42,26 @@ export interface CoachScreen {
   /** The first hero on the bench has a tile that will take it (false: one of its kind already stands, at another grade, or no tile is
    *  free: no drag can place it). */
   fits?: boolean;
-  /** FIRST-STEPS 2: a hero on the bench that can neither be placed (one of its kind stands on the field at another grade) nor merged (no
-   *  other of its kind and grade in the run). */
-  lone?: boolean;
   /** FIRST-HOUR-2: the cards already shown over this fight (coach marks by id, the Decree's card, the tutorials), and how many it may have
    *  (`fightCardCap`: one in a save's first runs). A fight step waits for a fight with room. */
   fightCards?: readonly string[];
   fightCap?: number;
+  /** FIRST-HOUR-4: the cards and marks already shown on this deploy screen, by id. After the first deploy, one is all it may have. */
+  deployCards?: readonly string[];
   /** The fight: how long it has run (ms), and whether a spell can be cast now (a spell aimed at a tile, affordable). */
   fightMs?: number;
   spellReady?: boolean;
-  /** The home screen: which tab, whether a run waits to be continued, achievements to claim, stones held, the Castle open. */
+  /** The home screen: which tab, whether a run waits to be continued. */
   tab?: string;
   runOn?: boolean;
-  claimable?: number;
-  stones?: number;
-  castleOpen?: boolean;
   /** FIRST-HOUR-3: the feature whose building the camp's call points to now ("Raise the …", `campGate`), if it shows one. */
   gateCall?: GateFeature;
-  /** FIRST-HOUR-3: a new save's camp waits for the Sanctum and its first summon (`sanctumFirst`): the War Room and the Daily wait too. */
-  sanctumFirst?: boolean;
-  /** FIRST-WIN: today's Daily is the fight the camp points a newcomer to (`firstWinStep`). */
-  dailyNext?: boolean;
   /** FIRST-HOUR-2: the features still shut (`shutFeatures`: CASTLE-GATES opens them by building); a step that needs one waits. */
   shut?: readonly GateFeature[];
 }
 
 /** What the page tells the coach. `tap` is a tap on the step's own lit thing. */
-export type CoachEvent = 'hire' | 'merge' | 'fight' | 'spell' | 'skillInfo' | 'tap' | 'next';
+export type CoachEvent = 'hire' | 'merge' | 'fight' | 'spell' | 'tap' | 'next';
 
 /** What a step lights (the view finds it on the page). */
 export type CoachTarget =
@@ -78,22 +69,8 @@ export type CoachTarget =
   | 'bench'
   | 'pair'
   | 'fight'
-  | 'skill'
   | 'spell'
-  | 'spellAuto'
-  | 'lives'
-  | 'traits'
-  | 'homeBtn'
-  | 'trophy'
-  | 'tabHeroes'
-  | 'tabRecruit'
-  | 'tabCastle'
-  | 'tabSpells'
-  | 'gateCall'
-  | 'battle'
-  | 'daily'
-  | 'continue'
-  | 'lone';
+  | 'gateCall';
 
 export interface CoachStep {
   id: string;
@@ -128,7 +105,11 @@ const onBattleTab = (s: CoachScreen) => home(s) && (s.tab ?? 'battle') === 'batt
 
 /** Every step, in order. The run's come first; the camp's are each loose (the first time each matters). */
 export const STEPS: readonly CoachStep[] = [
-  // (the first deploy: hire, place, hire again, place again, Fight!)
+  // (FIRST-HOUR-4: the owner, "our popups feel like distractions more than useful". Twenty-four marks were nine too many times over: the tour
+  //  keeps only what a player cannot go on without, told once as the thing is done. What the rest said (the lives, the traits, the skills, a
+  //  lone copy, each tab as it opens) is to read in Settings, Tutorials, or stands on the screen already. Their ids stay done in older saves,
+  //  which is harmless. `docs/notes/first-hour-4.md` has the table.)
+  // (the first deploy: hire, place, hire again, Fight! once both stand)
   {
     id: 'hire',
     part: 'run',
@@ -155,22 +136,11 @@ export const STEPS: readonly CoachStep[] = [
     id: 'hire2',
     part: 'run',
     title: 'One more',
-    line: 'There is gold for a second hero. Tap Hire again.',
+    line: 'There is gold for a second hero. Tap Hire again, and set the hero beside the first.',
     target: 'hire',
     due: (s) => deploy(s) && !!s.canHire,
     doneOn: ['hire'],
     passIf: (s) => deploy(s) && !s.canHire,
-  },
-  {
-    id: 'place2',
-    part: 'run',
-    title: 'Front and back',
-    line: 'Drag this one onto a tile too. Fighters stand nearest the foe; shooters do best behind them.',
-    target: 'bench',
-    alsoBoard: true,
-    due: (s) => deploy(s) && (s.bench ?? 0) > 0 && s.fits !== false,
-    doneWhen: (s) => deploy(s) && (s.bench ?? 0) === 0,
-    passIf: (s) => deploy(s) && ((s.bench ?? 0) === 0 || (s.fits === false && !s.pair)),
   },
   {
     id: 'fight',
@@ -178,7 +148,8 @@ export const STEPS: readonly CoachStep[] = [
     title: 'To battle',
     line: 'Press Fight! when you are ready: from here your heroes fight on their own.',
     target: 'fight',
-    due: (s) => deploy(s) && (s.placed ?? 0) > 0,
+    // (not while a hero that could stand waits on the bench: the mark takes every touch but its own)
+    due: (s) => deploy(s) && (s.placed ?? 0) > 0 && ((s.bench ?? 0) === 0 || s.fits === false),
     doneOn: ['fight'],
     passIf: fight,
   },
@@ -200,80 +171,16 @@ export const STEPS: readonly CoachStep[] = [
     due: (s) => fight(s) && !!s.spellReady && (s.fightMs ?? 0) >= 1500,
     doneOn: ['spell'],
   },
-  // (FIRST-HOUR-2: the first fight has one card, the spell's. "Spells by your hand" and the Decree's mark are gone: the spell's line says a
-  //  Free spell comes back, and the Decree is told by its own card the first time it fills (`decreeCard.ts`). The heroes' skills wait for
-  //  the second fight, after Again. Their ids stay done in older saves, which is harmless.)
-  // (between the waves: the lives, a hire with the winnings, the traits, Fight! again)
-  {
-    id: 'lives',
-    part: 'run',
-    title: 'Ten lives',
-    line: 'The run has ten lives. A fallen hero rises after five seconds for one; with none left, the fallen stay down.',
-    target: 'lives',
-    next: true,
-    due: deploy,
-  },
+  // (the second deploy: the winnings)
   {
     id: 'hire3',
     part: 'run',
     title: 'Spend the spoils',
-    line: 'Each win pays gold, and the gold carries over. Hire again.',
+    line: 'Each win pays gold, and the gold carries over. Hire again, and set the hero on the field.',
     target: 'hire',
     due: (s) => deploy(s) && !!s.canHire,
     doneOn: ['hire'],
     passIf: (s) => deploy(s) && !s.canHire,
-  },
-  {
-    id: 'place3',
-    part: 'run',
-    title: 'Into line',
-    line: 'Drag the new hero onto a tile. Up to five can stand on the field.',
-    target: 'bench',
-    alsoBoard: true,
-    due: (s) => deploy(s) && (s.bench ?? 0) > 0 && !s.pair && s.fits !== false,
-    doneWhen: (s) => deploy(s) && (s.bench ?? 0) === 0,
-    // (nothing to drag, the field full, or a hero no tile will take: one of its kind stands already, at another grade)
-    passIf: (s) => deploy(s) && ((s.bench ?? 0) === 0 || (s.placed ?? 0) >= 5 || (s.fits === false && !s.pair)),
-  },
-  {
-    id: 'traits',
-    part: 'run',
-    title: 'Traits',
-    line: 'Heroes who share a trait fight better together; these chips show which are working. The first marks with ▲ a hero this army is weak to.',
-    target: 'traits',
-    next: true,
-    due: deploy,
-  },
-  {
-    id: 'fight2',
-    part: 'run',
-    title: 'Again',
-    line: 'Press Fight! for the next wave.',
-    target: 'fight',
-    due: (s) => deploy(s) && (s.placed ?? 0) > 0,
-    doneOn: ['fight'],
-    passIf: fight,
-  },
-  {
-    id: 'skills',
-    part: 'run',
-    title: 'Your heroes\' skills',
-    line: 'Each hero casts its skills on its own, paid from the bar under its face. Tap a skill to read it.',
-    target: 'skill',
-    next: true,
-    // (FIRST-HOUR-2: in the second fight, its one card)
-    due: (s) => fight(s),
-    doneOn: ['skillInfo', 'tap'],
-    passIf: (s) => deploy(s),
-  },
-  {
-    id: 'onward',
-    part: 'run',
-    title: 'The road ahead',
-    line: 'Win every wave to beat the army; its warlord comes last. Between waves, hire, merge and move your heroes; Home keeps the run for later.',
-    target: 'homeBtn',
-    next: true,
-    due: deploy,
   },
   // (apart from the order: the first pair ready in the run)
   {
@@ -288,35 +195,8 @@ export const STEPS: readonly CoachStep[] = [
     due: (s) => deploy(s) && !!s.pair,
     doneOn: ['merge'],
   },
-  // (FIRST-STEPS 2, the owner's call: the first time a hero on the bench can be neither placed nor merged, in any run, once a save)
-  {
-    id: 'lone',
-    part: 'any',
-    title: 'A lone copy',
-    // (FIRST-HOUR-2: "Recycle" is not on the screen until a hero is dragged: the line says where it comes from)
-    line: 'A copy merges only with one of its grade. Hire its twin to merge them, or drag it off the bench onto the Recycle spot for gold.',
-    target: 'lone',
-    next: true,
-    loose: true,
-    due: (s) => deploy(s) && !!s.lone,
-    // (done by its Next, or by the copy put right: merged, recycled or placed)
-    doneOn: ['merge'],
-    doneWhen: (s) => deploy(s) && !s.lone,
-  },
-  // (the camp, after the first run: each the first time it matters, one at a time)
-  {
-    id: 'campContinue',
-    part: 'run',
-    title: 'Your run waits',
-    line: 'The run is kept where you left it. Tap Continue to march on.',
-    target: 'continue',
-    loose: true,
-    due: (s) => onBattleTab(s) && !!s.runOn,
-    doneOn: ['tap'],
-  },
-  // (FIRST-HOUR-3, under CASTLE-GATES: the tour leads first to the Castle and the Summoning Sanctum, raised free from the camp's call, then
-  //  to the achievements' stones and Recruit for the first summon; each later tab is shown as its building goes up (`needs`), so no step points at a locked tab. The
-  //  Relics and the Eidolons have no tab: their building's own card says what it opens, `home.gateBuilt`.)
+  // (the camp, after the first run: the Rookery to raise. Its own card, as it stands, puts a raven in hand and has the button that leads
+  //  there; every later building's card leads to its tab, and the trophy wears its red mark, so no coach's mark says it again)
   {
     id: 'campCastle',
     part: 'camp',
@@ -325,75 +205,6 @@ export const STEPS: readonly CoachStep[] = [
     target: 'gateCall',
     loose: true,
     due: (s) => onBattleTab(s) && s.gateCall === 'summoning',
-    doneOn: ['tap'],
-  },
-  {
-    id: 'campTrophy',
-    part: 'camp',
-    title: 'Achievements',
-    line: 'Deeds done pay crowns and ravens. Tap to claim them.',
-    target: 'trophy',
-    loose: true,
-    // (FIX-FIRST-HOUR: not on the Castle's map while the Rookery is still to raise: the mark before it sent the player there to raise it,
-    //  and this one came up over the map as it arrived, dimmed the Rookery's plot and sent the player off to the trophy instead)
-    due: (s) => home(s) && (s.claimable ?? 0) > 0 && !(s.tab === 'castle' && (s.shut ?? []).includes('summoning')),
-    doneOn: ['tap'],
-  },
-  {
-    id: 'campRecruit',
-    part: 'camp',
-    title: 'Your first raven',
-    line: 'The Rookery stands. Tap it and send a raven: each carries your plea to a hero, and enough pleas bring one to you.',
-    target: 'tabRecruit',
-    loose: true,
-    needs: 'summoning',
-    due: (s) => home(s) && (s.stones ?? 0) > 0,
-    doneOn: ['tap'],
-  },
-  {
-    id: 'campHeroes',
-    part: 'camp',
-    title: 'Your heroes',
-    // (TUTORIAL-REFRESH: the Heroes tab is the Hero Field; the roster and its Upgrade all are gone)
-    line: 'The Hall of Heroes stands. Heroes keep their levels after a run: in the Heroes tab, tap one for its skills and rank.',
-    target: 'tabHeroes',
-    loose: true,
-    needs: 'heroes',
-    due: home,
-    doneOn: ['tap'],
-  },
-  {
-    id: 'campSpells',
-    part: 'camp',
-    title: 'Your king\'s spells',
-    line: 'The Mage Tower stands. In the Spells tab, learn your king\'s spells and set them in the slots; cast them from the spell button in battle.',
-    target: 'tabSpells',
-    loose: true,
-    needs: 'spells',
-    due: home,
-    doneOn: ['tap'],
-  },
-  {
-    id: 'campBattle',
-    part: 'camp',
-    title: 'The War Room',
-    // (TUTORIAL-REFRESH: the War Room is the war table; its quest board is the bundle by the keep)
-    line: 'Choose your battle on the war table: tap an army\'s camp for its tiers and what it is weak to. The quest board waits by the keep.',
-    target: 'battle',
-    loose: true,
-    // (FIRST-WIN: after the Daily's mark, on a day the Daily is the fight a newcomer can win)
-    due: (s) => onBattleTab(s) && !s.sanctumFirst && !s.dailyNext,
-    doneOn: ['tap'],
-  },
-  {
-    id: 'campDaily',
-    part: 'camp',
-    title: 'The Daily',
-    line: 'A new battle every day: ten waves and a boss, fought with the day\'s own five heroes, the same for every player.',
-    target: 'daily',
-    next: true,
-    loose: true,
-    due: (s) => onBattleTab(s) && !s.sanctumFirst,
     doneOn: ['tap'],
   },
 ];
@@ -430,8 +241,8 @@ function open(fs: FirstSteps, st: CoachStep, s: CoachScreen): boolean {
   if (st.part === 'any') return true;
   if (st.part === 'run') {
     if (fs.ran) return false;
-    // (the run's steps are for an army run on show; the home's "Continue" only while that run waits)
-    return st.id === 'campContinue' ? home(s) && fs.done.length > 0 : !!s.armyRun && !s.runOver;
+    // (the run's steps are for an army run on show)
+    return !!s.armyRun && !s.runOver;
   }
   // (the camp's begin once the first run has ended, on the home screen with no run waiting)
   return !!fs.ran && home(s) && !s.runOn;
@@ -467,11 +278,11 @@ export function settleScreen(fs: FirstSteps | undefined, s: CoachScreen): boolea
  *  is not clear. */
 export function currentStep(fs: FirstSteps | undefined, s: CoachScreen): CoachStep | null {
   if (!coachOn(fs) || !s.clear) return null;
-  for (const st of STEPS) if (st.loose && open(fs, st, s) && st.due(s) && roomInFight(st, s)) return st;
+  for (const st of STEPS) if (st.loose && open(fs, st, s) && st.due(s) && roomInFight(st, s) && roomAtDeploy(fs, st, s)) return st;
   if (fs.ran || !s.armyRun || s.runOver) return null;
   const id = RUN_ORDER.find((x) => !fs.done.includes(x));
   const st = id ? stepOf(id)! : null;
-  return st && open(fs, st, s) && st.due(s) && roomInFight(st, s) ? st : null;
+  return st && open(fs, st, s) && st.due(s) && roomInFight(st, s) && roomAtDeploy(fs, st, s) ? st : null;
 }
 
 /** FIRST-HOUR-2: a step over a fight only while the fight has room for it: no other card shown over it yet, or itself the one shown. */
@@ -479,6 +290,21 @@ export function roomInFight(st: CoachStep, s: CoachScreen): boolean {
   if (s.where !== 'fight') return true;
   const shown = s.fightCards ?? [];
   return shown.includes(st.id) || shown.length < (s.fightCap ?? Infinity);
+}
+
+/** FIRST-HOUR-4: at most one card or mark between two waves: a step waits for the next deploy when another has shown on this one. The first
+ *  deploy, where the player is led by the hand to the first Fight!, is the one exception. */
+export function roomAtDeploy(fs: FirstSteps, st: CoachStep, s: CoachScreen): boolean {
+  if (s.where !== 'deploy' || !fs.done.includes('fight')) return true;
+  const shown = s.deployCards ?? [];
+  return shown.length === 0 || shown.includes(st.id);
+}
+
+/** FIRST-HOUR-4: a thing the player did before its mark came (a merge, a spell cast) needs no telling. Returns whether anything changed. */
+export function learnt(fs: FirstSteps | undefined, ev: CoachEvent): boolean {
+  if (!coachOn(fs) || (ev !== 'merge' && ev !== 'spell') || fs.done.includes(ev)) return false;
+  fs.done.push(ev);
+  return true;
 }
 
 /** An event, or the screen, finishes the step on show. Returns whether it did (to save, and move on). */
@@ -572,15 +398,7 @@ const GO_ON: Partial<Record<CoachTarget, string>> = {
   bench: 'Place a hero to go on',
   pair: 'Merge to go on',
   fight: 'Fight to go on',
-  skill: 'Tap a skill to go on',
   spell: 'Cast to go on',
-  trophy: 'Claim to go on',
-  tabRecruit: 'Open the Rookery to go on',
-  tabHeroes: 'Open Heroes to go on',
-  tabSpells: 'Open Spells to go on',
   gateCall: 'Tap the call to go on',
-  battle: 'Choose a battle to go on',
-  continue: 'Continue to go on',
-  lone: 'Merge or recycle to go on',
 };
 export const goOnWord = (step: CoachStep): string => (step.next ? 'Next' : GO_ON[step.target] ?? 'Do it to go on');

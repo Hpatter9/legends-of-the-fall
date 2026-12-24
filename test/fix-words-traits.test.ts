@@ -22,7 +22,7 @@ import { PERK } from '../src/sim/traitPerks';
 import { TRAITS } from '../src/sim/traits';
 import { HASTE_MULT, SLOW_MULT } from '../src/sim/spells';
 import { MATCH_WORDS, RESIST_WORDS, WEAK_WORDS } from '../src/armyWeaknessRules';
-import { STEPS } from '../src/firstStepsRules';
+import { TUTORIALS } from '../src/tutorialRules';
 import { statRows } from '../src/hallRules';
 import { heartsLabel } from '../src/heartRowsRules';
 import { AILMENT_WORDS } from '../src/heroLiveRules';
@@ -256,10 +256,10 @@ test('an Eidolon\'s trial: its summoning says how many it calls, and its hide wh
 test('the lives: ten, a rise after five seconds, in every place that says so', () => {
   assert.equal(LIVES, 10);
   assert.equal(REVIVE_MS, 5000);
-  const step = STEPS.find((s) => s.id === 'lives')!;
-  has(step.title, 'Ten lives', 'the first steps');
-  has(step.line, 'ten lives', 'the first steps');
-  has(step.line, 'after five seconds', 'the first steps');
+  const told = TUTORIALS.find((t) => t.id === 'lives')!;
+  has(told.title, 'Ten lives', 'the tutorial');
+  has(told.lines.join(' '), 'ten lives', 'the tutorial');
+  has(told.lines.join(' '), 'after five seconds', 'the tutorial');
   has(heartsLabel(7, LIVES, REVIVE_MS / 1000), `7 of ${LIVES} lives left. A fallen hero rises after ${REVIVE_MS / 1000} seconds`, 'the hearts');
   // (the tip is in a module of the page: its words are read from the file)
   const tips = readFileSync('src/tips.ts', 'utf8');

@@ -14,10 +14,10 @@ under it) and what each moment was spent on; `report.mjs` adds it up. The build 
 | Careful | reads every word at about 240 words a minute, watches the film, casts, merges, follows every call | 44 min |
 | Quick | half a second a card, film skipped | 58 min |
 | Early loser | does what the tour asks and no more until its first run is lost (wave 8 of 15), then plays on | 31 min |
-| Wanderer | skips the tour at its fourth mark, leaves the run by Home at wave 3, looks in every tab, the king, the trophies and Settings | 21 min when this was added up |
+| Wanderer | skips the tour at its fourth mark, leaves the run by Home at wave 3, looks in every tab, the king, the trophies and Settings | 60 min |
 
 Limits: a program's hands, not a person's; it cannot say a thing was fun. The careful and the losing plays stopped where the tool could not go
-on (a drag it aimed wrongly, a button it did not know), not where the game broke. The machine draws at 7 to 13 frames a second, so fights ran
+on (a drag it aimed wrongly, a button it did not know, so nothing after those points is counted), not where the game broke. The machine draws at 7 to 13 frames a second, so fights ran
 about a third longer than they do on a phone. Everything was at 393x852, sound off.
 
 ## a) How much comes up, and where the time goes
@@ -29,7 +29,7 @@ stopped the player:
 | --- | --- | --- | --- | --- |
 | 0 to 10 min | 47, 21 stopped | 124, 42 stopped | 72, 26 stopped | 73, 12 stopped |
 | 10 to 20 min | 75, 16 stopped | 96, 8 stopped | 84, 8 stopped | 79, 15 stopped |
-| 20 to 30 min | 56, 29 stopped | 92, 11 stopped | 95, 14 stopped | |
+| 20 to 30 min | 56, 29 stopped | 92, 11 stopped | 95, 14 stopped | 123, 4 stopped |
 
 Seconds of each ten minutes. "Reading" is a card or a mark over the game; "between" is the wave's card, films and waits:
 
@@ -37,7 +37,7 @@ Seconds of each ten minutes. "Reading" is a card or a mark over the game; "betwe
 | --- | --- | --- | --- | --- |
 | 0 to 10 | 178 / 292 / 86 | 284 / 78 / 107 | 233 / 188 / 66 | 244 / 123 / 87 |
 | 10 to 20 | 330 / 53 / 101 | 293 / 20 / 117 | 307 / 48 / 103 | 178 / 153 / 62 |
-| 20 to 30 | 101 / 232 / 13 | 306 / 29 / 125 | 221 / 85 / 109 | |
+| 20 to 30 | 101 / 232 / 13 | 306 / 29 / 125 | 221 / 85 / 109 | 258 / 17 / 123 |
 
 - The careful player read for five of the first ten minutes and fought for three.
 - From the end of the first run to the next fight took the careful player 8 min 21 s, the loser 3 min 40 s, the wanderer 4 min 27 s and
@@ -94,7 +94,8 @@ Pictures: `docs/samples/first-hour-4/worst-moments.jpg` on the branch, by its nu
 
 1. **Dull: one army for over half an hour.** The quick player beat the Orc Warband's fifteen waves four times before it was sent to a
    second army, at 35 minutes. From the second time each wave pays a share. The gate is level 12, or level 8 with the Mage Tower
-   (`firstWin.ts`), and the tower was the last thing it was led to (16).
+   (`firstWin.ts`), and the tower was the last thing it was led to (16). The wanderer came to the second army at 40 minutes and lost
+   to it twice.
 2. **Six explanations between the first win and the next fight** (1 to 6), one of them how to choose a warband, after it was chosen (6).
 3. **A run lost at its last wave starts again from the first.** The quick player lost to the Lich King at wave 15 after twelve minutes.
 4. **Broken: a tour's mark that came back after it was tapped.** It took turns with a counsel bubble, twelve times in a minute (7). On a slow
@@ -129,6 +130,21 @@ never what the screen or the player's own hands have shown already. Everything e
   Diagnostics.
 - **Speech**: a hire speaks 0.25 of the time (0.7), a placing 0.15 (0.5) (`quipRules.ts`); never on the trait chips, a chest or an arrival.
 - **The quest board** says how a paper is begun, in the line under its name.
+- **The camp's one call** names achievements to claim, after a building to raise and before the chests (`campCallRules.ts`): with the mark and
+  the toasts gone the quick player had marched past ten unclaimed ravens.
 - **Mended**: 4, 9 and 10 above; the first Mage Tower has one card.
+
+## Played again on the changed game
+
+Two of the four, 26 minutes each. Everything that came up, and of those how many stopped the player:
+
+| | Careful before | Careful after | Quick before | Quick after |
+| --- | --- | --- | --- | --- |
+| 0 to 10 min | 47, 21 stopped | 28, 11 stopped | 124, 42 stopped | 51, 10 stopped |
+| 10 to 20 min | 75, 16 stopped | 18, 0 stopped | 96, 8 stopped | 59, 6 stopped |
+
+Of the eleven left in the careful player's first ten minutes, three are the title, the king and the band, one the film, five the tour's
+marks, one the rune and one the Decree. The camp's call for achievements was added after these two plays; it is tested and pictured
+(`node tools/first-hour-4/shots.mjs`), not played through.
 
 Left for the owner and the director: 1, 3, 11, the king's banner, and the cards of the first win.

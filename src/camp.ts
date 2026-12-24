@@ -221,6 +221,9 @@ export class CampScene {
       this.down = null;
       if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 14 && performance.now() - d.t < 700) this.tap(e);
     });
+    // (FIRST-HOUR-4: the pieces over the picture are kept out of sight until they are laid on it: on a slow phone the first look at the camp
+    //  had the Daily, the chests and the plate heaped in its corner, with the tour's mark already up)
+    this.root.classList.add('campWait');
     this.watch = new ResizeObserver(() => this.fit());
     this.watch.observe(this.root);
     document.addEventListener('visibilitychange', () => (document.hidden ? this.halt() : this.running && this.start()));
@@ -392,6 +395,12 @@ export class CampScene {
     this.roadSlot.style.setProperty('--plateH', `${ROAD_PLATE}px`);
     for (const e of [this.dailySlot]) e.style.setProperty('--plateH', '44px');
     this.layPlate();
+    this.root.classList.remove('campWait');
+  }
+
+  /** Whether the camp's picture and pieces are laid, so there is something to point at. */
+  get laid(): boolean {
+    return !this.root.classList.contains('campWait');
   }
 
   private layPlate(): void {

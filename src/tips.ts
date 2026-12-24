@@ -44,6 +44,11 @@ export const TIPS: Readonly<Record<TipId, TipDef>> = {
   autoReplay: { text: 'Switch Auto on to repeat a cleared army by itself, for as many runs as you set.', page: 'home' },
 };
 
+/** FIRST-HOUR-4 (docs/notes/first-hour-4.md): the counsel bubbles no longer come up by themselves. In an hour's play every one of them said
+ *  what the screen, a card or a mark said already, and one and a mark kept taking each other's place for a minute. What they told is on the
+ *  Tutorials page. */
+export const TIP_BUBBLES = false;
+
 const IDS = Object.keys(TIPS) as TipId[];
 
 const COUNT_WORDS = ['', 'one hero is', 'two are', 'three are', 'four are', 'five are'];
@@ -136,6 +141,7 @@ class Tips {
 
   /** Ask for a tip at the moment it is for: it waits its turn unless seen or already waiting. Safe to call every frame. */
   offer(id: TipId, anchor: Anchor): void {
+    if (!TIP_BUBBLES) return;
     if (this.known().has(id) || this.shown?.id === id || this.queue.some((q) => q.id === id)) return;
     this.queue.push({ id, anchor });
   }
@@ -184,6 +190,7 @@ class Tips {
 
   /** Each frame: keep the bubble by its anchor, and show the next waiting tip whose page is up. */
   update(): void {
+    if (!TIP_BUBBLES) return;
     if (this.quiet()) {
       if (this.shown) this.dismiss(false);
       return;

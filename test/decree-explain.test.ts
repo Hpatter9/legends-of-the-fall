@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DECREE_STEP_LINE, DECREE_TUTORIAL, DECREE_WHY, decreeLine, decreeLines, decreeOfRuler } from '../src/decreeWords';
 import { DECREES, type DecreeId } from '../src/sim/decrees';
-import { dueAt, dueOnPage, markTutorialSeen, tutorialOf, tutorialSeen } from '../src/tutorialRules';
+import { dueAtDeploy, dueOnPage, markTutorialSeen, tutorialOf, tutorialSeen } from '../src/tutorialRules';
 import { RUN_ORDER, stepOf } from '../src/firstStepsRules';
 import { newMeta } from '../src/sim/meta';
 
@@ -35,7 +35,7 @@ test('the first-time card is kept once a save, never due at a wave\'s deploy or 
   assert.equal(t.newer, true, 'a veteran meets it too');
   const m = newMeta(1);
   m.tutorials = [];
-  assert.ok(!dueAt(m, 'deploy').includes(DECREE_TUTORIAL) && !dueAt(m, 'fight').includes(DECREE_TUTORIAL));
+  assert.ok(!dueAtDeploy(m).includes(DECREE_TUTORIAL));
   assert.ok(!dueOnPage(m, 'armies').includes(DECREE_TUTORIAL));
   markTutorialSeen(m, DECREE_TUTORIAL);
   assert.ok(tutorialSeen(m, DECREE_TUTORIAL));
