@@ -68,7 +68,7 @@ const beside = (b: Board, i: number) => DIRS.map(([du, dv]) => [(i % b.w) + du, 
 const alone = (b: Board, kind: Ground) => b.tiles.filter((t, i) => t.ground === kind && !beside(b, i).some((j) => b.tiles[j].ground === kind || b.tiles[j].ground === 'deep')).length;
 
 test('the ground is put in order: every tile still walkable, fewer odd steps, no scrap of water or growth by itself', () => {
-  assert.equal(LAND_SENSE.on, true);
+  LAND_SENSE.on = true;
   let [steps0, steps1, lone0, lone1, water] = [0, 0, 0, 0, 0];
   const steps = (b: Board) => b.tiles.reduce((n, t, i) => n + beside(b, i).filter((j) => b.tiles[j].h !== t.h).length, 0);
   for (const area of AREAS)
@@ -96,15 +96,12 @@ test('the ground is put in order: every tile still walkable, fewer odd steps, no
   assert.ok(lone1 < lone0 * 0.12, `${lone0} scraps to ${lone1}`);
   assert.ok(water < 40, `${water} tiles of water over a drop`);
   assert.ok(BODY_MIN >= 3);
+  LAND_SENSE.on = false;
 });
 
 test('with the switch off a fight\'s board is the one it always was', () => {
-  LAND_SENSE.on = false;
-  try {
+  assert.equal(LAND_SENSE.on, false, 'off until it leaves every hero within the balance test');
     for (const area of ['plains', 'forest', 'ruins'] as const) for (let seed = 1; seed <= 5; seed++) assert.deepEqual(startBattle(seed, 'skeletons', { area }).board, makeBoard(seed, area));
-  } finally {
-    LAND_SENSE.on = true;
-  }
 });
 
 // ---- an army's road ------------------------------------------------------------------------------------------------------------------

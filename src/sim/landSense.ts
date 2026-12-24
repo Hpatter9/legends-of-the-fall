@@ -15,8 +15,9 @@ import { boardOk, DEPLOY_ROWS, DIRS, LAVA_LANDS, standable, type Board, type Gro
 import { mixSeed } from './rng';
 
 /** The switch: with it off every board is as `makeBoard` left it. Each part has its own, so each can be measured by itself
+ *  (OFF for now: it moved the Knight 8 points from the roster's average, where 6 is the most the hero balance test allows)
  *  (`node tools/map-sense/heroes.mjs`). */
-export const LAND_SENSE = { on: true, levels: true, water: true, tall: true, rocks: true };
+export const LAND_SENSE = { on: false, levels: true, water: true, tall: true, rocks: true };
 /** The fewest tiles a body of water, ice or lava, or a thicket, is made of. */
 export const BODY_MIN = 3;
 /** How far from where it was rolled a thing may be moved (tiles, walked). */

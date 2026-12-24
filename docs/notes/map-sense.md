@@ -21,11 +21,18 @@ An army's road drew the land beside it tile by tile from a noise, the same mix f
 - **The board's own things** (`LOOKS`): each land's own tall growth and totem, and where its sheets have them its own wall, barrel and shrine.
 - **Ground**: the second ground lies in a few large shapes; bare rock shows only on the lands of rock. Only a stream that crosses the board
   pours off it (`streamsOf`).
-- **The ground put in order** (`src/sim/landSense.ts`). This is a rule of the fight, behind its own switch (`LAND_SENSE`, on; off in the
-  recorded fights). It evens odd single-tile steps, gathers scraps of water, ice, lava and tall growth into bodies of three or more, and
+- **The ground put in order** (`src/sim/landSense.ts`). This is a rule of the fight, behind its own switch (`LAND_SENSE`), and it is
+  **OFF**: see "Why the ground rule is off". It evens odd single-tile steps, gathers scraps of water, ice, lava and tall growth into bodies of three or more, and
   moves a lone boulder to the foot of a height. It draws from no random stream, and holds `boardOk` after every step.
 
-### Win rates
+### Why the ground rule is off
+
+With it on, the hero balance test (`test/hero-balance.test.ts`) put the Knight 8.0 points from the roster's average, and 7.2 at level 30, where 6
+is the most allowed. The table below looks at lands and foes, not at single heroes, and did not show it. The scenes, the looks and the roads need
+none of it. It comes back once it is cut down to what leaves every hero within the test: `node tools/map-sense/heroes.mjs` measures each of its
+parts by itself.
+
+### Win rates with it on
 
 `node tools/land-identity/flip.mjs --only sense --games 2400`, traps and terrain on in both passes. One standard error is about a point.
 
@@ -61,12 +68,12 @@ Looks only: no rule, height or tile of the road is changed, so saved runs and wi
 - **One track** the whole way, from the edge the heroes came in by to the edge they leave by (a test walks every join).
 - Nothing tall stands on the side nearer the screen, or by a join.
 - **Slopes**: a step of one between two tiles of plain ground is drawn as a bank of that ground, so a road that climbs a tile at a time
-  is a hillside and not a staircase.
+  is a hillside and not a staircase. Two steps and more still show a cut face.
 - **Water**: only a stream's own tiles and a lake are drawn as water (`dryLand`); a stream comes down a step as a run of water. It falls off
   the land's edge on the fourth wave alone.
 - **The section behind** is kept at full sharpness while it is the one beside the fight; the ones further back go down to half (`softenOld`).
   It was half from the first, and looked blocky.
-- The dark of a dark land lies on the road's own tiles, not in a box round them.
+- The dark of a dark land lies on the road's own tiles, not in a box round them, and on the sections behind as on the one fought on.
 
 | Army | Waves 1 to 3 | 4 to 6 | 7 to 9 | 10 to 12 | 13 to 15 |
 | --- | --- | --- | --- | --- | --- |
@@ -88,6 +95,7 @@ Looks only: no rule, height or tile of the road is changed, so saved runs and wi
 
 ## Left
 
+- `LAND_SENSE`: cut back until the Knight is within the balance test, then on. Until then a board may have a single puddle or an odd step.
 - The road's ground still climbs a step nearly every tile. That was asked for (`world-001.md`), and it is the fight's, so only its look changed.
 - An army keeps the one land its seed picked, so a chapter changes what stands there, not the ground's colour.
 - The daily's road and any army without a big map of its own (`buildChain`) keep their old joins: their sections have the new scenes and

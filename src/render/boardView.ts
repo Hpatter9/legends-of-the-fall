@@ -458,6 +458,7 @@ export class BoardView {
     this.built.tiles.forEach((t, i) => {
       t.position.set(ox, oy);
       t.zIndex = depthIn(f, i % this.board!.w, Math.floor(i / this.board!.w));
+      t.tint = darkTint(this.board!.area);
     });
     this.old = { ...this.built, rot: this.rot, ou, ov, section };
     for (const g of this.old.marks) g.clear();
@@ -903,6 +904,8 @@ export class BoardView {
     let sp = this.sceneryOf.get(s.board);
     if (!sp) {
       sp = new Sprite(b.tex);
+      // (MAP-SENSE: a dark land's section behind lies in the same dark as the one fought on)
+      sp.tint = darkTint(s.board.area);
       this.sceneryOf.set(s.board, sp);
     }
     // (a section further off than the host goes behind it, any other in front; among themselves, by their middles' depth)
@@ -2034,8 +2037,8 @@ export class BoardView {
         g.fillRect(0, 0, TW, TH + deep);
         g.restore();
       };
-      if (fl.slope[0]) bank(0, TH / 2, TW / 2, TH, 'rgba(10,12,8,0.2)');
-      if (fl.slope[1]) bank(TW / 2, TH, TW, TH / 2, 'rgba(8,8,18,0.36)');
+      if (fl.slope[0]) bank(0, TH / 2, TW / 2, TH, 'rgba(10,12,8,0.07)');
+      if (fl.slope[1]) bank(TW / 2, TH, TW, TH / 2, 'rgba(8,8,18,0.17)');
     }
     if (road && deep > 3 * HH) {
       // (the skirt fades out below its first steps: the land goes on into the haze rather than ending in a wall)
@@ -2267,7 +2270,7 @@ export class BoardView {
       fl.seams.forEach((seam, k) => {
         // (MAP-SENSE: on a road's slope, a step to more of the same ground is a soft line)
         const soft = !!fl.slope && seam && (wide === 1 || t.ground === 'water' || t.ground === 'deep' || t.ground === 'lava') && (k === 1 ? fl.slope[1] : k === 2 ? fl.slope[0] : fl.up?.[k === 0 ? 1 : 0]);
-        g.strokeStyle = soft ? 'rgba(20,14,8,0.16)' : seam ? strong : 'rgba(20,14,8,0.1)';
+        g.strokeStyle = soft ? 'rgba(20,14,8,0.05)' : seam ? strong : 'rgba(20,14,8,0.1)';
         g.lineWidth = seam ? wide : 1;
         g.beginPath();
         g.moveTo(pts[k][0], pts[k][1]);
