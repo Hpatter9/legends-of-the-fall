@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { AREAS, DEPLOY_ROWS, makeBoard } from '../src/sim/board';
 import { LAND_WEATHER, WEATHERS, type Weather } from '../src/sim/weather';
 import { layFieldHazards } from '../src/sim/fieldTraps';
-import { CRITTER_MAX, DECAL_NAMES, FISH_MAX, LAND_DECALS, LAND_LIFE, MARKS_MAX, SCARE, critterSpots, edgeFalls, landDecals, lifeFor, markOf, scaredBy, shaftsFor, stepPuff } from '../src/render/boardLifeRules';
+import { CRITTER_MAX, DECAL_NAMES, FISH_MAX, LAND_DECALS, LAND_LIFE, MARKS_MAX, SCARE, critterSpots, edgeFalls, streamsOf, landDecals, lifeFor, markOf, scaredBy, shaftsFor, stepPuff } from '../src/render/boardLifeRules';
 import { FLOORS } from '../src/render/floorRules';
 import { ambientOf, countFor, MAX_PARTICLES } from '../src/render/weatherRules';
 
@@ -101,7 +101,7 @@ test('each land has its own things lying about, from its sheet; rain adds puddle
   assert.ok(MARKS_MAX <= 20, 'a board keeps only so many marks');
 });
 
-test('water and lava pour off a plain board\'s near edges, and only there; an army\'s road keeps its own', () => {
+test('a stream pours off a plain board\'s near edges, and only a stream (MAP-SENSE: a pool at the edge pours nowhere); an army\'s road keeps its own', () => {
   let falls = 0;
   for (const area of AREAS)
     for (let seed = 1; seed <= 20; seed++) {
@@ -109,12 +109,13 @@ test('water and lava pour off a plain board\'s near edges, and only there; an ar
       for (const f of edgeFalls(b)) {
         falls++;
         const t = b.tiles[f.v * b.w + f.u];
+        assert.ok(streamsOf(b).has(f.v * b.w + f.u), `${area}: water falling that comes from nowhere`);
         assert.ok(t.ground === 'water' || t.ground === 'deep' || t.ground === 'lava');
         assert.ok((f.du === 1 && f.u === b.w - 1) || (f.dv === 1 && f.v === b.d - 1), 'on the last column or the last row');
         assert.equal(f.lava, t.ground === 'lava' || (t.ground === 'deep' && (area === 'volcano' || area === 'forge')));
       }
     }
-  assert.ok(falls > 100, `${falls} falls over the boards`);
+  assert.ok(falls > 30, `${falls} falls over the boards`);
   const road = makeBoard(3, 'swamp');
   road.falls = [];
   assert.deepEqual(edgeFalls(road), []);

@@ -15,7 +15,8 @@ import { passiveCan, passiveCast, tickPassives } from './spellPassiveFx';
 import { displace, moveMany } from './toolkit/move';
 import { relicFoeSlow, relicMana, relicSpeed } from './relicFight';
 import { perkSpeed, perkSpell, spellCost, spellHook, spellPower } from './traitPerks';
-import { keptCast, keptDecreeMult } from './keptFight';
+import { fallenHeroes, raiseFree } from './lives';
+import { crownFree, crownSpend, keptCast, keptManaMult } from './keptFight';
 import { inReach, reachOf, reachScale, type Reach } from './spellShapes';
 
 export type SpellId =
@@ -137,7 +138,7 @@ export const SPELLS: Record<SpellId, Spell> = {
   blink: sp('blink', 'Blink', 'Your most wounded hero leaps to the tapped tile and cannot be targeted for 1.5s', 3, 12000, 2),
   hex: sp('hex', 'Hex', 'Foes in a cone opening up the board from the tapped tile strike 30% weaker for 8s', 3, 10000, 2),
   lance: sp('lance', 'Light Lance', 'A beam of light runs down a whole column and hits every foe in it', 4, 9000, 3),
-  renewal: sp('renewal', 'Renewal', 'Heroes in a 3x3 regain 8% of their health every second for 8s', 4, 14000, 3),
+  renewal: sp('renewal', 'Renewal', 'Heroes in a 3x3 regain 8% of their health every second for 8s. The first each fight also freezes every foe for 3s', 4, 14000, 3),
   deepfreeze: sp('deepfreeze', 'Deep Freeze', 'The sturdiest foe in a 3x3 is frozen for 4s and takes 30% more from every blow', 4, 12000, 3),
   warcry: sp('warcry', 'Battle Cry', 'Every hero\'s skill meter jumps by 40', 4, 14000, 3, 'all'),
   bulwark: sp('bulwark', 'Bulwark', 'Every hero gains a shield worth 30% of its health for 6s', 5, 16000, 4, 'all'),
@@ -155,7 +156,7 @@ export const SPELLS: Record<SpellId, Spell> = {
   sunbeam: sp('sunbeam', 'Sunbeam', 'A beam of sun runs along the tapped row and burns every foe in it', 4, 9000, 3),
   venom: sp('venom', 'Venom Fang', 'The sturdiest foe in a 3x3 is bitten and poisoned three times over', 3, 8000, 2),
   mirage: sp('mirage', 'Mirage', 'Two decoys rise on free tiles in a 3x3 and draw the foes\' blows', 3, 14000, 2),
-  drain: sp('drain', 'Drain Life', 'The sturdiest foe in a 3x3 is struck, and your most wounded hero heals by the harm done', 4, 10000, 3),
+  drain: sp('drain', 'Drain Life', 'The sturdiest foe in a 3x3 is struck, and your most wounded hero heals by the harm done. Once a fight it also raises a fallen hero', 4, 10000, 3),
   bonewall: sp('bonewall', 'Bone Wall', 'A wall of bone three tiles wide bars the foes\' way for 8s', 3, 14000, 2),
   raisedead: sp('raisedead', 'Raise Dead', 'Up to two foes that fell in a 3x3 rise as wraiths and fight for you', 5, 20000, 4),
   // (KING-FIRST 1: the three starting schools' new spells, docs/notes/king-first-1.md)
@@ -252,12 +253,14 @@ export interface SpellState {
   clouds: Cloud[];
   /** How fast the mana fills (1 is usual; the castle's Mage Tower raises it). */
   rate: number;
+  /** NECRO-RISE: Drain Life has raised its fallen hero this fight. */
+  drainRose?: boolean;
+  /** ORACLE-STILL: Renewal has frozen the foes this fight. */
+  renewalStill?: boolean;
   /** Events recorded between ticks, handed out by the next one. */
   events: BattleEvent[];
   /** Mana over the bar's top, kept to pour back in (`fillMana`); unset until some spills. */
   spill?: number;
-  /** The ruler's Decree on this fight (KING-SPELLS batch 2, `decrees.ts`); unset when none was armed. */
-  decree?: DecreeState;
   /** The fallen foes Raise Dead has already lifted (KING-SPELLS batch 4), so none rises twice. */
   risen?: number[];
   /** Each spell's rank, 1 to 3 (KING-SPELLS batch 3: the page copies the save's ranks onto the fight); unset is rank 1 for all. */
@@ -346,36 +349,13 @@ export const speedOf = (b: Battle, x: Unit) => (isHasted(b, x) ? (x.pv?.over !==
  *  soon as a cast makes room, so a king who waits for the right moment loses nothing. */
 export const SPILL_MAX = 10;
 
-/** A ruler's Decree on a fight (KING-SPELLS batch 2; its rules and effects are in `decrees.ts`): which, how full its meter, and whether it was cast. */
-export interface DecreeState {
-  id: string;
-  fill: number;
-  used: boolean;
-  /** KEPT-RELICS: this is the Crown of the First King's second Decree. */
-  second?: boolean;
-}
-/** The Decree's meter: its top, and what feeds it (the spill one for one, three quarters of the mana spent on spells, and a trickle a second). */
-export const DECREE_FULL = 8;
-export const DECREE_PER_SPENT = 0.75;
-export const DECREE_PER_SEC = 0.1;
-/** Add to the meter (to its top); nothing when no Decree is armed or it was cast. */
-export function feedDecree(b: Battle, n: number): void {
-  const d = b.spells.decree;
-  // (KEPT-RELICS: the Herald's Horn fills it faster)
-  if (d && !d.used && n > 0) d.fill = Math.min(DECREE_FULL, Math.round((d.fill + n * (b.kr ? keptDecreeMult(b) : 1)) * 1000) / 1000);
-}
-
-/** Mana gain for one tick; what will not fit in the bar goes to the spill, and the spill tops the bar up when there is room. With a Decree armed
- *  (KING-SPELLS batch 2) what will not fit feeds the Decree's meter instead, and the meter takes its trickle. */
+/** Mana gain for one tick; what will not fit in the bar goes to the spill, and the spill tops the bar up when there is room.
+ *  (KEPT-RELICS: the Herald's Horn brings it in sooner.) */
 export function fillMana(b: Battle): void {
   const s = b.spells;
   const r3 = (n: number) => Math.round(n * 1000) / 1000;
-  const total = r3(s.mana + (s.spill ?? 0) + (TICK_MS * MANA_PER_SEC * s.rate * relicMana(b)) / 1000);
+  const total = r3(s.mana + (s.spill ?? 0) + (TICK_MS * MANA_PER_SEC * s.rate * relicMana(b) * (b.kr ? keptManaMult(b) : 1)) / 1000);
   s.mana = Math.min(MANA_MAX, total);
-  if (s.decree && !s.decree.used) {
-    feedDecree(b, r3(total - s.mana) + (DECREE_PER_SEC * TICK_MS) / 1000);
-    return;
-  }
   const spill = Math.min(SPILL_MAX, r3(total - s.mana));
   if (spill > 0 || s.spill !== undefined) s.spill = spill;
 }
@@ -476,17 +456,22 @@ export const canAfford = (b: Battle, id: SpellId) => b.phase === 'fight' && b.sp
 export const costOf = (b: Battle, id: SpellId): number => (freeNext(b, id) ? 0 : spellCost(b, SPELLS[id].cost));
 /** FIX-PAID 2: whether this spell's next cast is the free third of a Key Passive ("Every third spell you pay for costs no mana"): it asks for
  *  no mana in hand, so the button lights with an empty bar (it used to need its whole cost held, and then keep it). A Basic is never counted. */
-export const freeNext = (b: Battle, id: SpellId): boolean => !!b.spells.kingFx?.mods.thirdFree && !SPELLS[id].basic && ((b.spells.paid ?? 0) + 1) % 3 === 0;
+/** (KEPT-RELICS: nor do the Crown of the First King's two, `crownFree`.) */
+export const freeNext = (b: Battle, id: SpellId): boolean => !SPELLS[id].basic && (crownFree(b) || (!!b.spells.kingFx?.mods.thirdFree && ((b.spells.paid ?? 0) + 1) % 3 === 0));
 
 /** FIX-PAID 2 (the owner's call): a shield of the king's never takes the place of a larger one. A hero already under a live shield with
  *  more left on it than the new one would give keeps it, whole and with its own time; otherwise the new shield is laid as ever. (Every
- *  shield spell, its passives' shields and Stand Fast lay theirs through here; the heroes' own skills lay theirs as they did.) */
+ *  shield spell and its passives' shields lay theirs through here; the heroes' own skills lay theirs as they did.) */
 export function layShield(b: Battle, x: Unit, sh: NonNullable<Unit['shield']>): void {
   const worn = x.shield;
   if (worn && worn.until > b.t && worn.hp > sh.hp) return;
   x.shield = sh;
 }
 
+/** NECRO-RISE (docs/notes/decrees-gone.md): the share of its health a hero Drain Life raises stands up with (once a fight, for no life). */
+export const DRAIN_RISE = 0.4;
+/** ORACLE-STILL (docs/notes/decrees-gone.md): how long the first Renewal of a fight freezes every foe (a boss as long as the freeze's own rule holds one). */
+export const RENEWAL_FREEZE_MS = 3000;
 /** KING-SPELLS batch 4: the schools' new spells' numbers. */
 export const SHATTER_POWER = 90;
 export const THUNDER_POWER = 50;
@@ -674,17 +659,16 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   // (KING-FIRST 3: a Key Passive frees every third paid spell; FIX-PAID 2: `costOf` answers nothing for the free one, so `canAfford` asked
   // for no mana either. An echo pays nothing in any case and is not counted.)
   const cost = costOf(b, id);
-  if (echo === undefined && s.kingFx?.mods.thirdFree && !spell.basic) s.paid = (s.paid ?? 0) + 1;
-  if (echo === undefined) {
-    s.mana -= cost;
-    feedDecree(b, cost * DECREE_PER_SPENT);
-  }
+  // (KEPT-RELICS: one of the two the Crown of the First King gives is not one the king pays for, so the Key Passive does not count it)
+  const crowned = echo === undefined && !spell.basic && crownSpend(b, s.events);
+  if (echo === undefined && s.kingFx?.mods.thirdFree && !spell.basic && !crowned) s.paid = (s.paid ?? 0) + 1;
+  if (echo === undefined) s.mana -= cost;
   // (the rank: its strength, its cooldown, and at the top its rider; TRAIT-PERKS: Arcanist I's Runic Study, an echo's share)
   // (KING-FIRST 3: by the king's tree when the fight carries one: ranks to 5, the Enhancement for the rider, the passives' shares)
   const pot = grade.power * spellPower(b) * (echo ?? 1);
   const top = grade.top;
   const basicCut = spell.basic && s.kingFx ? s.kingFx.mods.basicCool * 1000 : 0;
-  if (echo === undefined) s.ready[id] = b.t + Math.max(1000, Math.round(spell.cooldownMs * grade.cool - basicCut));
+  if (echo === undefined && !crowned) s.ready[id] = b.t + Math.max(1000, Math.round(spell.cooldownMs * grade.cool - basicCut));
   s.events.push({ kind: 'spell', id, u, v });
   // (kept in the fight's log with the heroes' ultimates, so a recorded fight replays whole: `orders.ts`)
   if (echo === undefined) (b.log ??= []).push({ t: b.t, kind: 'spell', id, u, v });
@@ -1255,6 +1239,16 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       break;
     }
   }
+  // (NECRO-RISE: Drain Life, whichever way its passive plays it: the life taken puts the hero longest down back on its feet, once a fight)
+  if (id === 'drain' && echo === undefined && !s.drainRose) {
+    const down = fallenHeroes(b).sort((x, y) => (x.diedAt ?? 0) - (y.diedAt ?? 0) || x.id - y.id)[0];
+    if (down && raiseFree(b, down, DRAIN_RISE, ev)) s.drainRose = true;
+  }
+  // (ORACLE-STILL: the first Renewal, whichever way its passive plays it)
+  if (id === 'renewal' && echo === undefined && !s.renewalStill) {
+    s.renewalStill = true;
+    for (const x of b.units) if (x.alive && x.side === 'foe' && freezeFor(b, x, RENEWAL_FREEZE_MS, true)) x.step = undefined;
+  }
   // (TRAIT-PERKS: the Mystics' echo and Conflux, the Arcanists' answer; an echo has none of its own)
   if (echo === undefined && b.perk) s.mana += perkSpell(b, id, u, v, cost, ev);
   // (KING-FIRST: a Basic gives mana back; what will not fit is spilt, as the bar's own fill is)
@@ -1263,8 +1257,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     if (s.mana > MANA_MAX) {
       const over = s.mana - MANA_MAX;
       s.mana = MANA_MAX;
-      if (s.decree && !s.decree.used) feedDecree(b, over);
-      else s.spill = Math.min(SPILL_MAX, (s.spill ?? 0) + over);
+      s.spill = Math.min(SPILL_MAX, (s.spill ?? 0) + over);
     }
   }
   return true;

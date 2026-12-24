@@ -10,7 +10,7 @@ import { armyTarget } from '../src/sim/armyChallenge';
 import { newMeta, useStones, type Meta } from '../src/sim/meta';
 import { firstPullHero, gateHeld, gateHold, holdForGate, sanctumFirst, sanctumStones, wholeLine, WHOLE_UNTIL } from '../src/sim/firstSummon';
 import { GATES } from '../src/sim/castleGates';
-import { countRunBegun, fightCardCap, firstRuns, FIRST_RUNS, mayStopFight } from '../src/firstHourRules';
+import { countRunBegun, fightCardCap, firstRuns, FIRST_RUNS } from '../src/firstHourRules';
 import { settleTutorials, tutorialOf, TUTORIALS } from '../src/tutorialRules';
 import { aimPlace, currentStep, goOnWord, roomInFight, RUN_ORDER, stepOf, type CoachScreen } from '../src/firstStepsRules';
 import { fillParty, suggestParty } from '../src/sim/suggest';
@@ -68,23 +68,13 @@ describe('FIRST-HOUR-2: one card a fight in the first runs', () => {
     assert.ok(firstRuns(guided));
   });
 
-  it('a card may come over a fight only while it has room: the first, or the one already up', () => {
-    const m = fresh();
-    assert.ok(mayStopFight(m, [], 'spell'));
-    assert.ok(mayStopFight(m, ['spell'], 'spell'), 'the card up is not a second one');
-    assert.equal(mayStopFight(m, ['spell'], 'decree'), false);
-    const later = pastGuide(fresh());
-    later.runsBegun = FIRST_RUNS;
-    assert.ok(mayStopFight(later, ['spell', 'decree'], 'pause'));
-  });
-
   it('a coach mark over a fight waits for a fight with room; off a fight it is never held back', () => {
     const spell = stepOf('spell')!;
     const fight = (o: Partial<CoachScreen>): CoachScreen => ({ where: 'fight', clear: true, armyRun: true, fightMs: 2000, spellReady: true, fightCap: 1, ...o });
     assert.ok(roomInFight(spell, fight({ fightCards: [] })));
-    assert.equal(roomInFight(spell, fight({ fightCards: ['decree'] })), false);
+    assert.equal(roomInFight(spell, fight({ fightCards: ['rune'] })), false);
     assert.ok(roomInFight(spell, fight({ fightCards: ['spell'] })));
-    assert.ok(roomInFight(spell, { where: 'deploy', clear: true, fightCards: ['decree'], fightCap: 1 }));
+    assert.ok(roomInFight(spell, { where: 'deploy', clear: true, fightCards: ['rune'], fightCap: 1 }));
     // (the guided run's first fight: only the spell's mark)
     const fs = { done: ['hire', 'place', 'hire2', 'fight'] };
     assert.equal(currentStep(fs, fight({ fightCards: [] }))!.id, 'spell');
@@ -304,7 +294,7 @@ describe('FIRST-HOUR-3: the build list leads with the building the camp calls fo
   });
 });
 
-describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside while aiming', () => {
+describe('FIRST-HOUR-3: the Sanctum first, no book without a spell, the card aside while aiming', () => {
   const guidedOver = (): Meta => {
     const m = newMeta(9);
     m.firstSteps = { done: [...RUN_ORDER], ran: true };
@@ -362,13 +352,11 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     assert.match(readFileSync('src/main.ts', 'utf8'), /if \(sanctumFirst\(this\.meta, true\)\) return;[\s\S]{0,200}if \(holdForGate\(this\.meta\)\) \{[\s\S]{0,120}return;\s*\}[\s\S]{0,240}if \(newcomer\(this\.meta\)\) return;\s*[\s\S]{0,320}const focus = focusAfterClear\(this\.meta/);
   });
 
-  it('with no spell to cast the book hides and the Decree\'s crown stands in its place; the book arrives with a flourish', () => {
+  it('with no spell to cast there is no book; it arrives with a flourish', () => {
     const fan = readFileSync('src/spellFan.ts', 'utf8');
-    assert.match(fan, /this\.decreeOnly = !ids\.length && !!dec;/);
-    assert.match(fan, /if \(this\.decreeOnly\) return void this\.host\.castDecree\(\);/);
+    assert.match(fan, /const any = ids\.length > 0;\n\s*this\.root\.hidden = !any;/);
     assert.match(fan, /this\.button\.classList\.add\('arrive'\);/);
     const css = readFileSync('src/spellFan.css', 'utf8');
-    assert.match(css, /#spellFan\.decreeOnly #spellBtn \{ visibility: hidden; pointer-events: none; \}/);
     assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ #spellBtn\.arrive \{ animation: none; \} \}/);
   });
 

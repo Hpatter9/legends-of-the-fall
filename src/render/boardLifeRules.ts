@@ -241,6 +241,33 @@ export interface FallSpot {
   lava: boolean;
 }
 
+/** MAP-SENSE: the tiles of a board's running water or lava: a body of it (shallows, deep and bridged tiles that touch) that comes in at one of
+ *  the board's far sides and goes out at a near one. A pool at the edge is only a pool: it pours nowhere. */
+export function streamsOf(b: Board): Set<number> {
+  const liquid = (i: number) => { const t = b.tiles[i]; return t.ground === 'water' || t.ground === 'deep' || t.ground === 'lava' || !!t.bridge; };
+  const out = new Set<number>();
+  const seen = new Set<number>();
+  for (let s = 0; s < b.tiles.length; s++) {
+    if (seen.has(s) || !liquid(s)) continue;
+    const body = [s];
+    seen.add(s);
+    for (let k = 0; k < body.length; k++) {
+      const u = body[k] % b.w;
+      const v = Math.floor(body[k] / b.w);
+      for (const [x, y] of [[u - 1, v], [u + 1, v], [u, v - 1], [u, v + 1]]) {
+        const j = y * b.w + x;
+        if (x < 0 || y < 0 || x >= b.w || y >= b.d || seen.has(j) || !liquid(j)) continue;
+        seen.add(j);
+        body.push(j);
+      }
+    }
+    const far = body.some((i) => i % b.w === 0 || i < b.w);
+    const near = body.some((i) => i % b.w === b.w - 1 || i >= b.w * (b.d - 1));
+    if (far && near && body.length >= 5) for (const i of body) out.add(i);
+  }
+  return out;
+}
+
 /** Where water or lava pours off a plain board's near edges: every tile of it on the last row or the last column (an army's road has
  *  its own, `Board.falls`). */
 export function edgeFalls(b: Board): FallSpot[] {
@@ -248,11 +275,13 @@ export function edgeFalls(b: Board): FallSpot[] {
   if (b.falls || b.tiles.some((t) => t.scene) || (RIMS[b.area]?.near ?? 0) > 0) return [];
   const out: FallSpot[] = [];
   const lavaLand = LAVA_LANDS.includes(b.area);
+  const runs = streamsOf(b);
   for (let v = 0; v < b.d; v++)
     for (let u = 0; u < b.w; u++) {
       const t = b.tiles[v * b.w + u];
       const g = t.ground;
       if (g !== 'water' && g !== 'deep' && g !== 'lava') continue;
+      if (!runs.has(v * b.w + u)) continue;
       const lava = g === 'lava' || (g === 'deep' && lavaLand);
       if (u === b.w - 1) out.push({ u, v, du: 1, dv: 0, lava });
       if (v === b.d - 1) out.push({ u, v, du: 0, dv: 1, lava });

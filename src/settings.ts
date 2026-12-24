@@ -34,8 +34,6 @@ import { iconText } from './sweepIcons';
 import { toastLines } from './achievementsView';
 import { fastLockLine, fastOpen } from './sim/speedLock';
 import type { DevGift } from './sim/devGrant';
-import { DECREE_ART, openDecreeCard } from './decreeCard';
-import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { ENTRANCE_SETTINGS, type EntranceSetting } from './bossEntranceRules';
 import { stopSaves } from './sim/saveGuard';
 import { answersSure, tapAt } from './sureRules';
@@ -331,7 +329,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       ];
     case 'ruler':
       // (COSMETICS: Starfall's row where the Shop sells it, or once it is owned)
-      return [rulerRow(s.ruler), decreeRow(s.ruler), duchessHatRow(s.duchessHat), ...(entitledHere(STARFALL) || shopOn() ? [starfallRow(s.starfall === true)] : [])];
+      return [rulerRow(s.ruler), duchessHatRow(s.duchessHat), ...(entitledHere(STARFALL) || shopOn() ? [starfallRow(s.starfall === true)] : [])];
     case 'data':
       return [saveCodeRow('copy'), saveCodeRow('load'), startOverRow()];
     case 'dev':
@@ -683,30 +681,6 @@ function rulerRow(value: RulerId): HTMLElement {
       b,
     ),
   );
-  r.append(b);
-  return r;
-}
-
-/** DECREE-EXPLAIN: the ruler's Decree under the ruler: the crown, its name and what it does, why to use it, and "What is it?" for its card. */
-function decreeRow(value: RulerId): HTMLElement {
-  const id = decreeOfRuler(value);
-  const [r, text] = row('Decree', decreeLine(id));
-  r.classList.add('decreeRow');
-  const crown = document.createElement('img');
-  crown.className = 'decreeCrown';
-  crown.src = DECREE_ART;
-  crown.alt = '';
-  r.prepend(crown);
-  const why = document.createElement('em');
-  why.className = 'decreeWhy';
-  why.textContent = DECREE_WHY;
-  text.append(why);
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'decreeOpen';
-  b.textContent = 'What is it?';
-  b.setAttribute('aria-label', 'What is a Decree?');
-  b.addEventListener('click', () => openDecreeCard(id));
   r.append(b);
   return r;
 }

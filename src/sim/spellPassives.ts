@@ -478,7 +478,7 @@ export function choosePassive(m: Pick<Meta, 'king'>, school: string, spell: Spel
   return true;
 }
 
-/** A wave's casts, counted for the passives: each spell cast by hand in the fight's log (an echo or a Decree is not a cast). Changes `m`. */
+/** A wave's casts, counted for the passives: each spell cast by hand in the fight's log (an echo is not a cast). Changes `m`. */
 export function countCasts(m: Pick<Meta, 'king'>, log: readonly { kind: string; id?: string }[] | undefined): void {
   if (!log?.length) return;
   const k = (m.king ??= { xp: 0 });

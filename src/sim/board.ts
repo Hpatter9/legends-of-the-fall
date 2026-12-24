@@ -197,6 +197,9 @@ export interface Fall {
 }
 
 export interface Board {
+  /** MAP-SENSE: which army's road this is a section of, which wave's, and the tiles the road comes in and goes on by (looks only: the scenes
+   *  beside it and its track, `render/roadScenes.ts`). */
+  road?: { theme: string; wave: number; seed: number; in: [number, number]; out: [number, number] };
   /** An arena's set pieces, on its scenery (looks only). */
   pieces?: Piece[];
   /** The land's hazards (an army's road: `hazards.ts`). */

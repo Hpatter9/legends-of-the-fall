@@ -1,5 +1,7 @@
 # DECREE-EXPLAIN: what the Decree is, and why you would use it
 
+(DECREES-GONE: the Decrees are gone, and all of this with them: `decrees-gone.md`.)
+
 The owner: "What is the decree? There's nothing that says what it is and why you'd use it."
 
 Before, the only words were a `title` on the Decree's crown in the spell fan, which a phone never shows.

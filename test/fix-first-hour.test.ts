@@ -10,7 +10,6 @@ import { listFaults, NOT_KEPT } from '../tools/fix-first-hour/list.mjs';
 import { KING_FIELD_H, kingCover } from '../src/kingFieldRules';
 import { aimPlace, ALWAYS_OPEN, RUN_ORDER, runeCardWaits, runPartOn, type FirstSteps } from '../src/firstStepsRules';
 import { RAVEN_ART, ravenArtToLoad } from '../src/heroHorizonRules';
-import { DECREE_CAST, decreeLines } from '../src/decreeWords';
 import { fingerUnder, HOLD_LIFT } from '../src/mergeDropRules';
 import { comebackTips } from '../src/sim/comeback';
 import { ARMIES } from '../src/sim/armies';
@@ -80,19 +79,6 @@ describe('FIX-FIRST-HOUR: the raven paintings', () => {
     assert.match(build, /__RAVEN_ART__: JSON\.stringify\(RAVEN_ART\)/);
     assert.match(build, /UI_FILES\.push\(`ravens\/\$\{f\}\.webp`\)/);
     assert.doesNotMatch(readFileSync('src/heroField.ts', 'utf8'), /loadImage\('ravens\//, 'no painting asked for by a fixed name');
-  });
-});
-
-describe('FIX-FIRST-HOUR: the Decree\'s card in a new save', () => {
-  it('says where the crown is when it stands alone, and names no spell fan', () => {
-    const alone = decreeLines('standFast', 'alone');
-    assert.ok(alone.includes(DECREE_CAST.alone));
-    assert.ok(!alone.some((l) => /spell fan/.test(l)), 'no fan is on the screen before the Mage Tower stands');
-    assert.match(DECREE_CAST.alone, /low on the right/);
-    assert.ok(decreeLines('standFast', 'fan').includes(DECREE_CAST.fan), 'with spells, the fan as before');
-  });
-  it('the page tells the card which it is', () => {
-    assert.match(readFileSync('src/main.ts', 'utf8'), /where: this\.fan\.decreeOnly \? 'alone' : 'fan'/);
   });
 });
 
@@ -240,7 +226,7 @@ describe('FIX-FIRST-HOUR: the draw\'s foot, and what answers under a mark', () =
 
 describe('SECOND-HOUR: the king\'s magic mark', () => {
   it('waits until the spell button holds a spell: the tower finished mid-fight, it held the fight for a cast that could not be made', () => {
-    assert.match(readFileSync('src/main.ts', 'utf8'), /spellReady: [^\n]*!this\.fan\.stale\(\) && !this\.fan\.decreeOnly && kingCastList/);
+    assert.match(readFileSync('src/main.ts', 'utf8'), /spellReady: [^\n]*!this\.fan\.stale\(\) && kingCastList/);
   });
 });
 

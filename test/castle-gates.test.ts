@@ -184,7 +184,7 @@ test('the other gates in the sim: the Hall lends nothing before it stands; no Ei
   assert.equal(offeredChain(m), undefined, 'none without it');
 });
 
-test('the king’s spells in a fight: none before the Mage Tower (the Decree stays), and no spell step calls for one', () => {
+test('the king’s spells in a fight: none before the Mage Tower, and no spell step calls for one', () => {
   const main = readFileSync('src/main.ts', 'utf8');
   assert.match(main, /spells: \(\) => \(featureOpen\(this\.meta, 'spells'\) \? kingCastList\(this\.meta, settings\(\)\.ruler\) : \[\]\)/);
   assert.match(main, /spellReady: b\.phase === 'fight' && featureOpen\(this\.meta, 'spells'\)/);

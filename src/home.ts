@@ -40,6 +40,7 @@ import { BLURB, effectText } from './render/castleSpots';
 import { saveMeta, stonesOf, type Meta, type Pull } from './sim/meta';
 import { openHall } from './hallView';
 import { openStall } from './stallView';
+import { drawStaminaChip, wireStaminaChip } from './staminaView';
 import { lookStarter, openTreasury, shopOn, starterOnOffer, startPurchases } from './iapView';
 import { closeFinished } from './screens';
 import { dailyBossName } from './sim/daily';
@@ -326,6 +327,8 @@ export class Home {
     this.pages.get('battle')!.append(this.camp.root);
     $('hmTrophy').addEventListener('click', () => this.openAchievements());
     $('hmGear').addEventListener('click', () => openSettings());
+    // (STAMINA: its count beside the crowns and ravens; a tap opens its card)
+    wireStaminaChip($('hmStamina'), this.meta, () => this.refresh());
     // (KING-FIRST 8: the king's badge opens the King page)
     $('hmKing').addEventListener('click', () => this.show('spells'));
     // (IAP: the Shop's coin medallion, only in a build that sells (the Play app, or the web build with ?shop=fake under the tools' automation); the store's record is read
@@ -333,6 +336,7 @@ export class Home {
     if (shopOn()) {
       const shop = $('hmShop');
       shop.hidden = false;
+      $('hmTop').classList.add('withShop');
       shop.replaceChildren(icon(sweepUrl('coin-purse'), 'hmShopIco'));
       shop.addEventListener('click', () => openTreasury(this.meta, () => this.refresh()));
       void startPurchases(this.meta, () => this.refresh());
@@ -344,7 +348,11 @@ export class Home {
     const watchCover = new MutationObserver(() => this.isOpen && this.syncMotion());
     for (const id of ['settings', 'hmSub']) watchCover.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
     // (the builders' clock: once a second while something is going up, the countdowns tick and a finished build is raised)
-    setInterval(() => this.tickWorks(), 1000);
+    // (STAMINA: and the count in the top bar, as one comes back)
+    setInterval(() => {
+      this.tickWorks();
+      if (this.isOpen && !document.hidden) drawStaminaChip($('hmStamina'), this.meta);
+    }, 1000);
   }
 
   /** The builders' second: raise what is done (saved, with its build in the courtyard), else tick the countdowns on the page. */
@@ -855,6 +863,7 @@ export class Home {
     // (PAINTED-BUTTONS: the painted crown and stone medallions on the chips)
     chipCount('hmCrowns', pbUrl('crowns'), m.crowns);
     chipCount('hmStones', pbUrl('stones'), stonesOf(m));
+    drawStaminaChip($('hmStamina'), m);
     // (IAP: the starter pack's 72 hours begin with the second army cleared; the Shop's medallion wears the pip while it is on offer)
     if (shopOn()) {
       lookStarter(m);

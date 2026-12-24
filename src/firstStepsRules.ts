@@ -42,7 +42,7 @@ export interface CoachScreen {
   /** The first hero on the bench has a tile that will take it (false: one of its kind already stands, at another grade, or no tile is
    *  free: no drag can place it). */
   fits?: boolean;
-  /** FIRST-HOUR-2: the cards already shown over this fight (coach marks by id, the Decree's card, the tutorials), and how many it may have
+  /** FIRST-HOUR-2: the cards already shown over this fight (coach marks by id, the tutorials), and how many it may have
    *  (`fightCardCap`: one in a save's first runs). A fight step waits for a fight with room. */
   fightCards?: readonly string[];
   fightCap?: number;
