@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.818.0',
+    date: '2026-12-23',
+    title: 'A Quieter First Hour',
+    notes: ['Blows, arrows, fire, frost, lightning, heals, hazards and traps all have new painted effects.', 'Far fewer pop-ups: explanations come once, and an army beaten shows one result card.', 'The second army opens sooner, and a lost last wave of an army run may be fought once more, for 1 stamina.', 'Ponds, ice, lava and tall grass lie in proper patches on every land and army road; the Knight has 3% less health.', 'The Gilded Necromancer\'s Drain Life raises a fallen hero once a fight; the Moon Oracle\'s first Renewal freezes every foe.'],
+  },
+  {
     version: '0.817.0',
     date: '2026-12-23',
     title: 'Lands and Long Roads',

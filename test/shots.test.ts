@@ -1,36 +1,29 @@
-// SHOTS: the rendered orbs of the shots and the rendered strands between two fighters (docs/notes/shots.md).
-import { brushMissile } from '../src/render/brushFxRules';
+// SHOTS: what each shot flies as, and the rendered strands between two fighters (docs/notes/shots.md).
+import { brushLanding, brushMissile } from '../src/render/brushFxRules';
+import { BRUSH_CELLS } from '../src/render/brushFxData';
+import { UNITS } from '../src/sim/units';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ARC_STRAND, BFX_SCALE, GUN, STRAND_STRETCH, bfxClip, shotClip, shotOrb, strandLay } from '../src/render/blenderFxRules';
-import { ELEMENTS, arcStyle, missileOf } from '../src/render/fxRules';
+import { ARC_STRAND, BFX_SCALE, GUN, STRAND_STRETCH, bfxClip, shotClip, strandLay } from '../src/render/blenderFxRules';
+import { arcStyle, missileOf } from '../src/render/fxRules';
 
-/** Fire's and lightning's are painted (BATTLE-FX). */
-const PAINTED = ELEMENTS.filter((el) => brushMissile({ look: 'orb', el }));
-
-test('every element has an orb, painted or rendered: a rendered one a short loop held with the atlases every fight has', () => {
-  assert.deepEqual([...PAINTED].sort(), ['fire', 'lightning']);
-  for (const el of ELEMENTS.filter((e) => !PAINTED.includes(e))) {
-    const key = shotOrb(el);
-    assert.ok(key, el);
-    const c = bfxClip(key!)!;
-    assert.ok(c.loop && c.a <= 1, key);
-    // (the ball is at the clip's leading end, its tail behind it: the anchor sits right of the middle)
-    assert.ok(c.ax > c.w / 2, key);
+test('every shot in the game flies painted, but a bullet and a thrown bone, and every one lands painted', () => {
+  // (every fighter there is, by its own shot and name)
+  const shots = Object.values(UNITS).filter((d) => d.shot).map((d) => missileOf(d.shot!, d.name));
+  assert.ok(shots.length > 20);
+  for (const m of shots) {
+    if (m.look === 'orb' || m.look === 'arrow') assert.ok(brushMissile(m)! in BRUSH_CELLS, `${m.look} ${m.el}`);
+    else assert.equal(brushMissile(m), undefined, m.look);
+    assert.ok(brushLanding(m)!.clip in BRUSH_CELLS, `${m.look} ${m.el}`);
   }
-  assert.equal(shotOrb('nothing'), undefined);
 });
 
-test('arrows and bones stay painted sprites: only an orb and a bullet take a rendered clip', () => {
-  // (the bullet's tracer was ordered after the orbs, so the rule that named the orb alone now names both; arrows and bones as before)
+test('only a bullet takes a rendered clip', () => {
   const src = readFileSync('src/render/fx.ts', 'utf8');
-  assert.match(src, /const rkey = shotClip\(m\.look, m\.el\);/);
-  assert.equal(shotClip('orb', 'ice'), 'shot-orb-ice');
-  assert.equal(shotClip('tracer', 'fire'), GUN.tracer);
-  assert.equal(shotClip('arrow', 'wind'), undefined);
-  assert.equal(shotClip('bone', 'dark'), undefined);
-  assert.equal(missileOf('arrow', 'Archer').look, 'arrow');
+  assert.match(src, /const rkey = shotClip\(m\.look\);/);
+  assert.equal(shotClip('tracer'), GUN.tracer);
+  for (const look of ['orb', 'arrow', 'bone']) assert.equal(shotClip(look), undefined);
 });
 
 test('a gun has its rendered flash and tracer, in the atlases every fight holds', () => {
@@ -71,7 +64,7 @@ test('a strand is laid from one fighter to the other, never stretched beyond its
   assert.equal(strandLay(0, 0, own * 2, 0, own).at.length, 2);
 });
 
-test('the hand-drawn line and the painted orb stay as the fallback when a clip is not held', () => {
+test('the hand-drawn line and the orb of the pack stay as the fallback when a clip or the painted sheet is not held', () => {
   const src = readFileSync('src/render/fx.ts', 'utf8');
   assert.match(src, /if \(this\.bfxStrand\(ARC_STRAND\[style\], x0, y0, x1, y1, life\)\) return;/);
   assert.match(src, /const orb = m\.look === 'orb' && !made \? PACK/);

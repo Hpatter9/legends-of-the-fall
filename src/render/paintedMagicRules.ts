@@ -1,7 +1,6 @@
 // All widths are world pixels. The frost wave follows the spell's actual footprint. Other
 // spells follow their spellfx events so a jump or single-target spell always lands on its victim.
 import type { SpellId } from '../sim/spells';
-import type { Element, Missile } from './fxRules';
 import { BODY } from './onFighterRules';
 
 export const MAGIC_ROWS = ['bolt', 'ice', 'leaves', 'arc', 'rift', 'sun', 'venom', 'flame', 'spark'] as const;
@@ -24,17 +23,6 @@ export const MAGIC_SPELL: Readonly<Partial<Record<SpellId, MagicHit>>> = {
   smite: { shape: 'sun', width: 130, ms: 530 },
   venom: { shape: 'venom', width: 97, ms: 670 },
 };
-
-const ORB_HIT: Partial<Record<Element, MagicShape>> = {
-  fire: 'flame', ice: 'ice', lightning: 'spark', light: 'sun', dark: 'rift', poison: 'venom',
-};
-
-export function orbHit(m: Missile, share: number, splash: boolean): MagicHit | undefined {
-  const shape = m.look === 'orb' ? ORB_HIT[m.el] : undefined;
-  if (!shape) return;
-  const width = (splash ? 32 : 46) + Math.min(22, 65 * share);
-  return { shape, width, ms: 310 };
-}
 
 /** Only the first two poses may cross the fighter, for at most the usual flash.
  * Once the flash ends the third and fourth poses break up at their own rate. */

@@ -61,6 +61,33 @@ is the same to the pixel). `painted-battle.webp` stays: the ultimates still use 
 - **Flashes** in the worst second: 2, 1 and 1 before (the fight, the hazards, the traps); none after.
 - Looked at with reduced motion and the battery saver together, and at 360x780, 393x852 and 412x915.
 
+## Step B: what is in
+
+Samples: `docs/samples/battle-fx/step-b/`.
+
+- **A burst for each of the seven other elements**, no two of a shape: light a ray that breaks into straight beams, dark three talons raking
+  down, earth slabs driven up, wind crescents whipping round the body, forest thorned stems, poison a gobbet that stretches into drops, blood
+  long thrown drops. Earth and forest stand on the ground at the struck's feet; the rest are round its middle.
+- **A missile for each that is thrown**: light, dark, forest, poison and wind. Nobody in the game throws earth or blood (nor ice), so those
+  have none. **A landing** is its element's burst, smaller, as fire's is. Bullets and thrown bones land with the arrow's small hard spark;
+  the bullet's own flash and tracer are as they were.
+- **When a skill shows its burst**: when it strikes. A cast that strikes no one (a banner, a rally) keeps its own show, and so does an
+  ultimate. A skill of blood or wind from one who fights hand to hand keeps the weapon's stroke, with the burst smaller over it (`strokeWith`).
+- **A skeleton's fall**, brought forward from step D as the first armies are full of them: the bones hop out, land and lie.
+- **The rune ward** is a ring and a glyph on the ground with its light standing up, in place of long arms; **the snare's noose** is thicker
+  and larger.
+- Out of the download: the eight rendered orbs, the ten element hit sparks and the bones' puff. They lay among larger clips, so
+  `drop.py` now lays an atlas tighter (and can be asked to, `px-0 soft-0`): every sharp clip is the same to the pixel; the soft glows are
+  saved again, 0.14 of 255 different on average.
+
+**Measured**, against the build before (step A):
+
+- **Cost**, a crowded fight with a light, a dark, a forest, a poison and a wind hero, as step A's was taken: drawing a frame 24.0 ms before,
+  21.6 after, and less at every moment; working the effects out 1.9 ms before, 1.7 after; 25 draws a frame in both.
+- **Memory on the graphics card**: 4.8 MB of old atlas gone, 4.7 MB of new come. **Download**: about 0.6 MB more.
+- **Flashes**: none in the worst second, before or after. The fights' logs are equal (73, 96 and 122 lines, and the traps' 7).
+- Looked at with reduced motion and the battery saver together, and at 360x780, 393x852 and 412x915. Not on a real phone.
+
 ## The whole sweep, in order
 
 Step A is 0 to 3, step B is 4, step C is 5 and 6, step D is 7 and 8.
@@ -71,7 +98,7 @@ Step A is 0 to 3, step B is 4, step C is 5 and 6, step D is 7 and 8.
 | 1 | **Rockfall's blobs**, and the other field hazards (lava flare, geyser, spikes, grasp, stampede, spring, blades, lightning) | white pixel blobs and rings | falling rock and painted dust; the lightning and fire are the trial's; four or five new clips |
 | 2 | **The king's orbs**, his spell's flight from his hand | a string of orange discs and a square pixel flash | one flying brand in the spell's element, and a small landing |
 | 3 | **The wind-up glows** under a caster and round its hands | soft puffs, circles and white bursts | one gathering stroke, in ten colours; quiet, behind the body |
-| 4 | **The other elements**: light, dark, earth, wind, forest, poison, blood | orbs that differ only by colour | for each a missile, a landing and a burst with a shape of its own: ray, claw, shard, crescent of air, thorn, drip, splash; about 21 clips |
+| 4 | **The other elements**: light, dark, earth, wind, forest, poison, blood | orbs that differ only by colour | a burst for each with a shape of its own (ray, claw, slab, crescent of air, thorn, drip, splash), and a missile for the five that are thrown |
 | 5 | **Hero skills by family** (158 names in `SKILL_ELEMENT`) | 166 or so signatures over three older kits | by element, most used first: light 29, dark 25, earth 22, fire 21, blood 15, wind 11, ice 11, forest 9, lightning 9, poison 6. Most take the clips of 4 as they are; perhaps 25 to 30 need a clip of their own |
 | 6 | **The king's spells** | 45 are the owner's paintings; 34 are older | the 45 **kept**, and Meteor; the older 34 brought to them, a school at a time |
 | 7 | **Shields, buffs and ailments** | wards, blocks and status loops of several kinds | the shield's raising, its block and its breaking; Block and Miss; then each ailment's tick. The auras at the feet **kept** |

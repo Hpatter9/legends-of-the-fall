@@ -19,7 +19,12 @@ CELLS = {
     # (the ground's own dangers, and a caster's gathering)
     'rock': (224, 288, 9, .5, .86), 'dust': (256, 144, 8, .5, .78), 'geyser': (192, 320, 9, .5, .93), 'spikes': (192, 176, 8, .5, .84),
     'grasp': (208, 208, 9, .5, .86), 'splash': (176, 144, 6, .5, .74), 'strike': (160, 448, 5, .5, .93), 'gather': (192, 192, 8, .5, .5),
-    'snare': (208, 144, 7, .5, .72),
+    'snare': (208, 144, 7, .5, .72), 'rune': (144, 176, 8, .5, .78),
+    # (step B: the other elements, a burst each and a missile for those that are thrown; and a skeleton's fall)
+    'light': (208, 208, 7, .5, .62), 'dark': (192, 192, 7, .5, .6), 'earth': (208, 176, 8, .5, .84), 'wind': (208, 176, 7, .5, .66),
+    'forest': (192, 208, 8, .5, .84), 'poison': (192, 208, 8, .5, .5), 'blood': (192, 176, 6, .5, .58),
+    'ray': (176, 64, 3, .78, .5), 'shade': (160, 80, 3, .74, .5), 'leaf': (128, 64, 3, .7, .5), 'spit': (128, 64, 3, .72, .5), 'gust': (128, 96, 3, .72, .5),
+    'bones': (240, 192, 9, .5, .84),
 }
 W = 2048
 
@@ -72,6 +77,8 @@ def crack(p0, p1, sway, rng, deep=5, keep=.52):
         P, sway = Q, sway * keep
     return np.array(P)
 RAMPS = {k: [rgb(c) for c in v] for k, v in {
+    'light': ('5a3208', 'c9821c', 'ffd454', 'fff3b8', 'ffffff'), 'dusk': ('0d0719', '35145c', '7a35c4', 'c08cf5', 'f6e8ff'), 'air': ('17494a', '4f9f98', 'a2e2d6', 'e4fff8', 'ffffff'),
+    'venom': ('18260a', '4c6a1c', '97b82c', 'dcee64', 'fcffd4'), 'gore': ('2a0408', '7c0c15', 'c62424', 'f2664e', 'ffdcc0'), 'bone': ('2c2119', '75624c', 'bfab8c', 'ece0c4', 'fffdf2'),
     'rope': ('2a170c', '6b431f', 'a97a3e', 'dcb872', 'fff0c4'),
     'steel': ('2a0d18', 'a3202a', 'ff6a3c', 'ffe2b0', 'ffffff'), 'gold': ('3a1408', 'b8420e', 'ffa51e', 'ffe98a', 'ffffff'), 'fire': ('2b0a10', 'a01912', 'f4570f', 'ffb928', 'fffbe0'),
     'stone': ('241d1c', '4c403c', '85756a', 'bcab97', 'ece0cc'), 'iron': ('15171f', '3a404e', '7d8798', 'c9d2de', 'ffffff'), 'water': ('0f3a5c', '2b7fae', '79c6e6', 'd9f5ff', 'ffffff'),
@@ -329,7 +336,117 @@ def painted(k, i, n, cell):
             for j in range(2, len(P) - 1, 2): d = P[j + 1] - P[j - 1]; d = d / (np.hypot(*d) + 1e-6); g.stroke([P[j] + rot(d, 2.2) * w * .8, P[j] - rot(d, 2.2) * w * .8], [1.1, .7], 'rope', .3, dry, j, waver=0)
         a = np.linspace(0, 2 * math.pi, 46); ring = np.stack([np.cos(a) * R, np.sin(a) * R * .42 - lift], -1); end = np.array([[94, -8], [94, -10], [96, -34], [97, -58], [97, -60], [97, -58], [97, -56]][i]); knot = np.array([R, -lift])
         sag = [16, 12, 3, 0, 0, 0, 0][i]; q = np.linspace(0, 1, 16)[:, None]; line = knot + (end - knot) * q + np.array([0, 1.]) * np.sin(q * math.pi) * sag
-        rope(ring, 4.4, 1); rope(line, 3.8, 2); g.stroke([knot - [5, 4], knot + [5, 4]], [6, 5], 'rope', 1.1, dry, 3, waver=0)
+        rope(ring, 7.5, 1); rope(line, 6.2, 2); g.stroke([knot - [7, 6], knot + [7, 6]], [10, 8.5], 'rope', 1.1, dry, 3, waver=0)
+    elif k == 'rune':
+        # (a ward's sign: a ring cut in the ground, an angular glyph in it, and the light of it standing up; it burns bright, then breaks up)
+        lit = [1.5, 1.35, 1.15, 1.05, 1, .95, .9, .85][i]; dry = [0, 0, 0, .05, .16, .36, .6, .84][i]; z = [.55, .92, 1.04, 1, 1, 1, 1, 1][i]; f = lambda P: np.asarray(P, float) * [z, z * .5]
+        for R, w2 in ((54, 5.2), (41, 2.6)): a = np.linspace(0, 2 * math.pi, 48); g.stroke(f(np.stack([np.cos(a) * R, np.sin(a) * R], -1)), w2, 'dusk', lit, dry, R, waver=0)
+        for m in range(8): u = rot([1, 0], m * math.pi / 4 + .39); g.stroke([f(u * 43), f(u * 52)], [2.6, 2.6], 'dusk', lit, dry, m, waver=0)
+        for P in ([[0, -32], [26, 14], [-26, 14], [0, -32]], [[0, 32], [0, -14]], [[-14, 26], [0, 12], [14, 26]]): g.stroke([f(q) for q in P], 4.2, 'dusk', lit * 1.15, dry, len(P), waver=0)
+        if i < 7:
+            for m in range(9): an = m * 2 * math.pi / 9 + .2; b = np.array([math.cos(an) * 54 * z, math.sin(an) * 27 * z]); L = [18, 70, 92, 84, 66, 46, 26][i] * (.6 + .4 * ((m * 5) % 4) / 3); up = [0, 0, 6, 16, 28, 42, 56][i]; g.stroke([b - [0, up], b - [0, up + L * .5], b - [0, up + L]], [2.8 * (1 - t * .5), 2, .2], 'dusk', 1.45, max(0, dry - .1), m, waver=0)
+        g.glow(rgb('8a4cff'), 6, .55 * (1 - t))
+    elif k == 'light':
+        # (a ray comes down on the spot and breaks into long straight beams, short ones between; motes go up as it thins)
+        r = np.random.default_rng(41); z = [.45, 1, 1.06, 1.08, 1.1, 1.12, 1.14][i]; dry = [0, 0, .06, .2, .42, .66, .86][i]; back = [0, 0, .12, .3, .5, .68, .84][i]; thin = 1 - t * .62
+        if i < 5: g.stroke([[0, -124], [0, -60], [0, 6]], np.array([2, 8.5, 12]) * [.8, 1, .8, .5, .28][i], 'light', 1.4, dry, 1, waver=0)
+        for m in range(14):
+            an = -math.pi / 2 + (m + .5) * 2 * math.pi / 14; long = (76, 40)[m % 2] * r.uniform(.86, 1.1) * z; u = np.array([math.cos(an), math.sin(an) * .84]); g.stroke([u * long * back, u * long * (back * .7 + .3), u * long], np.array([1.4, (7.4, 5)[m % 2], .3]) * thin, 'light', 1.3, dry, m, waver=0)
+        if i < 4: g.stroke([[-3, 0], [3, 0]], [[12, 12], [15, 15], [11, 11], [6, 6]][i], 'light', 2.2, 0, 2, waver=0)
+        for m in range(8):
+            if i > 1: x, h = r.uniform(-46, 46), r.uniform(20, 70); y = 10 - h * t * 1.3; g.stroke([[x, y - 5], [x, y], [x, y + 7]], [.3, 2.6 * (1 - t * .6), .3], 'light', 1.5, max(0, t - .7), m, waver=0)
+        g.glow(rgb('ffb52e'), 8, .5 * (1 - t))
+    elif k == 'dark':
+        # (three talons of shadow close on the spot from above and rake down through it; what is left hangs in tatters)
+        r = np.random.default_rng(43); reach = [.5, 1, 1, 1, 1, 1, 1][i]; back = [0, 0, .12, .34, .55, .74, .88][i]; dry = [0, 0, .04, .16, .34, .58, .82][i]
+        for m, (x, L, w2) in enumerate(((-34, .86, 10), (0, 1.08, 13), (34, .9, 10.5))):
+            q = np.linspace(back, reach, 26); P = np.stack([x + 26 * L - 58 * L * q ** 1.7 + 6 * (m - 1) * q, (-84 + 150 * q) * L - 4], -1); w3 = w2 * np.sin(np.pi * np.clip(np.interp(q, [0, .55, 1], [.02, .55, .99]), .02, .98)) ** .8 * (1 - .35 * t) * np.clip((q - back) / .3 + .04, 0, 1) ** .8 * np.clip((reach - q) / .12 + .04, 0, 1)
+            g.stroke(P, w3 + .3, 'dusk', .92, dry, m + 2, .2, -.7, waver=1)
+        for m in range(9):
+            if i > 0: x, y0 = r.uniform(-52, 52), r.uniform(-60, 50); e = ease(t); u = r.uniform(-9, 9); y = y0 - 26 * e; g.stroke([[x, y], [x + u, y - 10], [x + u * .4, y - 24]], [.5, 5.4 * (1 - t * .7), .3], 'dusk', .62, clamp(t * 1.2 - .25), m, waver=2)
+        g.glow(rgb('6a1fd0'), 7, .5 * (1 - t))
+    elif k == 'earth':
+        # (slabs of the ground driven up round the spot, leaning out, then sinking; clods thrown and dust rolling low)
+        r = np.random.default_rng(45); z = [.35, 1.06, 1, 1, .92, .7, .42, .14][i]
+        g.dust(clamp(.08 + t * .92), ease(.25 + t), i, r, 82, 18, .82, .7)
+        for m, (x, lean, L, wd, y) in enumerate(((-20, -.2, 66, 30, -4), (22, .24, 72, 32, -4), (-52, -.52, 52, 27, 2), (54, .5, 50, 27, 2), (-30, -.34, 38, 25, 10), (30, .36, 36, 25, 10), (0, .04, 44, 28, 12))): g.shard((x, y), lean, L * z, wd, .02, m, 1, .62, 'stone')
+        for m in range(8):
+            if 0 < i < 7: an = -math.pi * (.12 + .76 * (m + .5) / 8); f = 34 + 66 * ease(t * 1.3); g.stone((math.cos(an) * f, math.sin(an) * f * .95 + 92 * t * t - 10), r.uniform(4, 8.5) * (1 - t * .4), 50 + m, i * .7 + m, clamp((1 - t) * 4))
+    elif k == 'wind':
+        # (thin crescents of air whipping round the body, one over another, and flying off along their own curve)
+        r = np.random.default_rng(47); dry = [0, 0, .04, .16, .34, .58, .82][i]
+        for m, (R, h, a0, sp, w2) in enumerate(((62, -34, 2.7, 1.5, 7.5), (74, -4, -.5, 1.6, 8.5), (52, -62, .4, 1.4, 6), (66, 18, 1.9, 1.5, 6), (84, -22, 4.2, 1.3, 4.4))):
+            a1 = a0 + t * 3.1 * sp; q = np.linspace(0, 1, 34); an = a1 + q * (1.9 - .5 * t) * ([.55, 1, 1, 1, 1, .9, .8][i]); Rz = R * (.72 + .4 * ease(t * 1.4)); g.stroke(np.stack([np.cos(an) * Rz, h + np.sin(an) * Rz * .34], -1), w2 * (1 - .45 * t) * np.sin(np.pi * np.clip(q ** 1.5, .02, .98)) + .3, 'air', 1.12, dry, m, .15, .6, waver=0)
+        for m in range(9): an = r.uniform(0, 6.28) + t * 5; R = r.uniform(40, 84) * (.7 + .45 * t); h = r.uniform(-60, 22); d = np.array([-math.sin(an), math.cos(an) * .34]); b = np.array([math.cos(an) * R, h + math.sin(an) * R * .34]); g.stroke([b - d * 9, b + d * 5], [.2, 2.3 * (1 - t * .6)], 'air', 1.3, max(0, t - .6), m, waver=0)
+    elif k == 'forest':
+        # (thorned stems burst out of the ground and hook inward over the spot, leaves shaken off them)
+        r = np.random.default_rng(49); up = [.3, .82, 1.05, 1, 1, 1, .95, .9][i]; dry = [0, 0, 0, 0, .08, .3, .58, .84][i]
+        g.dust(clamp(.1 + t * .9), ease(.2 + t), i, np.random.default_rng(3), 58, 10, .55, .4)
+        for m, (x, sd, H, out, w2) in enumerate(((-40, 1, 96, 22, 6.2), (44, -1, 88, 24, 5.8), (-18, -1, 62, 30, 4.8), (20, 1, 108, 28, 6.4), (2, -1, 78, 34, 5))):
+            q = np.linspace(0, up if up < 1 else 1, 28); P = np.stack([x - sd * out * np.sin(q * 3.4) + sd * 46 * q ** 2.6 - sd * 26 * np.clip(q - .8, 0, 1) * 5 * q, 6 - H * min(up, 1.05) * np.sin(q * 2.15)], -1); w3 = w2 * (1 - q * .9) + .4
+            for n in range(3, 25, 5): d = P[n + 1] - P[n - 1]; d = d / (np.hypot(*d) + 1e-6); nn = np.array([-d[1], d[0]]) * (1 if (n // 5) % 2 else -1); g.stroke([P[n] - d * 3, P[n] + nn * (w3[n] + 9) + d * 5], [4, .2], 'thorn', .95, dry, n, waver=0)
+            g.stroke(P, w3, 'thorn', .66, dry, m, .3, waver=2)
+        for m in range(9):
+            if i > 0: an = r.uniform(-2.9, -.25); f = r.uniform(28, 88) * ease(.25 + t); c = np.array([math.cos(an) * f, -26 + math.sin(an) * f * .9 + 44 * t * t]); u = rot([1, 0], r.uniform(0, 6) + t * 3); g.stroke([c - u * 8, c, c + u * 8], [.3, 4.4 * (1 - t * .4), .3], 'leaf', 1.15, max(0, t - .72) * 2, m, waver=0)
+    elif k == 'poison':
+        # (a thick gobbet bursts: a crown of it stretched out into drops, the drops fall and run down, bubbles rise off it)
+        r = np.random.default_rng(51); dry = [0, 0, 0, .06, .16, .32, .56, .84][i]
+        for m in range(11):
+            an = m * 2 * math.pi / 11 + r.uniform(-.16, .16); f = r.uniform(34, 66) * ease(.28 + t * 1.5); fall = 96 * t * t; u = np.array([math.cos(an), math.sin(an) * .82]); tip = u * f + [0, fall]; root = tip - (u * f * .6 * (1 - t) + [0, 26 * t * r.uniform(.6, 1.4)]); ball = r.uniform(5.4, 10) * (1 - t * .5)
+            g.stroke([root, root + (tip - root) * .6, tip, tip + (tip - root) / (np.hypot(*(tip - root)) + 1e-6) * ball * .5], [.8, ball * .42, ball, ball * .55], 'venom', 1.02, dry, m, waver=1)
+        if i < 5:
+            ang = np.arctan2(g.y, g.x); lump = 1 + .16 * np.sin(ang * 5 + i) + .1 * np.sin(ang * 8 - i * 2); R = [22, 34, 34, 27, 16][i]; st = noise(83, scale=(18, 8))[(g.y * 2 + 500).astype(int) % 1024, (g.x * 2 + 500).astype(int) % 1024] - .5; g.field(R * lump - np.hypot(g.x, g.y * 1.12 + 2), st, 'venom', [18, 24, 26, 26, 22][i], dry)
+        for m in range(8):
+            if i > 0: x, h = r.uniform(-44, 44), r.uniform(26, 74); at = r.uniform(0, .35); e = clamp((t - at) / (1 - at)); R = r.uniform(3.4, 7) * (.5 + e * .7); a = np.linspace(0, 6.28, 18); c = np.array([x, 6 - h * e]); e > 0 and g.stroke(np.stack([c[0] + np.cos(a) * R, c[1] + np.sin(a) * R], -1), 1.7, 'venom', 1.5, clamp(e * 2 - 1.15), m, waver=0)
+        g.glow(rgb('7da812'), 6, .4 * (1 - t))
+    elif k == 'blood':
+        # (thrown out low and flat from the wound in long drops that thin, bend with their weight and are gone)
+        r = np.random.default_rng(53); dry = [0, 0, .06, .24, .5, .8][i]
+        for m in range(15):
+            an = -math.pi * (-.12 + 1.24 * (m + .5) / 15) + r.uniform(-.1, .1); f = r.uniform(38, 84) * ease(.3 + t * 1.3); L = r.uniform(18, 40) * (1 - .35 * t); u = np.array([math.cos(an), math.sin(an) * .74]); drop = np.array([0, 60 * t * t]); b = u * f + drop; d = u * L; g.stroke([b - d, b - d * .3, b, b + u * 3], [.3, 3.2 * (1 - t * .5), r.uniform(4.6, 7) * (1 - t * .5), .6], 'gore', 1.08, dry, m, waver=.6)
+        if i < 3:
+            for m, (a0, L) in enumerate(((-2.7, 40), (-.5, 44), (-1.6, 30))): u = np.array([math.cos(a0), math.sin(a0) * .7]) * L * [.7, 1, 1.1][i]; g.stroke([[0, 3], u * .5 + [0, -4], u], np.array([10, 7, .4]) * [1, .8, .4][i], 'gore', .95, dry, m, waver=1.5)
+    elif k == 'ray':
+        # (a spear of light: long and straight, four short points round its head)
+        w2 = [1, 1.12, .92][i]; g.stroke([[-124, 0], [-60, 0], [0, 0], [30, 0]], np.array([.3, 4, 8.6, .3]) * w2, 'light', 1.35, 0, i, .3, waver=.6)
+        for sd in (-1, 1): g.stroke([[4, 0], [-2 - 5 * i, 21 * sd * w2]], [5, .3], 'light', 1.4, 0, i, waver=0); g.stroke([[-20 - 6 * i, 6 * sd], [-88 - 8 * i, 10 * sd]], [2.4, .2], 'light', 1.1, 0, i, waver=0)
+        g.glow(rgb('ffb52e'), 7, .5)
+    elif k == 'shade':
+        # (a hooked claw of shadow, tatters streaming off it)
+        r = np.random.default_rng(60 + i)
+        for m, o in enumerate((-15, -5, 5, 15)): L = r.uniform(58, 100); q = np.linspace(0, 1, 14); g.stroke(np.stack([-6 - L * q, o * (1 + .3 * q) + 5 * np.sin(q * 6 + i * 2.1 + m)], -1), 7.6 * (1 - q) ** .8 + .3, 'dusk', .62, 0, m, .5, waver=1)
+        for sd in (-1, 1): g.stroke([[-34, 3 * sd], [-14, 13 * sd], [8, 15 * sd], [30, 5 * sd]], [3, 7.6, 6, .3], 'dusk', .8, 0, 3, .3, waver=1)   # (two hooks reaching forward)
+        g.stroke([[-46, 0], [-20, 1], [2, 0], [20, 0]], [.5, 8, 10.5, .4], 'dusk', 1.25, 0, 5, waver=1); g.glow(rgb('7a2be0'), 7, .5)
+    elif k == 'leaf':
+        turn = (-.22, .06, .3)[i]; q = np.linspace(0, 1, 24)
+        for x, y, L, w2, a in ((0, 0, 56, 13, turn), (-46, -12 + 6 * i, 26, 6.4, turn + .7), (-58, 13 - 5 * i, 20, 5.2, turn - .8)):
+            f = lambda P: rot(np.asarray(P, float), a) + [x, y]; g.stroke(f(np.stack([(q - .5) * L, np.sin(q * math.pi) * -2], -1)), w2 * np.sin(np.pi * np.clip(q ** 1.25, .02, .985)) + .3, 'leaf', .86, 0, i, waver=0); g.stroke(f([[-L * .55, 0], [L * .4, -1]]), [1.6, .3], 'leaf', 1.8, 0, 2, waver=0)
+        for sd in (-1, 1): g.stroke([[-24, 9 * sd], [-76, 12 * sd]], [1.8, .2], 'air', 1., 0, i, waver=0)
+    elif k == 'spit':
+        g.stroke([[-72, 3 * (i - 1)], [-34, -2], [0, 0], [10, 0]], [.5, 5 + i, 14, 10], 'venom', 1.05, 0, i, waver=1.5)
+        for m, (x, y, R) in enumerate(((-50, 13, 4.6), (-66, -11, 3.6), (-36, -15, 3))): c = np.array([x - 6 * i, y + 2 * i]); g.stroke([c - [7, 0], c], [.4, R], 'venom', 1.1, 0, m, waver=0)
+        g.stroke([[1, -5], [7, -4]], [2.6, 1.6], 'venom', 2, 0, 1, waver=0)
+    elif k == 'gust':
+        q = np.linspace(0, 1, 30)
+        for m, (R, x, w2) in enumerate(((38, 0, 8.4), (30, -20, 5), (22, -38, 3.2))): a = (q - .5) * 2.3; g.stroke(np.stack([np.cos(a) * R - R + 14 + x, np.sin(a) * R], -1), w2 * np.sin(np.pi * np.clip(q, .03, .97)) + .3, 'air', 1.14, 0, m + i, 0, .5, waver=0)
+        for y in (-24, -8, 9, 25): L = 34 + 10 * ((i + int(abs(y))) % 3); g.stroke([[-8 - abs(y) * .4, y], [-8 - L - abs(y) * .4, y * .9]], [2.2, .2], 'air', 1.05, 0, i, waver=0)
+    elif k == 'bones':
+        # (a skeleton comes apart where it stood: the bones hop out, land and lie, the skull rolls; low dust under them)
+        r = np.random.default_rng(57); gone = [1, 1, 1, 1, 1, 1, .8, .5, .2][i]; g.dust(clamp(.1 + t * .9), ease(.2 + t), i, np.random.default_rng(14), 78, 16, .72, .55)
+        def bone(c, L, a, w2):
+            u = rot([1, 0], a) * L * .5; nn = rot([1, 0], a + math.pi / 2) * w2 * .75; c = np.asarray(c, float)
+            for e in (-1, 1):
+                for sd in (-1, 1): g.stroke([c + u * e * .9, c + u * e + nn * sd], [w2, w2 * 1.02], 'bone', .95, 1 - gone, 1, waver=0)
+            g.stroke([c - u, c, c + u], [w2 * 1.05, w2 * .72, w2 * 1.05], 'bone', 1.05, 1 - gone, 3, waver=0)
+        def hop(x0, h0, x1, top, late): e = clamp((t * 1.75 - late) / .8); return (x0 + (x1 - x0) * e, -h0 * (1 - e) ** 1.4 - top * 4 * e * (1 - e) + 2 + (abs(x1) * -.06)), e
+        for m, (x0, h0, x1, top, L, w2, a0, a1) in enumerate(((-8, 30, -62, 34, 34, 4.4, 1.4, .25), (9, 28, 60, 38, 34, 4.4, 1.6, -.3), (-16, 62, -34, 46, 28, 4, .9, -.45), (17, 64, 36, 42, 28, 4, 2.2, .5), (0, 44, -12, 26, 24, 3.8, 0, .1), (4, 54, 18, 52, 22, 3.6, .4, 2.9), (-4, 70, -82, 60, 18, 3.4, 1, 4.1), (6, 74, 84, 56, 18, 3.4, 2, -2.2))):
+            c, e = hop(x0, h0, x1, top, .04 * m); bone(c, L, a0 + (a1 - a0) * e + (1 - e) * e * 9 * (1 if m % 2 else -1), w2)
+        for m in range(3):
+            c, e = hop(0, 56 - 9 * m, -20 + 21 * m, 20, .08 * m); a = np.linspace(.2, 2.5, 14); P = np.stack([np.cos(a) * 17 + c[0], np.sin(a) * (9 - 4 * e) + c[1] - 7], -1); g.stroke(P, 3 * np.sin(np.pi * np.linspace(.12, .9, 14)) + .5, 'bone', 1., 1 - gone, m, waver=0)
+        c, e = hop(0, 86, 30, 20, .05); turn = e * 2.6 * (1 if e < 1 else 1) + .0; f = lambda P: rot(np.asarray(P, float), turn) + c + [0, -9]
+        g.stroke([f([-4, -3]), f([5, -3])], [14.5, 13], 'bone', 1.05, 1 - gone, 1, waver=0); g.stroke([f([5, 6]), f([9, 10])], [7.5, 6], 'bone', .95, 1 - gone, 2, waver=0)
+        if gone > .4:
+            for q, w2 in (([3, 0], 4), ([11.5, -.5], 3.2), ([8.6, 6.4], 1.8)): q = f(q); d2 = np.hypot(g.x - q[0], g.y - q[1]); al = np.clip((w2 - d2) * 1.4, 0, 1) * gone; g.c = g.c * (1 - al[..., None]) + rgb('2c2119') * al[..., None]
     elif k == 'gather':
         # (power drawn in to one point: three strokes winding inward, a few motes ahead of them; pale, coloured by the element in the game)
         r = np.random.default_rng(2); near = 1 - t
@@ -405,16 +522,18 @@ def sheet():
     cut = []
     for k, c in CELLS.items():
         for i in range(c[2]):
-            f = painted(k, i, c[2], c); on = np.argwhere(f[..., 3] > .02)
+            f = painted(k, i, c[2], c); on = np.argwhere(f[..., 3] > .06)
             if not len(on): cut.append((k, i, np.zeros((2, 2, 4)), 0, 0)); continue
             (y0, x0), (y1, x1) = on.min(0), on.max(0) + 1; cut.append((k, i, f[y0:y1, x0:x1], x0, y0))
-    at = {}; x = y = row = 1; put = []
-    rows = []      # (each row: its y, height and where it is filled to; a frame goes in the first it fits)
-    for one in sorted(cut, key=lambda o: (-o[2].shape[0], -o[2].shape[1])):
-        h, w = one[2].shape[:2]; r = next((r for r in rows if r[2] + w + 2 <= W and h <= r[1]), None)
-        if r is None: r = [rows[-1][0] + rows[-1][1] + 2 if rows else 1, h, 1]; rows.append(r)
-        at[(one[0], one[1])] = (r[2], r[0], w, h, one[3], one[4]); put.append((one[2], r[2], r[0])); r[2] += w + 2
-    H = rows[-1][0] + rows[-1][1] + 1; out = np.zeros((H, W, 4))
+    def lay(key):     # (a skyline: how far down each column of the sheet is filled; a frame goes where it lies highest, wasting least under it)
+        top = np.ones(W, int); put = []
+        for one in sorted(cut, key=key):
+            h, w = one[2].shape[:2]; win = np.lib.stride_tricks.sliding_window_view(top, w + 2); lie = win.max(1)[1:-1]; x = int(np.argmin(lie * 1. + (lie - win.mean(1)[1:-1]) * .5)) + 1; y = int(win[x].max())
+            top[x:x + w + 2] = y + h + 2; put.append((one, x, y))
+        return int(top.max()), put
+    H, put = min((lay(k) for k in (lambda o: -o[2].shape[0], lambda o: -o[2].shape[1], lambda o: -max(o[2].shape[:2]), lambda o: -o[2].shape[0] * o[2].shape[1], lambda o: -o[2].shape[0] - o[2].shape[1])), key=lambda a: a[0])
+    at = {(o[0], o[1]): (x, y, o[2].shape[1], o[2].shape[0], o[3], o[4]) for o, x, y in put}; put = [(o[2], x, y) for o, x, y in put]
+    out = np.zeros((H, W, 4))
     for f, x, y in put: out[y:y + f.shape[0], x:x + f.shape[1]] = f
     return picture(out), at
 picture = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
