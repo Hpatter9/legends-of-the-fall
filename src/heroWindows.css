@@ -1,0 +1,72 @@
+/* HERO-WINDOWS (docs/notes/hero-windows.md): the Heroes tab as the keep's chapel (`heroWindows.ts`). The stone, the arches and the glass are drawn on
+   each page's canvas; here are the words, the buttons and the hero's card. Nothing scrolls: the pages are swiped. */
+.hwRoot { position: absolute; inset: 0; overflow: hidden; color: #f4e1b8; touch-action: none; user-select: none; -webkit-user-select: none; background: #14161e url(ui/hero-windows/wall.webp) 0 0 / 252px; }
+.hwRoot::before { content: ''; position: absolute; inset: 0; background: rgb(6 8 14 / 0.35); }
+.hwHead { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 78px; box-sizing: border-box; padding: 5px 8px 0; background: linear-gradient(#0a0c12e0, #0a0c1290 80%, #0a0c1200); }
+.hwTitle { display: flex; align-items: baseline; gap: 10px; text-shadow: 0 2px 4px #000; }
+.hwTitle h2 { margin: 0; font: 400 21px/1.2 var(--display); letter-spacing: 0.03em; color: var(--ornate-brass-hi, #f2dc9f); }
+.hwCount { font: 400 13px/1.2 var(--body); color: #e6dcc4; }
+.hwChips { display: flex; align-items: center; gap: 4px; margin-top: 1px; }
+.hwRoot button { -webkit-tap-highlight-color: transparent; }
+.hwChips .hwChip, .hwChips .hwSort { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; margin: 0; padding: 0 4px; background: none; border: 1px solid transparent; border-image: url(ui/buttons/chip.webp) var(--chip-slice) / 8px 11px / 0 stretch; border-radius: 0; box-shadow: none; color: #f4ead2; font: 700 12.5px/1 var(--body); white-space: nowrap; text-shadow: 0 1px 2px #000; }
+.hwChips .hwChip { padding: 0 9px; min-width: 48px; }
+.hwChips .hwChip.on { border-image-source: url(ui/buttons/chip-lit.webp); color: #fff3cf; }
+.hwChips .upMark { position: static; width: 18px; height: 18px; }
+.hwRavenMark { width: 20px; height: 20px; background: url(ravens/raven-perch.webp) 0 60% / 400% auto no-repeat; filter: brightness(1.5) drop-shadow(0 0 1px #aebcff); }
+.hwChips .hwSort { margin-left: auto; border-image: none; padding: 0 2px; font-weight: 400; font-size: 11.5px; color: #dcd2ba; flex-direction: column; gap: 0; }
+.hwSort i { width: 25px; height: 25px; background: url(ui/buttons/sort.webp) center / contain no-repeat; }
+.hwBody { position: absolute; left: 0; right: 0; top: 78px; bottom: 20px; }
+.hwPager { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.hwPage, .hwOne { position: absolute; inset: 0; will-change: transform; }
+.hwPage canvas, .hwOne canvas { image-rendering: auto; position: absolute; left: 0; top: 0; display: block; }
+.hwRoot .hwPick { position: absolute; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; min-width: 0; min-height: 0; color: inherit; }
+.hwPick:focus-visible { outline: 2px solid #ffe9b0; outline-offset: -4px; }
+.hwWords { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 5px #000; }
+.hwWords b { font: 700 14.5px/17px var(--body); color: #fff4d6; white-space: nowrap; }
+.hwWords small { font: 700 12.5px/16px var(--body); color: #ffe29a; white-space: nowrap; }
+.hwWords small .swIco { width: 13px; height: 13px; vertical-align: -2px; }
+.hwPick.wait b { color: #d5dae8; }
+.hwPick.wait small { color: #c3cdf0; }
+.hwRoot .hwRise { position: absolute; width: 44px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; display: grid; place-items: center; }
+.hwRise .upMark { position: static; width: 27px; height: 27px; }
+.hwPips { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; display: flex; justify-content: center; background: linear-gradient(#0a0c1200, #0a0c12c0); }
+.hwRoot .hwPips button::before, .hwRoot .hwPips button::after { content: none; }
+.hwRoot .hwPips button { width: 26px; height: 20px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-image: none; background: radial-gradient(circle, #0c0f16 0 2.6px, #a28a58 3.2px 4.2px, #0000 4.8px); box-shadow: none; }
+.hwRoot .hwPips button.on { background: radial-gradient(circle, #ffe9a8 0 3px, #e2a932 4.4px, #e2a93266 5.2px, #0000 8px); }
+.hwLife { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: auto; }
+
+/* one hero, the window at the page's full height, and its card (the standard card's rim, title and foot) */
+.hwTall { position: absolute; inset: 0; background: #0d1018; }
+.hwTall[hidden] { display: none; }
+.hwRoot .hwBack { position: absolute; left: 6px; top: 6px; min-height: 44px; }
+.hwOne .hwCard { position: absolute; left: 6px; right: 6px; bottom: 6px; width: auto; max-height: none; align-items: center; padding: 9px 0 0; text-align: center; }
+.hwCard .omTitle { font-size: 25px; line-height: 1.1; }
+.hwCard p { margin: 0; }
+.hwEpithet { font: italic 400 14.5px/1.25 Georgia, var(--body), serif; color: #e6dcc4; }
+.hwCls { display: flex; align-items: center; gap: 7px; margin: 3px 0 !important; font: 700 14.5px/1.2 var(--body); color: #f4ead2; }
+.hwStats { display: flex; justify-content: center; gap: 24px; margin: 3px 0 5px; }
+.hwStats div { display: flex; flex-direction: column-reverse; align-items: center; }
+.hwStats dt { font: 400 13px/1.2 var(--body); color: #cfc6ae; }
+.hwStats dd { margin: 0; min-height: 21px; font: 700 16.5px/21px var(--body); color: #fff4d6; }
+.hwStars .swIco { width: 18px; height: 18px; vertical-align: -3px; }
+.hwNext { display: flex; align-items: center; gap: 7px; min-height: 22px; font: 700 14px/1.25 var(--body); color: #d8cfb6; }
+.hwNext.can { color: #ffe08c; }
+.hwNext .upMark { position: static; width: 21px; height: 21px; }
+.hwCard .omFoot { align-self: stretch; padding: 8px 12px 12px; }
+.hwCard .omFoot button { flex: 1 1 0; min-width: 0; }
+.hwProg { font: 700 14px/1.3 var(--body); color: #dfe5fb; }
+.hwBar { width: 62%; height: 8px; margin: 3px 0 5px; border-radius: 4px; background: rgb(0 0 0 / 0.45); box-shadow: inset 0 0 0 1px #a28a5866; overflow: hidden; }
+.hwBar i { display: block; height: 100%; background: linear-gradient(#f0cf7a, #c0902f); }
+.hwHow { padding: 0 18px; font: 400 14px/1.35 var(--body); color: #e6dcc4; }
+.hwCard.wait > .hwHow:last-child { padding-bottom: 14px; }
+
+/* RAVENS stage 3 (docs/notes/ravens-3.md): a hero's Letters, on its card on the Heroes page and on its sheet: each reply a folded note of pale
+   paper with its stage's heading, the newest lit with a red seal's edge */
+.heroLetters { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 2px; }
+.heroLettersHead { margin: 0; font: 400 15px/1.2 var(--display); color: var(--ornate-brass-hi, #f2dc9f); letter-spacing: 0.02em; }
+/* (ROOKERY-TOWER: each on the owner's painted sheet of paper, its writing painted out, so only our words lie on it) */
+.heroLetter { position: relative; margin: 0; padding: 0 3px; border: 10px solid #0000; border-image: url("ravens/letter-paper.webp") 34 fill / 10px / 2px; color: #3a2a18; filter: brightness(.86); }
+.heroLetter.newest { filter: none; }
+.heroLetter.newest::after { content: ''; position: absolute; right: 4px; top: -13px; width: 44px; height: 25px; background: url("ravens/seal-broken.webp") 0 0 / 100% 100% no-repeat; }
+.heroLetter figcaption { font: 700 10.5px/1.2 var(--body); text-transform: uppercase; letter-spacing: 0.06em; color: #4a3418; }
+.heroLetter blockquote { margin: 2px 0 0; font: italic 400 13px/1.35 Georgia, var(--body), serif; }

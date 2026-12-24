@@ -75,6 +75,7 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   // (the standard ornate menus: their footer's way out, else their own close)
   { sel: '.omVeil', kind: 'overlay', act: ['.omFoot .omBack'], file: 'ornateMenu.ts' },
   // (the home screen's sheet and full page, Settings, the summoning collection, the party)
+  { sel: '.hwTall:not([hidden])', kind: 'overlay', act: ['.hwBack'], file: 'heroWindows.ts' },
   { sel: '#hmSheet:not([hidden])', kind: 'overlay', file: 'home.ts' },
   { sel: '#hmSub:not([hidden])', kind: 'overlay', act: ['#hmSubBack'], file: 'home.ts' },
   { sel: '#settings:not([hidden])', kind: 'overlay', act: ['.setBack', '#settingsClose'], file: 'settings.ts' },

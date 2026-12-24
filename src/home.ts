@@ -65,7 +65,7 @@ import { homeMotion, type Motion } from './homeMotionRules';
 import { chapelOpen, chapelWaits, MODE_NEED, progressLine } from './sim/modeUnlock';
 import { ICONS, icon } from './menuArt';
 import { drawHeroSheet, strongest } from './menuHeroes';
-import { HeroField } from './heroField';
+import { HeroWindows } from './heroWindows';
 import { hesterNews } from './render/tavernSpots';
 import { upgradeReady } from './sim/upgradesReady';
 import { openRankUp } from './rankUpView';
@@ -216,7 +216,7 @@ export class Home {
   private tabBtns = new Map<Tab, HTMLButtonElement>();
   private camp: CampScene;
   private stopSheet: (() => void) | null = null;
-  private tavern: HeroField;
+  private tavern: HeroWindows;
   private castle: CastleScene;
   private hall: SummoningHall;
   private library = new Library(() => this.show('castle'));
@@ -237,9 +237,9 @@ export class Home {
   ) {
     // (the Battle page is the war camp: tapping a hero opens their sheet, the war table opens the party)
     this.camp = new CampScene((kind) => this.openSheet(kind), () => this.go(this.hooks.onParty));
-    // (HERO-FIELD: the Heroes tab is the Hero Field, every hero on a spirit plain. HERO-FIELD 2: its row of buttons is gone (the owner,
-    //  "they're not needed now"); a hero, its gold chevron and the blobs of the heroes still to unlock are its taps)
-    this.tavern = new HeroField({
+    // (HERO-WINDOWS: the Heroes tab is the keep's chapel, every hero a stained-glass window: a window, its gold chevron, and the tall window's
+    //  buttons are its taps)
+    this.tavern = new HeroWindows({
       onPick: (kind) => this.openSheet(kind),
       // (TAVERN-RANKUP: a hero's gold chevron straight to their Rank up card; TALENT-ARROWS: a chevron that marks only talent points
       //  opens that hero's talent tree)
