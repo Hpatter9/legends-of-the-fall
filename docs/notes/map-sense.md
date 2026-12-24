@@ -21,42 +21,132 @@ An army's road drew the land beside it tile by tile from a noise, the same mix f
 - **The board's own things** (`LOOKS`): each land's own tall growth and totem, and where its sheets have them its own wall, barrel and shrine.
 - **Ground**: the second ground lies in a few large shapes; bare rock shows only on the lands of rock. Only a stream that crosses the board
   pours off it (`streamsOf`).
-- **The ground put in order** (`src/sim/landSense.ts`). This is a rule of the fight, behind its own switch (`LAND_SENSE`), and it is
-  **OFF**: see "Why the ground rule is off". It evens odd single-tile steps, gathers scraps of water, ice, lava and tall growth into bodies of three or more, and
-  moves a lone boulder to the foot of a height. It draws from no random stream, and holds `boardOk` after every step.
+- **The ground put in order** (`src/sim/landSense.ts`). This is a rule of the fight, behind its own switch (`LAND_SENSE`), and it is on:
+  scraps of water, ice and tall growth are gathered into bodies of three or more, and a ford lies level with its river. It draws from no random
+  stream, and holds `boardOk` after every step. An army's road is not touched by it. Three more parts are built and off: `levels` (odd steps),
+  `rocks` (lone boulders to the foot of a height) and `lava`.
 
-### Why the ground rule is off
+### What is on, and why the rest is off
 
-With it on, the hero balance test (`test/hero-balance.test.ts`) put the Knight 8.0 points from the roster's average, and 7.2 at level 30, where 6
-is the most allowed. The table below looks at lands and foes, not at single heroes, and did not show it. The scenes, the looks and the roads need
-none of it. It comes back once it is cut down to what leaves every hero within the test: `node tools/map-sense/heroes.mjs` measures each of its
-parts by itself.
+- **Heights and boulders**: with every part on, the Knight stood 8.0 points from the roster's average, where the hero balance test allows 6. The
+  heights moved heroes the most, and the soft banks already hide an odd step.
+- **Lava**: gathered, it made the ashlands 2.6 points harder, 7.5 against the orcs. Left as rolled, they are 0.1 off. So a single tile of
+  lava can still lie by itself in the ashlands and the forge.
+- **The Knight's health is 300 to 291** (3%, `units.ts`). With the rule and no retune he stood 6.7 on the balance test's fights.
+  With it he stands 5.7 there, which passes but is close; on 24,000 fresh fights on the same land he stands 3.6, so 4.3 over the 36,000 together.
+  Over all lands he stands 5.0 at level 1.
 
-### Win rates with it on
+**The hero balance test sees one land.** Its fights name no land, so all of them are on the highlands. The tool now takes lands as well
+(`node tools/map-sense/heroes.mjs 1 5 off,water+tall 24000 0 all`), and the tables below have both.
 
-`node tools/land-identity/flip.mjs --only sense --games 2400`, traps and terrain on in both passes. One standard error is about a point.
+### The whole roster, before and after
+
+Points from the roster's average: the rule off and the Knight at 300, then the game as it is now. Highlands: 36,000 fights at level 1 and 12,000 at
+level 30 (stage 92). All lands: 24,000 each. One standard error is about 0.8 points at 36,000, 1 at 24,000 and 1.4 at 12,000, so most of the small
+changes are chance. The highlands at level 1 are the test's own 12,000 with 24,000 on fresh seeds.
+
+| Hero | Highlands, level 1 | All lands, level 1 | Highlands, level 30 | All lands, level 30 |
+| --- | --- | --- | --- | --- |
+| average win | 57.4 to 57.5 | 58.1 to 57.6 | 60.9 to 61.7 | 60.8 to 61.1 |
+| dragoon | 6.2 to 5.4 | 6.0 to 4.8 | -0.2 to -0.1 | -1.7 to -1.4 |
+| paladin | 2.3 to 3.3 | 5.5 to 4.9 | 3.5 to 4.8 | 6.2 to 5.4 |
+| knight | 4.9 to 4.3 | 5.1 to 5.0 | 4.6 to 2.7 | 2.0 to 3.0 |
+| illusionist | 3.3 to 3.7 | 4.9 to 3.9 | 2.1 to 1.8 | 5.4 to 5.1 |
+| seaReaver | 4.1 to 3.9 | 4.9 to 4.5 | 1.0 to 0.2 | -1.0 to -0.0 |
+| minotaur | 4.1 to 3.6 | 4.1 to 3.8 | -0.1 to -0.0 | -1.8 to -0.2 |
+| mirageDancer | 3.3 to 3.9 | 3.6 to 4.9 | 3.3 to 0.6 | 2.6 to 2.5 |
+| samurai | 1.7 to 1.5 | 3.1 to 2.4 | -1.1 to -2.0 | -3.6 to -1.7 |
+| gunslinger | 3.3 to 2.7 | 2.8 to 4.0 | 2.6 to 1.7 | -0.2 to 0.1 |
+| lancer | 1.1 to 2.1 | 2.7 to 1.3 | -1.5 to -1.2 | -0.7 to -0.8 |
+| kunoichi | 3.5 to 3.8 | 2.5 to 2.0 | 4.2 to 4.7 | 3.3 to 3.0 |
+| samuraiCommander | 2.7 to 3.0 | 2.3 to 2.1 | -0.0 to 0.4 | 2.4 to 3.0 |
+| falconer | 3.0 to 1.5 | 1.9 to 1.5 | 0.4 to -3.3 | -0.6 to -1.2 |
+| archer | -0.8 to 0.8 | 1.8 to 2.2 | 0.6 to -0.3 | -0.4 to -0.8 |
+| siegeBot | 2.8 to 1.0 | 1.8 to 2.3 | -3.1 to -4.6 | -3.4 to -4.4 |
+| demonSwordsman | 1.6 to 1.9 | 1.6 to 0.2 | -4.7 to -4.6 | -2.9 to -1.2 |
+| lightningMage | 1.7 to 0.9 | 1.4 to 2.3 | -3.7 to -3.0 | -1.3 to -0.1 |
+| nightstalker | -0.2 to -0.4 | 1.3 to -0.2 | -4.0 to -2.8 | -2.1 to -2.5 |
+| harpooner | 1.4 to 0.5 | 1.3 to 1.8 | -1.2 to -2.1 | -2.2 to -2.6 |
+| juggernaut | 2.9 to 2.4 | 1.0 to 1.4 | -1.2 to -1.8 | 0.9 to 0.9 |
+| dhampir | 0.1 to 0.8 | 0.9 to 0.0 | -1.8 to -3.5 | -1.3 to -0.1 |
+| timeWitch | -1.2 to -1.7 | 0.8 to -0.2 | -4.4 to -3.8 | -0.0 to 0.1 |
+| seraph | 3.2 to 4.0 | 0.7 to 0.5 | -0.7 to 1.4 | -0.2 to 0.3 |
+| werewolf | -0.1 to -0.6 | 0.5 to -0.1 | -3.5 to -2.2 | -0.6 to -3.6 |
+| dreadPirate | -0.5 to -0.7 | 0.5 to 0.8 | -0.7 to 0.4 | 0.0 to -0.2 |
+| mercenary | -0.8 to 0.7 | 0.5 to 0.2 | 1.7 to 4.7 | -0.5 to 0.5 |
+| shambler | 0.3 to -0.6 | 0.1 to -0.4 | 5.7 to 4.5 | 3.1 to 2.5 |
+| plagueDoctor | -0.3 to 0.0 | 0.1 to -0.4 | -0.1 to -0.9 | 1.2 to -0.2 |
+| druid | -0.5 to -0.0 | 0.0 to -0.3 | 1.1 to 1.4 | 0.2 to 0.8 |
+| rifleBot | 2.1 to 2.3 | -0.1 to 1.2 | -2.9 to -2.7 | 1.0 to 0.8 |
+| buccaneer | -1.8 to -0.7 | -0.2 to -0.1 | -2.4 to 0.1 | -0.0 to -1.3 |
+| kraken | -2.5 to -2.5 | -0.2 to -0.8 | -0.1 to 0.4 | 0.1 to -1.7 |
+| astralSphinx | 0.0 to -0.4 | -0.3 to 1.5 | 2.2 to 1.4 | -1.1 to -1.5 |
+| mummy | -0.5 to 0.6 | -0.4 to 0.5 | -0.0 to -0.7 | 3.5 to 2.3 |
+| satyr | -0.9 to -1.0 | -0.4 to -1.4 | -1.7 to -0.0 | -0.1 to -0.3 |
+| bloodGargoyle | 0.8 to 0.7 | -0.5 to -0.2 | -3.0 to -1.7 | -5.3 to -3.4 |
+| warDrummer | -0.7 to -0.2 | -0.5 to -0.8 | 1.1 to 2.9 | 1.4 to 1.1 |
+| astrologer | -1.1 to -1.9 | -0.5 to 0.2 | 0.1 to 1.3 | 1.1 to 0.6 |
+| karasu | -1.3 to -1.3 | -0.6 to 1.2 | 1.8 to 2.6 | 2.6 to 0.4 |
+| banneret | 0.7 to 1.0 | -0.8 to 0.2 | -0.5 to 0.2 | -0.6 to -0.7 |
+| arcBlade | -2.4 to -2.2 | -0.8 to -0.4 | 0.1 to 1.0 | -2.8 to -1.6 |
+| vampireLord | 1.3 to 1.4 | -0.9 to -0.9 | 2.1 to -2.3 | 0.2 to -0.5 |
+| inquisitor | -1.8 to -1.4 | -0.9 to -1.8 | -2.8 to -5.1 | -2.9 to -2.4 |
+| bombardier | -1.4 to -0.6 | -0.9 to -0.1 | -0.4 to -0.5 | 0.8 to -0.3 |
+| tyrant | -1.7 to -2.4 | -0.9 to -1.3 | 1.4 to 0.9 | 2.5 to 3.4 |
+| ninjaMonk | -1.3 to -2.4 | -1.0 to -2.3 | -1.4 to -3.1 | -1.6 to -2.0 |
+| kitsune | -0.8 to -0.7 | -1.1 to -3.0 | -2.5 to -1.8 | -1.6 to -1.9 |
+| corsairSurgeon | -1.2 to -1.1 | -1.2 to -1.1 | -2.1 to -0.2 | -0.4 to -1.7 |
+| hemomancer | -0.5 to -1.5 | -1.3 to -0.7 | 0.7 to 1.1 | 0.8 to 0.2 |
+| sage | -4.3 to -3.3 | -1.4 to -2.0 | -2.0 to -1.4 | -3.3 to -2.4 |
+| priestess | -1.1 to -0.2 | -1.9 to -1.4 | -2.6 to 0.9 | -2.0 to 0.2 |
+| wolfBard | -0.6 to -1.5 | -2.2 to -2.7 | 2.6 to 2.4 | 1.9 to 1.2 |
+| geomancer | -2.5 to -2.1 | -2.3 to -2.6 | 1.1 to 1.8 | 1.4 to 1.0 |
+| wanderer | -2.5 to -2.9 | -2.3 to -2.9 | 5.5 to 2.0 | 4.5 to 4.6 |
+| ranger | -3.1 to -2.4 | -2.3 to -2.1 | -0.3 to -0.9 | -1.5 to -0.6 |
+| peasant | -2.7 to -2.1 | -2.5 to -1.3 | 4.2 to 4.3 | 3.1 to 3.2 |
+| yamabushi | -2.3 to -2.0 | -2.6 to -1.5 | -1.0 to -1.2 | -3.0 to -1.4 |
+| bellWarden | -2.2 to -1.9 | -3.1 to -3.5 | -1.1 to -3.3 | -2.1 to -3.2 |
+| cleric | 0.4 to -0.7 | -3.3 to -2.2 | -0.2 to -0.3 | -0.0 to 0.4 |
+| warlock | -0.3 to -1.2 | -3.5 to -2.5 | 1.0 to 0.9 | -0.3 to 0.6 |
+| reaper | -4.1 to -4.2 | -3.5 to -4.4 | 5.2 to 4.7 | 5.0 to 4.2 |
+| wizard | -1.9 to -3.0 | -3.9 to -2.6 | -2.4 to -0.8 | -1.2 to -2.4 |
+| gorgon | -3.3 to -2.8 | -3.9 to -4.2 | 0.1 to 2.1 | -2.7 to -2.2 |
+| barbarian | -4.0 to -3.9 | -5.0 to -4.6 | 0.1 to -1.1 | -1.9 to -1.4 |
+| beastmaster | -3.6 to -3.2 | -6.4 to -4.7 | 1.5 to 3.2 | 1.9 to 2.1 |
+
+### Win rates, land by land
+
+`node tools/land-identity/flip.mjs --only sense --games 4800`, traps and terrain on in both passes, the Knight at 291 in both. One standard error is
+about 0.7 of a point for a land and 2.2 for one band on one land. The largest band moves 4.3 (ogres in the autumn wood and the war camp, minotaurs in the oasis).
 
 | Land | As rolled | In order | Change |
 | --- | --- | --- | --- |
-| autumn | 59.0% | 59.3% | 0.3 |
-| crystal | 55.6% | 55.7% | 0.0 |
-| desert | 55.4% | 56.8% | 1.4 |
-| dungeon | 62.5% | 64.1% | 1.6 |
-| forest | 59.2% | 58.6% | -0.5 |
-| forge | 64.8% | 65.2% | 0.4 |
-| graveyard | 58.8% | 59.5% | 0.7 |
-| highlands | 59.5% | 58.5% | -1.0 |
-| oasis | 61.8% | 60.4% | -1.4 |
-| plains | 59.9% | 58.1% | -1.8 |
-| ruins | 60.6% | 59.3% | -1.4 |
-| shrine | 56.9% | 58.8% | 1.9 |
-| snow | 56.3% | 55.5% | -0.8 |
-| swamp | 61.7% | 62.3% | 0.6 |
-| temple | 60.3% | 60.7% | 0.3 |
-| volcano | 66.5% | 65.8% | -0.8 |
-| warcamp | 61.6% | 62.5% | 0.8 |
+| autumn | 58.7% | 58.7% | 0.1 |
+| crystal | 55.5% | 56.3% | 0.8 |
+| desert | 55.2% | 55.9% | 0.8 |
+| dungeon | 62.4% | 62.7% | 0.3 |
+| forest | 58.6% | 58.5% | -0.1 |
+| forge | 65.3% | 65.0% | -0.3 |
+| graveyard | 58.8% | 58.9% | 0.1 |
+| highlands | 60.4% | 59.3% | -1.1 |
+| oasis | 62.0% | 60.4% | -1.6 |
+| plains | 59.0% | 58.6% | -0.4 |
+| ruins | 60.1% | 59.4% | -0.6 |
+| shrine | 57.3% | 57.8% | 0.4 |
+| snow | 55.7% | 55.6% | -0.1 |
+| swamp | 61.6% | 61.2% | -0.5 |
+| temple | 60.2% | 59.8% | -0.4 |
+| volcano | 66.6% | 66.5% | -0.1 |
+| warcamp | 61.9% | 62.3% | 0.4 |
 
-A single band on a single land moves more (its standard error is about 3 points): the largest are +10.9 (demons in the war camp) and -9.7 (skeletons on the plains).
+### Tests moved
+
+`quest-battle-rules`, the race: its team beats those foes on about half of all boards, with the rule or without (55.5% and 52.5% over 400 seeds), and the
+board of its one seed went from a win to a loss. It fights them at half health now, so it holds the clock's rule and not the toss.
+
+The recorded fights (`spells-identity`, `ailments-identical`, `nemesis-regression`) play with the rule off and the Knight's 300 put back, and every hash
+is the old one: nothing else moved. Three proofs of a spell's or a shield's share of health read it off the Knight's 300, which divided evenly: the still
+arena of `fix-paid-king` gives its heroes 3,000, and the Vigil's shield in `fix-paid-castle` is held to half a point of health.
 
 ## An army's road
 
@@ -95,7 +185,8 @@ Looks only: no rule, height or tile of the road is changed, so saved runs and wi
 
 ## Left
 
-- `LAND_SENSE`: cut back until the Knight is within the balance test, then on. Until then a board may have a single puddle or an odd step.
+- An odd single step, a boulder in the open and a single tile of lava are still there on a single battlefield (`levels`, `rocks`, `lava` are off).
+- The Knight is the hero nearest the balance test's line (5.7 of 6 on its own seeds).
 - The road's ground still climbs a step nearly every tile. That was asked for (`world-001.md`), and it is the fight's, so only its look changed.
 - An army keeps the one land its seed picked, so a chapter changes what stands there, not the ground's colour.
 - The daily's road and any army without a big map of its own (`buildChain`) keep their old joins: their sections have the new scenes and
