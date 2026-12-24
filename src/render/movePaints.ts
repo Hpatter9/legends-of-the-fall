@@ -77,8 +77,6 @@ export const MOVE_PAINT: Readonly<Record<string, MovePaint>> = {
   'Stillness Palm': { cast: 'quivering-palm.cast', impact: 'quivering-palm.impact' },
   /** Berserker Leap (the Barbarian): the crater where he comes down. */
   Bloodlust: { land: 'berserker-leap.impact' },
-  /** Rage (the Barbarian): the red rage round him while his fury lasts. */
-  'Blood Fury': { stand: { part: 'rage.stand', on: 'self', state: 'fury' } },
   /** Cleave (the Demon Swordsman): one wide arc of hellfire across the foes in front. */
   'Hellblade Sweep': { impact: 'cleave.impact', one: true },
   /** Grappling Hook (the Buccaneer): the hook flies, the rope holds, the hook bites. */
@@ -262,28 +260,39 @@ export const RIPOSTE = 'riposte.impact';
  *  upper right, as the old meteor did) or the caster's hand; `heading`: the way the ball is painted pointing (0 right; the volley's
  *  arrows point down-right); `mark`: played on the spot as it is aimed, in place of a ball (a sword of light, a targeting circle);
  *  `scorch`: the burnt crater stays under it. */
-export interface AreaPaint { travel?: string; mark?: string; impact: string; from: 'sky' | 'caster'; heading?: number; scorch?: boolean }
+/** BATTLE-FX step C: the painted ball or shell and its burst, in place of the older parts (which stand in until the sheet is loaded). */
+export interface AreaBrush { fly: 'ball' | 'shell' | 'ray'; land: 'blast' | 'light' | 'dark'; from: 'sky' | 'caster'; size: number; burst: number; arc: number }
+export interface AreaPaint { travel?: string; mark?: string; impact: string; from: 'sky' | 'caster'; heading?: number; scorch?: boolean; brush?: AreaBrush }
 export const AREA_PAINT: Readonly<Record<string, AreaPaint>> = {
   /** Fireball (the Fire Wizard's old skill). */
-  Meteor: { travel: 'fireball.travel', impact: 'fireball.impact', from: 'caster', scorch: true },
+  Meteor: { travel: 'fireball.travel', impact: 'fireball.impact', from: 'caster', scorch: true, brush: { fly: 'ball', land: 'blast', from: 'caster', size: 1.15, burst: 1.1, arc: 0.12 } },
   /** Meteor Swarm (the Fire Wizard's ultimate). */
   Armageddon: { travel: 'meteor-swarm.travel', impact: 'meteor-swarm.impact', from: 'sky', scorch: true },
   /** Magic Missile (the Great Sage). */
-  Starfall: { travel: 'magic-missile.travel', impact: 'magic-missile.impact', from: 'caster' },
+  Starfall: { travel: 'magic-missile.travel', impact: 'magic-missile.impact', from: 'caster', brush: { fly: 'ray', land: 'light', from: 'caster', size: 0.9, burst: 0.95, arc: 0.3 } },
   /** The Dread Pirate's Powder Keg: the keg rolls out and blows. */
-  'Powder Keg': { travel: 'keg-blast.travel', impact: 'keg-blast.impact', from: 'caster', scorch: true },
+  'Powder Keg': { travel: 'keg-blast.travel', impact: 'keg-blast.impact', from: 'caster', scorch: true, brush: { fly: 'shell', land: 'blast', from: 'caster', size: 1, burst: 1.15, arc: 0.35 } },
   /** Bombard (the Siege Bot) and Cannonade (the Dread Pirate). */
-  'Shell Barrage': { travel: 'bombard.travel', impact: 'bombard.impact', from: 'caster', scorch: true },
-  Broadside: { travel: 'cannonade.travel', impact: 'cannonade.impact', from: 'caster' },
-  /** The Archer's Volley and Hail of Arrows, and the Dread Pirate's Ghost Fleet (its shot falls as a volley does). */
-  Volley: { travel: 'volley.travel', impact: 'volley.impact', from: 'sky', heading: Math.PI / 4 },
+  'Shell Barrage': { travel: 'bombard.travel', impact: 'bombard.impact', from: 'caster', scorch: true, brush: { fly: 'shell', land: 'blast', from: 'caster', size: 1.1, burst: 1.1, arc: 0.55 } },
+  Broadside: { travel: 'cannonade.travel', impact: 'cannonade.impact', from: 'caster', brush: { fly: 'shell', land: 'blast', from: 'sky', size: 1, burst: 1, arc: 0 } },
+  /** The Archer's Hail of Arrows (her Volley's arrows are drawn one by one), and the Dread Pirate's Ghost Fleet (its shot falls as a volley does). */
   'Arrow Storm': { travel: 'volley.travel', impact: 'volley.impact', from: 'sky', heading: Math.PI / 4 },
   'Ghost Fleet': { travel: 'cannonade.travel', impact: 'cannonade.impact', from: 'sky' },
   /** Orbital Strike (the Siege Bot's ultimate): the circle locks on, then the beam from the sky. */
   'Orbital Strike': { mark: 'orbital-strike.cast', impact: 'orbital-strike.impact', from: 'sky' },
   /** Judgement (the Tyrant): the sword of light falls, and the crater. */
-  Judgement: { mark: 'judgement.cast', impact: 'judgement.impact', from: 'sky' },
+  Judgement: { mark: 'judgement.cast', impact: 'judgement.impact', from: 'sky', brush: { fly: 'ray', land: 'dark', from: 'sky', size: 1.6, burst: 1.25, arc: 0 } },
+  'Concussion Mortar': { impact: 'bombard.impact', from: 'caster', scorch: true, brush: { fly: 'shell', land: 'blast', from: 'caster', size: 1.1, burst: 1.1, arc: 0.55 } },
 };
+
+/** A skill's ball of fire with no throw of its own above. */
+export const SKY_FIRE: AreaPaint = { impact: 'fireball.impact', from: 'sky', scorch: true, brush: { fly: 'ball', land: 'blast', from: 'sky', size: 1.3, burst: 1.1, arc: 0 } };
+
+/** What stays of a move once its caster's deed and its bursts are painted (`skillDeeds.ts`): what is held while a state lasts, and a field.
+ *  Undefined where nothing does. */
+export function lasting(m: MovePaint): MovePaint | undefined {
+  return m.stand || m.field ? { stand: m.stand, field: m.field } : undefined;
+}
 
 /** How long a painted bolt (a `travel` part of `MOVE_PAINT`) takes from the caster to the one it strikes, at most: the blow has already
  *  landed in the sim, so the bolt is quick. */

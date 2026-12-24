@@ -326,7 +326,7 @@ export const STATUS_LOOKS: Record<StatusKey, StatusLook> = {
 };
 
 /** The fields of a fighter the statuses read (a `Unit` has them all). */
-export type StatusSource = Pick<Unit, 'alive' | 'hasteUntil' | 'rallyUntil' | 'banner' | 'frenzy' | 'form' | 'hot' | 'shield'>;
+export type StatusSource = Pick<Unit, 'alive' | 'hasteUntil' | 'rallyUntil' | 'banner' | 'frenzy' | 'form' | 'hot' | 'shield' | 'kx'>;
 
 /** The buffs holding on a fighter at time `t`, most telling first (its ailments: `shownAilments` in `statusStyles.ts`). */
 export function statusesOf(u: StatusSource, t: number): StatusKey[] {
@@ -336,8 +336,8 @@ export function statusesOf(u: StatusSource, t: number): StatusKey[] {
   if (u.hasteUntil !== undefined && t < u.hasteUntil) out.push('haste');
   if (u.rallyUntil !== undefined && t < u.rallyUntil) out.push('rally');
   if (u.banner && t < u.banner.until) out.push('banner');
-  // (a demon form burns with the same red aura as a frenzy)
-  if ((u.frenzy && t < u.frenzy.until) || (u.form && t < u.form.until)) out.push('frenzy');
+  // (a demon form and the Barbarian's rage burn with the same red aura as a frenzy)
+  if ((u.frenzy && t < u.frenzy.until) || (u.form && t < u.form.until) || (u.kx?.fury ?? 0) > t) out.push('frenzy');
   if (u.hot && t < u.hot.until) out.push('regen');
   return out;
 }
