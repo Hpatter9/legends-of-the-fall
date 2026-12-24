@@ -268,6 +268,8 @@ await page.evaluate(([party, army, stage]) => {
   const r = JSON.parse(JSON.stringify(g.run));
   Object.assign(r, { seed: 4242, mode: { kind: 'army', army }, stage, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
   document.getElementById('home').hidden = true;
+  // (WAVE-START: and the camp's own drawing stopped, as the game does when it is left: it ran on under every frame measured)
+  g.home.camp?.stop();
   g.startRun(r);
 }, [OWNED.slice(0, 5), ARMY, STAGE]);
 await page.waitForTimeout(3000);

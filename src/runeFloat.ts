@@ -12,6 +12,7 @@ import {
   ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, dropHangAt, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
   type DropAt,
 } from './runeFloatRules';
+import { winH, winW } from './viewport';
 import { HOLD_LIFT, SNAP_PAD, snapTarget, type DropBody } from './mergeDropRules';
 import { RUNE_ATLAS, RUNE_COLS, RUNE_ROWS, runeRow } from './render/runeArt';
 import { BREAK_AT_MS, breakFade, clearSpot, easeTo, flareOf, bobOf, dripsOf, flameFrame, flickerOf, FLAME_FRAMES, HOVER_SPIN_FRAMES, HOVER_SPIN_MS, DRIP_FALL } from './runeFloatRules';
@@ -90,6 +91,8 @@ interface Cluster {
   flare?: number;
   /** An arrival in flight: from where (client px) and when it set off. */
   arrive?: { x: number; y: number; at: number };
+  /** WAVE-START: the drop it rises from, still hanging until its flight is first drawn, the frame after the row is laid. */
+  hung?: HTMLElement;
 }
 
 /** RUNE-FLOAT 2: a style written only when it changes (the row is drawn 30 times a second, and most of a frame's values are the last's). */
@@ -205,7 +208,7 @@ export class RuneFloat {
       // spot, and back as the cover goes)
       // (the drops of one fall kept clear as a group, their middle `side` to this one's left, so none lands on another)
       const wide = ((of - 1) / 2) * 52;
-      const want = clearSpot(held.at.x - side, held.at.y + p.dy, this.hooks.covers?.() ?? [], innerWidth, innerHeight, wide);
+      const want = clearSpot(held.at.x - side, held.at.y + p.dy, this.hooks.covers?.() ?? [], winW(), winH(), wide);
       held.shown = { x: easeTo(held.shown.x, want.x + side, t - last, still || ms < 30), y: easeTo(held.shown.y, want.y - p.dy, t - last, still || ms < 30) };
       last = t;
       e.style.transform = `translate(${held.shown.x.toFixed(1)}px, ${(held.shown.y + p.dy).toFixed(1)}px) scale(${p.s.toFixed(3)})`;
@@ -280,6 +283,7 @@ export class RuneFloat {
     }
     const keep = new Set(s.bag.map((r) => r.id));
     for (const [id, c] of this.clusters) if (!keep.has(id) || c.lv !== s.bag.find((r) => r.id === id)?.lv || c.kind !== s.bag.find((r) => r.id === id)?.kind) {
+      c.hung?.remove();
       c.el.remove();
       this.clusters.delete(id);
     }
@@ -310,9 +314,11 @@ export class RuneFloat {
         const hung = this.pops.get(r.id);
         if (hung) {
           this.pops.delete(r.id);
-          hung.el.remove();
           // (DROP-VIEW: from where it shows, clear of the covers)
-          if (!reduced()) c.arrive = { x: hung.shown.x, y: hung.shown.y - 24, at: now };
+          if (!reduced()) {
+            c.arrive = { x: hung.shown.x, y: hung.shown.y - 24, at: now };
+            c.hung = hung.el;
+          } else hung.el.remove();
         } else if (from && come.has(r.id) && !reduced()) c.arrive = { x: from.x, y: from.y, at: now + [...come].indexOf(r.id) * 180 };
       }
       c.size = size;
@@ -328,8 +334,25 @@ export class RuneFloat {
     // (RUNE-FLOAT-END: a drop still hanging whose rune the row did not take (worn already, merged away, sold) has nowhere to rise to: it goes)
     for (const [id, p] of [...this.pops]) if (!keep.has(id)) this.dismiss(id, p.el);
     if (from && come.size) play('runeSet');
-    this.draw(performance.now(), true);
+    // (WAVE-START: a flight needs to know where the row lies on the page. The row is laid in the middle of the deploy's own changes, and
+    //  asking there laid the whole page out afresh; so the flights begin on the next frame, once the browser has laid it out itself)
+    if ([...this.clusters.values()].some((c) => c.arrive)) {
+      this.waiting = true;
+      requestAnimationFrame(() => {
+        this.waiting = false;
+        // (before anything of this frame is written to the page: the measuring costs nothing)
+        const r = this.band.getBoundingClientRect();
+        this.home = { x: r.left, y: r.top };
+      });
+    }
+    this.draw(performance.now());
   }
+
+  /** WAVE-START: the row was laid in this frame: its flights wait for the next. */
+  private waiting = false;
+  /** WAVE-START: where the band lies on the page (client px), measured once as its flights begin: only a flight's course is reckoned from it, and
+   *  each comes to rest in the row itself, wherever that is by then. */
+  private home = { x: 0, y: 0 };
 
   /** RUNE-FLOAT-END (docs/notes/rune-float-end.md): every drop still hanging goes, faded out (at once with `now`), and a rune held in the
    *  hand is let go: a run has ended, a fight begun, or a deploy laid its row without them. A drop's only way off the page was the next
@@ -350,7 +373,7 @@ export class RuneFloat {
   private clear(): void {
     for (const p of this.pops.values()) p.el.remove();
     this.pops.clear();
-    for (const c of this.clusters.values()) c.el.remove();
+    for (const c of this.clusters.values()) c.hung?.remove(), c.el.remove();
     this.clusters.clear();
     cancelAnimationFrame(this.raf);
     this.raf = 0;
@@ -388,7 +411,7 @@ export class RuneFloat {
     this.raf = requestAnimationFrame(step);
   }
 
-  private draw(t: number, once = false): void {
+  private draw(t: number): void {
     this.lastDraw = t;
     const still = reduced();
     const drips: { x: number; y: number; len: number; a: number; colour: string }[] = [];
@@ -412,16 +435,17 @@ export class RuneFloat {
       put(c.flame, 'transform', `translate(${(-fpx / 2).toFixed(1)}px, ${(-fpx * 0.62 + dy).toFixed(1)}px) scale(${fl.scale.toFixed(2)})`);
       put(c.flame, 'opacity', Math.min(1, fl.alpha * (fx?.glow ?? 1)).toFixed(2));
       if (!c.arrive) for (const d of dripsOf(t, c.id, still)) drips.push({ x: c.cx + d.x, y: c.cy + dy + d.y, len: d.len, a: d.a, colour: RUNE_FLAME[c.kind] });
-      if (c.arrive) {
+      if (c.arrive && this.waiting) c.el.style.opacity = '0';
+      else if (c.arrive) {
+        c.hung?.remove();
+        c.hung = undefined;
         const p = (t - c.arrive.at) / (still ? 1 : ARRIVE_MS);
-        const box = c.el.getBoundingClientRect();
-        const home = { x: box.left + box.width / 2 - (parseFloat(c.el.dataset.dx ?? '0') || 0), y: box.top + box.height / 2 - (parseFloat(c.el.dataset.dy ?? '0') || 0) };
+        const home = { x: this.home.x + c.cx, y: this.home.y + c.cy };
         if (p >= 1) {
           c.arrive = undefined;
           put(c.el, 'transform', '');
           // (its flight's opacity let go, so the sheet's own rules hold again: a held rune dims)
           c.el.style.opacity = '';
-          c.el.dataset.dx = c.el.dataset.dy = '0';
           c.el.classList.remove('flying');
           c.el.classList.add('landed');
           setTimeout(() => c.el.classList.remove('landed'), 700);
@@ -429,8 +453,6 @@ export class RuneFloat {
           const q = arrivePoint(c.arrive, home, Math.max(0, p));
           const dx = q.x - home.x;
           const dy = q.y - home.y;
-          c.el.dataset.dx = String(dx);
-          c.el.dataset.dy = String(dy);
           c.el.classList.add('flying');
           put(c.el, 'transform', `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${q.s.toFixed(3)})`);
           c.el.style.opacity = p < 0 ? '0' : '1';
@@ -440,7 +462,6 @@ export class RuneFloat {
     this.drawDrips(drips, flares);
     const g = this.ghost;
     if (g) drawStones(g.stones, g.rune.kind, g.rune.lv, 46, t, still, g.rune.id);
-    if (once) return;
   }
 
   /** RUNE-FLOAT 2: the drops of flame falling from the stones, on a canvas laid over the row and the board below it (not page elements):
