@@ -70,10 +70,11 @@ life (`DRAIN_RISE`, `raiseFree`). It works whichever passive the spell has, is n
 and the Undead (10, 14, 20), Normal and Hard, 100 saves a cell with no lives: he, the Iron Stag and the Ash Empress are within a tenth of a try of each other in every cell.
 `test/necro-rise.test.ts`, `node tools/decrees-gone/drain.mjs`.
 
-## Proposed, not built: the Moon Oracle
+## ORACLE-STILL: what the Moon Oracle has instead
 
-He leaned on his Decree nearly as hard (Stop the Clock: every foe frozen, every hero hasted). Three things tried on his **Renewal** in the same cell: 3 s of haste on the heroes it mends, 17.1
-tries; the first Renewal of a fight stopping every foe for 2 s, 16.1; for 3 s, **12.3 (85%)**, where he was. The line would be "The first each fight also freezes every foe for 3s".
+He leaned on his Decree nearly as hard (Stop the Clock: every foe frozen, every hero hasted). Now the first **Renewal** of a fight also freezes every foe for 3 s, wherever it is cast and
+whichever passive it has (`RENEWAL_FREEZE_MS`); a boss is held as long as the freeze's own rule allows. While it is still to come, aiming a Renewal marks the foes too. ORACLE_NUMBERS
+Tried first: 3 s of haste on the heroes it mends (17.1 tries), and a freeze of 2 s (16.1). `test/oracle-still.test.ts`.
 
 The relics, on the Infernal Host at 55 (60 runs, one try each): the Crown gave +1.7 points before and gives +1.7 now; the Herald's Horn +1.7 before and 0 now. One run in sixty is 1.7,
 so both are small and alike within the noise.
