@@ -435,6 +435,49 @@ export const PLANS: Record<Area, LandPlan> = {
     corner: [',P,', 'P,P', ',P,'],
     track: {},
   },
+  // (THE FALL, docs/notes/the-fall.md: written so the gate stands at the runner's end, in the wall the foes come from)
+  keep: {
+    place: 'The upper ward of a keep by night: a curtain wall, its towers, and one gate.',
+    rise: [0, 7, 7],
+    floor: ['ground', 'high', 'high'],
+    key: {
+      B: { name: 'brazier', scale: 0.62, still: true, light: { colour: WARM, up: 40, reach: 2.4 } },
+      n: { name: 'land:templeBanner', scale: 0.62, still: true },
+      W: { name: 'watchtower', scale: 0.95, still: true, dy: 6 },
+      p: { name: 'slitParapet', scale: 0.85, still: true, dy: 2 },
+      r: { name: 'spearRack', scale: 0.7, still: true },
+      b: { name: 'barrels', scale: 0.6, still: true },
+    },
+    strips: [
+      { is: 'the gate wall, a tower at each side of it, banners hung by the braziers', rows: ['W.....W....', 'p.p.p.pp.p.', 'n....r.n...'] },
+      { is: 'the flank wall: spears racked and stores under it, fire between', rows: ['...W...W...', 'p.p.p.p.p.p', '.n.B.r.n.Bb'] },
+    ],
+    corner: ['...', '.W.', '...'],
+    track: { gate: { name: 'brazier', scale: 0.62, still: true, light: { colour: WARM, up: 40, reach: 2.6 } }, end: { name: 'postern', scale: 1.15, ring: 0, still: true, dy: -4 } },
+  },
+  keepAfire: {
+    place: 'The same ward with the gate down and the fire in it.',
+    rise: [0, 6, 6],
+    rough: true,
+    floor: ['second', 'high', 'high'],
+    key: {
+      F: { name: 'pavilionBurnt', scale: 0.62, still: true, light: { colour: 0xff7a30, up: 20, reach: 3 } },
+      a: { name: 'land:ashHeap', scale: 0.55, light: { colour: 0xff6a20, up: 10, reach: 2.2 } },
+      T: { name: 'wallBrazier', scale: 1, still: true, light: { colour: 0xff7a30, up: 24, reach: 2.2 } },
+      h: { name: 'burntHeap', scale: 0.72, still: true, light: { colour: 0xff6a20, up: 10, reach: 2 } },
+      s: { name: 'fallenStones', scale: 0.9 },
+      R: { name: 'rubblePile', scale: 0.8 },
+      W: { name: 'watchtower', scale: 0.95, still: true, dy: 6 },
+      p: { name: 'slitParapet', scale: 0.85, still: true, dy: 2 },
+      n: { name: 'land:warBanner', scale: 0.62, still: true },
+    },
+    strips: [
+      { is: 'the gate wall: one tower left, the timbers burning at its foot', rows: ['W....T.....', 'p...p.p....', 'F....h.R...'] },
+      { is: 'the flank wall broken through, and the stores alight', rows: ['..T....W...', 'p..p...pp..', 'aR.h.F.n.ah'] },
+    ],
+    corner: ['...', '.T.', '..R'],
+    track: { gate: { name: 'fallenStones', scale: 0.95 }, end: { name: 'posternBroken', scale: 1.15, ring: 0, still: true, dy: -4 } },
+  },
 };
 
 /** One column's scene: what stands on it and what its ground is. */
@@ -447,6 +490,8 @@ export interface SceneCell {
 export function stripsFor(b: Board): [Strip, Strip] {
   const plan = PLANS[b.area];
   const n = plan.strips.length;
+  // (a place with just the two, as a keep: the first is the foes' edge, the second the flank)
+  if (n === 2) return [plan.strips[0], plan.strips[1]];
   const r = Math.floor(hash(3, 5, (b.seed & 0xffff) + 1501) * n * (n - 1));
   const i = Math.floor(r / (n - 1)) % n;
   const j = (i + 1 + (r % (n - 1))) % n;
@@ -543,7 +588,7 @@ export const LOOKS: Partial<Record<Area, BoardLook>> = {
 };
 
 /** The lands under a roof: nothing grows on their floors. */
-const ROOFED: readonly Area[] = ['forge', 'dungeon', 'crystal'];
+const ROOFED: readonly Area[] = ['forge', 'dungeon', 'crystal', 'keep', 'keepAfire'];
 /** Whether a small growth the board marked (`Tile.bush`) shows where it is: only against something, at a rise's foot, by water, a wall or a
  *  boulder, or along the board's far edges. The open ground is left open. */
 export function growsAt(b: Board, u: number, v: number): boolean {

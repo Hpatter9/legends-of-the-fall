@@ -13,9 +13,12 @@ import { heroRank, holdSavesTo, newMeta, saveMeta } from '../src/sim/meta';
 import { heroStats } from '../src/sim/talents';
 import { levelOfKind } from '../src/sim/levels';
 import { FALL_EIDOLON, FALL_FOES, FALL_SPELL, FALL_ULT, LAST_STAND_MS } from '../src/sim/theFall';
-import { fallDue, fallMeta, fallRun, fallTwin, fallWave } from '../src/sim/theFallRun';
+import { fallDid, fallOver, FALL_TEACHES, fallDue, fallMeta, fallRun, fallTwin, fallWave } from '../src/sim/theFallRun';
 import { keepLastWave, mayFightAgain } from '../src/sim/lastWave';
 import { runCost } from '../src/sim/stamina';
+import { STEPS } from '../src/firstStepsRules';
+import { AREAS, tileAt } from '../src/sim/board';
+import { rimOf } from '../src/render/landRimRules';
 import { UNITS } from '../src/sim/units';
 
 interface Play { heroes?: number; ult?: number; spell?: number; horn?: number; back?: boolean; }
@@ -127,4 +130,44 @@ test('it costs no stamina and its last wave is not offered again', () => {
   assert.equal(runCost(run.mode!, 3), 0);
   assert.ok(!keepLastWave(run));
   assert.ok(!mayFightAgain(run));
+});
+
+test('what the player did in it with their own hand the first run does not teach again; skipped at once, it teaches everything', () => {
+  for (const id of FALL_TEACHES) assert.ok(STEPS.some((s) => s.id === id), id);
+  const m = newMeta(5);
+  m.firstSteps = { done: [] };
+  fallDid(m, 'place');
+  fallDid(m, 'place');
+  fallDid(m, 'merge');
+  fallOver(m);
+  assert.deepEqual(m.fall, { done: true });
+  assert.deepEqual(m.firstSteps.done, ['place', 'merge']);
+  const skipped = newMeta(6);
+  skipped.firstSteps = { done: [] };
+  fallOver(skipped);
+  assert.deepEqual(skipped.firstSteps.done, []);
+});
+
+test('it stands in a keep: walls along both far sides, one gate, its floor level; no run ever draws that place', () => {
+  for (const wave of [1, 2, 3]) {
+    const { board } = startStage(fallRun(wave));
+    assert.equal(board.area, wave === 3 ? 'keepAfire' : 'keep');
+    assert.ok(board.tiles.every((t) => t.h === tileAt(board, 0, 0)!.h && !t.rock && !t.ground));
+    const rim = rimOf(board);
+    assert.ok(rim.filter((t) => t.h > board.tiles[0].h + 4).length > 20, 'the walls');
+    assert.equal(rim.flatMap((t) => t.pieces).filter((p) => /^postern/.test(p.name)).length, 1);
+  }
+  assert.ok(!(AREAS as readonly string[]).some((a) => /keep/.test(a)));
+});
+
+test('in the last stand one ultimate at most is ready, and the paladin is the last to fall', () => {
+  const b = setOut(fallRun(3), {});
+  const own = () => b.units.filter((u) => u.side === 'hero' && u.owner === undefined && u.alive);
+  let last = '';
+  while (b.phase === 'fight') {
+    stepBattle(b);
+    if (own().length) last = own().map((u) => u.def).join();
+    assert.ok(own().filter((u) => (u.charge2 ?? 0) >= 100).length <= 1);
+  }
+  assert.equal(last, 'paladin');
 });

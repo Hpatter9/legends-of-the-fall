@@ -4,7 +4,7 @@
 // over the desk for its letter, out through the window to a glint over its hero's land, and home through the window to its perch. The
 // times are the flight's own (`flightPlan` in `rookeryRules.ts`): this only says where. Pure: no Pixi, no DOM, no clock of its own.
 
-import type { Area } from './sim/board';
+import { type Area, landOf as boardLand } from './sim/board';
 import { BACK_MS, OUT_MS, SEAL_MS, type FlightPlan, type Raven } from './rookeryRules';
 import { REGION_ON_MAP } from './ravenShared';
 import { HERO_LETTERS } from './ravenLetters';
@@ -64,7 +64,7 @@ export const facesLeft = (home: number): boolean => {
  *  the map's head higher (farther) than those at its foot. A raven with no land of its own flies to the horizon's middle. */
 export function horizonOf(land: Area | null | undefined): Spot {
   if (!land) return [0.5, (HORIZON.y0 + HORIZON.y1) / 2];
-  const [mx, my] = REGION_ON_MAP[land];
+  const [mx, my] = REGION_ON_MAP[boardLand(land)];
   const pad = 0.045;
   const x = WINDOW.x0 + pad + (mx / 1160) * (WINDOW.x1 - WINDOW.x0 - 2 * pad);
   return [x, HORIZON.y0 + (my / 1960) * (HORIZON.y1 - HORIZON.y0)];

@@ -1,3 +1,4 @@
+import { landOf } from './sim/board';
 // The Battle tab: the company scouts its current enemy army from a cliffside command post.
 // All troop ranks, animation and atmosphere are decorative; they never step the battle.
 
@@ -420,7 +421,7 @@ export class CampScene {
     }
     this.root.dataset.army = n.army.id;
     this.root.dataset.area = n.army.area;
-    this.canvas.setAttribute('aria-label', `Your company on a cliff above ${n.army.name}, led by ${n.boss}, in ${AREA_NAMES[n.army.area]}.`);
+    this.canvas.setAttribute('aria-label', `Your company on a cliff above ${n.army.name}, led by ${n.boss}, in ${AREA_NAMES[landOf(n.army.area)]}.`);
     this.plate.setAttribute('aria-label', `War council: ${n.army.name}, led by ${n.boss}. Opens your party.`);
     // (the owner's call: the plate sits low in the scene, in the clear ground above the bottom bar, rather than just under the party:
     //  never higher than the table's own spot, and 10 px above the scene's foot)

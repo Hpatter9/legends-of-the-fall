@@ -1,3 +1,4 @@
+import { type Land } from './sim/board';
 // Pictures and names the menus share: tab and building icons (the item pack's small sprites, bundled as data URLs) and
 // the lands' display names.
 
@@ -15,14 +16,13 @@ import tabBattle from './art/ui/tab-battle.png';
 import tabCastle from './art/ui/tab-castle.png';
 import tabSpells from './art/ui/tab-spells.png';
 import { sweepUrl } from './sweepIconRules';
-import type { Area } from './sim/board';
 import type { BuildingId } from './sim/castle';
 
 // (ART-SWEEP: the currencies and the trophy are the owner's painted icons, ui/sweep/<name>.webp; the shards and XP have pictures too)
 export const ICONS = { crowns: sweepUrl('crown'), stones: sweepUrl('stone'), gold: sweepUrl('coin'), shards: sweepUrl('shard'), xp: sweepUrl('xp'), recruit: tabRecruit, heroes: tabHeroes, battle: tabBattle, castle: tabCastle, spells: tabSpells, trophy: sweepUrl('trophy'), daily: hourglass, tower: spyglass };
 export const BUILDING_ICON: Record<BuildingId, string> = { treasury: coin, barracks: armour1, armoury: sword, mageTower: whetstone, stable: boots, library: scroll };
 
-export const AREA_NAMES: Record<Area, string> = {
+export const AREA_NAMES: Record<Land, string> = {
   highlands: 'Highlands', forest: 'Greenwood', snow: 'Snowfields', desert: 'Dunes', volcano: 'Ashlands', dungeon: 'Dungeon',
   plains: 'Meadows', autumn: 'Autumn Wood', swamp: 'Mire', graveyard: 'Graveyard', ruins: 'City Ruins', temple: 'Ancient Temple', crystal: 'Crystal Caves', forge: 'Forge', shrine: 'Moonlit Shrine', warcamp: 'War Camp', oasis: 'Oasis',
 };

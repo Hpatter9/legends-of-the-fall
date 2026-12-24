@@ -7,7 +7,7 @@ import { diagStep, diagTimed } from '../diag';
 import { SOFT } from './softCanvas';
 import { bakedToDrop, COLUMN_ROOM, WARM, warmMore } from './boardWarmRules';
 import { Container, Graphics, Matrix, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
-import { LAVA_LANDS, tileAt, DIRS, type Area, type Board, type HazardKind, type Tile } from '../sim/board';
+import { LAVA_LANDS, tileAt, DIRS, type Area, type Board, type HazardKind, type Tile, landOf, type Land } from '../sim/board';
 import { loadImage } from './loadImage';
 import { ColumnTextures, columnKey, type ColumnLease } from './columnTextures';
 import { depthIn, FOOT, HH, project, rawAt, TH, TW, type Frame } from './iso';
@@ -90,7 +90,7 @@ const RING_GILT = 0xe8c770;
 const RING_BRASS = 0xc9a24a;
 
 /** The colour of the lip at the edge of a tile's top: grass-like, then stony. */
-const LIP: Record<Area, [string, string]> = {
+const LIP: Record<Land, [string, string]> = {
   highlands: ['#7e9a48', '#a39e94'],
   forest: ['#3f7a40', '#8a9484'],
   snow: ['#dfe9f6', '#c4d6ee'],
@@ -155,7 +155,7 @@ export async function loadBoardArt(): Promise<void> {
   const areas = {} as Record<Area, AreaArt>;
   await Promise.all(
     (Object.keys(AREA_URLS) as Area[]).map(async (a) => {
-      const u = AREA_URLS[a];
+      const u = AREA_URLS[landOf(a)];
       const [tops, high, side, boulders, tall] = await Promise.all([all(u.tops), loadImage(u.high), loadImage(u.side), all(u.boulders), all(u.tall)]);
       areas[a] = { tops, high, side, boulders: boulders.map((i) => Texture.from(i)), tall: tall.map((i) => Texture.from(i)) };
     }),
@@ -1212,7 +1212,7 @@ export class BoardView {
           tile.addChild(r);
         } else if (t.ground === 'tall' && set) {
           // (tall growth: a clump of tufts that stands in front of the tile's top, hiding it from shots)
-          const urls = AREA_URLS[b.area];
+          const urls = AREA_URLS[landOf(b.area)];
           for (let k = 0; k < urls.tallCount; k++) {
             const s = new Sprite(set.tall[(t.deco + k) % set.tall.length]);
             s.anchor.set(0.5, 1);
@@ -1690,7 +1690,7 @@ export class BoardView {
     const b = this.board;
     const lit = b && LIT_PROPS[b.area];
     if (!b || !lit) return [];
-    const n = AREA_URLS[b.area].boulders.length;
+    const n = AREA_URLS[landOf(b.area)].boulders.length;
     const f = { rot: this.rot, ou: 0, ov: 0, w: b.w, d: b.d };
     const out: [number, number][] = [];
     b.tiles.forEach((t, i) => {
@@ -1919,7 +1919,7 @@ export class BoardView {
     g.imageSmoothingEnabled = false;
     // (a boss arena is all flagstone, with a gilded lip; on an army's road only the paved tiles are, whatever the height)
     const stony = road ? boss : t.h >= STONY || boss;
-    const lip = boss ? BOSS_LIP : LIP[area][stony ? 1 : 0];
+    const lip = boss ? BOSS_LIP : LIP[landOf(area)][stony ? 1 : 0];
     const face = (pts: [number, number][], fill: string | CanvasPattern) => {
       g.fillStyle = fill;
       g.beginPath();

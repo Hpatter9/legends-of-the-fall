@@ -68,6 +68,9 @@ export const RIMS: Record<Area, RimSpec> = {
   crystal: { near: 0, rise: [8, 12], role: 'outcrop' },
   dungeon: { near: 0, rise: [7, 8], role: 'outcrop', torch: 0x70e8c8 },
   forge: { near: 0, rise: [7, 8], role: 'outcrop' },
+  // (THE FALL: a curtain wall along both far sides)
+  keep: { near: 0, rise: [7, 7], role: 'high' },
+  keepAfire: { near: 0, rise: [6, 7], role: 'high' },
   // (the mire: open water all round; the board is an island in it)
   swamp: { near: 3, role: 'water', tones: ['rgba(26,104,88,0.62)', 'rgba(16,78,72,0.7)', 'rgba(10,56,58,0.78)', 'rgba(6,40,46,0.85)'] },
 };
@@ -249,6 +252,9 @@ export const LAND_LIGHT: Partial<Record<Area, LandLight>> = {
   forge: { dark: 0.3, colour: 0x140804 },
   // (the graveyard lies under a dusk of its own, lighter than a roof's)
   graveyard: { dark: 0.24, colour: 0x060a14 },
+  // (THE FALL: night in an open ward, and the light of the fires)
+  keep: { dark: 0.34, colour: 0x060c20 },
+  keepAfire: { dark: 0.26, colour: 0x160604 },
   // (the mire is not darkened: its ground sits just lighter than a hero, and any dark over it brings the two together)
 };
 export const MAX_DARK = 0.42;
@@ -307,6 +313,7 @@ export const LAND_WASH: Partial<Record<Area, LandWash>> = {
   desert: { colour: 0xffd070, alpha: 0.06, mode: 'glow' },
   oasis: { colour: 0xffe090, alpha: 0.05, mode: 'glow' },
   volcano: { colour: 0xff4a18, alpha: 0.1, mode: 'glow', below: true },
+  keepAfire: { colour: 0xff5a20, alpha: 0.1, mode: 'glow' },
   shrine: { colour: 0xc8a0ff, alpha: 0.05, mode: 'glow' },
 };
 export const WASH_MAX = 0.1;

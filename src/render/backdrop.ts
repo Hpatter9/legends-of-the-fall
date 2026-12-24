@@ -4,15 +4,15 @@
 // colours, drifting mist and the land's motes, all of it CSS on the compositor (still for reduced motion). The old side-on parallax packs (the highlands' Mountain Backgrounds m1 set, `src/art/areas/<area>/bgN.png`) are no longer laid
 // behind a fight; the story films still draw from them (`backdropFiles`).
 
-import type { Area } from '../sim/board';
-import { coverMatrix, PAINT_H, PAINT_W, lockedMatrix, PLATEAUS, standInShift, VISTA, VISTA_LIFE, vistaPlace, vistaUrl, type Plateau } from './vistaRules';
+import { type Area, landOf, type Land } from '../sim/board';
+import { coverMatrix, PAINT_H, PAINT_W, lockedMatrix, PLATEAUS, standInShift, VISTA, VISTA_LIFE, vistaPlace, vistaUrl, paintingOf, type Plateau } from './vistaRules';
 import { VISTA_EDGES, VISTA_PAINTED } from '../vistaArtData';
 
-const LAYERS: Record<Area, number> = { highlands: 5, forest: 5, snow: 3, desert: 5, volcano: 3, dungeon: 4, plains: 4, autumn: 5, swamp: 6, graveyard: 6, ruins: 6, temple: 5, crystal: 5, forge: 4, shrine: 6, warcamp: 5, oasis: 5 };
+const LAYERS: Record<Land, number> = { highlands: 5, forest: 5, snow: 3, desert: 5, volcano: 3, dungeon: 4, plains: 4, autumn: 5, swamp: 6, graveyard: 6, ruins: 6, temple: 5, crystal: 5, forge: 4, shrine: 6, warcamp: 5, oasis: 5 };
 const file = (area: Area, n: number) => (area === 'highlands' ? `bg${n}.png` : `areas/${area}/bg${n}.png`);
 
 /** The light over the backdrop: a gradient laid on top of the layers. */
-const TINT: Record<Area, string> = {
+const TINT: Record<Land, string> = {
   highlands: 'linear-gradient(rgba(20, 10, 6, 0.1), rgba(20, 10, 6, 0.35))',
   forest: 'linear-gradient(rgba(6, 20, 8, 0.1), rgba(4, 12, 6, 0.4))',
   snow: 'linear-gradient(rgba(200, 225, 255, 0.05), rgba(30, 50, 90, 0.3))',
@@ -42,7 +42,7 @@ let land: Area | null = null;
 let lock: { k: number; ox: number; oy: number; board: Plateau } | null = null;
 
 /** The files of an area's old parallax layers, back to front (the story films lay their own copy). */
-export const backdropFiles = (area: Area): string[] => Array.from({ length: LAYERS[area] }, (_, i) => file(area, i + 1));
+export const backdropFiles = (area: Area): string[] => Array.from({ length: LAYERS[landOf(area)] }, (_, i) => file(area, i + 1));
 
 const el = (cls: string, tag: keyof HTMLElementTagNameMap = 'div'): HTMLElement => {
   const e = document.createElement(tag);
@@ -67,10 +67,10 @@ export function setBackdrop(area: Area): void {
   sky.style.setProperty('--bvDeep', look.deep);
   sky.style.setProperty('--bvMist', look.mist);
   sky.style.setProperty('--bvMote', look.moteColour);
-  sky.style.setProperty('--tint', TINT[area]);
+  sky.style.setProperty('--tint', TINT[landOf(area)]);
   // (a painted land: its deep takes the painting's own colours at its top and its foot, so where the painting is smaller than the screen
   // its feathered edges fade into them)
-  const edge = VISTA_EDGES[area];
+  const edge = VISTA_EDGES[paintingOf(area)];
   sky.classList.toggle('bvPainted', !!edge);
   if (edge) {
     sky.style.setProperty('--bvTop', edge[0]);
@@ -79,7 +79,7 @@ export function setBackdrop(area: Area): void {
   }
   // (the deep: the stand-in's gradient, under the painting too while it is fetched)
   sky.append(el('bvDeep'));
-  if (VISTA_PAINTED.includes(area)) {
+  if (VISTA_PAINTED.includes(paintingOf(area))) {
     // (the painting, and its life laid on it in its own shares, so they move with it: `VISTA_LIFE`)
     const paint = el('bvPaint');
     const img = el('bvPic', 'img') as HTMLImageElement;

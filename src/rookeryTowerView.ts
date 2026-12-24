@@ -9,7 +9,7 @@
 // The paintings are the owner's: the room's (`src/art/rookery-tower/`, packed by `tools/rookery-tower/pack.py`) and the ravens
 // (`src/art/ravens/`, cut by `tools/ravens/cut.py`): perched, lifting off (played backwards as it lands), flying, flying with a letter.
 
-import type { Area } from './sim/board';
+import { type Area, landOf } from './sim/board';
 import { LOST_OVER } from './ravenLetters';
 import { TOKENS_URL } from './ravenShared';
 import { loadImage } from './render/loadImage';
@@ -315,7 +315,7 @@ export class TowerRoom {
     const g = el('i', 'rtGlint');
     g.style.cssText = `left:${x * 100}%;top:${y * 100}%`;
     g.append(el('i', 'rtSpark'));
-    if (named) g.append(el('span', `rtLandName${x < 0.42 ? ' west' : x > 0.58 ? ' east' : ''}`, LOST_OVER[land].replace(/^the /, '')));
+    if (named) g.append(el('span', `rtLandName${x < 0.42 ? ' west' : x > 0.58 ? ' east' : ''}`, LOST_OVER[landOf(land)].replace(/^the /, '')));
     this.glints.set(land, g);
     this.skyFlock.before(g);
   }

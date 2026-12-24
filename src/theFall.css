@@ -12,8 +12,9 @@ body.theFall:not([data-fall='3']) #lives { visibility: hidden; }
   color: #f6ecd2; font: 600 16px/1.25 var(--body); text-align: center; opacity: 0; transition: opacity 0.2s; }
 .fallRoot.marked .fallRing, .fallRoot.marked .fallHand, .fallRoot.marked .fallSay { opacity: 1; }
 @keyframes fallPulse { 50% { box-shadow: 0 0 22px #ffcf6a, inset 0 0 14px #ffcf6a88; } }
-.fallLine { position: absolute; left: 0; right: 0; top: 23%; padding: 10px 20px; text-align: center; color: #f6ecd2; font: 400 23px/1.25 var(--display); text-shadow: 0 0 6px #000, 0 1px 3px #000, 0 0 18px #000;
-  background: linear-gradient(90deg, transparent, #05080acc 25%, #05080acc 75%, transparent); opacity: 0; transform: translateY(6px); transition: opacity 0.5s, transform 0.5s; }
+.fallLine { position: absolute; left: 0; right: 0; top: 106px; padding: 9px 16px 10px; text-align: center; color: #f6ecd2; font: 400 21px/1.2 var(--display);
+  background: linear-gradient(90deg, transparent, #070a0ef7 9%, #070a0ef7 91%, transparent); border-block: 1px solid #8a744088; border-image: linear-gradient(90deg, transparent, #b98a34 25%, #b98a34 75%, transparent) 1;
+  opacity: 0; transform: translateY(-6px); transition: opacity 0.3s, transform 0.3s; }
 .fallLine.on { opacity: 1; transform: none; }
 .fallSkip { position: absolute; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 8px); min-width: 64px; min-height: 44px; padding: 0 14px; pointer-events: auto; border: 1px solid #8a7440; border-radius: 8px; background: #0d110bd9; color: #e2d2a2; font: 600 15px/1 var(--body); }
 .fallDark { position: fixed; inset: 0; z-index: 900; background: #04060a; opacity: 0; transition: opacity 1s; }

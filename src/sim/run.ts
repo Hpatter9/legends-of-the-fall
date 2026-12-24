@@ -12,7 +12,7 @@ import { heartsLost, marchFx, readOrders, shopShut, skipsWave, type Orders } fro
 import { keepSummons, keptBoost, type KeptForm, type KeptSummon } from './carry';
 import { duchessModeOk, type DuchessWish } from './duchessFight';
 import { startBattle, type Battle, type Boost, type Stage } from './battle';
-import { AREAS, CLASSIC_AREAS, type Area } from './board';
+import { AREAS, CLASSIC_AREAS, type Area, type Land } from './board';
 import { buildChain, type Section } from './chain';
 import { roadSenseNow, type RoadSense } from './landSense';
 import { isScenario, planScenario, scenarioForArmy, type ScenarioId } from './scenario';
@@ -795,7 +795,7 @@ export function mendRun<T>(r: T): T {
   if (typeof k.gold !== 'number' || !Number.isFinite(k.gold)) k.gold = 0;
   // (a castle that is none reads as a new one; a land the game does not have, as the run's own land by its army and seed)
   if ('castle' in k && (!k.castle || typeof k.castle !== 'object' || Array.isArray(k.castle))) k.castle = newCastle();
-  if ('area' in k && !AREAS.includes(k.area as Area)) delete k.area;
+  if ('area' in k && !AREAS.includes(k.area as Land)) delete k.area;
   return r;
 }
 /** FIX-SAVES: whether a run can lay its next board (`startStage`, which changes nothing of the run). The page lays a loaded run's board as

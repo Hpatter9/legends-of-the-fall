@@ -19,6 +19,8 @@ export function fallMeta(): Meta {
   delete m.starter;
   m.firstSteps = { done: [], ran: true, off: true };
   m.ultAuto = false;
+  // (the dead army's film is its own army's to tell, later)
+  m.films = ['undead-warlord'];
   // (the horn: silent till the third wave, `fallHorn`)
   return m;
 }
@@ -51,5 +53,19 @@ export function fallTwin(run: Run): void {
 
 /** Whether a save is to be shown the Fall as it starts: a new one that has chosen no king and not yet seen it through. */
 export const fallDue = (m: Pick<Meta, 'king' | 'fall'>): boolean => !!m.king && Array.isArray(m.king.owned) && m.king.owned.length === 0 && !m.fall?.done;
+/** What the Fall can teach that the first run's tour also would (the tour's own steps: `firstStepsRules.ts`). */
+export const FALL_TEACHES = ['place', 'fight', 'merge', 'spell'] as const;
+export type FallLesson = (typeof FALL_TEACHES)[number];
+/** The player did one of them with their own hand (what the page does for a still hand teaches nothing). */
+export function fallDid(m: Pick<Meta, 'fall'>, what: FallLesson): void {
+  const f = (m.fall ??= {});
+  if (!f.did?.includes(what)) f.did = [...(f.did ?? []), what];
+}
+/** The Fall is over, seen through or skipped: it is not shown again, and the tour leaves out what it taught. */
+export function fallOver(m: Pick<Meta, 'fall' | 'firstSteps'>): void {
+  const did = m.fall?.did ?? [];
+  m.fall = { done: true };
+  if (m.firstSteps) m.firstSteps.done = [...new Set([...m.firstSteps.done, ...did])];
+}
 /** The wave it opens at. */
 export const fallWave = (m: Pick<Meta, 'fall'>): number => Math.max(1, Math.min(FALL_WAVES, m.fall?.wave ?? 1));

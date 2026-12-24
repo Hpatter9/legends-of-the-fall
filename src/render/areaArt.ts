@@ -1,8 +1,8 @@
+import { type Land } from '../sim/board';
 // The ground art of each area, as data URLs (the backdrops are files; see backdrop.ts). The highlands are today's
 // ground (`src/art/ground`); the others are cut and recoloured from the packs by `tools/areas-prep.py` (the first six) and
 // `tools/lands-prep.py` (the other eleven).
 
-import type { Area } from '../sim/board';
 import grass1 from '../art/ground/grass1.png';
 import grass2 from '../art/ground/grass2.png';
 import stone from '../art/ground/stone.png';
@@ -161,7 +161,7 @@ export interface AreaUrls {
   tallCount: number;
 }
 
-export const AREA_URLS: Record<Area, AreaUrls> = {
+export const AREA_URLS: Record<Land, AreaUrls> = {
   highlands: { tops: [grass1, grass2], high: stone, side: rock, boulders: [boulder1, boulder2], tall: [hTall1, hTall2], tallScale: 3, tallCount: 6 },
   forest: { tops: [forest_top1, forest_top2], high: forest_high, side: forest_side, boulders: [forest_boulder1, forest_boulder2], tall: [forest_tall1, forest_tall2], tallScale: 3, tallCount: 6 },
   snow: { tops: [snow_top1, snow_top2], high: snow_high, side: snow_side, boulders: [snow_boulder1, snow_boulder2], tall: [snow_tall1, snow_tall2], tallScale: 3, tallCount: 6 },

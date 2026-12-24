@@ -3,6 +3,7 @@
 
 import { DIRS, RAMP, canStep, standable, type Board } from '../sim/board';
 import { mixSeed, Rng } from '../sim/rng';
+import { GATE_U } from '../sim/theFall';
 import { roadTrack } from './roadScenes';
 
 const kept = new WeakMap<Board, { at: number; path: Set<number> }>();
@@ -32,8 +33,13 @@ function walk(b: Board): Set<number> {
   // (an army's road has the one track the whole way: `roadScenes.ts`)
   if (b.road) return roadTrack(b);
   if (b.tiles.some((t) => t.scene || t.trail || t.paved)) return out;
-  const rng = new Rng(mixSeed(b.seed, 0xf100a));
   const { w, d } = b;
+  // (THE FALL: a keep has a runner laid straight from its gate)
+  if (b.area === 'keep' || b.area === 'keepAfire') {
+    for (let v = 0; v < d; v++) out.add(v * w + GATE_U);
+    return out;
+  }
+  const rng = new Rng(mixSeed(b.seed, 0xf100a));
   // (each tile's own extra cost, so the track wanders; ground that is not plain earth costs more, so it keeps to dry land; and the edge
   //  rows cost a little more to walk along, so it leaves the board where it comes to it)
   const extra = b.tiles.map((t, i) => rng.next() * 1.5 + (t.ground ? 3 : 0) + (Math.floor(i / w) === 0 ? 2 : 0));

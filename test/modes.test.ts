@@ -36,7 +36,7 @@ test('the daily run starts with the five heroes in the squad, the starting gold,
   );
   assert.deepEqual(run.squad, run.roster.map((h) => h.id));
   assert.equal(run.gold, START_GOLD);
-  assert.ok(AREAS.includes(dailyArea(20261021)));
+  assert.ok((AREAS as readonly string[]).includes(dailyArea(20261021)));
   for (let stage = 1; stage <= 6; stage++) {
     run.stage = stage;
     assert.equal(startStage(run).board.area, run.area, `stage ${stage} keeps the day's land`);

@@ -3,7 +3,7 @@
 // that wants it (for fog to shorten a bow's reach, say) and for the renderer to draw (`src/render/weatherView.ts`). Pure: no Pixi,
 // no DOM, no clock; it draws nothing from the fight's own stream, so no fight plays out differently.
 
-import { AREAS, type Area, type Board } from './board';
+import { AREAS, type Area, type Board, type Land } from './board';
 import { mixSeed, Rng } from './rng';
 
 export const WEATHERS = ['clear', 'rain', 'snow', 'fog', 'leaves', 'embers', 'ash', 'night'] as const;
@@ -29,13 +29,15 @@ export const LAND_WEATHER: Record<Area, Partial<Record<Weather, number>>> = {
   shrine: { night: 1 },
   warcamp: { clear: 3, ash: 2, rain: 2, night: 3, fog: 1 },
   oasis: { clear: 8, night: 1 },
+  keep: { rain: 1 },
+  keepAfire: { embers: 1 },
 };
 
 /** Roll a land's weather for a board seed (the same seed always has the same weather). */
 export function weatherFor(seed: number, area: Area): Weather {
   const table = LAND_WEATHER[area];
   const keys = WEATHERS.filter((w) => (table[w] ?? 0) > 0);
-  return new Rng(mixSeed(seed, 0x3ea7, AREAS.indexOf(area))).weighted(Object.fromEntries(keys.map((w) => [w, table[w]!])) as Record<Weather, number>);
+  return new Rng(mixSeed(seed, 0x3ea7, AREAS.indexOf(area as Land))).weighted(Object.fromEntries(keys.map((w) => [w, table[w]!])) as Record<Weather, number>);
 }
 
 /** The weather a board has: the one rule code should read (`weatherOf(b.board)`). */

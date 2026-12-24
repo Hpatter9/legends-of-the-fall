@@ -3,7 +3,7 @@
 // `sound.ts` and `audioProcessors.ts` make the sound.
 
 import type { Battle, BattleEvent } from '../sim/battle';
-import { D, W, type Area } from '../sim/board';
+import { D, W, type Area, landOf, type Land } from '../sim/board';
 import type { SpellId } from '../sim/spells';
 import { at } from './iso';
 import type { Cue } from './soundRules';
@@ -290,7 +290,7 @@ export const BED_OF: Record<Scene, BedId> = {
 };
 
 /** A battle board's bed by its land (`Board.area`): the land's own air under the fight (`docs/notes/sound-pass.md`). */
-export const LAND_BED: Record<Area, BedId> = {
+export const LAND_BED: Record<Land, BedId> = {
   highlands: 'meadow', plains: 'meadow', forest: 'forest', autumn: 'forest', snow: 'snow', desert: 'desert', oasis: 'oasis',
   volcano: 'volcano', forge: 'forge', dungeon: 'cave', crystal: 'cave', swamp: 'swamp', graveyard: 'graveyard', ruins: 'ruins',
   temple: 'ruins', shrine: 'ruins', warcamp: 'armies',
@@ -298,7 +298,7 @@ export const LAND_BED: Record<Area, BedId> = {
 
 /** The bed for a scene: a field fight's comes from its land when the land is known (else the plain field's wind and birds). */
 export function bedOf(scene: Scene, land: Area | null = null): BedId {
-  if (scene === 'field' && land) return LAND_BED[land] ?? 'field';
+  if (scene === 'field' && land) return LAND_BED[landOf(land)] ?? 'field';
   return BED_OF[scene];
 }
 

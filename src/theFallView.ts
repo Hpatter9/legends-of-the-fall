@@ -21,10 +21,15 @@ export const FALL_WORDS = {
   call: 'Call the light.',
   risen: 'They are getting up again.',
   lives: 'They will not stop coming.',
+  down: (name: string) => `${name} is down.`,
+  alone: (name: string) => `${name} stands alone.`,
   taken: 'The king is taken.',
   end: ['It fell before morning.', 'One keep still stands.'],
   skip: 'Skip',
 } as const;
+
+/** How long the fight is slowed as a hero goes down for good, and as the last of them does (ms of the page's clock). */
+export const FALL_BEAT = { FALL: 1100, LAST: 1500 } as const;
 
 /** How long the page waits on a still hand (ms): before it sets the heroes out, and before it begins the fight; and on a busy one that gets nowhere. */
 export const FALL_IDLE = { place: 16_000, fight: 9_000, horn: 11_000, stuck: 45_000 } as const;
@@ -42,6 +47,8 @@ export interface FallHost {
   blow(): void;
   /** Something else has the screen (a show, a call, an entrance): no mark. */
   busy(): boolean;
+  /** A cut-in has the screen's upper half: the strip gives way to it, and comes back. */
+  covered(): boolean;
   skip(): void;
 }
 export interface Box {
@@ -86,6 +93,7 @@ export class FallView {
   private left = '';
   private leftAt = 0;
   private lineAt = 0;
+  private stepAt = performance.now();
   private hornAt = 0;
 
   constructor(private host: FallHost) {
@@ -112,9 +120,6 @@ export class FallView {
     if (this.said.has(words)) return;
     this.said.add(words);
     this.line.textContent = words;
-    this.line.classList.remove('on');
-    void this.line.offsetWidth;
-    this.line.classList.add('on');
     this.lineAt = performance.now() + ms;
   }
 
@@ -122,10 +127,14 @@ export class FallView {
     const b = this.host.battle();
     const run = this.host.run();
     const now = performance.now();
-    if (this.lineAt && now > this.lineAt) {
-      this.lineAt = 0;
-      this.line.classList.remove('on');
-    }
+    // (one thing said at a time: under a cut-in the strip waits, its time with it; and it lies clear under the top bar, or the boss's)
+    const covered = this.lineAt > 0 && this.host.covered();
+    if (covered) this.lineAt += now - this.stepAt;
+    this.stepAt = now;
+    this.line.classList.toggle('on', this.lineAt > now && !covered);
+    if (this.lineAt && now > this.lineAt) this.lineAt = 0;
+    const bar = boxOf(document.getElementById('bossBar'));
+    this.line.style.top = `${bar ? bar.y + bar.h + 6 : 106}px`;
     if (!b.fall) return this.mark(null);
     const busy = this.host.busy();
     if (this.wave !== run.stage && !busy) {
@@ -142,7 +151,7 @@ export class FallView {
     const s = b.fall;
     if (s.risen !== undefined) {
       this.tell(FALL_WORDS.risen);
-      if (b.t - s.risen > 9000) this.tell(FALL_WORDS.lives, 3200);
+      if (b.t - s.risen > 3400) this.tell(FALL_WORDS.lives, 2400);
     }
     if (s.ask === 'ult') {
       const u = b.units.find((x) => x.def === FALL_ULT && x.alive && x.side === 'hero');

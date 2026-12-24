@@ -27,15 +27,17 @@ export const isFall = (run: { mode?: { kind: string } } | undefined): boolean =>
 export const FALL_FIVE = ['paladin', 'samurai', 'lancer', 'lightningMage', 'seraph'] as const;
 export const FALL_TWIN = 'samurai';
 export const FALL_ULT = 'lightningMage';
+/** The one who stands alone at the end. */
+export const FALL_LAST = 'paladin';
 export const FALL_SPELL = 'meteor';
 export const FALL_EIDOLON = 'aurelan';
 /** The king who falls: a look of his own, no one the player may later serve or win by play. */
 export const FALL_KING = 'ember_sovereign';
 export const FALL_LEVEL = 60;
 export const FALL_GRADE = 3;
-export const FALL_LIVES = 5;
+export const FALL_LIVES = 3;
 export const FALL_SEED = 1207;
-export const FALL_LAND: Area = 'ruins';
+export const FALL_LAND: Area = 'keep';
 
 const BANDS: readonly (readonly string[])[] = [
   ['skeleton', 'skeleton', 'spearman', 'skeleton', 'spearman', 'skeleton', 'boneVolley'],
@@ -54,7 +56,13 @@ export const FALL_MS = {
   /** Wave 2: when the ultimate fills; how long each deed waits for the player; from a deed to the next. */
   ULT_AT: 4000, WAIT: 11_000, NEXT: 2600, CLOSE_MOST: 14_000,
   /** Wave 3: when the horn is offered, how long it waits (the page blows it before this), the still after the light, and the last stand. */
-  HORN_AT: 2500, HORN_WAIT: 24_000, STILL: 2600, RISE_EVERY: 550, FIRST_FALL: 5000, FALL_EVERY: 2900, FORCE: 1300, REVIVE: 1500,
+  HORN_AT: 2500, HORN_WAIT: 24_000, STILL: 2600, RISE_EVERY: 550, FIRST_FALL: 4500, FALL_EVERY: 2600, FORCE: 1300, REVIVE: 1500,
+  /** Once the lives are spent: from one hero down for good to the next, and how long the last stands alone. */
+  GOOD_EVERY: 3300, ALONE: 4600,
+  /** The dead come for the king: how long he kneels among them before it is over, and how often each takes a step. */
+  TAKEN: 3800, CLOSE_IN: 500,
+  /** From one ultimate used to the next one ready. */
+  TURN: 1500,
 } as const;
 export const LAST_STAND_MS = 38_000;
 /** As many of the dead as stand at once in the last stand. */
@@ -77,6 +85,11 @@ export interface FallState {
   nextRise?: number;
   nextFall?: number;
   doomed?: { id: number; at: number };
+  /** The last of them down: the king's end began. */
+  taken?: number;
+  /** Whose ultimate is ready (one at a time), and when the last was used. */
+  turn?: number;
+  turned?: number;
   /** Where the dead lay, to rise from. */
   graves?: { u: number; v: number; def: string }[];
 }
@@ -87,17 +100,30 @@ const five = (b: Battle): Unit[] => b.units.filter((u) => u.alive && own(u));
 const foes = (b: Battle): Unit[] => b.units.filter((u) => u.alive && u.side === 'foe');
 const king = (u: Unit): boolean => u.def === 'lichKing';
 
+/** Where along the foes' edge the gate stands (the page's own wall is built to it: `trackRules.ts`). */
+export const GATE_U = 3;
+const fromGate = (p: { u: number; v: number }): number => Math.abs(p.u - GATE_U) + p.v * 1.4;
+
 /** The wave's fight. */
 export function fallStage(run: { stage: number }): Battle {
   const wave = Math.max(1, Math.min(FALL_WAVES, run.stage)) as 1 | 2 | 3;
   const i = wave - 1;
   const b = startBattle(FALL_SEED + i * 7, BANDS[i], {
-    area: FALL_LAND,
+    area: wave === 3 ? 'keepAfire' : FALL_LAND,
     layout: 'plain',
     foes: { hp: HP[i], atk: ATK[i] },
     ...(wave > 1 ? { boss: wave === 3 ? { hp: 6, atk: 1.6, size: 1.5 } : { hp: 1.4, atk: 1.1, size: 1.2 } } : {}),
     ...(wave === 3 ? { lives: FALL_LIVES } : {}),
   });
+  // (a ward's floor: level, and nothing on it)
+  const h = 2;
+  b.board.tiles = b.board.tiles.map((t) => ({ h, deco: t.deco }));
+  // (they come in by the gate: the nearest tiles to it, the one who leads them before it)
+  const spots: { u: number; v: number }[] = [];
+  for (let v = 0; v < 4; v++) for (let u = 0; u < b.board.w; u++) spots.push({ u, v });
+  spots.sort((x, y) => fromGate(x) - fromGate(y) || x.v - y.v || x.u - y.u);
+  const band = b.units.filter((u) => u.side === 'foe');
+  band.forEach((u, k) => Object.assign(u, wave > 1 && k === 0 ? { u: GATE_U, v: 1 } : spots.filter((p) => wave === 1 || p.u !== GATE_U || p.v !== 1)[wave > 1 ? k - 1 : k]));
   b.fall = { wave };
   b.reviveMs = FALL_MS.REVIVE;
   b.spells.mana = 0;
@@ -112,7 +138,7 @@ export function fallHurt(b: Battle, by: Unit, to: Unit, dmg: number): number {
     if (s.wave === 1) dmg = Math.round(dmg * (1 + Math.max(0, b.t - FALL_MS.W1_RAMP) / 4000));
     if (s.wave === 2 && s.close !== undefined) dmg = Math.round(dmg * (2 + (b.t - s.close) / 2500));
     // (the second wave is not won before its two deeds are done: its last four hold on)
-    const held = s.wave === 2 && s.close === undefined && foes(b).length <= 4 ? 0.12 : s.wave === 3 && king(to) ? (s.cleared === undefined ? 0.6 : 0.3) : 0;
+    const held = s.wave === 2 && s.close === undefined && foes(b).length <= 4 ? 0.12 : s.wave === 3 && king(to) ? 0.6 : 0;
     return held ? hold(to, dmg, held) : dmg;
   }
   if (!own(to) || by === to) return own(to) ? hold(to, dmg, 0.1) : dmg;
@@ -131,9 +157,7 @@ const hold = (to: Unit, dmg: number, share: number): number => {
 export function tickFall(b: Battle, out: BattleEvent[]): void {
   const s = b.fall!;
   if (s.wave < 3) for (const u of fallenHeroes(b)) raiseFree(b, u, 0.3, out);
-  // (one thing asked at a time: the others' ultimates wait till what is taught is done)
-  if (s.wave === 1 || (s.wave === 2 ? !s.spell : s.cleared === undefined))
-    for (const u of five(b)) if (!(s.ask === 'ult' && u.def === FALL_ULT)) u.charge2 = Math.min(u.charge2 ?? 0, 30);
+  oneReady(b, s);
   if (s.wave === 1) {
     if (b.t >= FALL_MS.W1_MOST) fellAll(b, out, foes(b));
   } else if (s.wave === 2) craft(b, s, out);
@@ -213,14 +237,22 @@ function last(b: Battle, s: FallState, out: BattleEvent[]): void {
     s.nextRise = b.t + FALL_MS.RISE_EVERY;
   }
   const up = five(b);
-  if (!up.length) return;
+  if (!up.length) {
+    if (b.lives && b.lives.left > 0 && b.t - s.risen < LAST_STAND_MS) return;
+    // (nobody is left: the dead come for the king)
+    s.taken ??= b.t;
+    b.spells.mana = b.spells.rate = 0;
+    if ((b.t - s.taken) % FALL_MS.CLOSE_IN === 0) closeIn(b);
+    return;
+  }
   const over = b.t - s.risen >= LAST_STAND_MS;
   if (over && b.lives) b.lives.left = 0;
   if (s.doomed && !up.some((u) => u.id === s.doomed!.id)) s.doomed = undefined;
   if (!s.doomed && (over || b.t >= s.nextFall!)) {
-    const who = [...up].sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp || x.id - y.id)[0];
+    // (the shield of them all stands last)
+    const who = [...up].sort((x, y) => Number(x.def === FALL_LAST) - Number(y.def === FALL_LAST) || x.hp / x.maxHp - y.hp / y.maxHp || x.id - y.id)[0];
     s.doomed = { id: who.id, at: b.t };
-    s.nextFall = b.t + FALL_MS.FALL_EVERY;
+    s.nextFall = b.t + ((b.lives?.left ?? 0) > 1 ? FALL_MS.FALL_EVERY : up.length === 2 ? FALL_MS.ALONE : FALL_MS.GOOD_EVERY);
   }
   // (nothing struck the one whose hour it is: the Lich King does)
   if (s.doomed && b.t - s.doomed.at >= (over ? 200 : FALL_MS.FORCE)) {
@@ -235,11 +267,53 @@ function riseOne(b: Battle, s: FallState): void {
   const g = s.graves!;
   let spot = g.find(free);
   if (spot) g.push(...g.splice(g.indexOf(spot), 1));
-  else for (let v = 0; v < b.board.d && !spot; v++) for (let u = 0; u < b.board.w && !spot; u++) if (free({ u, v })) spot = { u, v, def: 'skeleton' };
+  else {
+    // (none left to rise: more come in by the gate)
+    const by: { u: number; v: number }[] = [];
+    for (let v = 0; v < b.board.d; v++) for (let u = 0; u < b.board.w; u++) if (free({ u, v })) by.push({ u, v });
+    const at = by.sort((x, y) => fromGate(x) - fromGate(y))[0];
+    if (at) spot = { ...at, def: 'skeleton' };
+  }
   if (!spot) return;
   const x = addUnit(b, spot.def === 'boneCaptain' ? 'skeleton' : spot.def, spot.u, spot.v, { hp: HP[2], atk: ATK[2] });
   x.facing = 1;
   x.busyUntil = b.t + 700;
+}
+
+/** One ultimate ready at a time, so there is one thing to see to: none before it is taught, none while another deed is asked, and in the last
+ *  stand each in turn, the next a moment after the last was used. */
+function oneReady(b: Battle, s: FallState): void {
+  const up = five(b);
+  if (s.risen !== undefined) {
+    const now = up.find((u) => u.id === s.turn);
+    if (s.turn !== undefined && (!now || !ultFull(now))) {
+      s.turn = undefined;
+      s.turned = b.t;
+    }
+    if (s.turn === undefined && b.t - Math.max(s.risen, s.turned ?? 0) >= FALL_MS.TURN) {
+      const next = [...up].filter((u) => u.id !== s.doomed?.id).sort((x, y) => (y.charge2 ?? 0) - (x.charge2 ?? 0) || x.id - y.id)[0];
+      if (next) {
+        next.charge2 = 100;
+        s.turn = next.id;
+      }
+    }
+  }
+  for (const u of up) if (u.id !== s.turn && !(s.ask === 'ult' && u.def === FALL_ULT)) u.charge2 = Math.min(u.charge2 ?? 0, 30);
+}
+
+/** The dead walk to where the king kneels, behind the middle of the heroes' edge. */
+function closeIn(b: Battle): void {
+  const to = { u: (b.board.w - 1) / 2, v: b.board.d };
+  const far = (p: { u: number; v: number }) => Math.max(Math.abs(p.u - to.u), Math.abs(p.v - to.v)) + (Math.abs(p.u - to.u) + Math.abs(p.v - to.v)) / 100;
+  for (const x of foes(b).sort((p, q) => far(p) - far(q) || p.id - q.id)) {
+    const way = [[-1, 0], [0, 1], [1, 0], [0, -1]].map(([du, dv]) => ({ u: x.u + du, v: x.v + dv })).filter((p) => far(p) < far(x) && standable(tileAt(b.board, p.u, p.v)) && !unitAt(b, p.u, p.v)).sort((p, q) => far(p) - far(q))[0];
+    if (!way) continue;
+    x.step = { u: x.u, v: x.v, h: tileAt(b.board, x.u, x.v)!.h, at: b.t, ms: FALL_MS.CLOSE_IN };
+    Object.assign(x, way);
+    x.facing = way.u > x.step.u ? 0 : way.v > x.step.v ? 1 : way.u < x.step.u ? 2 : 3;
+    x.busyUntil = b.t + FALL_MS.CLOSE_IN;
+    x.movedAt = b.t;
+  }
 }
 
 /** Down they go, the way a last blow takes anyone. */
@@ -257,5 +331,6 @@ function fellAll(b: Battle, out: BattleEvent[], who: readonly Unit[], by?: Unit)
 /** Whether the wave is over, and how: the first two are always won, the third always lost. */
 export function fallEnd(b: Battle): 'won' | 'lost' | null {
   if (b.fall!.wave < 3) return foes(b).length ? null : 'won';
-  return !five(b).length && !(b.lives && b.lives.left > 0) ? 'lost' : null;
+  const at = b.fall!.taken;
+  return at !== undefined && b.t - at >= FALL_MS.TAKEN ? 'lost' : null;
 }

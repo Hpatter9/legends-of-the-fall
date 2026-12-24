@@ -273,7 +273,7 @@ import { holdWake, lightenArt, restArt, restSources, restState, shutArt, restabl
 import { spellTiles } from './render/fxPlace';
 import { coverElements, deployCoverBoxes, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
-import { combatRange, combatZoom, engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
+import { combatRange, combatZoom, NEAR_TILE, engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
 import { whichCast } from './fightHudRules';
 import { deployBox, deployClear, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
@@ -289,9 +289,9 @@ import { CHAINS } from './sim/eidolonChainData';
 import { readMs } from './popupGuardRules';
 import { markReady, playMergeThread } from './mergeMark';
 import { tapMerge } from './mergeMarkRules';
-import { FALL_EIDOLON, FALL_KING, FALL_SPELL, FALL_TWIN, FALL_WAVES, isFall } from './sim/theFall';
-import { fallDue, fallHorn, fallMeta, fallRun, fallTwin, fallWave } from './sim/theFallRun';
-import { FALL_WORDS, fallEnding, FallView } from './theFallView';
+import { GATE_U, FALL_EIDOLON, FALL_KING, FALL_SPELL, FALL_TWIN, FALL_WAVES, isFall } from './sim/theFall';
+import { fallDid, fallDue, fallOver, fallHorn, fallMeta, fallRun, fallTwin, fallWave } from './sim/theFallRun';
+import { FALL_BEAT, FALL_WORDS, fallEnding, FallView } from './theFallView';
 import { onDevEidolons, onDevGrant, onSettings, onStoryAgain, openSettings, refreshUpdatesDot, SAVE_KEYS, setSetting, settings, saverOn } from './settings';
 import { devGrant, unlockAllEidolons } from './sim/devGrant';
 import { FPS, FrameGate, stageFps, stageRendering, stageRes } from './coolRules';
@@ -1351,22 +1351,59 @@ class Game {
       unit: (id) => this.coachBox(this.spriteBox(id)),
       horn: () => this.eid.horn.root,
       placeAll: () => this.fallPlace(),
-      begin: () => (this.fallPlace(), this.begin()),
+      begin: () => {
+        this.fallHelps = true;
+        this.begin();
+        this.fallHelps = false;
+      },
       blow: () => this.eid.blowFor(FALL_EIDOLON),
       busy: () => !!this.readying || this.homeUp || $('home').classList.contains('handoff') || !!this.intro || this.eid.playing || !!this.ultm.queue.current || this.chain.active || this.sceneHold > 0,
+      covered: () => !!document.querySelector('.bmLayer:not([hidden]) .bmCut, .umSlash'),
       skip: () => void this.endFall(false),
     });
   }
 
   /** Every hero left on the bench set out: a twin merged first. */
+  private fallHelps = false;
   private fallPlace(): void {
     if (this.b.phase !== 'deploy') return;
+    const was = this.fallHelps;
+    this.fallHelps = true;
     const two = this.run.roster.filter((h) => h.kind === FALL_TWIN);
     if (two.length > 1) {
       const on = two.find((h) => this.run.squad.includes(h.id)) ?? two[0];
       this.mergeHeroes(two.find((h) => h !== on)!.id, on.id);
     }
     if (this.run.roster.some((h) => !this.run.squad.includes(h.id))) this.autoArrange(true);
+    this.fallHelps = was;
+  }
+
+  /** A fall in the last stand is felt: the fight slows, the camera leans to the one who fell, the strip says who. */
+  private fallBeat = 0;
+  private fallPace(dt: number): number {
+    if (this.fallBeat <= 0) return 1;
+    this.fallBeat -= dt;
+    return 0.28;
+  }
+  private fallMoments(b: Battle, events: readonly BattleEvent[]): void {
+    const s = b.fall!;
+    if (s.risen === undefined || !this.fall?.view) return;
+    const own = b.units.filter((u) => u.side === 'hero' && u.owner === undefined && !UNITS[u.def].summon);
+    for (const e of events) {
+      if (e.kind !== 'hit' || !e.killed) continue;
+      const who = own.find((u) => u.id === e.to);
+      // (one a life raises is up again in a moment)
+      if (!who || reviveIn(b, who) !== null) continue;
+      const up = own.filter((u) => u.alive);
+      const sp = this.sprites.get(who.id);
+      this.fallBeat = up.length ? FALL_BEAT.FALL : FALL_BEAT.LAST;
+      // (the camera leans to the one who fell; with one left, it is that one who is looked at)
+      if (sp && up.length !== 1 && !reducedMotion()) this.push = { x: sp.x, y: sp.y - sp.tall * 0.4, zoom: 1.22, ms: this.fallBeat + 500, left: this.fallBeat + 500 };
+      play(up.length ? 'gateHit' : 'keepFall');
+      if (up.length === 1) this.fall.view.tell(FALL_WORDS.alone(heroName(up[0].def)), 3200);
+      else if (up.length) this.fall.view.tell(FALL_WORDS.down(heroName(who.def)), 1700);
+      else this.fall.view.tell(FALL_WORDS.taken, 6000);
+    }
   }
 
   /** A wave of it over: on to the next, or the end. No card, no pay. */
@@ -1378,12 +1415,25 @@ class Game {
     if (this.run.stage === 2) fallTwin(this.run);
     if (this.run.stage === FALL_WAVES) fallHorn(this.meta);
     document.body.dataset.fall = String(this.run.stage);
+    if (this.run.stage === 2) this.gateShot = true;
     // (closed from here, it opens at this wave)
     if (f.first) {
-      f.kept.fall = { wave: this.run.stage };
+      f.kept.fall = { ...f.kept.fall, wave: this.run.stage };
       saveMeta(f.kept);
     }
     this.newBattle();
+    // ("They have found the gate": it is looked at, then the heroes again)
+    if (this.gateShot) {
+      play('gateHit');
+      this.lookAtGate();
+    } else play('gateBreak');
+    this.gateShot = false;
+  }
+  private gateShot = false;
+  private lookAtGate(): void {
+    if (reducedMotion() || this.b.phase !== 'deploy') return;
+    const [x, y] = at(GATE_U, 0, tileAt(this.b.board, GATE_U, 0)!.h);
+    this.destinationReveal = { armed: false, left: 2300, x, y: y - 30, zoom: 2.2 / this.scale };
   }
 
   /** Its end, seen through or skipped: the dark, the words, the game's name; then the player's own save again, and their first choices (or the camp). */
@@ -1391,8 +1441,7 @@ class Game {
     const f = this.fall;
     if (!f || f.over) return;
     f.over = true;
-    if (full) f.view?.tell(FALL_WORDS.taken, 4000);
-    if (full) await new Promise((ok) => setTimeout(ok, 2600));
+    if (full) await new Promise((ok) => setTimeout(ok, 900));
     const end = await fallEnding(full);
     f.view?.close();
     delete document.body.dataset.fall;
@@ -1403,7 +1452,7 @@ class Game {
     holdSavesTo(null);
     this.fall = null;
     if (f.first) {
-      this.meta.fall = { done: true };
+      fallOver(this.meta);
       saveMeta(this.meta);
       await this.choose(0, true, end.clear);
       this.run = armyRun((Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
@@ -2566,6 +2615,7 @@ class Game {
     // the pace is stepped only while a fight is on, so the next fight opened slowed or stopped until it eased back. Each fight begins at its own pace)
     this.aimPace = 1;
     coach.event('fight');
+    if (this.fall && !this.fallHelps) fallDid(this.fall.kept, 'fight');
     // (EIDOLONS: the fight may call the chosen Eidolon when the War Horn is full; a mid-boss wave's boss counts as an elite, and an Eidolon
     // in its own trial as a great being, EIDOLON-TRIAL)
     const qbNow = questBattleOfRun(this.run);
@@ -3113,7 +3163,7 @@ class Game {
       // (CASTLE-GATES: the king's seal's card holds the fight the same way)
       const inspecting = inspectPaused(b.phase, this.hud.picked, this.fan.aiming || !!this.spell, this.seal.isOpen);
       this.showInspectPause(inspecting);
-      this.acc += inspecting ? 0 : Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale() * this.aimPace;
+      this.acc += inspecting ? 0 : Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale() * this.aimPace * this.fallPace(dt);
       // (EIDOLONS: the strike's one tick, let through on the cinematic's first blow)
       if (this.eid.wantsTick) this.acc = Math.max(this.acc, TICK_MS);
       this.setAutoOn(b);
@@ -3130,7 +3180,7 @@ class Game {
         // (EIDOLON-EPIC: nothing covers an Eidolon's call: a boss's signature cut-in, its change of form, Duchess's card and
         // a combo's cut-in wait for the call to end: `callHoldRules.ts`)
         if (this.eid.playing) this.afterCall.push(...events.filter(waitsForCall));
-        else this.bossm.note(b, events);
+        else if (b.fall?.risen === undefined) this.bossm.note(b, events);
         if (this.eid.noteEvents(b, events)) this.acc = 0;
         for (const e of events) if (e.kind === 'ultLapse') this.hud.lapse(e.by);
         this.hud.onEvents(b, events);
@@ -3183,6 +3233,7 @@ class Game {
           }
         }
         if (!this.auto) this.sayMoments(events);
+        if (b.fall) this.fallMoments(b, events);
         const push = this.fx.takePush();
         if (push) this.push = { ...push, left: push.ms };
         // (Duchess has a view on a big blow or victory fanfare)
@@ -3297,7 +3348,7 @@ class Game {
       this.camFreedAt = performance.now();
     }
     // (COMBAT-KING: a lost wave: the camera comes down to the king on its knees, framed in the room the loss card leaves above the bench)
-    if (b.phase === 'lost' && this.kingField.root.visible) this.kneelShot();
+    if ((b.phase === 'lost' || b.fall?.taken !== undefined) && this.kingField.root.visible) this.kneelShot();
     // (ULT-EPIC: the camera leans in on the hero through an ultimate's opening, and the follow takes it back to the view it held as it fires;
     // a camera the player has moved is left alone)
     const uf = b.phase === 'fight' && !this.manualCam ? this.ultm.focus : null;
@@ -3634,9 +3685,10 @@ class Game {
     const hi = Math.max(lo, Math.min(FOLLOW_IN, 3 / this.scale));
     // (a duel keeps its own fit, the two and the crowd round the ring: DUEL-SHOW)
     // (and until the lines meet it may widen to frame everyone, settling, eased, to it as they meet: `combatRange`)
-    const z = b.duel ? null : combatZoom(this.safe.w, TW, this.scale, lo, hi);
-    const [zlo, zhi] = z === null ? [lo, hi] : combatRange(spots, z, lo);
-    const want = followView(spots, this.safe.w, this.safe.h, this.scale, zlo, zhi, this.tileBox);
+    const near = !!b.fall;
+    const z = b.duel ? null : near ? combatZoom(this.safe.w, TW, this.scale, lo, 4 / this.scale, NEAR_TILE) : combatZoom(this.safe.w, TW, this.scale, lo, hi);
+    const [zlo, zhi] = z === null ? [lo, hi] : near ? [z, z] : combatRange(spots, z, lo);
+    const want = followView(spots, this.safe.w, this.safe.h, this.scale, zlo, zhi, near ? undefined : this.tileBox);
     if (!want) return;
     this.held = this.held ? settle(this.held, want) : want;
     this.tx = this.held.cx;
@@ -3655,6 +3707,12 @@ class Game {
     this.tx = feet.x;
     // (place() sets the screen's room middle on (cx, cy): the feet at `target` on the screen)
     this.ty = feet.y + (this.safe.y + this.safe.h / 2 - target) / k;
+    // (THE FALL: his end is looked at: near, and in the middle)
+    if (this.b.fall) {
+      this.tzoom = 2.2 / this.scale;
+      this.tx = feet.x + 26;
+      this.ty = feet.y - 34;
+    }
   }
 
   /** BATTLE-POLISH: a tick's blows and ultimates warm the fighters in them, for the follow. */
@@ -3823,6 +3881,8 @@ class Game {
     // (BATTLE-VISTA: where the board's middle rests on the screen, which the depth's plateau is laid under)
     setVistaRest((this.safe.y + this.safe.h / 2) / viewH());
     const scenic = landmarkBounds(b, { rot: chainOf(this.run)?.[this.run.stage - 1]?.rot ?? 0, ou: 0, ov: 0, w: b.w, d: b.d });
+    // (THE FALL: the keep's walls over its far edges are part of what is looked at)
+    if (b.area === 'keep' || b.area === 'keepAfire') y0 -= 110;
     this.bbox = scenic ? { x0: Math.min(x0, scenic.x0), x1: Math.max(x1, scenic.x1), y0: Math.min(y0, scenic.y0), y1: Math.max(y1, scenic.y1) } : { x0, x1, y0, y1 };
     // (BIGGER-BOARD: the tiles alone, their far tops at y0, for the follow to set its view down on: not the scenery round them, nor the
     // room over the far tiles for the fighters' heads, which the fighters' own box keeps)
@@ -5916,6 +5976,7 @@ class Game {
       if (to && castSpell(this.b, this.spell, ...to)) {
         if (plan) this.flashCast(plan);
         coach.event('spell');
+        if (this.fall) fallDid(this.fall.kept, 'spell');
         this.afterCast();
         this.glanceAt(this.spell, ...to);
         this.spell = null;
@@ -6184,6 +6245,7 @@ class Game {
     const m = merge(this.run, aId, bId);
     if (m) {
       coach.event('merge');
+      if (this.fall && !this.fallHelps) fallDid(this.fall.kept, 'merge');
       this.showMerges([m]);
       this.showRisen([m.id], before);
     }
@@ -6370,6 +6432,7 @@ class Game {
   }
 
   private put(id: string, tile: [number, number]): void {
+    if (this.fall) fallDid(this.fall.kept, 'place');
     const h = heroOf(this.run, Number(id))!;
     if (!this.canPut(id, tile) || !place(this.b, h.kind, tile[0], tile[1], h.id, this.boostFor(h))) return;
     setSquad(this.run, h.id, true);
@@ -6744,6 +6807,7 @@ class Game {
         if (!to || !castSpell(this.b, id, ...to)) return false;
         if (plan) this.flashCast(plan);
         coach.event('spell');
+        if (this.fall) fallDid(this.fall.kept, 'spell');
         this.afterCast();
         this.glanceAt(id, ...to);
         this.spell = null;

@@ -6,7 +6,7 @@
 // lines, their order and their time are kept: a directed scene runs as long as the written one, plus its few reaction beats.
 // Reduced motion (`calm`): every move held still, no tilt, every cut a cross-fade. Pure: no Pixi, no DOM, no randomness.
 
-import type { Area } from './board';
+import { type Area, landOf, type Land } from './board';
 import { ALL_HEROES } from './units';
 import type { Act, Angle, Cut, Fx, Line, Move, Scene, Shot, Weather } from './sceneKit';
 
@@ -16,7 +16,7 @@ export const REACT_S = 0.9;
 export const MAX_REACTS = 2;
 
 /** The air of each land, as a shot's weather when it names none. */
-export const WEATHER_OF: Record<Area, Weather> = {
+export const WEATHER_OF: Record<Land, Weather> = {
   volcano: 'embers', forge: 'embers', warcamp: 'ash', snow: 'snow', desert: 'dust', ruins: 'dust', oasis: 'dust', dungeon: 'motes', crystal: 'motes',
   temple: 'motes', shrine: 'motes', forest: 'motes', autumn: 'leaves', swamp: 'rain', graveyard: 'rain', highlands: 'none', plains: 'none',
 };
@@ -204,7 +204,7 @@ export function direct(scene: Scene, opts: DirectOpts = {}): Scene {
       if (cut !== 'fade') cut = i === 0 ? 'fade' : 'dissolve';
       if (shotAngle === 'dutch') shotAngle = 'close';
     }
-    const weather = s.weather ?? (look ? WEATHER_OF[look] : 'none');
+    const weather = s.weather ?? (look ? WEATHER_OF[landOf(look)] : 'none');
     const rays = s.rays ?? (!!look && RAY_LANDS.has(look) && (angle === 'wide' || angle === 'low'));
     return { ...s, angle: shotAngle, move, cut, weather, rays };
   });

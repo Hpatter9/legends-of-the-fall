@@ -8,7 +8,7 @@
 // by the run's seed, the wave and the nemesis). Pure: no Pixi, no DOM.
 
 import type { Battle, Unit } from './battle';
-import type { Area } from './board';
+import { type Area, landOf, type Land } from './board';
 import { heroName } from './heroNames';
 import type { FoeLog } from './nemesisLog';
 import { mixSeed, Rng } from './rng';
@@ -44,7 +44,7 @@ export const WAS_MAX = 3;
 const ELEMENT: Readonly<Record<string, string>> = { burn: 'fire', chill: 'frost', shock: 'storm', poison: 'venom' };
 
 /** A land in a nemesis's mouth and on its card ("the highlands"). */
-export const LAND_WORD: Readonly<Record<Area, string>> = {
+export const LAND_WORD: Readonly<Record<Land, string>> = {
   highlands: 'the highlands',
   forest: 'the forest',
   snow: 'the snows',
@@ -63,7 +63,7 @@ export const LAND_WORD: Readonly<Record<Area, string>> = {
   warcamp: 'the war camp',
   oasis: 'the oasis',
 };
-export const landWord = (a: Area | undefined): string => (a && LAND_WORD[a]) || 'the field';
+export const landWord = (a: Area | undefined): string => (a && LAND_WORD[landOf(a)]) || 'the field';
 
 /**
  * The moments a fight gave a nemesis that lived through it (or was dragged off), the most striking first, `MOMENTS_A_FIGHT` at most: a hero's

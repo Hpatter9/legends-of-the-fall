@@ -271,7 +271,7 @@ export interface Meta {
    *  what it already has open as seen (`settleTutorials`), but for the few newer than their unlock. */
   tutorials?: string[];
   /** THE FALL (`theFall.ts`): the wave a new save's first fight is at, and whether it has been seen through (or skipped). */
-  fall?: { wave?: number; done?: boolean };
+  fall?: { wave?: number; done?: boolean; did?: string[] };
   /** BOSS-ENTRANCE (`bossEntranceRules.ts`): the bosses this save has met on their wave (`entranceKey`): the first meeting walks in full,
    *  later ones are short. A save from before has met none. */
   entrances?: string[];
