@@ -37,8 +37,8 @@ export function livesAgain(run: Run): number {
   return Math.max(livesLeft(was), Math.min(LAST_WAVE.FLOOR, ownHeroes(was).length, livesMax(was)));
 }
 
-/** The run as its last wave opened, for the one more try. A party fall in the wave lost still stands (the star for a clear without one is gone),
- *  its gold not had, as for a wave whose page was closed. */
+/** The run as its last wave opened, for the one more try. The wave lost counts as a party fall, whichever way it was lost (the star for a clear without one is
+ *  gone); a fall's gold is not had, as for a wave whose page was closed. */
 export function fightAgain(run: Run): Run {
   const r = JSON.parse(JSON.stringify(run.lastWave)) as Run;
   // (an old run's burnt hearts count among its lives spent: `livesSpent`)
@@ -47,7 +47,7 @@ export function fightAgain(run: Run): Run {
   if (falls > 0) {
     r.falls = run.falls;
     r.fallsUnpaid = (r.fallsUnpaid ?? 0) + falls;
-  }
+  } else r.falls = (r.falls ?? 0) + 1; // (lost with no life left to rise on, or by the clock: a fall too, one with no gold)
   r.again = true;
   return r;
 }
