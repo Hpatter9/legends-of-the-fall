@@ -142,6 +142,9 @@ function markTexturesOf(m: PerkMark): Texture[] | undefined {
 /** The dead on the Old Road (DUCHESS-EIDOLON): one cold grey over them all. */
 const ASHEN = 0x93a39c;
 
+/** Reduced motion, asked of the browser once for every fighter (WAVE-START: each asked for itself as it was made). */
+const REDUCED = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+
 export class UnitSprite {
   readonly root = new Container();
   private body = new Sprite();
@@ -226,7 +229,7 @@ export class UnitSprite {
   private baseSize = 1;
   private popAt = -1;
   private popBy = 0;
-  private reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  private reduced = REDUCED;
   /** Where it was last drawn (world pixels): for effects to aim at. */
   x = 0;
   y = 0;

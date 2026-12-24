@@ -2,7 +2,7 @@
 // stay there through it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAM_STILL_PX, DISC_STILL, QUIET_FRAMES, RETIRE_SLICE_MS, ZOOM_STILL, quiet, retireNow, stillFrame, stillRun } from '../src/render/handOverRules';
+import { BAKE_SLICE_MOST, BAKE_SLICE_MS, bakeSlice, CAM_STILL_PX, DISC_STILL, QUIET_FRAMES, RETIRE_SLICE_MS, ZOOM_STILL, quiet, retireNow, stillFrame, stillRun } from '../src/render/handOverRules';
 import { mayRelease, mayWarm } from '../src/render/texReadyRules';
 
 const rest = { marching: false, camPx: 0, zoomStep: 0, discSpeed: 0 };
@@ -47,6 +47,19 @@ test('the section walked off becomes its picture a slice a frame, and is taken i
   assert.ok(RETIRE_SLICE_MS > 0 && RETIRE_SLICE_MS <= 4);
   assert.equal(retireNow(true), true);
   assert.equal(retireNow(false), false);
+});
+
+test('WAVE-START: a section of the road behind is made a slice a frame, more of a still frame and more where frames are few', () => {
+  assert.equal(bakeSlice(false, 16), RETIRE_SLICE_MS);
+  assert.equal(bakeSlice(false, 500), RETIRE_SLICE_MS);
+  assert.equal(bakeSlice(true, 16), BAKE_SLICE_MS);
+  assert.equal(bakeSlice(true, 60), 15);
+  assert.equal(bakeSlice(true, 5000), BAKE_SLICE_MOST);
+});
+
+test('WAVE-START: the page\'s size is never asked of the page where the camera moves or the runes\' row is laid', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['src/render/backdrop.ts', 'src/runeFloat.ts']) assert.doesNotMatch(readFileSync(f, 'utf8'), /[^.\w]inner(Width|Height)\b/, f);
 });
 
 test('the deploy takes the board made ahead only when the fight\'s own is the same in every part, as drawn the same way', async () => {

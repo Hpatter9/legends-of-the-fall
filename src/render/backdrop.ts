@@ -7,6 +7,7 @@
 import { type Area, landOf, type Land } from '../sim/board';
 import { coverMatrix, PAINT_H, PAINT_W, lockedMatrix, PLATEAUS, standInShift, VISTA, VISTA_LIFE, vistaPlace, vistaUrl, paintingOf, type Plateau } from './vistaRules';
 import { VISTA_EDGES, VISTA_PAINTED } from '../vistaArtData';
+import { winH, winW } from '../viewport';
 
 const LAYERS: Record<Land, number> = { highlands: 5, forest: 5, snow: 3, desert: 5, volcano: 3, dungeon: 4, plains: 4, autumn: 5, swamp: 6, graveyard: 6, ruins: 6, temple: 5, crystal: 5, forge: 4, shrine: 6, warcamp: 5, oasis: 5 };
 const file = (area: Area, n: number) => (area === 'highlands' ? `bg${n}.png` : `areas/${area}/bg${n}.png`);
@@ -134,8 +135,10 @@ export function panBackdrop(fx: number, fy: number, zoom = 1): void {
 }
 
 function placeVista(): void {
-  const w = innerWidth;
-  const h = innerHeight;
+  // (WAVE-START: the window's size as `viewport.ts` keeps it: asked of the page here, on every frame the camera moved, it had the whole
+  //  page laid out afresh in the frame)
+  const w = winW();
+  const h = winH();
   const { fx, fy, zoom } = last;
   if (layers.paint) {
     // (locked to the board where the page has said where it is; else, as the stand-in's depth, following the camera in part)

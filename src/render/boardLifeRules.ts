@@ -106,12 +106,16 @@ export function critterSpots(b: Board, weather: Weather, saver = false): Spot[] 
     return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([du, dv]) => u + du >= 0 && u + du < w && v + dv >= 0 && v + dv < d && wet((v + dv) * w + u + du));
   };
   const used = new Set<number>();
+  // (WAVE-START: the open tiles found once, not again for every creature)
+  const opens = b.tiles.flatMap((_, i) => (open(i) ? [i] : []));
+  const shore = opens.filter(nearWater);
+  const deeps = b.tiles.flatMap((_, i) => (wet(i) && !b.tiles[i].scene ? [i] : []));
   // (a creature's tile: the open tile with the lowest hash for its kind and number, so they are spread about and stay put from build to build)
-  const pick = (kind: Critter, n: number, ok: (i: number) => boolean): number => {
+  const pick = (kind: Critter, n: number, from: readonly number[]): number => {
     let best = -1;
     let low = 2;
-    for (let i = 0; i < w * d; i++) {
-      if (used.has(i) || !ok(i)) continue;
+    for (const i of from) {
+      if (used.has(i)) continue;
       const h = hash(i % w, Math.floor(i / w), salt + CRITTERS.indexOf(kind) * 31 + n * 7);
       if (h < low) {
         low = h;
@@ -126,18 +130,17 @@ export function critterSpots(b: Board, weather: Weather, saver = false): Spot[] 
     out.push({ kind, i, dx: Math.round((h - 0.5) * 22), dy: Math.round((hash(i, n, salt) - 0.5) * 8), way: h < 0.5 ? -1 : 1, seed: Math.floor(h * 1000) });
   };
   if (!LAVA_LANDS.includes(b.area)) {
-    const lakes = b.tiles.flatMap((_, i) => (wet(i) && !b.tiles[i].scene ? [i] : []));
-    const fish = Math.min(saver ? Math.ceil(FISH_MAX / 2) : FISH_MAX, Math.round(lakes.length * FISH_SHARE));
+    const fish = Math.min(saver ? Math.ceil(FISH_MAX / 2) : FISH_MAX, Math.round(deeps.length * FISH_SHARE));
     for (let n = 0; n < fish; n++) {
-      const i = pick('fish', n, (j) => wet(j) && !b.tiles[j].scene);
+      const i = pick('fish', n, deeps);
       if (i >= 0) add('fish', i, n);
     }
   }
   for (const [kind, count] of Object.entries(lifeFor(b.area, weather, saver)) as [Exclude<Critter, 'fish'>, number][])
     for (let n = 0; n < count; n++) {
       // (a frog sits by the water when there is any)
-      let i = kind === 'frog' ? pick(kind, n, (j) => open(j) && nearWater(j)) : -1;
-      if (i < 0) i = pick(kind, n, open);
+      let i = kind === 'frog' ? pick(kind, n, shore) : -1;
+      if (i < 0) i = pick(kind, n, opens);
       if (i >= 0) add(kind, i, n);
     }
   return out;
