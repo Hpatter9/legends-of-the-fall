@@ -9,11 +9,13 @@ import { autoDeploy, autoRound } from '../../src/sim/autoplay';
 import { maybeSpells, savedAt } from '../autoplay';
 import { FIELD_HAZARDS } from '../../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../../src/sim/landTerrain';
+import { LAND_SENSE } from '../../src/sim/landSense';
 import { TRAIT_PERKS } from '../../src/sim/traits';
 import { ARMY_WEAKNESS } from '../../src/sim/armyWeakness';
 
 FIELD_HAZARDS.on = false;
 LAND_TERRAIN.on = false;
+LAND_SENSE.on = false;
 TRAIT_PERKS.on = false;
 ARMY_WEAKNESS.on = false;
 const party = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];

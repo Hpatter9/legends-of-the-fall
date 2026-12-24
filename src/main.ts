@@ -159,7 +159,7 @@ import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type
 import { medal } from './paintedButton';
 import { beginStamina, chargeWave, forgiveFirstLoss, roadCost, runCost, slotOf } from './sim/stamina';
 import { staminaAllows } from './staminaView';
-import { guidedFree, countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
+import { guidedFree, countRunBegun, easyStartFor, fightCardCap } from './firstHourRules';
 import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
 import { warmGearTextures } from './render/gearTex';
@@ -216,7 +216,6 @@ import { bindSpellbook } from './spellbook';
 import { snapSpell } from './sim/spellAim';
 import { aimHits, aimPlan, aimSide, type AimHow, type AimPlan } from './spellAimRules';
 import { fitSchool, schoolOf } from './sim/schools';
-import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId } from './sim/decrees';
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
 import { surfaceCorners, type Plateau } from './render/vistaRules';
 import { BoardView, loadBoardArt } from './render/boardView';
@@ -341,8 +340,6 @@ import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sw
 import { coachOn, COVERED_TIPS, runeCardWaits, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
 import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
-import { openDecreeCard } from './decreeCard';
-import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
 import { keptMode, settleKept } from './sim/keptFeats';
 import { loadoutOf } from './sim/keptCollection';
 import { RelicSeal } from './relicSeal';
@@ -2418,10 +2415,8 @@ class Game {
     // (EIDOLONS: the fight may call the chosen Eidolon when the War Horn is full; a mid-boss wave's boss counts as an elite, and an Eidolon
     // in its own trial as a great being, EIDOLON-TRIAL)
     const qbNow = questBattleOfRun(this.run);
-    // (phase 4: a duel has no War Horn and no Decree: the king stays out of it)
+    // (phase 4: a duel has no War Horn: the king stays out of it)
     if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), (qbNow && trialOfBattle(qbNow.id)?.chain) || false, onTheField(this.b));
-    // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
-    if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)
     armKing(this.b, { ...kingFxOf(this.meta, settings().ruler), pass: passivesOf(this.meta, settings().ruler) });
     // (the ultimates: tapped by the player, or on their own with Auto on, or under auto-replay)
@@ -2899,8 +2894,6 @@ class Game {
       if (b.t > 0) this.waveTips = [];
       else if (teach()) return this.showWaveTips();
     }
-    // (DECREE-EXPLAIN: the first time a Decree fills in a fight the player plays, its card, the fight held: once a save, never over a show)
-    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && mayStopFight(this.meta, this.fightCards, 'decree') && !document.getElementById('coachCard') && teach()) return this.showDecreeCard(true);
     // (EIDOLONS: the call's cinematic moves on in real time; it may outlast the fight its strike ended)
     // (FREEZE-FIX: no show outlives the fight. The owner's freeze was a wave's end waiting, 10 to 20 s or for good, on shows with
     // nothing left to strike: once the fight is over the call and the moment playing are cut to a second of aftermath at most, and
@@ -4092,9 +4085,9 @@ class Game {
   /** QUEST-POSSIBLE: the Auto switches a taken quest holds off for this fight (the player's own setting is left as it is). */
   private autoHeld: AutoHold = {};
   /** Tell the battle what Auto covers (AUTO-CAST). KING-FIRST 6 (hand casting, the owner's rule "no auto cast"): in a fight the player
-   *  plays, the king's spells and the Decree are cast by the player's hand alone, and Auto covers the heroes' ultimates only.
+   *  plays, the king's spells are cast by the player's hand alone, and Auto covers the heroes' ultimates only.
    *  AUTO-PLAY-CASTS (the owner: "in auto play, ultimates and spells are automatic"): under an auto-replay the game plays the waves, so it
-   *  casts them too: the king's spells (his cast list) and the Decree by the chooser, at the good hand-casting player's pace (`GOOD_REACT`,
+   *  casts them too: the king's spells (his cast list) by the chooser, at the good hand-casting player's pace (`GOOD_REACT`,
    *  `GOOD_CASTS`), and every ultimate on its own (`ultAutoOn`). Called every frame: the chooser's own state is left as it is. */
   private setAutoOn(b: Battle): void {
     b.autoUlt = this.ultAutoOn();
@@ -4460,8 +4453,8 @@ class Game {
   private pauseCard: OrnateMenu | null = null;
   /** The tutorials due as this wave's fight begins (`dueAt`: at most `WAVE_CAP`), shown before its first tick. */
   private waveTips: TutorialId[] = [];
-  /** FIRST-HOUR-2: the cards shown over this fight so far (coach marks by id, 'decree', the tutorials' ids); in a save's first runs one at
-   *  most (`mayStopFight`). */
+  /** FIRST-HOUR-2: the cards shown over this fight so far (coach marks by id, the tutorials' ids); in a save's first runs one at
+   *  most (`fightCardCap`). */
   private fightCards: string[] = [];
 
   /** Hold the fight where it is: the renderer stops stepping the battle (the sim is never touched), the shows and effects stand still,
@@ -4479,34 +4472,6 @@ class Game {
     $('pause').dataset.on = '';
     diagMark(why === 'tips' ? 'the fight held for its tutorials' : why === 'settings' ? 'the fight held under Settings' : 'the fight paused');
     if (why === 'player') this.showPauseCard(asked);
-  }
-
-  /** DECREE-EXPLAIN: the Decree's card is up. */
-  private decreeCardUp = false;
-  /** DECREE-EXPLAIN: the Decree's card (`decreeCard.ts`), the fight held while it is up: raised the first time a Decree fills (`first`:
-   *  then marked seen in the save's tutorials), or asked for with a hold on its crown in the spell fan. */
-  private showDecreeCard(first: boolean): void {
-    if (this.decreeCardUp) return;
-    const b = this.b;
-    const id = (b.spells.decree?.id ?? decreeOfRuler(settings().ruler)) as DecreeId;
-    if (!DECREES[id]) return;
-    this.decreeCardUp = true;
-    if (first && b.phase === 'fight') this.fightCards.push('decree');
-    const hold = b.phase === 'fight' && !this.paused;
-    if (hold) this.pauseFight('tips', false);
-    if (first) {
-      markTutorialSeen(this.meta, DECREE_TUTORIAL);
-      saveMeta(this.meta);
-    }
-    openDecreeCard(id, {
-      first,
-      // (FIX-FIRST-HOUR: a king with no spell to cast yet has no fan: the crown stands alone)
-      where: this.fan.decreeOnly ? 'alone' : 'fan',
-      onClose: () => {
-        this.decreeCardUp = false;
-        if (hold && this.paused === 'tips') this.resumeFight();
-      },
-    });
   }
 
   /** Let the fight run on from exactly where it stood. */
@@ -4563,7 +4528,7 @@ class Game {
       meta: () => this.meta,
       save: () => saveMeta(this.meta),
       screen: () => this.coachScreen(),
-      hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !this.waveTips.length && !document.getElementById('tutorialCard') && !document.getElementById('decreeCard') && this.resumeFight()),
+      hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !this.waveTips.length && !document.getElementById('tutorialCard') && this.resumeFight()),
       tiles: () => this.coachBox(this.b.phase === 'deploy' ? this.deployBox() : null),
       spot: () => this.coachSpot(),
       pair: () => this.coachPair(),
@@ -4713,8 +4678,8 @@ class Game {
       fightCap: fightCardCap(this.meta),
       shut: shutFeatures(this.meta),
       // (SECOND-HOUR: and the button holds them already: the Mage Tower finished mid-fight, the mark went up in the same moment and held the
-      //  fight, the button still the Decree's alone, and "Cast to go on" could never be done)
-      spellReady: b.phase === 'fight' && featureOpen(this.meta, 'spells') && !this.fan.stale() && !this.fan.decreeOnly && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
+      //  fight, the button not yet built, and "Cast to go on" could never be done)
+      spellReady: b.phase === 'fight' && featureOpen(this.meta, 'spells') && !this.fan.stale() && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
     };
   }
 
@@ -6589,29 +6554,13 @@ class Game {
   private setUpFan(): void {
     this.fan = new SpellFan({
       battle: () => this.b,
-      // (CASTLE-GATES: no king's spells before the Mage Tower stands; the Decree, the ruler's own, stays)
+      // (CASTLE-GATES: no king's spells before the Mage Tower stands)
       spells: () => (featureOpen(this.meta, 'spells') ? kingCastList(this.meta, settings().ruler) : []),
       armed: () => this.spell,
       arm: (id) => {
         this.spell = id;
         this.hover = null;
       },
-      // (COMBAT-KING: the ruler's Decree, the fan's last node; none in a duel. Its name is the ruler's school's before the fight arms it)
-      decree: () => {
-        const b = this.b;
-        if (b.duel) return null;
-        const d = b.spells.decree;
-        const id = (d?.id ?? schoolOf(settings().ruler).decree) as DecreeId;
-        const def = DECREES[id];
-        if (!def) return null;
-        return { name: def.name, fill: d ? Math.min(1, d.fill / DECREE_FULL) : 0, ready: decreeReady(b), used: !!d?.used };
-      },
-      castDecree: () => {
-        const done = castDecree(this.b);
-        if (done) this.refreshSpells();
-        return done;
-      },
-      explainDecree: () => this.showDecreeCard(false),
       castAll: (id) => {
         const plan = aimPlan(this.b, id, 0, 0);
         const done = castSpell(this.b, id, 0, 0);
@@ -6679,10 +6628,10 @@ class Game {
     const dropped = this.spell && !canAfford(b, this.spell);
     if (dropped) this.spell = null;
     // (COMBAT-KING: the mana box at the top is gone, the owner's ask: the mana shows on the spell button's ring and number, and on each
-    // node's cost and greying; the Decree it cast is the fan's last node)
+    // node's cost and greying)
     // (THUMB-HUD: the fan shuts when the fight ends)
     if (b.phase !== 'fight' && (this.fan.open || this.fan.pressing)) this.fan.close();
-    // (FIRST-HOUR-3: the spells came mid-run, as the Mage Tower stood: the Decree's lone crown gives way to the book, with its flourish)
+    // (FIRST-HOUR-3: the spells came mid-run, as the Mage Tower stood: the book arrives with a flourish)
     if (!this.fan.open && !this.fan.pressing && this.fan.stale()) this.buildSpells();
     this.fan.refresh();
     if (b.spells.mana >= 3 && featureOpen(this.meta, 'spells')) tips.offer('mana', this.fan.button);

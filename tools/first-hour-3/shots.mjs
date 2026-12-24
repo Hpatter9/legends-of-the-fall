@@ -56,9 +56,9 @@ for (const [w, h] of process.env.FIGHT_ONLY ? [] : sizes) {
     await ctx.close();
   }
 }
-// ---- in a fight: the Decree alone before the Mage Tower; the spell's mark while a spell is aimed (FIRST-HOUR-3)
+// ---- in a fight: no book before the Mage Tower; the spell's mark while a spell is aimed (FIRST-HOUR-3)
 for (const [w, h] of sizes) {
-  for (const [name, castle, done] of [['aiming', { sanctum: 1, heroHall: 1, mageTower: 1 }, ['campCastle', 'campTrophy', 'campRecruit', 'campHeroes', 'campSpells']], ['decree-only', { sanctum: 1, heroHall: 1 }, ['campCastle', 'campTrophy', 'campRecruit', 'campHeroes', 'spell']]]) {
+  for (const [name, castle, done] of [['aiming', { sanctum: 1, heroHall: 1, mageTower: 1 }, ['campCastle', 'campTrophy', 'campRecruit', 'campHeroes', 'campSpells']], ['no-book', { sanctum: 1, heroHall: 1 }, ['campCastle', 'campTrophy', 'campRecruit', 'campHeroes', 'spell']]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => { bad++; console.log('PAGE ERROR', e.message); });
@@ -84,12 +84,12 @@ for (const [w, h] of sizes) {
     await page.waitForTimeout(800);
     await answer();
     await page.evaluate(() => document.getElementById('fight')?.click());
-    if (name === 'decree-only') {
+    if (name === 'no-book') {
       await page.waitForTimeout(3000);
-      const st = await page.evaluate(() => ({ book: getComputedStyle(document.getElementById('spellBtn')).visibility, only: document.getElementById('spellFan')?.classList.contains('decreeOnly'), crown: !!document.querySelector('.sfNodes.decreeOnly .sfDecree') }));
-      const ok = st.book === 'hidden' && st.only && st.crown;
+      const st = await page.evaluate(() => ({ hidden: !!document.getElementById('spellFan')?.hidden, nodes: document.querySelectorAll('.sfNodes .sfNode').length }));
+      const ok = st.hidden && st.nodes === 0;
       if (!ok) bad++;
-      console.log(`${ok ? 'ok  ' : 'FAIL'} decree-only-${w}: ${JSON.stringify(st)}`);
+      console.log(`${ok ? 'ok  ' : 'FAIL'} no-book-${w}: ${JSON.stringify(st)}`);
     } else {
       await page.waitForFunction(() => /magic/.test(document.querySelector('#coachCard .omTitle')?.textContent ?? ''), null, { timeout: 30000 }).catch(() => {});
       await page.waitForTimeout(800);
@@ -97,7 +97,7 @@ for (const [w, h] of sizes) {
       const tapAt = async (sel) => { const b = await page.locator(sel).filter({ visible: true }).first().boundingBox().catch(() => null); if (b) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); return !!b; };
       await tapAt('#spellBtn');
       await page.waitForTimeout(900);
-      await tapAt('.sfNode:not(.sfDecree):not(.dim)');
+      await tapAt('.sfNode:not(.dim)');
       await page.waitForTimeout(1200);
       const at = await page.evaluate(() => { const c = document.querySelector('#coachCard .om')?.getBoundingClientRect(); const r = document.querySelector('#coach .coRing')?.getBoundingClientRect(); return { card: c ? [Math.round(c.top), Math.round(c.bottom)] : null, ring: r ? [Math.round(r.width), Math.round(r.height)] : null, wait: document.querySelector('#coachCard .coWait')?.textContent ?? '' }; });
       const ok = !!at.card && (at.card[0] >= innerHeightOf(h) * 0.62 || at.card[1] <= h * 0.3) && !!at.ring && at.ring[0] > 70 && at.wait === 'Cast to go on';

@@ -9,8 +9,7 @@ const SIZES = [[360, 780], [393, 852], [412, 915]] as const;
 /** The button's centre as the page sets it: 8 px from the left, its foot 10 px over the hero rows' panel (about 250 px tall). */
 const centre = (h: number) => ({ cx: 8 + BUTTON / 2, cy: h - 250 - 10 - BUTTON / 2 });
 
-// (COMBAT-KING: the Decree is the fan's last node, so a fight with four spells has five)
-test('every count of nodes (one to five: up to four spells and the Decree) fans on the screen, clear of the button, the Auto switch and each other', () => {
+test('every count of nodes (one to five) fans on the screen, clear of the button, the Auto switch and each other', () => {
   for (const [w, h] of SIZES)
     for (const side of ['left', 'right'] as const)
       for (let n = 1; n <= 5; n++) {

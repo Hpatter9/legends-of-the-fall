@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { AREAS, DEPLOY_ROWS, makeBoard, type Board } from '../src/sim/board';
+import { AREAS, makeBoard, type Board } from '../src/sim/board';
 import { FACE_NAMES, FLOORS, HOLDS, RAISED, RANK, ROLES, faceOf, floorRoles, fringesOf, pathOf, seamsOf, slotOf } from '../src/render/floorRules';
 
 const boards = (area: (typeof AREAS)[number], n = 12): Board[] => Array.from({ length: n }, (_, k) => makeBoard(1000 + k * 37, area));
@@ -70,7 +70,7 @@ test('the grounds lie in patches, not tile by tile: most plain tiles have a neig
   }
 });
 
-test('the path crosses the middle ground on tiles a fighter can stand on, and stays out of the two sides\' rows', () => {
+test('the track runs right across the board on tiles a fighter can stand on, from the heroes\' edge out by the foes\' (MAP-SENSE)', () => {
   let crossed = 0;
   for (const area of AREAS)
     for (const b of boards(area, 6)) {
@@ -81,12 +81,11 @@ test('the path crosses the middle ground on tiles a fighter can stand on, and st
       for (const i of p) {
         const v = Math.floor(i / b.w);
         rows.add(v);
-        assert.ok(v >= DEPLOY_ROWS - 1 && v <= b.d - DEPLOY_ROWS, `${area}: path on row ${v}`);
         const t = b.tiles[i];
         assert.ok(!t.rock && !t.wall && !t.barrel && t.ground !== 'deep', `${area}: path on a tile nobody stands on`);
       }
-      // (it runs right across: every row of the middle ground has a tile of it)
-      for (let v = DEPLOY_ROWS; v < b.d - DEPLOY_ROWS; v++) assert.ok(rows.has(v), `${area}: no path on row ${v}`);
+      // (every row has a tile of it, so it leads somewhere)
+      for (let v = 0; v < b.d; v++) assert.ok(rows.has(v), `${area}: no path on row ${v}`);
       // (its own side stream: the same seed, the same path)
       assert.deepEqual([...pathOf(makeBoard(b.seed, area))].sort(), [...p].sort());
     }

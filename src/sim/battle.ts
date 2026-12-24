@@ -1,5 +1,6 @@
 import type { Reach } from './spellShapes';
 import { LAND_TERRAIN, layLandTerrain } from './landTerrain';
+import { LAND_SENSE, senseLand } from './landSense';
 import { passiveHooks, type UnitPv } from './passiveHooks';
 import { isMythic } from './mythicRules';
 import { mythicBlow, mythicDamage, mythicSpare, mythicWound, tickMythics, type MythicState } from './mythicCombat';
@@ -424,8 +425,6 @@ export type BattleEvent =
   /** DUCHESS-EIDOLON: a moment of the walk up the hill (`climb.ts`), each once a wave. */
   | { kind: 'climb'; by: number; what: ClimbBeat }
   | { kind: 'ultLapse'; by: number }
-  /** The ruler's Decree was cast (KING-SPELLS batch 2, `decrees.ts`): its name for the banner, the spell whose look it borrows. */
-  | { kind: 'decree'; id: string; look: SpellId }
   /** A fighter is drawn with another sheet (a form, a guise), or its own again (null). */
   | { kind: 'look'; by: number; sheet: string | null }
   /** Timed terrain from a kit is laid on a tile for `ms` (0: it is gone again). */
@@ -758,10 +757,13 @@ export function canStrike(board: Board, def: UnitDef, from: At, to: At): boolean
 /** A fresh fight on the seed's board: the foes of `band` (a band's name in `FOE_BANDS`, or the foes' ids themselves) in their rows, no heroes placed yet. */
 export function startBattle(seed: number, band: string | readonly string[] = 'skeletons', stage: Stage = {}): Battle {
   const board = stage.board ? cloneBoard(stage.board) : makeBoard(seed, stage.area, undefined, undefined, stage.layout);
-  const tw = stage.twist;
-  if (tw) twistBoard(board, tw, seed);
   // (LAND-IDENTITY: a land's own terrain laid thicker, behind its own switch and from its own side stream; off, nothing is laid)
   if (LAND_TERRAIN.on && !stage.board) layLandTerrain(board, seed);
+  // (MAP-SENSE: the ground put in order, `landSense.ts`: a rule behind its own switch, drawing from no stream)
+  if (LAND_SENSE.on && !stage.board) senseLand(board);
+  const tw = stage.twist;
+  // (a twist's own ground is laid last, on the land as it then is)
+  if (tw) twistBoard(board, tw, seed);
   // (LIVING-FIELDS: the land's traps and hazards, by their own side stream of the seed: nothing else of the fight moves with them)
   if (stage.hazards) layFieldHazards(board, seed, stage.hazards);
   const b: Battle = { seed, board, units: [], phase: 'deploy', t: 0, rng: mixSeed(seed, 0xf167), pending: [], skillRng: mixSeed(seed, 0x5c111), zones: [], nextId: 1, spells: freshSpells(tw?.mana ? (stage.mana ?? 1) * tw.mana : stage.mana, stage.manaStart) };

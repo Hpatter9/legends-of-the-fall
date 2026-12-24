@@ -66,14 +66,14 @@ export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   // ---- Common
   squireSignet: { id: 'squireSignet', name: "Squire's Signet", rarity: 'common', lore: "Every knight's first ring, and every king's.", plays: 'anything', n: { atk: [0.06, 0.14] }, glyph: 'S' },
   barracksQuilt: { id: 'barracksQuilt', name: 'Barracks Quilt', rarity: 'common', lore: "Stitched by the keep's widows, warm as a promise.", plays: 'anything', n: { hp: [0.08, 0.16] }, glyph: 'Q' },
-  scribeInkwell: { id: 'scribeInkwell', name: "Royal Scribe's Inkwell", rarity: 'common', lore: 'The first decree of every reign is written in this ink.', plays: "the king's spells", n: { mana: [1, 3] }, glyph: 'I' },
+  scribeInkwell: { id: 'scribeInkwell', name: "Royal Scribe's Inkwell", rarity: 'common', lore: 'The first letter of every reign is written in this ink.', plays: "the king's spells", n: { mana: [1, 3] }, glyph: 'I' },
   scoutLedger: { id: 'scoutLedger', name: "Scout's Ledger", rarity: 'common', lore: "Every army's weakness, written small.", plays: 'army weakness', n: { weak: [0.08, 0.2] }, glyph: 'L' },
   mourningBell: { id: 'mourningBell', name: 'Mourning Bell', rarity: 'common', lore: 'It rings once for each who rises.', plays: 'ten lives', n: { hp: [0.6, 0.8] }, glyph: 'B' },
   // ---- Rare
   runeLoupe: { id: 'runeLoupe', name: "Rune-Setter's Loupe", rarity: 'rare', lore: 'See the rune truly, and it gives more.', plays: 'runes', n: { rune: [0.1, 0.3] }, glyph: 'R' },
   astroLens: { id: 'astroLens', name: "Astrologer's Lens", rarity: 'rare', lore: "Through it, the stars stand closer.", plays: "the king's spells, Mystic", n: { spell: [0.1, 0.25] }, glyph: 'A' },
   graveBell: { id: 'graveBell', name: "Gravecaller's Bell", rarity: 'rare', lore: 'The dead and the tamed answer it alike.', plays: 'summoners: Undead, Beast, Machine', n: { summon: [0.15, 0.35] }, glyph: 'G' },
-  heraldHorn: { id: 'heraldHorn', name: "Herald's Horn", rarity: 'rare', lore: "When it sounds, the king's word comes sooner.", plays: 'the Decree', n: { decree: [0.2, 0.45] }, glyph: 'H' },
+  heraldHorn: { id: 'heraldHorn', name: "Herald's Horn", rarity: 'rare', lore: "When it sounds, the king's word comes sooner.", plays: "the king's spells", n: { rate: [0.1, 0.25] }, glyph: 'H' },
   lastLantern: { id: 'lastLantern', name: 'Last Light Lantern', rarity: 'rare', lore: 'It burns brightest in the last watch.', plays: 'ten lives', n: { atk: [0.12, 0.25], guard: [0.08, 0.15] }, glyph: 'L' },
   bloodWhetstone: { id: 'bloodWhetstone', name: 'Blooded Whetstone', rarity: 'rare', lore: 'Each foe felled sharpens it.', plays: 'fast killers, Assassins', n: { per: [0.02, 0.04], max: [0.12, 0.24] }, glyph: 'W' },
   // ---- Epic
@@ -87,7 +87,7 @@ export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   // ---- Unique (one of each, won whole by a feat)
   karnokHourglass: { id: 'karnokHourglass', name: "Karnok's Hourglass", rarity: 'unique', lore: 'Karnok ended every road. This is the one he could not.', plays: 'anything', n: { ms: [6000, 6000] }, feat: "Reach the Long Road's tenth waystone (stage 100).", glyph: 'K' },
   lichPhylactery: { id: 'lichPhylactery', name: "The Lich King's Phylactery", rarity: 'unique', lore: 'He hid his death where no one would find it. The keep has it now.', plays: 'Undead', n: { ms: [8000, 8000], atk: [0.6, 0.6] }, feat: 'Clear the Undead Legion on Legendary.', glyph: 'L' },
-  firstCrown: { id: 'firstCrown', name: 'Crown of the First King', rarity: 'unique', lore: 'Two voices spoke from the first throne.', plays: 'the Decree', n: {}, feat: 'Clear all nine armies.', glyph: 'C', art: 'sunCrown' },
+  firstCrown: { id: 'firstCrown', name: 'Crown of the First King', rarity: 'unique', lore: 'Two voices spoke from the first throne.', plays: "the king's spells", n: {}, feat: 'Clear all nine armies.', glyph: 'C', art: 'sunCrown' },
   // (LONG-ROAD 3: the named Legendary of the old gear, a relic now, won only at the Long Road's sixth waystone)
   gravesong: { id: 'gravesong', name: 'Gravesong', rarity: 'unique', lore: 'A scythe that hums the names of everyone it has cut.', plays: 'fast killers, Assassins', n: { heal: [0.08, 0.08], all: [0.04, 0.04], per: [0.03, 0.03], max: [0.3, 0.3] }, feat: "Reach the Long Road's sixth waystone (stage 60).", glyph: 'G' },
 };
@@ -170,7 +170,7 @@ export function keptRule(id: KeptId, rank = 1): string {
     case 'graveBell':
       return `Everything the heroes call up has +${pct(v('summon'))} health and attack.`;
     case 'heraldHorn':
-      return `The Decree fills ${pct(v('decree'))} faster.`;
+      return `The king's mana fills ${pct(v('rate'))} faster.`;
     case 'lastLantern':
       return `With 3 lives or fewer left: +${pct(v('atk'))} attack, and blows on heroes land ${pct(v('guard'))} lighter.`;
     case 'bloodWhetstone':
@@ -192,7 +192,7 @@ export function keptRule(id: KeptId, rank = 1): string {
     case 'lichPhylactery':
       return 'A hero that falls fights on as a shade for 8 s: it cannot be hurt and strikes at 60%. With Undead 4, until the wave ends or the last living hero falls.';
     case 'firstCrown':
-      return 'The Decree may be called twice a fight; the first comes full at the start.';
+      return 'The first two spells that cost mana each fight cost none, and are ready again at once.';
     case 'gravesong':
       return `A hero who fells a foe heals ${pct(v('heal'))} of its health (every other hero standing ${pct(v('all'))}) and gains +${pct(v('per'))} attack for the fight, up to +${pct(v('max'))}.`;
   }
