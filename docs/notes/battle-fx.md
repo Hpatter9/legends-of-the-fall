@@ -51,21 +51,23 @@ is the same to the pixel). `painted-battle.webp` stays: the ultimates still use 
 
 **Measured**, the same fight from the build before and after (`film.mjs`; the logs of shots, hits, heals and casts are equal):
 
-- **Draws**: the graphics card is asked to draw 27 times a frame, where it was 36. Working the effects out takes 2.2 to 2.7 ms a frame where
-  it took 3.4 to 3.6 (a processor held to a quarter). Time to draw a frame, five runs of each on a software renderer: the middles run 28.1 to 29.3 ms before and
-  28.9 to 32.0 after, so up to about 1.5 ms more on the average of the runs. Within one film the difference runs both ways, so much of it is the machine's own drift; it is not proof
-  of level, and it has not been on a real phone.
+- **Cost**, a processor held to a quarter, a software renderer, 96 moments of the fight, three runs of each build in turn and each moment's
+  best kept: drawing a frame 24.2 ms before, 21.1 after, and less at every moment; working the effects out 2.3 ms before, 1.5 after; the
+  graphics card asked to draw 28 times a frame where it was 36. It has not been on a real phone.
+- **What that took**: at first the new build cost about 2.5 ms more. The scene was the same; the old effects had happened to cut the last
+  batch in two, and without them the weather's two sheets over the whole screen were drawn in one batch with a dozen of the board's pictures,
+  where every pixel costs more. The weather is now a render group of its own (`weatherView.ts`).
 - **Memory on the graphics card**: about 20 MB of old atlas gone, 18.6 MB of new come. **Download**: about 0.7 MB more.
 - **Flashes** in the worst second: 2, 1 and 1 before (the fight, the hazards, the traps); none after.
 - Looked at with reduced motion and the battery saver together, and at 360x780, 393x852 and 412x915.
 
 ## The whole sweep, in order
 
-Step A is 0 to 3, step B is 4, step C is 5 and 6, step D is 7 and 8. "Now" is the look before the sweep.
+Step A is 0 to 3, step B is 4, step C is 5 and 6, step D is 7 and 8.
 
 | | What | Before | Painted |
 |---|---|---|---|
-| 0 | **What the trial made** | a sheet only the tools load | shipped: in the offline list, among the kept sheets and those let go at the camp, credited, its cost measured on a real phone |
+| 0 | **What the trial made** | a sheet only the tools load | shipped: in the offline list, among the kept sheets and those let go at the camp, credited (its cost on a real phone is still to be measured) |
 | 1 | **Rockfall's blobs**, and the other field hazards (lava flare, geyser, spikes, grasp, stampede, spring, blades, lightning) | white pixel blobs and rings | falling rock and painted dust; the lightning and fire are the trial's; four or five new clips |
 | 2 | **The king's orbs**, his spell's flight from his hand | a string of orange discs and a square pixel flash | one flying brand in the spell's element, and a small landing |
 | 3 | **The wind-up glows** under a caster and round its hands | soft puffs, circles and white bursts | one gathering stroke, in ten colours; quiet, behind the body |
