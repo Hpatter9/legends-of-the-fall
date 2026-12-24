@@ -12,7 +12,7 @@
 import { ARMIES, landOf, type Army, type BossStats, type Wave } from './armies';
 import { UNITS } from './units';
 import { totalStars } from './armies';
-import { newRun, SUMMON_BASE, SUMMON_STEP, ARMY_START_GOLD, MAX_GRADE, SQUAD, type Run } from './run';
+import { newRun, setRoadSense, SUMMON_BASE, SUMMON_STEP, ARMY_START_GOLD, MAX_GRADE, SQUAD, type Run } from './run';
 import { mixSeed } from './rng';
 import type { Meta } from './meta';
 import type { Castle } from './castle';
@@ -367,6 +367,7 @@ export function startRoad(party: readonly string[], castle: Castle, seed: number
   const run = newRun(seed, party, castle, 0, roadBudget(from));
   run.mode = { kind: 'road', leg: from + 1, from };
   run.area = roadLand(from + 1);
+  setRoadSense(run);
   return run;
 }
 
