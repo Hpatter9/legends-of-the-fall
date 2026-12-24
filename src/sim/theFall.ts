@@ -133,7 +133,7 @@ export function tickFall(b: Battle, out: BattleEvent[]): void {
   if (s.wave < 3) for (const u of fallenHeroes(b)) raiseFree(b, u, 0.3, out);
   // (one thing asked at a time: the others' ultimates wait till what is taught is done)
   if (s.wave === 1 || (s.wave === 2 ? !s.spell : s.cleared === undefined))
-    for (const u of five(b)) if (!(s.ask === 'ult' && u.def === FALL_ULT)) u.charge2 = Math.min(u.charge2 ?? 0, 70);
+    for (const u of five(b)) if (!(s.ask === 'ult' && u.def === FALL_ULT)) u.charge2 = Math.min(u.charge2 ?? 0, 30);
   if (s.wave === 1) {
     if (b.t >= FALL_MS.W1_MOST) fellAll(b, out, foes(b));
   } else if (s.wave === 2) craft(b, s, out);
