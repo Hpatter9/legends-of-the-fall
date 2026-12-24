@@ -134,10 +134,11 @@ function gather(b: Board, kind: 'water' | 'ice' | 'lava' | 'tall'): void {
     const was = g.map((i) => b.tiles[i]);
     for (const t of was) delete t.ground;
     if (!size) continue;
+    // (nowhere better: a body stays as it was rolled, a scrap goes)
+    const back = () => { for (const body of found) if (body.length >= BODY_MIN && g.includes(body[0])) for (const i of body) b.tiles[i].ground = kind; };
     const spot = site(b, kind, g, size);
     if (!spot) {
-      // (nowhere better: it stays as it was rolled)
-      for (const t of was) t.ground = kind;
+      back();
       continue;
     }
     const low = Math.min(...spot.map((i) => b.tiles[i].h));
@@ -148,7 +149,7 @@ function gather(b: Board, kind: 'water' | 'ice' | 'lava' | 'tall'): void {
         if (liquid) b.tiles[i].h = low;
       }
     });
-    if (!laid) for (const t of was) t.ground = kind;
+    if (!laid) back();
   }
 }
 

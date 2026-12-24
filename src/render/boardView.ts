@@ -2158,10 +2158,11 @@ export class BoardView {
       g.fillStyle = lip;
       g.fillRect(0, 0, TW, TH);
     }
-    // (high ground a shade lighter, so the heights read at a glance)
+    // (high ground a shade lighter, so the heights read at a glance; MAP-SENSE: no lighter than the board's own highest: a wall of sixteen
+    //  steps was bleached grey)
     // (an army road stands tens of steps high: its tops take a soft band of light that rises and falls with the height, never bleaching out)
     const band = Math.abs((t.h % 16) - 8) / 8;
-    g.fillStyle = `rgba(255,248,220,${road ? 0.02 + band * 0.1 : 0.03 + t.h * 0.035})`;
+    g.fillStyle = `rgba(255,248,220,${road ? 0.02 + band * 0.1 : 0.03 + Math.min(t.h, 6) * 0.035})`;
     g.fillRect(0, 0, TW, TH);
     // (the ground that matters is marked so it reads at a glance: ripples on shallows, glints on ice, a glow on lava)
     g.lineWidth = 1;

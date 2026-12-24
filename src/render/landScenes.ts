@@ -322,9 +322,9 @@ export const PLANS: Record<Area, LandPlan> = {
       T: { name: 'prop2', scale: 0.9 },
     },
     strips: [
-      { is: 'the colonnade, one column down', rows: ['wwxwwwwxwww', '...........', 'C.C.cq.C.C.'] },
+      { is: 'the colonnade, one column down', rows: ['wwx...wxwww', '...........', 'C.Cc.q..C..'] },
       { is: 'the hall\'s end, its broken wall and what is left of the dais', rows: ['.wx....xwww', '...A....T..', '.......c...'] },
-      { is: 'a statue in its court, olives grown up round it', rows: ['wwwxwwwxwww', '.T.S.T...T.', '...........'] },
+      { is: 'a statue in its court, olives grown up round it', rows: ['www..xw.xww', '..TS....TT.', '...........'] },
     ],
     corner: ['...', '.T.', '...'],
     track: { gate: { name: 'land:marbleColumn', scale: 0.72, still: true } },
@@ -341,11 +341,11 @@ export const PLANS: Record<Area, LandPlan> = {
       b: { name: 'prop7', scale: 1, still: true },
     },
     strips: [
-      { is: 'the colonnade and its fires', rows: ['y.y.y.y.y.y', '...........', 'C.f.C.f.C.f'] },
-      { is: 'the bulls of the god between their banners', rows: ['y.y.y.y.y.y', 'B.b.B.b.B.b', '...........'] },
-      { is: 'a walk of cypress', rows: ['...........', 'y.y.y.y.y.y', '....f......'] },
+      { is: 'the colonnade and its fires', rows: ['yy...y..yy.', '...........', 'C.fC..C.fC.'] },
+      { is: 'the bulls of the god between their banners', rows: ['..yy....y..', '..BbB...BbB', '...........'] },
+      { is: 'a walk of cypress', rows: ['yy..y...yyy', '.y.....y.y.', '....f......'] },
     ],
-    corner: ['y.y', '...', 'y..'],
+    corner: ['yy.', 'y..', '...'],
     track: { gate: { name: 'prop6', scale: 0.95, still: true, light: { colour: WARM, up: 24, reach: 1.6 } }, end: { name: 'land:altar', scale: 0.95, ring: 1, still: true } },
   },
   crystal: {
