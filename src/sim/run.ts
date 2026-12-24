@@ -13,6 +13,7 @@ import { duchessModeOk, type DuchessWish } from './duchessFight';
 import { startBattle, type Battle, type Boost, type Stage } from './battle';
 import { AREAS, CLASSIC_AREAS, type Area } from './board';
 import { buildChain, type Section } from './chain';
+import { roadSenseNow, type RoadSense } from './landSense';
 import { isScenario, planScenario, scenarioForArmy, type ScenarioId } from './scenario';
 import { hazardLevel } from './fieldTraps';
 import { BOSS_BANDS, FIELD_BANDS } from './foes';
@@ -140,6 +141,9 @@ export interface Run {
   /** QUEST-POSSIBLE: outside help hired this run: the passing cart's sellsword and guest, and a deserters' captain paid his wages (not the
    *  party's own heroes bought with Hire, `summons`). Optional: a run saved before it has hired none. A quest's "no sellsword hired" reads it. */
   hired?: number;
+  /** MAP-SENSE: how the ground of this run's army road is put in order (`landSense.ts`), fixed as the run begins, so a run under way keeps its
+   *  road. Optional: a run saved before it walks its road as it was planned. */
+  roadSense?: RoadSense;
   /** FIX-RULES: the run's waves as the quests' riders read them, from its first (`clearLog.ts`): a clear asked for a certain way is held
    *  to every one. Optional: a run saved before it has none, and is judged by its last wave as it was. */
   clearLog?: WaveFacts[];
@@ -274,6 +278,12 @@ export function newRun(seed: number, party: readonly string[] = HEROES, castle: 
   return run;
 }
 
+/** A run that begins on an army's big map: its road's ground as the game lays it now, kept with the run. */
+export function setRoadSense(run: Run): void {
+  const how = roadSenseNow();
+  if (how) run.roadSense = how;
+}
+
 /** An army run's starting gold: exactly the first two hires (`summonCost` at 0 and 1 summons), and no hero to start with (`docs/notes/menus-unlocks.md`). */
 export const ARMY_START_GOLD = SUMMON_BASE + (SUMMON_BASE + SUMMON_STEP);
 
@@ -281,6 +291,7 @@ export const ARMY_START_GOLD = SUMMON_BASE + (SUMMON_BASE + SUMMON_STEP);
 export function armyRun(seed: number, army: string, party: readonly string[] = HEROES, castle: Castle = newCastle(), tier = 0): Run {
   const run = newRun(seed, party, castle, 0, ARMY_START_GOLD);
   run.mode = tier > 0 ? { kind: 'army', army, tier } : { kind: 'army', army };
+  setRoadSense(run);
   return run;
 }
 /** The difficulty tier an army run is fought on (0 Normal, for any other run too). */
@@ -563,11 +574,11 @@ export function chainOf(run: Run): Section[] | null {
   // (LONG-ROAD 5: a road stretch is fought on its army's own big map, as the army's runs are)
   const scenario = run.mode?.kind === 'army' ? (run.mode.scenario === 'classic' ? undefined : (run.mode.scenario ?? scenarioForArmy(army.id))) : run.mode?.kind === 'road' && ROAD_MAPS.on ? scenarioForArmy(roadFoeArmy(run.mode.leg)) : undefined;
   const seed = fightSeedOf(run);
-  const key = `${seed}:${army.id}:${area}:${scenario ?? 'standard'}`;
+  const key = `${seed}:${army.id}:${area}:${scenario ?? 'standard'}:${run.roadSense ?? 0}`;
   let c = chains.get(key);
   if (!c) {
     c = scenario
-      ? planScenario(seed, scenario, army.waves.length, (n) => !!army.waves[n - 1].boss, area).sections
+      ? planScenario(seed, scenario, army.waves.length, (n) => !!army.waves[n - 1].boss, area, run.roadSense).sections
       : buildChain(seed, army.waves.length, area, (n) => boardSeedOf(run, n), (n) => !!army.waves[n - 1].boss);
     if (chains.size > 32) chains.clear();
     chains.set(key, c);

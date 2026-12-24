@@ -3,7 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AREAS, boardOk, DIRS, makeBoard, standable, type Board, type Ground } from '../src/sim/board';
-import { BODY_MIN, LAND_SENSE, senseLand } from '../src/sim/landSense';
+import { BODY_MIN, LAND_SENSE, ROAD_SENSE, roadSenseNow, senseLand } from '../src/sim/landSense';
+import { armyRun, chainOf, type Run } from '../src/sim/run';
+import { startRoad } from '../src/sim/road';
+import { newCastle } from '../src/sim/castle';
 import { startBattle } from '../src/sim/battle';
 import { rimOf, RIM_PIECES_MAX } from '../src/render/landRimRules';
 import { PLANS, sceneAt, stripsFor } from '../src/render/landScenes';
@@ -65,7 +68,8 @@ test('the track is one walk from the heroes\' edge to the foes\', and is walked 
 });
 
 const beside = (b: Board, i: number) => DIRS.map(([du, dv]) => [(i % b.w) + du, Math.floor(i / b.w) + dv]).filter(([u, v]) => u >= 0 && v >= 0 && u < b.w && v < b.d).map(([u, v]) => v * b.w + u);
-const alone = (b: Board, kind: Ground) => b.tiles.filter((t, i) => t.ground === kind && !beside(b, i).some((j) => b.tiles[j].ground === kind || b.tiles[j].ground === 'deep')).length;
+// (a river's own tiles, between its bridges, are no scraps: `stream`)
+const alone = (b: Board, kind: Ground) => b.tiles.filter((t, i) => t.ground === kind && !t.stream && !beside(b, i).some((j) => b.tiles[j].ground === kind || b.tiles[j].ground === 'deep')).length;
 
 test('the ground is put in order: every tile still walkable, no scrap of water or growth by itself, and (with every part on) fewer odd steps', () => {
   // (every part of the rule is held to its word here, the three that are off in the game too)
@@ -198,4 +202,53 @@ test('beside a road only a stream and a lake are drawn as water: no pool stands 
         else if ((t.scene === 'water' || t.scene === 'lava') && !t.ring) assert.ok(t.stream || t.ground === 'deep');
       }
   assert.ok(dry > 50, `${dry} pools drawn as land`);
+});
+
+// ---- the road's ground put in order -----------------------------------------------------------------------------------------------------
+
+test('an army\'s road put in order: no ice or growth alone on it, its rivers, arenas, heights and what blocks the way as they were', () => {
+  let was = 0;
+  for (const theme of ARMY_SCENARIOS) for (let seed = 1; seed <= 3; seed++) {
+    const old = planScenario(seed, theme, 15, boss).sections;
+    const now = planScenario(seed, theme, 15, boss, undefined, 1).sections;
+    now.forEach((s, k) => {
+      const [a, b] = [old[k].board, s.board];
+      const where = `${theme}/${seed}/${k + 1}`;
+      if (s.boss) return assert.deepEqual(b, a, `${where}: an arena is left as it is`);
+      assert.ok(boardOk(b), where);
+      b.tiles.forEach((t, i) => {
+        const o = a.tiles[i];
+        assert.deepEqual([t.h, t.rock, t.wall, t.barrel, t.bridge, t.scene, t.stream, t.tree], [o.h, o.rock, o.wall, o.barrel, o.bridge, o.scene, o.stream, o.tree], where);
+        if (o.stream || o.scene || o.ground === 'lava' || o.ground === 'water' || o.ground === 'shrine') assert.equal(t.ground, o.ground, `${where}: ${i}`);
+      });
+      for (const kind of ['ice', 'tall'] as const) {
+        was += alone(a, kind);
+        assert.equal(alone(b, kind), 0, `${where}: ${kind} by itself`);
+      }
+    });
+  }
+  assert.ok(was > 500, `${was} scraps before`);
+});
+
+test('a run begun with the road\'s switch on keeps its road, and one begun before it walks the road it had', () => {
+  const on = ROAD_SENSE.on;
+  try {
+    ROAD_SENSE.on = false;
+    const before = armyRun(5, 'ogres');
+    assert.equal(before.roadSense, undefined);
+    ROAD_SENSE.on = true;
+    const after = armyRun(5, 'ogres');
+    assert.equal(after.roadSense, roadSenseNow());
+    assert.equal(startRoad(['knight'], newCastle(), 3).roadSense, roadSenseNow(), 'the Long Road too');
+    const saved = (r: Run): Run => JSON.parse(JSON.stringify(r));
+    const old = JSON.stringify(chainOf(saved(before)));
+    const laid = JSON.stringify(chainOf(saved(after)));
+    assert.notEqual(laid, old);
+    // (the switch turned under a run already begun changes nothing of it)
+    assert.equal(JSON.stringify(chainOf(saved(before))), old);
+    ROAD_SENSE.on = false;
+    assert.equal(JSON.stringify(chainOf(saved(after))), laid);
+  } finally {
+    ROAD_SENSE.on = on;
+  }
 });
