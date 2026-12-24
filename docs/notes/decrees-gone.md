@@ -36,6 +36,24 @@ the hash, so nothing else moved.
 
 ## What it costs the player
 
-MEASURED
+The build before (its bot casting the Decree by the auto-replay's rule) against no Decree; the tools' good hand-casting player.
+
+| Fight | With | Without |
+| --- | --- | --- |
+| New save (no Mage Tower), the first army, Normal (180 saves) | 100% | 100% |
+| New save, the Daily, with lives (180) | 83% | 76% |
+| New save, Orc Warband on Hard, a fight marked Overmatched (180) | 6% | 4% |
+| Daily, a fresh save, no lives (60 dates) | 58% | 50% |
+| Iron Stag: Orc Warband at 10 and 14, Undead Legion at 18 and 22, Normal and Hard (60 a cell) | all cleared at the first try | the same |
+| Iron Stag: Infernal Host at 55, Normal | 10.4 tries | 10.3 |
+| Ash Empress: Infernal Host at 55, Normal | 14.8 | 16.3 |
+| Frost Witch: the same | 15.2 | 14.9 |
+| **Gilded Necromancer: the same** | **8.8 (98% cleared within 25)** | **18.9 (50%)** |
+
+A new player's Daily is a little harder and the early armies are not. Late in the game only the Gilded Necromancer pays much: his Decree raised every fallen hero in every fight for no life.
+The other four kings were not measured, nor was the Golem Forge (at 65 the bot clears it with neither).
+
+The relics, on the Infernal Host at 55 (60 runs, one try each): the Crown gave +1.7 points before and gives +1.7 now; the Herald's Horn +1.7 before and 0 now. One run in sixty is 1.7,
+so both are small and alike within the noise.
 
 Nothing was rebalanced.
