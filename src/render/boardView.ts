@@ -7,7 +7,7 @@ import { diagStep, diagTimed } from '../diag';
 import { SOFT } from './softCanvas';
 import { bakedToDrop, COLUMN_ROOM, WARM, warmMore } from './boardWarmRules';
 import { Container, Graphics, Matrix, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
-import { LAVA_LANDS, tileAt, type Area, type Board, type HazardKind, type Tile } from '../sim/board';
+import { LAVA_LANDS, tileAt, DIRS, type Area, type Board, type HazardKind, type Tile } from '../sim/board';
 import { loadImage } from './loadImage';
 import { ColumnTextures, columnKey, type ColumnLease } from './columnTextures';
 import { depthIn, FOOT, HH, project, rawAt, TH, TW, type Frame } from './iso';
@@ -20,6 +20,7 @@ import { loadLifeArt } from './boardLife';
 import { darkTint, dressingOf, rimOf, torchLight, puddleOn, RIMS, wallTorches, type RimPiece } from './landRimRules';
 import { holdPiece, holdSpritesReady, loadHoldSprites } from './holdSprites';
 import { growsAt, LOOKS } from './landScenes';
+import { ROADS, roadsideOf } from './roadScenes';
 import { saverOn } from '../settings';
 import { sceneDepth } from '../sim/armyRoad';
 import { mixSeed } from '../sim/rng';
@@ -252,6 +253,11 @@ interface FloorTile {
    *  standing on it (a wet land's lowest ground). Looks only. */
   tone?: string;
   puddle?: boolean;
+  /** MAP-SENSE: an army's road: its near faces that are one step to more of the same ground (down to the left, down to the right) are drawn as
+   *  a turfed slope, not a cut bank, so a road that climbs a tile at a time reads as a hillside and not a staircase. */
+  slope?: [boolean, boolean];
+  /** And its two far sides (up to the left, up to the right) where the ground beyond is such a step. */
+  up?: [boolean, boolean];
 }
 const mod4 = (n: number) => ((Math.round(n) % 4) + 4) % 4;
 
@@ -296,6 +302,34 @@ function addPic(tile: Container, p: Pic, x: number, y: number, live: Live): void
 /** The most baked sections kept at once (a long map is fifteen). */
 const BAKED_MAX = 20;
 
+
+/** MAP-SENSE: which sides of a tile of an army's road are one step to more plain ground (`FloorTile.slope`, `up`). */
+function slopeOf(b: Board, U: number, V: number): { slope: [boolean, boolean]; up: [boolean, boolean] } {
+  const t = b.tiles[V * b.w + U];
+  const wet = (x: Tile) => x.ground === 'water' || x.ground === 'deep' || x.scene === 'water';
+  const soft = (x: Tile) => !x.ground && !x.bridge && !x.paved && !x.perch && x.scene !== 'water' && x.scene !== 'lava';
+  const step = (du: number, dv: number, by: number) => {
+    const n = tileAt(b, U + du, V + dv);
+    return !!n && ((soft(t) && soft(n)) || (wet(t) && wet(n))) && t.h - n.h === by;
+  };
+  return { slope: [step(0, 1, 1), step(1, 0, 1)], up: [step(-1, 0, -1), step(0, -1, -1)] };
+}
+
+/** Whether a tile far from an army's road is left off, so the land's edge is ragged (still there to the rules, as land nobody stands on).
+ *  Water and lava never are: a river runs on to the edge. MAP-SENSE: nor is one that something stands on, or that lies against such a one,
+ *  so nothing is left on a pillar of its own. */
+function trimmedAt(b: Board, depth: readonly number[], held: ReadonlySet<number>, roadside: ReadonlyMap<number, { pieces: unknown[] }> | null, u: number, v: number): boolean {
+  const i = v * b.w + u;
+  const t = b.tiles[i];
+  if (depth[i] < 3 || held.has(i) || t.scene === 'water' || t.scene === 'lava') return false;
+  if (Math.min(u, v, b.w - 1 - u, b.d - 1 - v) >= 1 + ((mixSeed(b.seed, 0xed9e, u, v) >>> 0) % 3)) return false;
+  if (!roadside) return true;
+  const kept = (j: number) => held.has(j) || !!roadside.get(j)?.pieces.length;
+  return !kept(i) && !DIRS.some(([du, dv]) => u + du >= 0 && v + dv >= 0 && u + du < b.w && v + dv < b.d && kept((v + dv) * b.w + u + du));
+}
+
+/** MAP-SENSE: the one wave of an army's road whose stream falls off the land's edge, if it comes to one. */
+const FALL_WAVE = 4;
 
 export class BoardView {
   readonly root = new Container();
@@ -507,7 +541,8 @@ export class BoardView {
       if (cliff) c.addChild(cliff);
       c.sortChildren();
       const b = c.getLocalBounds();
-      const res = r.scene.board.w >= 12 ? 0.5 : 1;
+      // (MAP-SENSE: the section just walked off is drawn as sharp as the one fought on, which it lies against: `softenOld`)
+      const res = 1;
       // (as `generateTexture` sizes its picture)
       const w = Math.max(b.width, 1 / res) | 0;
       const h = Math.max(b.height, 1 / res) | 0;
@@ -551,6 +586,7 @@ export class BoardView {
       if (r.rt && r.layer && !this.baked.has(r.scene.board)) {
         r.rt.source.updateMipmaps();
         this.baked.set(r.scene.board, { tex: r.rt, x: r.at.x, y: r.at.y });
+        this.softenOld(r.scene.board);
         this.dropOldestBaked();
       } else r.rt?.destroy(true);
     } finally {
@@ -756,6 +792,14 @@ export class BoardView {
       }
       return;
     }
+    // (MAP-SENSE: and for the pieces that stand beside its road)
+    if (!holdSpritesReady(hold) && !this.floorMissing.has(`${hold}:pieces`)) {
+      if (!this.floorAsked.has(`${hold}:pieces`)) {
+        this.floorAsked.add(`${hold}:pieces`);
+        void loadHoldSprites(hold).then((got) => !got && this.floorMissing.add(`${hold}:pieces`));
+      }
+      return;
+    }
     this.toBake.shift();
     this.bake(s);
     this.place(s);
@@ -814,14 +858,31 @@ export class BoardView {
     let tex: Texture;
     try {
       const t0 = performance.now();
-      tex = this.renderer.generateTexture({ target: c, resolution: s.board.w >= 12 ? 0.5 : 1 });
+      tex = this.renderer.generateTexture({ target: c, resolution: s.board.w >= 12 && s.board !== this.scenesWanted[this.scenesWanted.length - 1]?.board ? 0.5 : 1 });
       diagStep(`the old board drawn into one picture of ${Math.round(bounds.width)}x${Math.round(bounds.height)}`, performance.now() - t0);
     } finally {
       c.destroy({ children: true });
       for (const x of built.tex) x.release();
     }
     this.baked.set(s.board, { tex, x: bounds.minX, y: bounds.minY });
+    if (s.board === this.scenesWanted[this.scenesWanted.length - 1]?.board) this.softenOld(s.board);
     this.dropOldestBaked();
+  }
+
+  /** MAP-SENSE: only the big section beside the host is kept at the board's own sharpness; one further back is drawn down to half (a quarter
+   *  of the memory) as the next takes its place. It used to be half from the first, and looked blocky against the live section it touches. */
+  private softenOld(but: Board): void {
+    if (!this.renderer) return;
+    for (const [b, was] of this.baked) {
+      if (b === but || b.w < 12 || was.tex.source.resolution < 1) continue;
+      const sp = new Sprite(was.tex);
+      const tex = this.renderer.generateTexture({ target: sp, resolution: 0.5 });
+      sp.destroy();
+      this.baked.set(b, { ...was, tex });
+      const shown = this.sceneryOf.get(b);
+      if (shown) shown.texture = tex;
+      was.tex.destroy(true);
+    }
   }
 
   /** The oldest baked sections are let go once there are too many. */
@@ -967,6 +1028,7 @@ export class BoardView {
     };
     // (an army's road: the land beside it sinks a little and its far edge is left ragged, so a section reads as a road through the land, not a slab)
     const depth = b.tiles.some((t) => t.scene) ? sceneDepth(b) : null;
+    const roadside = depth ? roadsideOf(b, depth, f.rot) : null;
     const held = new Set((b.pieces ?? []).map((p) => p.v * b.w + p.u));
     // (LIVING-FIELDS: the land's painted floor, once its sheet is here; `repaint` lays it when it arrives later)
     let floor = only && this.warmFloor?.b === b ? this.warmFloor.floor : this.floorOf(b, f);
@@ -980,8 +1042,7 @@ export class BoardView {
         const raw = tileAt(b, u, v)!;
         const far = depth ? depth[v * b.w + u] : 0;
         if (only) {
-          const edge = Math.min(u, v, b.w - 1 - u, b.d - 1 - v);
-          const trimmed = !!depth && far >= 3 && !held.has(v * b.w + u) && raw.scene !== 'water' && raw.scene !== 'lava' && edge < 1 + ((mixSeed(b.seed, 0xed9e, u, v) >>> 0) % 3);
+          const trimmed = !!depth && trimmedAt(b, depth, held, roadside, u, v);
           const sink = raw.scene ? Math.min(2, Math.max(0, far - 1)) : 0;
           const now: Tile = raw.scene === 'water' || raw.scene === 'lava' ? { ...raw, h: raw.h - sink, ground: raw.scene === 'water' ? 'deep' : 'lava' } : sink ? { ...raw, h: raw.h - sink } : raw;
           if (!trimmed) only.out.push(this.column(now, u, v, b.area, depth ? !!now.paved : !!look.boss, !!depth, floor?.[v * b.w + u], strikes.get(v * b.w + u)));
@@ -989,9 +1050,8 @@ export class BoardView {
         }
         const tile = new Container();
         tile.zIndex = depthIn(f, u, v);
-        const edge = Math.min(u, v, b.w - 1 - u, b.d - 1 - v);
         // (water and lava are never trimmed: a river runs on to the edge, and pours off it)
-        if (depth && far >= 3 && !held.has(v * b.w + u) && raw.scene !== 'water' && raw.scene !== 'lava' && edge < 1 + ((mixSeed(b.seed, 0xed9e, u, v) >>> 0) % 3)) {
+        if (depth && trimmedAt(b, depth, held, roadside, u, v)) {
           // (trimmed: nothing drawn, the tile is still there to the rules as land nobody stands on)
           const mark = new Graphics();
           const ring = new Graphics();
@@ -1041,7 +1101,22 @@ export class BoardView {
         rings.push(ring);
         grounds.push(ground);
         const set = art?.areas[b.area];
-        if (t.scene === 'grave') {
+        const beside = roadside?.get(v * b.w + u);
+        if (roadside && t.scene && !t.ring && t.scene !== 'grave') {
+          // (MAP-SENSE: the road's own scenes, chapter by chapter: `roadScenes.ts`)
+          for (const p of beside?.pieces ?? []) {
+            const sp = own(tile, p.name, x + p.dx, y + p.dy, p.scale, p.flip);
+            if (!p.light) continue;
+            const g = new Sprite(glow());
+            g.anchor.set(0.5);
+            g.tint = p.light.colour;
+            g.blendMode = 'add';
+            g.scale.set(p.light.reach * 0.7);
+            g.position.set(sp.x, sp.y - p.light.up * p.scale);
+            tile.addChild(g);
+            live.lights.push({ sp: g, ph: (x * 0.071 + y * 0.113) % (Math.PI * 2), base: 0.55 });
+          }
+        } else if (t.scene === 'grave') {
           addPic(tile, { name: 'gravestones', scale: 0.62, ay: 0.86, dx: 0, dy: 4 }, x, y, live);
         } else if (t.scene) {
           // (an arena's ring is a run of wall along the ring: down to the right on the screen, or mirrored down to the left)
@@ -1155,7 +1230,7 @@ export class BoardView {
           traps.set(v * b.w + u, { made: again(), again });
         }
         // (an army's road: small things growing on it now and then)
-        const flair = depth && !t.scene && !t.ground && !t.bridge && !t.rock && !t.wall && !t.barrel && !t.paved ? flairOf(b.area, t.deco) : null;
+        const flair = depth && !roadside && !t.scene && !t.ground && !t.bridge && !t.rock && !t.wall && !t.barrel && !t.paved ? flairOf(b.area, t.deco) : null;
         if (flair) addPic(tile, flair, x, y, live);
         tiles.push(tile);
       }
@@ -1168,7 +1243,10 @@ export class BoardView {
       const t = tileAt(b, p.u, p.v)!;
       const far = depth ? depth[p.v * b.w + p.u] : 0;
       const [x, y] = project(f, p.u, p.v, t.h - Math.min(2, Math.max(0, far - 1)));
-      addPic(tile, setPiece(p.kind, b.area), x, y, live);
+      // (MAP-SENSE: the army's own tent, drum and banner, where its road has a plan)
+      const mine = b.road && ROADS[b.road.theme]?.arena?.[p.kind];
+      if (mine) own(tile, mine.name, x, y + 6, mine.scale);
+      else addPic(tile, setPiece(p.kind, b.area), x, y, live);
     }
     // a few small birds at the road's edge, pecking (on the land beside it, a tile off the road)
     if (depth) {
@@ -1188,7 +1266,8 @@ export class BoardView {
       });
     }
     // water pouring off an open edge, where its face is towards the screen
-    for (const fall of b.falls ?? []) {
+    // (MAP-SENSE: a road's stream pours off it in one place, where its river leaves the high ground; elsewhere it runs on into the land)
+    for (const fall of roadside && b.road!.wave !== FALL_WAVE ? [] : b.falls ?? []) {
       const tile = tiles[fall.v * b.w + fall.u];
       const t = tileAt(b, fall.u, fall.v)!;
       if (!tile || !depth) continue;
@@ -1437,9 +1516,14 @@ export class BoardView {
     const tb: Board = { ...b, w: W, d: D, tiles };
     // (the path is walked on the board as the fight has it, from the heroes' edge to the foes')
     const roles = floorRoles(tb, new Set([...pathOf(b)].map((i) => to[i])));
+    // (MAP-SENSE: beside an army's road the scenes say what the ground is)
+    if (b.road) {
+      const beside = roadsideOf(b, sceneDepth(b), rot);
+      for (const [i, x] of beside ?? []) if (x.role) roles[to[i]] = ROLES.indexOf(x.role);
+    }
     const out: FloorTile[] = new Array(W * D);
     for (let V = 0; V < D; V++)
-      for (let U = 0; U < W; U++) out[from[V * W + U]] = { role: ROLES[roles[V * W + U]], fringes: fringesOf(tb, roles, U, V), seams: seamsOf(tb, U, V), U: U + f.ou, V: V + f.ov, puddle: puddleOn(b, from[V * W + U]) || undefined };
+      for (let U = 0; U < W; U++) out[from[V * W + U]] = { role: ROLES[roles[V * W + U]], fringes: fringesOf(tb, roles, U, V), seams: seamsOf(tb, U, V), U: U + f.ou, V: V + f.ov, puddle: puddleOn(b, from[V * W + U]) || undefined, ...(b.road ? slopeOf(tb, U, V) : {}) };
     return out;
   }
 
@@ -1796,7 +1880,7 @@ export class BoardView {
     const top = (!road && t.h >= STONY) || boss || t.perch ? -1 : set ? (t.deco + u + v) % set.tops.length : -1;
     const skirt = road ? Math.min(t.h, ROAD_SKIRT) : -1;
     // (LIVING-FIELDS: a painted floor's column is its own: its ground, its place in the texture, its neighbours' edges and its seams)
-    const floor = fl ? `floor:${fl.role}:${mod4(fl.U)}${mod4(fl.V)}:${fl.fringes.map((x) => `${x.role}${x.turn}${x.corner ? 'c' : ''}${x.foam ? 'f' : ''}`).join(',')}:${fl.seams.map((x) => +x).join('')}:${fl.tone ?? ''}:${fl.puddle ? 'p' : ''}` : '';
+    const floor = fl ? `floor:${fl.role}:${mod4(fl.U)}${mod4(fl.V)}:${fl.fringes.map((x) => `${x.role}${x.turn}${x.corner ? 'c' : ''}${x.foam ? 'f' : ''}`).join(',')}:${fl.seams.map((x) => +x).join('')}:${fl.tone ?? ''}:${fl.puddle ? 'p' : ''}${fl.slope ? `s${+fl.slope[0]}${+fl.slope[1]}${+!!fl.up?.[0]}${+!!fl.up?.[1]}` : ''}` : '';
     // (and a trap's mark, or a strike's)
     const trap = t.trap || strike ? `trap:${t.trap ?? ''}:${strike ?? ''}:${t.deco % 4}` : '';
     const extra = (road ? `skirt${skirt}` : '') + floor + trap;
@@ -1910,6 +1994,47 @@ export class BoardView {
     } else {
       side(0, TW / 2, TH / 2, TH, 'rgba(60,40,20,0.12)');
       side(TW / 2, TW, TH, TH / 2, 'rgba(8,6,14,0.45)');
+    }
+    if (fl?.slope && fa && !boss) {
+      // (a slope of the land's own ground, its colour in the shade of the side it falls to)
+      const ground = slotOf(fset, role);
+      const pic = ground >= 0 ? (fset.tint?.[role] !== undefined ? gradedGround(fset.hold, ground, fset.tint[role]!) : null) : null;
+      const bank = (x0: number, y0: number, x1: number, y1: number, shade: string) => {
+        g.save();
+        g.beginPath();
+        g.moveTo(x0, y0 - 1);
+        g.lineTo(x1, y1 - 1);
+        g.lineTo(x1, y1 + HH + 1);
+        g.lineTo(x0, y0 + HH + 1);
+        g.closePath();
+        g.clip();
+        if (pic) {
+          g.setTransform((x1 - x0) / 64, (y1 - y0) / 64, 0, HH / 20, x0, y0);
+          g.drawImage(pic, mod4(fl.U) * 64, mod4(fl.V) * 64, 64, 24, 0, -2, 64, 26);
+          g.setTransform(1, 0, 0, 1, 0, 0);
+        } else if (ground >= 0) g.drawImage(fa.ground, (ground % 4) * 256 + mod4(fl.U) * 64, Math.floor(ground / 4) * 256 + mod4(fl.V) * 64, 64, 64, 0, TH / 2, TW, TH);
+        const run = role === 'water' || role === 'deep';
+        if (run) {
+          // (a stream coming down a step: its own water, lighter where it runs)
+          g.fillStyle = 'rgba(64,140,190,0.55)';
+          g.fillRect(0, 0, TW, TH + deep);
+          g.strokeStyle = 'rgba(225,242,255,0.55)';
+          g.lineWidth = 1;
+          for (let k = 1; k < 5; k++) {
+            const x = x0 + ((x1 - x0) * k) / 5;
+            const y = y0 + ((y1 - y0) * k) / 5;
+            g.beginPath();
+            g.moveTo(x, y + (k % 2) * 2);
+            g.lineTo(x, y + HH - 2);
+            g.stroke();
+          }
+        }
+        g.fillStyle = run ? 'rgba(6,20,40,0.12)' : shade;
+        g.fillRect(0, 0, TW, TH + deep);
+        g.restore();
+      };
+      if (fl.slope[0]) bank(0, TH / 2, TW / 2, TH, 'rgba(10,12,8,0.2)');
+      if (fl.slope[1]) bank(TW / 2, TH, TW, TH / 2, 'rgba(8,8,18,0.36)');
     }
     if (road && deep > 3 * HH) {
       // (the skirt fades out below its first steps: the land goes on into the haze rather than ending in a wall)
@@ -2138,7 +2263,9 @@ export class BoardView {
       const strong = g.strokeStyle;
       const wide = g.lineWidth;
       fl.seams.forEach((seam, k) => {
-        g.strokeStyle = seam ? strong : 'rgba(20,14,8,0.1)';
+        // (MAP-SENSE: on a road's slope, a step to more of the same ground is a soft line)
+        const soft = !!fl.slope && seam && (wide === 1 || t.ground === 'water' || t.ground === 'deep') && (k === 1 ? fl.slope[1] : k === 2 ? fl.slope[0] : fl.up?.[k === 0 ? 1 : 0]);
+        g.strokeStyle = soft ? 'rgba(20,14,8,0.16)' : seam ? strong : 'rgba(20,14,8,0.1)';
         g.lineWidth = seam ? wide : 1;
         g.beginPath();
         g.moveTo(pts[k][0], pts[k][1]);
@@ -2388,6 +2515,7 @@ function cliffOf(b: Board, look: Look, rot: Rot): Container | null {
     const f: Frame = { rot, ou: 0, ov: 0, w: b.w, d: b.d };
     // (the tiles as they are drawn: an army road's trimmed tiles are not, so the edge they leave has its face)
     const depth = b.tiles.some((t) => t.scene) ? sceneDepth(b) : null;
+    const roadside = depth ? roadsideOf(b, depth, rot) : null;
     const held = new Set((b.pieces ?? []).map((p) => p.v * b.w + p.u));
     const cells: { u: number; v: number; U: number; V: number }[] = [];
     const foot = new Map<number, number>();
@@ -2395,8 +2523,7 @@ function cliffOf(b: Board, look: Look, rot: Rot): Container | null {
       for (let u = 0; u < b.w; u++) {
         const raw = tileAt(b, u, v);
         if (!raw) continue;
-        const edge = Math.min(u, v, b.w - 1 - u, b.d - 1 - v);
-        if (depth && depth[v * b.w + u] >= 3 && !held.has(v * b.w + u) && raw.scene !== 'water' && raw.scene !== 'lava' && edge < 1 + ((mixSeed(b.seed, 0xed9e, u, v) >>> 0) % 3)) continue;
+        if (depth && trimmedAt(b, depth, held, roadside, u, v)) continue;
         const [U, V] = turnTile(rot, u, v, b.w, b.d);
         // (where its column's foot is, as `column` paints it: a road's scenery sunk a step or two, a road's column a short skirt under its
         // top rather than a cliff down to the common foot, a boss's arena on its plinth)

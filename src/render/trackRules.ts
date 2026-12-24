@@ -3,6 +3,7 @@
 
 import { DIRS, RAMP, canStep, standable, type Board } from '../sim/board';
 import { mixSeed, Rng } from '../sim/rng';
+import { roadTrack } from './roadScenes';
 
 const kept = new WeakMap<Board, { at: number; path: Set<number> }>();
 /** The parts of a board the track depends on, as one number: a board changed in the fight (ice broken, a barrel gone) walks its track again. */
@@ -28,6 +29,8 @@ export function trackOut(b: Board): number {
 
 function walk(b: Board): Set<number> {
   const out = new Set<number>();
+  // (an army's road has the one track the whole way: `roadScenes.ts`)
+  if (b.road) return roadTrack(b);
   if (b.tiles.some((t) => t.scene || t.trail || t.paved)) return out;
   const rng = new Rng(mixSeed(b.seed, 0xf100a));
   const { w, d } = b;

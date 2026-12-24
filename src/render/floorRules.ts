@@ -164,7 +164,7 @@ export function floorRoles(b: Board, path: ReadonlySet<number> = pathOf(b)): Uin
       // (LAND-IDENTITY: a wet land's lowest open ground lies sodden: its shore's wet mud, `landRimRules.ts`)
       else if (wetLow(b, i)) r = 'shore';
       else if (t.ground === 'tall') r = 'second';
-      else if (t.h >= RAISED && !t.scene) r = set.stone ? (n < set.share ? 'outcrop' : 'high') : ROCKY.includes(b.area) && noise(u, v, 3.4, salt + 9) < OUTCROP_SHARE ? 'outcrop' : n < set.share ? 'second' : 'high';
+      else if (t.h >= RAISED && !t.scene) r = set.stone ? (n < set.share ? 'outcrop' : 'high') : ROCKY.includes(b.area) && !b.road && noise(u, v, 3.4, salt + 9) < OUTCROP_SHARE ? 'outcrop' : n < set.share ? 'second' : 'high';
       else r = n < set.share ? 'second' : 'ground';
       out[i] = R(r);
     }

@@ -41,14 +41,16 @@ await page.goto(`http://localhost:${port}/`, { timeout: 180000 });
 await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 60000 });
 await page.waitForTimeout(1500);
 const away = async () => {
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < 10; k++) {
     const hit = await page.evaluate(() => {
-      const b = [...document.querySelectorAll('button')].find((x) => /^(Close|Got it|Later|Skip|Not now|Continue|Begin)$/i.test(x.textContent.trim()) && x.offsetParent && getComputedStyle(x).visibility !== 'hidden');
+      const all = [...document.querySelectorAll('button, a, [role=button]')].filter((x) => x.offsetParent && getComputedStyle(x).visibility !== 'hidden');
+      const say = (re) => all.find((x) => re.test(x.textContent.trim()));
+      const b = say(/^Skip$/) ?? say(/^(Close|Got it|Later|Not now|Continue|Begin)$/i) ?? say(/^Skip tutorial$/);
       b?.click();
       return b?.textContent;
     });
     if (!hit) return;
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(700);
   }
 };
 await away();
@@ -80,7 +82,10 @@ for (const [land, { seed, layout }, stage] of jobs) {
     g.clampCam();
     g.place();
   }, back);
-  await page.waitForTimeout(back ? 6000 : 800);
+  await page.waitForTimeout(800);
+  await away();
+  if (back) for (let k = 0; k < 6; k++) { await page.waitForTimeout(2000); await away(); }
+  await page.evaluate(() => document.querySelectorAll('.tut, #tut, #tutorial').forEach((x) => (x.hidden = true)));
   await page.screenshot({ path: `${out}/${tag}-${land}-${layout}${back ? '-road' : ''}.png` });
   console.log(land, layout);
 }

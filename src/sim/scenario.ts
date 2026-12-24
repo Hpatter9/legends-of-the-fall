@@ -741,6 +741,12 @@ export function planScenario(seed: number, theme: ScenarioId, waves: number, bos
       d,
       tiles,
     };
+    // (MAP-SENSE, looks only: where the road comes in and goes on, for its track and the scenes beside it)
+    const middle = (ps: [number, number][] | null): [number, number] | null => {
+      const on = (ps ?? []).filter(([u, v]) => onRoad[v * w + u]);
+      return on.length ? on[Math.floor(on.length / 2)] : null;
+    };
+    board.road = { theme, wave: n, seed, in: middle(entry) ?? [Math.round(roadMid[d - 1]), d - 1], out: middle(exit) ?? (arena ? [Math.round(arena.centre[0]), Math.round(arena.centre[1])] : [Math.round(roadMid[0]), 0]) };
     if (arena) board.pieces = arenaPieces(theme, board, exit, mixSeed(seed, 0x91ece, n));
     // (the boss starts in the arena's middle, FIGHT-FIXES)
     if (arena) board.arenaMid = { u: Math.round(arena.centre[0]), v: Math.round(arena.centre[1]) };

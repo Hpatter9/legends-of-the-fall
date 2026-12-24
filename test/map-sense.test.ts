@@ -7,6 +7,14 @@ import { BODY_MIN, LAND_SENSE, senseLand } from '../src/sim/landSense';
 import { startBattle } from '../src/sim/battle';
 import { rimOf, RIM_PIECES_MAX } from '../src/render/landRimRules';
 import { PLANS, sceneAt, stripsFor } from '../src/render/landScenes';
+import { roadNames, ROADS, roadsideOf, roadTrack } from '../src/render/roadScenes';
+import { sceneDepth } from '../src/sim/armyRoad';
+import { contactPairs } from '../src/sim/chain';
+import { ARMIES, landOf } from '../src/sim/armies';
+import { ARMY_SCENARIOS, planScenario } from '../src/sim/scenario';
+import { FLOORS } from '../src/render/floorRules';
+import { LAND_PIECES } from '../src/render/landPiecesData';
+import { readFileSync } from 'node:fs';
 import { pathOf, trackOut } from '../src/render/trackRules';
 
 test('every land says what place it is, in three scenes or more, each a whole map with only letters the land knows', () => {
@@ -96,5 +104,67 @@ test('with the switch off a fight\'s board is the one it always was', () => {
     for (const area of ['plains', 'forest', 'ruins'] as const) for (let seed = 1; seed <= 5; seed++) assert.deepEqual(startBattle(seed, 'skeletons', { area }).board, makeBoard(seed, area));
   } finally {
     LAND_SENSE.on = true;
+  }
+});
+
+// ---- an army's road ------------------------------------------------------------------------------------------------------------------
+
+const boss = (n: number) => n === 8 || n === 15;
+const atlasOf = (hold: string): string => readFileSync(`src/render/assault${hold === 'orc' ? 'Orc' : hold[0].toUpperCase() + hold.slice(1)}Atlas.ts`, 'utf8');
+
+test('every army\'s road is a journey of five places, in order, each piece of it on the sheets of the lands it is fought on', () => {
+  for (const theme of ARMY_SCENARIOS) {
+    const plan = ROADS[theme]!;
+    assert.ok(plan, theme);
+    assert.equal(plan.chapters.length, 5);
+    assert.deepEqual([...plan.chapters].sort((a, b) => a.to - b.to), plan.chapters);
+    for (const c of plan.chapters) for (const s of c.strips) for (const row of s) {
+      assert.equal(row.length, 12, `${theme}: ${c.place}`);
+      for (const ch of row) assert.ok(ch === '.' || ch in plan.key, `${theme}: what is "${ch}"?`);
+    }
+    for (const ch of Object.keys(plan.key)) assert.ok(plan.chapters.some((c) => c.strips.some((s) => s.join('').includes(ch))), `${theme}: "${ch}" stands nowhere`);
+    const army = ARMIES.find((a) => a.id === theme)!;
+    const lands = new Set(Array.from({ length: 40 }, (_, seed) => landOf(army, seed)));
+    for (const area of lands) {
+      const atlas = atlasOf(FLOORS[area].hold);
+      for (const n of roadNames(theme, area)) assert.ok(n.startsWith('land:') ? n.slice(5) in LAND_PIECES : new RegExp(`\\n  ${n}: \\{ r: \\[`).test(atlas), `${theme} on ${area}: no ${n}`);
+    }
+  }
+});
+
+test('one track runs the whole road: out of each section where the next one\'s comes in, on ground a man can walk', () => {
+  for (const theme of ARMY_SCENARIOS)
+    for (let seed = 1; seed <= 3; seed++) {
+      const c = planScenario(seed, theme, 15, boss).sections;
+      c.forEach((s, k) => {
+        const track = roadTrack(s.board);
+        assert.ok(track.size >= 8, `${theme}/${seed}/${k + 1}: a track of ${track.size}`);
+        for (const i of track) assert.ok(standable(s.board.tiles[i]));
+        if (!k) return;
+        const old = c[k - 1];
+        const before = roadTrack(old.board);
+        const met = contactPairs(old, s).some(({ n, p }) => track.has(n[1] * s.board.w + n[0]) && [-1, 0, 1].some((by) => before.has(p[1] * old.board.w + p[0] + by) || before.has((p[1] + by) * old.board.w + p[0])));
+        assert.ok(met, `${theme}/${seed}: the track breaks between waves ${k} and ${k + 1}`);
+      });
+    }
+});
+
+test('nothing tall stands before the road or by a join, and the road\'s own tiles are left alone', () => {
+  for (const theme of ARMY_SCENARIOS) {
+    const key = Object.values(ROADS[theme]!.key);
+    for (const s of planScenario(2, theme, 15, boss).sections) {
+      const b = s.board;
+      const beside = roadsideOf(b, sceneDepth(b), s.rot)!;
+      let n = 0;
+      for (const [i, x] of beside) {
+        assert.ok(b.tiles[i].scene && !b.tiles[i].ring);
+        if (!x.pieces.length) continue;
+        n++;
+        const [u, v] = [i % b.w, Math.floor(i / b.w)];
+        const low = key.some((m) => m.low && [m.name, ...Object.values(m.by ?? {})].flat().includes(x.pieces[0].name));
+        if (!low) for (const p of [b.road!.in, b.road!.out]) assert.ok(Math.hypot(p[0] - u, p[1] - v) >= 4.6, `${theme}: ${x.pieces[0].name} by a join`);
+      }
+      assert.ok(n <= 90, `${theme}/${s.wave}: ${n} pieces`);
+    }
   }
 });

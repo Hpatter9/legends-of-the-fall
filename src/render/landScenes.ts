@@ -76,7 +76,6 @@ export const PLANS: Record<Area, LandPlan> = {
     key: {
       T: { name: ['land:youngOak', 'land:greatOak', 'land:youngOak'], scale: 0.95 },
       H: { name: 'land:haystack', scale: 0.62, role: 'second', still: true },
-      h: { name: 'land:haystackFork', scale: 0.62, role: 'second' },
       F: fence(),
       f: fence(true),
       s: { name: 'land:sheep', scale: 0.36, role: 'second' },
@@ -128,9 +127,7 @@ export const PLANS: Record<Area, LandPlan> = {
       F: iron(),
       t: { name: ['gnarledTree', 'bareTree'], scale: 0.85 },
       a: { name: 'prop9', scale: 0.95, still: true },
-      L: { name: 'pier', scale: 0.62, still: true, light: { colour: COLD, up: 70, reach: 1.7 } },
       e: { name: 'prop5', scale: 0.8, role: 'path' },
-      m: { name: 'mist', scale: 1.5, drift: true },
     },
     strips: [
       { is: 'two rows of headstones before the fence', rows: ['F.F.F.F.F.F', 'g.g.g.g.g.g', '..g.g...g..'] },
@@ -259,7 +256,6 @@ export const PLANS: Record<Area, LandPlan> = {
       y: { name: 'prop11', scale: 0.85 },
       Y: { name: 'prop4', scale: 0.85 },
       a: { name: 'prop8', scale: 0.85, light: { colour: MOLTEN, up: 10, reach: 1.1 } },
-      '#': { name: 'prop9', scale: 0.95, role: 'outcrop' },
       F: { name: 'landmarkD', scale: 1.05, role: 'outcrop', still: true, light: { colour: MOLTEN, up: 80, reach: 2.4 } },
       o: { role: 'outcrop' },
     },
@@ -380,7 +376,6 @@ export const PLANS: Record<Area, LandPlan> = {
     key: {
       B: { name: ['prop1', 'land:cherryTree', 'prop1'], scale: 0.95 },
       b: { name: 'prop3', scale: 0.95 },
-      L: { name: 'prop4', scale: 0.8, still: true, role: 'path', light: { colour: 0xffd890, up: 50, reach: 1.4 } },
       x: { name: 'prop6', scale: 0.8, still: true },
       W: { name: 'palisadeRun', scale: 1, runs: 'u', still: true, dy: 6 },
       i: { name: 'prop13', scale: 0.75 },
