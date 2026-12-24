@@ -288,8 +288,9 @@ standard error near 6 points, as wide as the band itself.
 
 - An odd single step, a boulder in the open and a single tile of lava are still there on a single battlefield (`levels`, `rocks`, `lava` are off).
 - A tile of lava alone is still on the infernal and golem roads here and there (2 and 4 a road).
+- Where a body of ice lies over steps, each tile still shows its own rim, so on the snow road it is a patch of squares, not one sheet.
 - The heroes' spread on the army roads (above) is wider than the balance test allows on the highlands.
-- `road-orcs-above.jpg` and `road-orcs-crossing.mp4` are from before the looks' last pass.
+- `road-orcs-above.jpg`, `road-orcs-joins.jpg` and `road-orcs-crossing.mp4` are from before the road's ground was put in order.
 - The Knight is the hero nearest the balance test's line (5.7 of 6 on its own seeds).
 - The road's ground still climbs a step nearly every tile. That was asked for (`world-001.md`), and it is the fight's, so only its look changed.
 - An army keeps the one land its seed picked, so a chapter changes what stands there, not the ground's colour.
