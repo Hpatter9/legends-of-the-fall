@@ -49,7 +49,7 @@ An army's road drew the land beside it tile by tile from a noise, the same mix f
 | volcano | 66.5% | 65.8% | -0.8 |
 | warcamp | 61.6% | 62.5% | 0.8 |
 
-A single band on a single land moves more (its standard error is about 3 points): the largest is -9.7, the skeletons on the plains.
+A single band on a single land moves more (its standard error is about 3 points): the largest are +10.9 (demons in the war camp) and -9.7 (skeletons on the plains).
 
 ## An army's road
 
