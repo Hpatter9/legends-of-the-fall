@@ -22,9 +22,9 @@ With the last wave's second try taken when it is offered (`RETRY=1`):
 | A first try at the Undead Legion | Won |
 | --- | --- |
 | after one win (level 2 to 5; no second try) | 0 of 48, at about wave 4 |
-| as soon as the gate opens | **92 of 144, 64%** |
+| as soon as the gate opens | **99 of 144, 69%** (on 0.817.0's gathered roads; 92 just before them) |
 
-The gate opens after two wins for 102 of the 144 saves and after three for 41; one waited for a fourth. Nearly all the lost tries fall on the
+The gate opens after two wins for 106 of the 144 saves and after three for 37; one waited for a fourth. Nearly all the lost tries fall on the
 last wave, the Lich King's. The second army is beaten on run 4 (nine in ten by 5) and the third on run 5 (nine in ten by 7); half the saves
 never lose twice running, and nine in ten lose no more than two in a row.
 
