@@ -426,12 +426,11 @@ test('a boss\'s wave has none of the set (a boss feels a third of a trap, which 
   assert.ok(laidOn > plain * 0.6, `${laidOn} of ${plain} plain waves have something`);
 });
 
-test('every strip a trap plays is in the effects atlas', async () => {
-  const { readFileSync } = await import('node:fs');
+test('every clip a trap or a hazard plays is on the painted sheet', async () => {
   const { TRAP_LOOKS } = await import('../src/render/trapLooks');
   const { HAZARD_LOOKS } = await import('../src/render/hazardLooks');
-  const atlas = JSON.parse(readFileSync('src/art/fx/pack/atlas.json', 'utf8')) as Record<string, unknown>;
-  for (const [k, look] of [...Object.entries(TRAP_LOOKS), ...Object.entries(HAZARD_LOOKS)]) for (const fx of look.go) assert.ok(fx.key in atlas, `${k}: ${fx.key}`);
+  const { BRUSH_CELLS } = await import('../src/render/brushFxData');
+  for (const [k, look] of [...Object.entries(TRAP_LOOKS), ...Object.entries(HAZARD_LOOKS)]) for (const g of look.go) assert.ok(g.clip in BRUSH_CELLS, `${k}: ${g.clip}`);
 });
 
 test('every painted cell the board asks for is a cell of the sheet the importer cuts', async () => {

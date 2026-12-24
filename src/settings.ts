@@ -15,8 +15,7 @@ import { entitledHere, productById, PRODUCTS } from './iapRules';
 const STARFALL = 'starfall_summons';
 import { diagClear, diagCopy, diagShown } from './diag';
 import { glyphWord, medal } from './paintedButton';
-import { tips } from './tips';
-import { onReplayTutorial, onShowTipsAgain, openTutorialsPage } from './tutorialView';
+import { openTutorialsPage, unreadCount } from './tutorialView';
 import { showCopyCode, showLoadCode } from './saveCodeView';
 import { DEFAULT_RULER, PAID_RULERS, RULERS, rulerHeld, rulerOf, rulerOwned, type RulerId } from './rulerRules';
 import { kingWay } from './sim/kingsOwned';
@@ -215,7 +214,7 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'display', title: 'Display and motion', hint: `${SCREEN_SHAKE ? 'Screen shake' : 'Impact flashes'}, damage numbers, battery saver, keep awake` },
   { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero voices, cinematics, ultimate scenes, tips' },
   // (PAUSE-TIPS: its own page, the standard ornate menu, `tutorialView.ts`: every explanation to read again, and Show tips again)
-  { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
+  { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read when you like; replay the tutorial' },
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
   { id: 'data', title: 'Save and data', hint: 'A save code to move your keep to another browser or phone; start over' },
   { id: 'dev', title: 'Developer', hint: 'Crowns, pleas and ravens for testing; unlock all the Eidolons' },
@@ -325,7 +324,6 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
         toggleRow('Pause while aiming', 'On, the fight stops while you aim a spell. Off, it runs at a quarter of its pace until the spell lands or is put back', 'aimPause', s.aimPause === true),
         toggleRow('King on the field', 'On, your king rides a magic disc behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),
         toggleRow('Full Eidolon calls', 'On, an Eidolon called by the War Horn plays its whole scene: the horn, the summoning circle, the sky torn open and its attack in beats. Off, a short version of about two seconds. The first call of each Eidolon always plays in full', 'eidolonFull', s.eidolonFull),
-        resetTipsRow(),
       ];
     case 'ruler':
       // (COSMETICS: Starfall's row where the Shop sells it, or once it is owned)
@@ -362,6 +360,13 @@ function menuRow(p: (typeof PAGES)[number]): HTMLElement {
     dot.textContent = 'New';
     name.append(' ', dot);
   }
+  // (FIRST-HOUR-4: the explanations wait to be read here, and none comes up over the game)
+  if (p.id === 'tutorials' && unreadCount()) {
+    const dot = document.createElement('span');
+    dot.className = 'newDot';
+    dot.textContent = `${unreadCount()} new`;
+    name.append(' ', dot);
+  }
   const em = document.createElement('em');
   em.textContent = p.id === 'about' ? `Version ${releaseOf(__GAME_VERSION__)}` : p.hint;
   text.append(name, em);
@@ -387,12 +392,9 @@ function showCredits(from: HTMLElement): void {
   });
 }
 
-/** PAUSE-TIPS: the Tutorials page over Settings, as the Credits page is; on "‹ Back" the focus returns to what opened it. Its Show tips
- *  again starts the first-run tips over too. */
+/** PAUSE-TIPS: the Tutorials page over Settings, as the Credits page is; on "‹ Back" the focus returns to what opened it. */
 function showTutorials(from: HTMLElement): void {
   closePicker();
-  onShowTipsAgain(() => tips.reset());
-  onReplayTutorial(() => tips.cover(tips.covered()));
   const close = $('settingsClose');
   const wasHidden = close.hidden;
   close.hidden = true;
@@ -877,18 +879,6 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
       b,
     ),
   );
-  r.append(b);
-  return r;
-}
-
-function resetTipsRow(): HTMLElement {
-  const [r] = row('Tips', 'The first-run tips show again, one at a time');
-  const b = document.createElement('button');
-  b.textContent = 'Reset tips';
-  b.addEventListener('click', () => {
-    tips.reset();
-    b.textContent = 'Tips reset';
-  });
   r.append(b);
   return r;
 }

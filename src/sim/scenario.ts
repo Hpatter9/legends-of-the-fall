@@ -1,5 +1,6 @@
 // The grand story-spanning battlefields for the nine armies (and their three prototype aliases).
 // Plan all sections deterministically before wave 1; the renderer still only receives revealed sections.
+import { senseRoad, type RoadSense } from './landSense';
 import { boardOk, canStep, DEPLOY_ROWS, DIRS, RAMP, sightClear, standable, type Area, type Board, type Piece, type Tile } from './board';
 import { placesAfter, worldOf, type Place, type Section, type SectionSize } from './chain';
 import { arenaMask, ARENAS, besideAt, levelArena, roadMask, touching } from './armyRoad';
@@ -545,8 +546,9 @@ function placeArcherBastion(board: Board, theme: ScenarioId): void {
 
 /** A complete seeded route through an army's landscape: 14×18 sections with hills, rivers, bridges, trees, rocks, and 45–60 tile world height.
  *  `land`, when given, holds every section on that one land (an army's attempt keeps the land its seed picked: the owner's rule, one
- *  land for the one long battle); without it the route walks through its theme's lands by phase (`areaOfWave`). */
-export function planScenario(seed: number, theme: ScenarioId, waves: number, boss: (wave: number) => boolean, land?: Area): ScenarioPlan {
+ *  land for the one long battle); without it the route walks through its theme's lands by phase (`areaOfWave`). `sense`: its scraps of ice,
+ *  growth and lava gathered into bodies (MAP-SENSE, `landSense.ts`), as the run that asks began with. */
+export function planScenario(seed: number, theme: ScenarioId, waves: number, boss: (wave: number) => boolean, land?: Area, sense: RoadSense = 0): ScenarioPlan {
   if (!Number.isInteger(waves) || waves < 1) throw new Error('a scenario needs at least one wave');
   const { w, d } = SCENARIO_SIZE;
   const sections: Section[] = [];
@@ -787,6 +789,8 @@ export function planScenario(seed: number, theme: ScenarioId, waves: number, bos
       .filter((i) => i % w === out && !tiles[i].bridge && open(out, Math.floor(i / w), flow[0], 0))
       .map((i) => ({ u: out, v: Math.floor(i / w), du: flow[0], dv: 0, lava: tiles[i].scene === 'lava' || tiles[i].ground === 'lava' }));
     if (falls.length) board.falls = falls;
+    // (MAP-SENSE: the scraps lie together, on the road between arenas; the hazards are then laid on the ground as it is)
+    if (!isBoss) senseRoad(board, sense);
     const hazards = planHazards(theme, board, isBoss, mixSeed(seed, 0x4a2d0, n), flow, arena?.centre);
     if (hazards.length) board.hazards = hazards;
     sections.push({ wave: n, board, rot, origin, join, boss: isBoss });

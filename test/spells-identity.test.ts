@@ -108,7 +108,8 @@ import { WEAK } from '../src/sim/weakness';
 import { armyById } from '../src/sim/armies';
 import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../src/sim/landTerrain';
-import { LAND_SENSE } from '../src/sim/landSense';
+import { UNITS } from '../src/sim/units';
+import { LAND_SENSE, ROAD_SENSE } from '../src/sim/landSense';
 import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
 import { FOES_TIRE } from '../src/sim/foesTire';
@@ -125,7 +126,11 @@ FIELD_HAZARDS.on = false;
 // (LAND-IDENTITY: nor had the lands' own terrain been laid thicker, `landTerrain.ts`: the mire's pools are off here for the same reason.
 //  What the two switches do to a fight is held by their own tests, `living-fields-traps` and `land-terrain`.)
 LAND_TERRAIN.on = false;
+// (MAP-SENSE: nor was the ground put in order, `landSense.ts`, nor the Knight's health 291: the rule is off and his 300 put back, so every
+//  fight plays as recorded and nothing else has moved. The rule is held by its own test, `map-sense`.)
 LAND_SENSE.on = false;
+ROAD_SENSE.on = false;
+(UNITS.knight as { hp: number }).hp = 300;
 // (TRAIT-PERKS: nor had the traits their perks, `traitPerks.ts`: with the switch off they are the old small bonuses, so every fight plays as
 //  recorded. What the perks do is held by their own tests, `trait-perks` and `traits`.)
 TRAIT_PERKS.on = false;
@@ -169,6 +174,8 @@ FOES_TIRE.on = false;
 // (SEVEN-SLOT GEAR batch 4 re-recorded `calamity`, `daily` and `tower`, and batch 6 again over the tactics (calamity 1d879f22, daily 22ed0372, tower 2337ec08): a run started now finds runes, not pieces, and a won
 // wave adds a rune of its own; the fights' own streams draw as before, but the heroes fight in other kit. Every other scenario keeps its hash)
 // (SEVEN-SLOT GEAR batch 8, the balance, re-recorded `daily` alone (6992282b): DAILY_START 0.785 to 0.77 and runes at 0.7; every other scenario keeps its hash)
+// (ORACLE-STILL, docs/notes/decrees-gone.md, re-recorded spells alone, the scenario that casts every spell: the first Renewal of a fight freezes every
+// foe for 3 s. With that line off, every scenario keeps its hash. The new hash: spells c317ae70.)
 const RECORDED_START: Record<string, number> = { undead: 1.48, infernal: 12.5, yokai: 14.2, golems: 14.6 };
 function recordedStrengths<T>(fn: () => T): T {
   const was = Object.fromEntries(Object.keys(RECORDED_START).map((id) => [id, armyById(id)!.start]));

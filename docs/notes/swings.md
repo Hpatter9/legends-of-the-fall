@@ -1,5 +1,7 @@
 # SWINGS: rendered strokes, falls and the gun's shot
 
+(BATTLE-FX, `docs/notes/battle-fx.md`: the strokes of melee blows and the falls of flesh are painted now, and their rendered clips are gone.)
+
 The third replacement after the hit sparks (`hit-sparks.md`) and the orbs and strands (`shots.md`): a melee blow's stroke, what a
 fighter leaves as it falls, and a gun's flash and bullet are frame clips from the Blender pipeline.
 

@@ -6,7 +6,7 @@
 
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { iconText } from './sweepIcons';
-import { aimPlace, ALWAYS_OPEN, goOnWord, coachOn, currentStep, finishStep, placeCoach, settleScreen, skipFirstSteps, type CoachBox, type CoachEvent, type CoachScreen, type CoachStep, type CoachTarget } from './firstStepsRules';
+import { aimPlace, ALWAYS_OPEN, goOnWord, coachOn, currentStep, finishStep, learnt, placeCoach, settleScreen, skipFirstSteps, type CoachBox, type CoachEvent, type CoachScreen, type CoachStep, type CoachTarget } from './firstStepsRules';
 import type { Meta } from './sim/meta';
 import { hideQuip } from './quipView';
 
@@ -21,8 +21,6 @@ export interface CoachHooks {
   tiles: () => CoachBox | null;
   /** A free tile the first hero on the bench could be dropped on (where the hand shows the drag going). */
   spot: () => CoachBox | null;
-  /** FIRST-STEPS 2: the bench card of a hero that can be neither placed nor merged. */
-  lone: () => HTMLElement | null;
   /** The bench card of a pair ready to merge, and where its twin stands. */
   pair: () => { from: HTMLElement | null; to: CoachBox | null };
   /** The board's open part (between the top bar and the panel). */
@@ -32,15 +30,12 @@ export interface CoachHooks {
   /** FIX-FIRST-HOUR: where the spell in hand (or the first ready to cast) is aimed: the foes on the screen for one that strikes foes, the
    *  heroes for one that helps them. Every king's first Free spell strikes a foe, and the ring used to frame the player's own heroes. */
   aim?: () => CoachBox | null;
-  /** Skipped: the old tips go quiet too. */
-  skipped: () => void;
   /** FIRST-HOUR-2: a mark has come up (the page counts the cards over a fight). */
   shown?: (id: string) => void;
 }
 
 const reduced = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const q = (sel: string): HTMLElement | null => document.querySelector<HTMLElement>(sel);
-const tab = (label: string): HTMLElement | null => [...document.querySelectorAll<HTMLElement>('#hmTabs .hmTab')].find((b) => b.textContent?.trim().startsWith(label)) ?? null;
 
 /** The element a step lights, if it is on the page and shown. */
 function find(t: CoachTarget, hooks: CoachHooks): HTMLElement | null {
@@ -50,23 +45,9 @@ function find(t: CoachTarget, hooks: CoachHooks): HTMLElement | null {
       case 'bench': return q('#bench .card:not(.placed)');
       case 'pair': return hooks.pair().from;
       case 'fight': return q('#fight');
-      case 'skill': return q('#fightHud .fhRow .fhChip');
       // (THUMB-HUD: the spell button, low on the right since COMBAT-KING; once its fan is open, the first spell it can pay for)
       case 'spell': return (document.body.classList.contains('spellFanOpen') ? q('.sfNodes .sfNode:not(.dim)') : null) ?? q('#spellBtn');
-      case 'spellAuto': return q('#spellBtn');
-      case 'lives': return q('#lives');
-      case 'traits': return q('#traits');
-      case 'homeBtn': return q('#homeBtn');
-      case 'trophy': return q('#hmTrophy');
-      case 'tabHeroes': return tab('Heroes');
-      case 'tabRecruit': return tab('Rookery');
-      case 'tabCastle': return tab('Castle');
-      case 'tabSpells': return tab('Spells');
       case 'gateCall': return q('#home .hmGateCall');
-      case 'battle': return q('#hmBattle');
-      case 'daily': return q('#hmDaily');
-      case 'continue': return q('#home .hmCont');
-      case 'lone': return hooks.lone();
     }
   })();
   if (!e || e.closest('[hidden]')) return null;
@@ -113,8 +94,11 @@ class Coach {
   /** The page tells what happened: a hire, a merge, Fight!, a spell cast, a skill read. */
   event(ev: CoachEvent): void {
     const h = this.hooks;
-    if (!h || !this.step) return;
+    if (!h) return;
+    // (FIRST-HOUR-4: done before its mark came: it is not told)
+    if (!this.step) return void (learnt(h.meta().firstSteps, ev) && h.save());
     if (finishStep(h.meta().firstSteps, this.step, ev)) this.after();
+    else if (learnt(h.meta().firstSteps, ev)) h.save();
   }
 
   private after(): void {
@@ -295,7 +279,6 @@ class Coach {
         onClick: () => {
           const h = this.hooks!;
           skipFirstSteps(h.meta());
-          h.skipped();
           h.save();
           menu.close();
           this.hide();
@@ -319,8 +302,14 @@ class Coach {
     if (this.holes.some((b) => inside(b, x, y))) {
       if (e.type === 'click' && inside(this.holes[0], x, y)) {
         const step = this.step;
-        // (after the page has had the tap: the tab opened, the switch thrown)
-        window.setTimeout(() => this.step === step && this.event('tap'), 0);
+        // (after the page has had the tap: the tab opened, the switch thrown. FIRST-HOUR-4: the step tapped is done, whatever the coach's own
+        //  look at the screen did meanwhile: on a slow phone the look came first, saw the Castle open and put the mark away undone, so it came
+        //  back each time the player did)
+        window.setTimeout(() => {
+          const h = this.hooks;
+          if (this.step === step) this.event('tap');
+          else if (h && finishStep(h.meta().firstSteps, step, 'tap')) h.save();
+        }, 0);
       }
       return;
     }

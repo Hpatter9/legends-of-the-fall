@@ -3,11 +3,11 @@
 // its timing are untouched. Pure rules, so the tests can hold them: each spell's way of travelling, chosen by its school and, where the spell
 // has an identity of its own (a wall, a shield, a pull, a summoning), by the spell (`CAST_LOOKS`); each ruler's flourish (its sigil on the
 // disc, its gesture, its tint and its personal touch, `RULER_STYLE`); and where a piece is at a moment of its flight (`lobAt`, `weaveAt`,
-// `swarmAt`, `fallFrom`...). `render/kingCast.ts` draws them from the rendered pieces (`tools/blender-fx/king-casts/`).
+// `swarmAt`, `fallFrom`...). `render/kingCast.ts` draws them from the painted pieces (`tools/battle-fx/paint.py`).
 
 import type { SpellId } from './sim/spells';
 
-/** The rendered pieces (`src/art/fx/king-casts/elements.webp`, a row each, in this order), and the tall ones (`beams.webp`). */
+/** The painted pieces (`src/art/fx/king-casts/elements.webp`, a row each, in this order), and the tall ones (`beams.webp`). */
 export const PIECES = ['fireball', 'burst', 'shard', 'ring', 'vine', 'glint', 'wisp', 'flare', 'dome', 'vortex', 'spear', 'gust', 'orb'] as const;
 export type Piece = (typeof PIECES)[number] | 'bolt' | 'pillar';
 /** The pieces that loop (the rest play one life). */
@@ -200,6 +200,10 @@ export function castTints(look: CastLook, ruler: string): { piece: number; impac
   const tintFor = (p: Piece, c: number) => (painted(p) ? mix(0xffffff, r, RULER_PULL * 0.6) : mix(c, r, RULER_PULL));
   return { piece: tintFor(look.piece, own), impact: tintFor(look.impact, look.impactTint ?? own), edge: r };
 }
+
+/** BATTLE-FX: the older spells whose own strike is drawn on the board (the ice and the bolt at once, the rocks out of the sky): the king's hand is
+ *  all that is drawn of the sending, for a piece that flew there would land on top of it. */
+export const STRUCK_AT_ONCE: ReadonlySet<SpellId> = new Set<SpellId>(['frost', 'chain', 'heal', 'meteor', 'starfall']);
 
 /** Each way's timing (ms from the release): how long it travels before it lands (`go`), and how long its landing plays (`land`). */
 export const WAY_MS: Record<Way, { go: number; land: number }> = {

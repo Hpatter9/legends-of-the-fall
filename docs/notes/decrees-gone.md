@@ -45,13 +45,38 @@ The build before (its bot casting the Decree by the auto-replay's rule) against 
 | New save, Orc Warband on Hard, a fight marked Overmatched (180) | 6% | 4% |
 | Daily, a fresh save, no lives (60 dates) | 58% | 50% |
 | Iron Stag: Orc Warband at 10 and 14, Undead Legion at 18 and 22, Normal and Hard (60 a cell) | all cleared at the first try | the same |
-| Iron Stag: Infernal Host at 55, Normal | 10.4 tries | 10.3 |
-| Ash Empress: Infernal Host at 55, Normal | 14.8 | 16.3 |
-| Frost Witch: the same | 15.2 | 14.9 |
-| **Gilded Necromancer: the same** | **8.8 (98% cleared within 25)** | **18.9 (50%)** |
+| The tools' default player (Iron Stag, his later spells learnt): Infernal Host at 55, Normal | 10.4 tries | 10.3 |
 
-A new player's Daily is a little harder and the early armies are not. Late in the game only the Gilded Necromancer pays much: his Decree raised every fallen hero in every fight for no life.
-The other four kings were not measured, nor was the Golem Forge (at 65 the bot clears it with neither).
+**Each king alike** (`BOT_KING`: his first two spells only, no tree), the Infernal Host at 55, Normal, 60 saves, at most 25 tries. A first version of this note set the default
+player's 10.4 beside these; it is not the same measure.
+
+| King | With his Decree | Without | Now |
+| --- | --- | --- | --- |
+| Gilded Necromancer | 8.8 (98% cleared) | 18.9 (50%) | **11.3 (92%)** |
+| Moon Oracle | 12.2 (82%) | 18.8 (53%) | **12.3 (85%)** |
+| Rose Duchess | 10.4 (93%) | 13.4 (78%) | 13.4 |
+| Sun Viper | 11.0 (90%) | 12.8 (77%) | 12.8 |
+| Iron Stag | 15.8 (63%) | 17.6 (55%) | 17.6 |
+| Ash Empress | 14.8 (65%) | 16.3 (63%) | 16.3 |
+| Storm Corsair | 19.1 (60%) | 19.5 (42%) | 19.5 |
+| Frost Witch | 15.2 (73%) | 14.9 (75%) | 14.9 |
+
+The Golem Forge at 65 told nothing: the bot clears it neither way.
+
+## NECRO-RISE: what the Gilded Necromancer has instead
+
+The director's call. His Decree raised every fallen hero; now his **Drain Life** raises one: "Once a fight it also raises a fallen hero", the one longest down, at 40% of its health and for no
+life (`DRAIN_RISE`, `raiseFree`). It works whichever passive the spell has, is not spent while every hero stands, and its card shows "Raises with 40%". No new button. The Orcs (levels 2, 5, 10)
+and the Undead (10, 14, 20), Normal and Hard, 100 saves a cell with no lives: he, the Iron Stag and the Ash Empress are within a tenth of a try of each other in every cell.
+`test/necro-rise.test.ts`, `node tools/decrees-gone/drain.mjs`.
+
+## ORACLE-STILL: what the Moon Oracle has instead
+
+He leaned on his Decree nearly as hard (Stop the Clock: every foe frozen, every hero hasted). Now the first **Renewal** of a fight also freezes every foe for 3 s, wherever it is cast and
+whichever passive it has (`RENEWAL_FREEZE_MS`); a boss is held as long as the freeze's own rule allows. While it is still to come, aiming a Renewal marks the foes too. **12.3 tries (85%)** at the Infernal Host at 55, where he was.
+At the Orcs and the Undead (the cells above) he is within two tenths of a try of the Iron Stag at every level. The recorded `spells` scenario, which casts every spell, is
+recorded again; with the freeze off it keeps its hash, and nothing else moved.
+Tried first: 3 s of haste on the heroes it mends (17.1 tries), and a freeze of 2 s (16.1). `test/oracle-still.test.ts`.
 
 The relics, on the Infernal Host at 55 (60 runs, one try each): the Crown gave +1.7 points before and gives +1.7 now; the Herald's Horn +1.7 before and 0 now. One run in sixty is 1.7,
 so both are small and alike within the noise.

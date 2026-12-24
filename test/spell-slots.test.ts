@@ -1,5 +1,6 @@
 // SPELL-SLOTS (docs/notes/spell-slots.md): one spell slot at the start, the others opening with the army stars; a save from before
 // keeps the slots it had filled; equipping is held to the open slots; each opening is told once.
+import { TUTORIALS } from '../src/tutorialRules';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadMeta, newMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
@@ -10,7 +11,6 @@ import { SLOT_STARS, slotLockLine, slotsAtStars, slotsEmpty, slotWaiting, spellS
 import { SPELLS_NEED } from '../src/sim/modeUnlock';
 import { needMet } from '../src/sim/quests';
 import { QUESTS } from '../src/sim/questData';
-import { TIPS } from '../src/tips';
 import { botLoadout } from '../tools/autoplay';
 
 const store = () => {
@@ -165,9 +165,7 @@ test('the quest that counts Meteor waits for the spellbook; the first-hour tips 
   m.castle.mageTower = 1;
   assert.equal(needMet(m, q.needs!), true);
   // (FIX-WORDS: a king begins with its own school's first two spells, and its three battle slots are open from the start, KING-FIRST 3b)
-  assert.doesNotMatch(TIPS.mana.text, /begin with Heal/);
-  assert.doesNotMatch(TIPS.mana.text, /has spells/);
-  assert.match(TIPS.spellbook.text, /Three spells ride into every fight/);
+  assert.match(TUTORIALS.find((t) => t.id === 'spellSlots')!.lines.join(' '), /three spells into every fight/);
 });
 
 // FIX-RULES (docs/notes/fix-rules.md): the two readers that took the Chapel for the spellbook ask the Mage Tower.

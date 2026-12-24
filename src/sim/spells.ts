@@ -15,6 +15,7 @@ import { passiveCan, passiveCast, tickPassives } from './spellPassiveFx';
 import { displace, moveMany } from './toolkit/move';
 import { relicFoeSlow, relicMana, relicSpeed } from './relicFight';
 import { perkSpeed, perkSpell, spellCost, spellHook, spellPower } from './traitPerks';
+import { fallenHeroes, raiseFree } from './lives';
 import { crownFree, crownSpend, keptCast, keptManaMult } from './keptFight';
 import { inReach, reachOf, reachScale, type Reach } from './spellShapes';
 
@@ -137,7 +138,7 @@ export const SPELLS: Record<SpellId, Spell> = {
   blink: sp('blink', 'Blink', 'Your most wounded hero leaps to the tapped tile and cannot be targeted for 1.5s', 3, 12000, 2),
   hex: sp('hex', 'Hex', 'Foes in a cone opening up the board from the tapped tile strike 30% weaker for 8s', 3, 10000, 2),
   lance: sp('lance', 'Light Lance', 'A beam of light runs down a whole column and hits every foe in it', 4, 9000, 3),
-  renewal: sp('renewal', 'Renewal', 'Heroes in a 3x3 regain 8% of their health every second for 8s', 4, 14000, 3),
+  renewal: sp('renewal', 'Renewal', 'Heroes in a 3x3 regain 8% of their health every second for 8s. The first each fight also freezes every foe for 3s', 4, 14000, 3),
   deepfreeze: sp('deepfreeze', 'Deep Freeze', 'The sturdiest foe in a 3x3 is frozen for 4s and takes 30% more from every blow', 4, 12000, 3),
   warcry: sp('warcry', 'Battle Cry', 'Every hero\'s skill meter jumps by 40', 4, 14000, 3, 'all'),
   bulwark: sp('bulwark', 'Bulwark', 'Every hero gains a shield worth 30% of its health for 6s', 5, 16000, 4, 'all'),
@@ -155,7 +156,7 @@ export const SPELLS: Record<SpellId, Spell> = {
   sunbeam: sp('sunbeam', 'Sunbeam', 'A beam of sun runs along the tapped row and burns every foe in it', 4, 9000, 3),
   venom: sp('venom', 'Venom Fang', 'The sturdiest foe in a 3x3 is bitten and poisoned three times over', 3, 8000, 2),
   mirage: sp('mirage', 'Mirage', 'Two decoys rise on free tiles in a 3x3 and draw the foes\' blows', 3, 14000, 2),
-  drain: sp('drain', 'Drain Life', 'The sturdiest foe in a 3x3 is struck, and your most wounded hero heals by the harm done', 4, 10000, 3),
+  drain: sp('drain', 'Drain Life', 'The sturdiest foe in a 3x3 is struck, and your most wounded hero heals by the harm done. Once a fight it also raises a fallen hero', 4, 10000, 3),
   bonewall: sp('bonewall', 'Bone Wall', 'A wall of bone three tiles wide bars the foes\' way for 8s', 3, 14000, 2),
   raisedead: sp('raisedead', 'Raise Dead', 'Up to two foes that fell in a 3x3 rise as wraiths and fight for you', 5, 20000, 4),
   // (KING-FIRST 1: the three starting schools' new spells, docs/notes/king-first-1.md)
@@ -252,6 +253,10 @@ export interface SpellState {
   clouds: Cloud[];
   /** How fast the mana fills (1 is usual; the castle's Mage Tower raises it). */
   rate: number;
+  /** NECRO-RISE: Drain Life has raised its fallen hero this fight. */
+  drainRose?: boolean;
+  /** ORACLE-STILL: Renewal has frozen the foes this fight. */
+  renewalStill?: boolean;
   /** Events recorded between ticks, handed out by the next one. */
   events: BattleEvent[];
   /** Mana over the bar's top, kept to pour back in (`fillMana`); unset until some spills. */
@@ -463,6 +468,10 @@ export function layShield(b: Battle, x: Unit, sh: NonNullable<Unit['shield']>): 
   x.shield = sh;
 }
 
+/** NECRO-RISE (docs/notes/decrees-gone.md): the share of its health a hero Drain Life raises stands up with (once a fight, for no life). */
+export const DRAIN_RISE = 0.4;
+/** ORACLE-STILL (docs/notes/decrees-gone.md): how long the first Renewal of a fight freezes every foe (a boss as long as the freeze's own rule holds one). */
+export const RENEWAL_FREEZE_MS = 3000;
 /** KING-SPELLS batch 4: the schools' new spells' numbers. */
 export const SHATTER_POWER = 90;
 export const THUNDER_POWER = 50;
@@ -1229,6 +1238,16 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       fx(x);
       break;
     }
+  }
+  // (NECRO-RISE: Drain Life, whichever way its passive plays it: the life taken puts the hero longest down back on its feet, once a fight)
+  if (id === 'drain' && echo === undefined && !s.drainRose) {
+    const down = fallenHeroes(b).sort((x, y) => (x.diedAt ?? 0) - (y.diedAt ?? 0) || x.id - y.id)[0];
+    if (down && raiseFree(b, down, DRAIN_RISE, ev)) s.drainRose = true;
+  }
+  // (ORACLE-STILL: the first Renewal, whichever way its passive plays it)
+  if (id === 'renewal' && echo === undefined && !s.renewalStill) {
+    s.renewalStill = true;
+    for (const x of b.units) if (x.alive && x.side === 'foe' && freezeFor(b, x, RENEWAL_FREEZE_MS, true)) x.step = undefined;
   }
   // (TRAIT-PERKS: the Mystics' echo and Conflux, the Arcanists' answer; an echo has none of its own)
   if (echo === undefined && b.perk) s.mana += perkSpell(b, id, u, v, cost, ev);

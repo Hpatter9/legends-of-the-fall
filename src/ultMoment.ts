@@ -14,6 +14,7 @@
 //
 // It never changes the battle: the page's fight loop asks `holdsBattle` before stepping it (and `runsEffects` before stepping the effects).
 
+import duchessFace from './art/duchess/face.webp';
 import { type Battle, type BattleEvent, type Unit } from './sim/battle';
 import { keyOf, ultimateOf } from './sim/abilities';
 import { heroName } from './sim/heroNames';
@@ -64,8 +65,10 @@ export interface UltMomentOpts {
 /** Whether the art a slash was given is a hero's awakened painting (a Mythic's frame then shows its awakened one). */
 const awakenedArt = (url: string): number => (url.startsWith('heroes/awakened-') ? 1 : 0);
 
+/** (FIRST-HOUR-4: Duchess, who joins a fight as a fighter with an ultimate of her own, has no portrait file: her painted face. One was asked for
+ *  that is not there, and her slash was drawn with no picture.) */
 /** A hero's painted art: the awakened art once awakened, else the portrait (every one of the 45 has both, cached for offline play). */
-export const heroArtUrl = (kind: string, awakened: number): string => (awakened > 0 ? `heroes/awakened-${kind}.webp` : `heroes/${kind}-portrait.webp`);
+export const heroArtUrl = (kind: string, awakened: number): string => (kind === 'duchess' ? duchessFace : awakened > 0 ? `heroes/awakened-${kind}.webp` : `heroes/${kind}-portrait.webp`);
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 const NONE: UltTargets = { struck: [], helped: [], tiles: [] };

@@ -3,7 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AREAS, boardOk, DIRS, makeBoard, standable, type Board, type Ground } from '../src/sim/board';
-import { BODY_MIN, LAND_SENSE, senseLand } from '../src/sim/landSense';
+import { BODY_MIN, LAND_SENSE, ROAD_SENSE, roadSenseNow, senseLand } from '../src/sim/landSense';
+import { armyRun, chainOf, type Run } from '../src/sim/run';
+import { startRoad } from '../src/sim/road';
+import { newCastle } from '../src/sim/castle';
 import { startBattle } from '../src/sim/battle';
 import { rimOf, RIM_PIECES_MAX } from '../src/render/landRimRules';
 import { PLANS, sceneAt, stripsFor } from '../src/render/landScenes';
@@ -65,10 +68,13 @@ test('the track is one walk from the heroes\' edge to the foes\', and is walked 
 });
 
 const beside = (b: Board, i: number) => DIRS.map(([du, dv]) => [(i % b.w) + du, Math.floor(i / b.w) + dv]).filter(([u, v]) => u >= 0 && v >= 0 && u < b.w && v < b.d).map(([u, v]) => v * b.w + u);
-const alone = (b: Board, kind: Ground) => b.tiles.filter((t, i) => t.ground === kind && !beside(b, i).some((j) => b.tiles[j].ground === kind || b.tiles[j].ground === 'deep')).length;
+// (a river's own tiles, between its bridges, are no scraps: `stream`)
+const alone = (b: Board, kind: Ground) => b.tiles.filter((t, i) => t.ground === kind && !t.stream && !beside(b, i).some((j) => b.tiles[j].ground === kind || b.tiles[j].ground === 'deep')).length;
 
-test('the ground is put in order: every tile still walkable, fewer odd steps, no scrap of water or growth by itself', () => {
-  LAND_SENSE.on = true;
+test('the ground is put in order: every tile still walkable, no scrap of water or growth by itself, and (with every part on) fewer odd steps', () => {
+  // (every part of the rule is held to its word here, the three that are off in the game too)
+  const shipped = { ...LAND_SENSE };
+  Object.assign(LAND_SENSE, { on: true, levels: true, lava: true, rocks: true });
   let [steps0, steps1, lone0, lone1, water] = [0, 0, 0, 0, 0];
   const steps = (b: Board) => b.tiles.reduce((n, t, i) => n + beside(b, i).filter((j) => b.tiles[j].h !== t.h).length, 0);
   for (const area of AREAS)
@@ -96,12 +102,33 @@ test('the ground is put in order: every tile still walkable, fewer odd steps, no
   assert.ok(lone1 < lone0 * 0.12, `${lone0} scraps to ${lone1}`);
   assert.ok(water < 40, `${water} tiles of water over a drop`);
   assert.ok(BODY_MIN >= 3);
-  LAND_SENSE.on = false;
+  Object.assign(LAND_SENSE, shipped);
+});
+
+test('as the game plays: water, ice and growth are gathered, no height or boulder is moved but a pool\'s own bed', () => {
+  assert.deepEqual(LAND_SENSE, { on: true, levels: false, water: true, lava: false, tall: true, rocks: false });
+  let [lone0, lone1, moved, tiles] = [0, 0, 0, 0];
+  for (const area of AREAS) for (let seed = 1; seed <= 30; seed++) {
+    const was = makeBoard(seed, area);
+    const b = makeBoard(seed, area);
+    senseLand(b);
+    assert.ok(boardOk(b), `${area} ${seed}`);
+    b.tiles.forEach((t, i) => {
+      assert.equal(!!t.rock, !!was.tiles[i].rock, `${area} ${seed}: a boulder at ${i}`);
+      assert.equal(t.ground === 'lava', was.tiles[i].ground === 'lava', `${area} ${seed}: the lava at ${i}`);
+      if (t.h !== was.tiles[i].h) moved++, assert.ok(t.ground === 'water', `${area} ${seed}: the height of ${i}`);
+      tiles++;
+    });
+    for (const kind of ['water', 'ice', 'tall'] as const) (lone0 += alone(was, kind)), (lone1 += alone(b, kind));
+  }
+  assert.ok(moved < tiles * 0.02, `${moved} of ${tiles} heights moved`);
+  assert.ok(lone1 < lone0 * 0.12, `${lone0} scraps to ${lone1}`);
 });
 
 test('with the switch off a fight\'s board is the one it always was', () => {
-  assert.equal(LAND_SENSE.on, false, 'off until it leaves every hero within the balance test');
-    for (const area of ['plains', 'forest', 'ruins'] as const) for (let seed = 1; seed <= 5; seed++) assert.deepEqual(startBattle(seed, 'skeletons', { area }).board, makeBoard(seed, area));
+  LAND_SENSE.on = false;
+  for (const area of ['plains', 'forest', 'ruins'] as const) for (let seed = 1; seed <= 5; seed++) assert.deepEqual(startBattle(seed, 'skeletons', { area }).board, makeBoard(seed, area));
+  LAND_SENSE.on = true;
 });
 
 // ---- an army's road ------------------------------------------------------------------------------------------------------------------
@@ -175,4 +202,57 @@ test('beside a road only a stream and a lake are drawn as water: no pool stands 
         else if ((t.scene === 'water' || t.scene === 'lava') && !t.ring) assert.ok(t.stream || t.ground === 'deep');
       }
   assert.ok(dry > 50, `${dry} pools drawn as land`);
+});
+
+// ---- the road's ground put in order -----------------------------------------------------------------------------------------------------
+
+test('an army\'s road put in order: no ice or growth alone on it and little lava, its rivers, arenas, heights and what blocks the way as they were', () => {
+  let [was, hot0, hot1] = [0, 0, 0];
+  for (const theme of ARMY_SCENARIOS) for (let seed = 1; seed <= 3; seed++) {
+    const old = planScenario(seed, theme, 15, boss).sections;
+    const now = planScenario(seed, theme, 15, boss, undefined, 2).sections;
+    now.forEach((s, k) => {
+      const [a, b] = [old[k].board, s.board];
+      const where = `${theme}/${seed}/${k + 1}`;
+      if (s.boss) return assert.deepEqual(b, a, `${where}: an arena is left as it is`);
+      assert.ok(boardOk(b), where);
+      b.tiles.forEach((t, i) => {
+        const o = a.tiles[i];
+        assert.deepEqual([t.h, t.rock, t.wall, t.barrel, t.bridge, t.scene, t.stream, t.tree], [o.h, o.rock, o.wall, o.barrel, o.bridge, o.scene, o.stream, o.tree], where);
+        if (o.stream || o.scene || o.ground === 'water' || o.ground === 'shrine') assert.equal(t.ground, o.ground, `${where}: ${i}`);
+      });
+      for (const kind of ['ice', 'tall'] as const) {
+        was += alone(a, kind);
+        assert.equal(alone(b, kind), 0, `${where}: ${kind} by itself`);
+      }
+      // (lava is laid where a level place for a body is near; it is never let on to a step)
+      hot0 += alone(a, 'lava');
+      hot1 += alone(b, 'lava');
+    });
+  }
+  assert.ok(was > 500, `${was} scraps before`);
+  assert.ok(hot1 < hot0 * 0.35, `${hot0} tiles of lava by themselves to ${hot1}`);
+});
+
+test('a run begun with the road\'s switch on keeps its road, and one begun before it walks the road it had', () => {
+  const on = ROAD_SENSE.on;
+  try {
+    ROAD_SENSE.on = false;
+    const before = armyRun(5, 'ogres');
+    assert.equal(before.roadSense, undefined);
+    ROAD_SENSE.on = true;
+    const after = armyRun(5, 'ogres');
+    assert.equal(after.roadSense, roadSenseNow());
+    assert.equal(startRoad(['knight'], newCastle(), 3).roadSense, roadSenseNow(), 'the Long Road too');
+    const saved = (r: Run): Run => JSON.parse(JSON.stringify(r));
+    const old = JSON.stringify(chainOf(saved(before)));
+    const laid = JSON.stringify(chainOf(saved(after)));
+    assert.notEqual(laid, old);
+    // (the switch turned under a run already begun changes nothing of it)
+    assert.equal(JSON.stringify(chainOf(saved(before))), old);
+    ROAD_SENSE.on = false;
+    assert.equal(JSON.stringify(chainOf(saved(after))), laid);
+  } finally {
+    ROAD_SENSE.on = on;
+  }
 });

@@ -13,6 +13,7 @@ import { duchessModeOk, type DuchessWish } from './duchessFight';
 import { startBattle, type Battle, type Boost, type Stage } from './battle';
 import { AREAS, CLASSIC_AREAS, type Area } from './board';
 import { buildChain, type Section } from './chain';
+import { roadSenseNow, type RoadSense } from './landSense';
 import { isScenario, planScenario, scenarioForArmy, type ScenarioId } from './scenario';
 import { hazardLevel } from './fieldTraps';
 import { BOSS_BANDS, FIELD_BANDS } from './foes';
@@ -46,6 +47,7 @@ import { TWISTS } from './twists';
 import { HEROES, UNITS } from './units';
 import { KEPT_RELICS, readLoadout as readKeptLoadout, type KeptLoadout } from './keptRelics';
 import { keptLives } from './keptFight';
+import { mayFightAgain } from './lastWave';
 import { readClearLog, type WaveFacts } from './clearLog';
 
 /** The top grade (rank): 1+1 make 2, 2+2 make 3, 3+3 make 4 (MERGE-TWO; it was three of a kind up to 3). */
@@ -140,6 +142,9 @@ export interface Run {
   /** QUEST-POSSIBLE: outside help hired this run: the passing cart's sellsword and guest, and a deserters' captain paid his wages (not the
    *  party's own heroes bought with Hire, `summons`). Optional: a run saved before it has hired none. A quest's "no sellsword hired" reads it. */
   hired?: number;
+  /** MAP-SENSE: how the ground of this run's army road is put in order (`landSense.ts`), fixed as the run begins, so a run under way keeps its
+   *  road. Optional: a run saved before it walks its road as it was planned. */
+  roadSense?: RoadSense;
   /** FIX-RULES: the run's waves as the quests' riders read them, from its first (`clearLog.ts`): a clear asked for a certain way is held
    *  to every one. Optional: a run saved before it has none, and is judged by its last wave as it was. */
   clearLog?: WaveFacts[];
@@ -233,6 +238,10 @@ export interface Run {
   /** LIVES-KEPT (`livesKept.ts`): written into the saved run the moment its fight is lost for good, so a page closed before the result is
    *  settled finds the run ended, not the wave to be fought again. */
   fell?: boolean;
+  /** LAST-WAVE RETRY (`lastWave.ts`): an army run as its last wave's deploy opened, for the one more try a loss there may take. */
+  lastWave?: Run;
+  /** LAST-WAVE RETRY: the last wave is being fought again (once a run). */
+  again?: boolean;
   /** LIVES-KEPT: the heroes (by roster id) who had fallen in this wave with no life left to raise them when its page closed: they stand out
    *  of the wave as it is fought again (`sitsOut`), and are back for the next. */
   down?: number[];
@@ -274,6 +283,12 @@ export function newRun(seed: number, party: readonly string[] = HEROES, castle: 
   return run;
 }
 
+/** A run that begins on an army's big map: its road's ground as the game lays it now, kept with the run. */
+export function setRoadSense(run: Run): void {
+  const how = roadSenseNow();
+  if (how) run.roadSense = how;
+}
+
 /** An army run's starting gold: exactly the first two hires (`summonCost` at 0 and 1 summons), and no hero to start with (`docs/notes/menus-unlocks.md`). */
 export const ARMY_START_GOLD = SUMMON_BASE + (SUMMON_BASE + SUMMON_STEP);
 
@@ -281,6 +296,7 @@ export const ARMY_START_GOLD = SUMMON_BASE + (SUMMON_BASE + SUMMON_STEP);
 export function armyRun(seed: number, army: string, party: readonly string[] = HEROES, castle: Castle = newCastle(), tier = 0): Run {
   const run = newRun(seed, party, castle, 0, ARMY_START_GOLD);
   run.mode = tier > 0 ? { kind: 'army', army, tier } : { kind: 'army', army };
+  setRoadSense(run);
   return run;
 }
 /** The difficulty tier an army run is fought on (0 Normal, for any other run too). */
@@ -563,11 +579,11 @@ export function chainOf(run: Run): Section[] | null {
   // (LONG-ROAD 5: a road stretch is fought on its army's own big map, as the army's runs are)
   const scenario = run.mode?.kind === 'army' ? (run.mode.scenario === 'classic' ? undefined : (run.mode.scenario ?? scenarioForArmy(army.id))) : run.mode?.kind === 'road' && ROAD_MAPS.on ? scenarioForArmy(roadFoeArmy(run.mode.leg)) : undefined;
   const seed = fightSeedOf(run);
-  const key = `${seed}:${army.id}:${area}:${scenario ?? 'standard'}`;
+  const key = `${seed}:${army.id}:${area}:${scenario ?? 'standard'}:${run.roadSense ?? 0}`;
   let c = chains.get(key);
   if (!c) {
     c = scenario
-      ? planScenario(seed, scenario, army.waves.length, (n) => !!army.waves[n - 1].boss, area).sections
+      ? planScenario(seed, scenario, army.waves.length, (n) => !!army.waves[n - 1].boss, area, run.roadSense).sections
       : buildChain(seed, army.waves.length, area, (n) => boardSeedOf(run, n), (n) => !!army.waves[n - 1].boss);
     if (chains.size > 32) chains.clear();
     chains.set(key, c);
@@ -597,7 +613,7 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
   // (the Nemesis War: an army run's nemeses take their places in the wave's band, from the run's snapshot. OWNER-LIST B: not while the
   // War is off: a run saved with its nemeses planned meets plain foes, its snapshot kept as it is)
   const named = army && (run.mode?.kind === 'army' || run.mode?.kind === 'muster') ? armyWaveBand(army, run.stage, tierOfRun(run), NEMESIS.on ? run.nemesis : undefined) : undefined;
-  return startBattle(boardSeedOf(run, run.stage), named ? named.band : army ? waveFoes(army, run.stage, tierOfRun(run)) : bandFor(run.stage), {
+  const b = startBattle(boardSeedOf(run, run.stage), named ? named.band : army ? waveFoes(army, run.stage, tierOfRun(run)) : bandFor(run.stage), {
     ...base,
     ...marchBoss,
     ...(march.heroHeal !== 1 ? { heal: march.heroHeal } : {}),
@@ -638,6 +654,9 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
     // (a quest battle has Duchess every time its story has her, and never otherwise: no roll)
     duchess: run.mode?.kind === 'quest' ? (questBattleById(run.mode.quest)?.duchess ? 'always' : 'never') : duchessModeOk(run.mode) ? duchess : 'never',
   });
+  // (LAST-WAVE RETRY: the same foes on the same ground, but its own luck: not the same fight blow for blow)
+  if (run.again) b.rng = mixSeed(b.rng, 0xa6a1);
+  return b;
 }
 
 /** Settle a finished fight: a win pays (and its stars pay gold) and moves on to the next stage; a loss ends the run. */
@@ -646,6 +665,8 @@ export function finish(run: Run, won: boolean, stars = 0): void {
   run.found = [];
   // (LIVES-KEPT: the wave is over: whoever stood out of it is back)
   delete run.down;
+  // (LAST-WAVE RETRY: settled, the choice is past)
+  delete run.lastWave;
   run.dropped = undefined;
   run.stars = (run.stars ?? 0) + stars;
   if (won) {
@@ -911,7 +932,8 @@ export function loadRun(store: Pick<Storage, 'getItem'> = localStorage, unreadab
       else delete r.duel;
     }
     // (LIVES-KEPT: a run lost as its page closed has ended)
-    if (r?.fell) r.over = true;
+    // (LAST-WAVE RETRY: unless it may fight that wave again: it waits for the choice, `mayFightAgain`)
+    if (r?.fell && !mayFightAgain(r)) r.over = true;
     return r && Array.isArray(r.roster) && typeof r.gold === 'number' && runFits(r) ? catalogueRun(r) : null;
   } catch {
     if (raw !== null && raw.trim() !== '' && raw !== 'null') unreadable?.(raw);

@@ -8,16 +8,23 @@
 // - TALL GROWTH: in thickets of three or more, near where it was, by water, a wall, a boulder or the board's edge.
 // - BOULDERS: at the foot of what they fell from, or against each other.
 //
-// Heights and ground are the fight's, so this is a rule behind its own switch, off for the recorded fights; it draws from no stream at all
+// Heights and ground are the fight's, so this is a rule behind its own switch (off for the recorded fights); it draws from no stream at all
 // (every choice is the nearest and lowest, ties by a hash of the seed), and `boardOk` is held after every step. Pure.
 
 import { boardOk, DEPLOY_ROWS, DIRS, LAVA_LANDS, standable, type Board, type Ground, type Tile } from './board';
 import { mixSeed } from './rng';
 
 /** The switch: with it off every board is as `makeBoard` left it. Each part has its own, so each can be measured by itself
- *  (OFF for now: it moved the Knight 8 points from the roster's average, where 6 is the most the hero balance test allows)
- *  (`node tools/map-sense/heroes.mjs`). */
-export const LAND_SENSE = { on: false, levels: true, water: true, tall: true, rocks: true };
+ *  (`node tools/map-sense/heroes.mjs`). Water, ice and tall growth are gathered; the heights, the boulders and the lava are built but off,
+ *  by their measure: the first two move single heroes the most, and lava gathered made the ashlands 2.6 points harder (docs/notes/map-sense.md). */
+export const LAND_SENSE = { on: true, levels: false, water: true, lava: false, tall: true, rocks: false };
+/** The same for an army's road (its big map, `scenario.ts`; the Long Road's stretches are fought on them too), behind a switch of its own:
+ *  ice, tall growth and lava on the road's own tiles lie in bodies. The rivers, the arenas and every height are left as planned. A run
+ *  keeps the road it began on (`Run.roadSense`), so the switch and `lava` are read only as a run begins. */
+export const ROAD_SENSE = { on: true, lava: true };
+/** How a run's road is put in order: as it was planned, its ice and growth gathered, or its lava with them. */
+export type RoadSense = 0 | 1 | 2;
+export const roadSenseNow = (): RoadSense => (!ROAD_SENSE.on ? 0 : ROAD_SENSE.lava ? 2 : 1);
 /** The fewest tiles a body of water, ice or lava, or a thicket, is made of. */
 export const BODY_MIN = 3;
 /** How far from where it was rolled a thing may be moved (tiles, walked). */
@@ -31,11 +38,19 @@ export function senseLand(b: Board): boolean {
   if (LAND_SENSE.levels) levelOdd(b);
   if (LAND_SENSE.water) {
     fords(b);
-    for (const kind of ['water', 'ice', 'lava'] as const) gather(b, kind);
+    for (const kind of ['water', 'ice'] as const) gather(b, kind);
   }
+  if (LAND_SENSE.lava) gather(b, 'lava');
   if (LAND_SENSE.tall) gather(b, 'tall');
   if (LAND_SENSE.rocks) settleRocks(b);
   return true;
+}
+
+/** Put one section of an army's road in order (in place, before its hazards are laid). */
+export function senseRoad(b: Board, how: RoadSense): void {
+  if (!how) return;
+  for (const kind of ['ice', 'tall'] as const) gather(b, kind);
+  if (how > 1) gather(b, 'lava', true);
 }
 
 const at = (b: Board, i: number): [number, number] => [i % b.w, Math.floor(i / b.w)];
@@ -90,6 +105,7 @@ function levelOdd(b: Board): void {
 
 /** A ford's shallows lie level with the river they cross, not a step over it. */
 function fords(b: Board): void {
+  if (LAVA_LANDS.includes(b.area)) return; // (the deep there is lava: a puddle beside it is no ford)
   b.tiles.forEach((t, i) => {
     if (t.ground !== 'water') return;
     const river = beside(b, i).map((j) => b.tiles[j]).find((n) => n.ground === 'deep');
@@ -97,15 +113,16 @@ function fords(b: Board): void {
   });
 }
 
-/** The bodies of one ground: tiles of it that touch. */
+/** The bodies of one ground: tiles of it that touch (an army's road: the river's own tiles, and the land beside the road, are none of them). */
 function bodies(b: Board, kind: Ground): number[][] {
   const out: number[][] = [];
   const seen = new Set<number>();
+  const of = (i: number) => b.tiles[i].ground === kind && !b.tiles[i].stream && !b.tiles[i].scene;
   for (let s = 0; s < b.tiles.length; s++) {
-    if (seen.has(s) || b.tiles[s].ground !== kind) continue;
+    if (seen.has(s) || !of(s)) continue;
     const body = [s];
     seen.add(s);
-    for (let k = 0; k < body.length; k++) for (const j of beside(b, body[k])) if (!seen.has(j) && b.tiles[j].ground === kind) (seen.add(j), body.push(j));
+    for (let k = 0; k < body.length; k++) for (const j of beside(b, body[k])) if (!seen.has(j) && of(j)) (seen.add(j), body.push(j));
     out.push(body);
   }
   return out;
@@ -120,8 +137,9 @@ const rowOf = (b: Board, i: number) => Math.floor(i / b.w);
 /** Which part of the field a tile lies in: the foes' rows, the middle, the heroes' rows (nothing is moved from one to another). */
 const part = (b: Board, i: number): number => (rowOf(b, i) < DEPLOY_ROWS ? 0 : rowOf(b, i) >= b.d - DEPLOY_ROWS ? 2 : 1);
 
-/** Bring a ground's scraps together: those that lie near each other in one part of the field become one body, where such a thing would lie. */
-function gather(b: Board, kind: 'water' | 'ice' | 'lava' | 'tall'): void {
+/** Bring a ground's scraps together: those that lie near each other in one part of the field become one body, where such a thing would lie
+ *  (`keepLevel`: no height is moved, so a liquid's body lies on tiles of one height). */
+function gather(b: Board, kind: 'water' | 'ice' | 'lava' | 'tall', keepLevel = false): void {
   const deepLava = LAVA_LANDS.includes(b.area);
   // (a ford, or shallows on a river's or a lake's edge, is where it belongs)
   const found = bodies(b, kind).filter((body) => !body.some((i) => beside(b, i).some((j) => b.tiles[j].ground === 'deep' && !(kind === 'water' && deepLava))));
@@ -140,28 +158,33 @@ function gather(b: Board, kind: 'water' | 'ice' | 'lava' | 'tall'): void {
     if (!size) continue;
     // (nowhere better: a body stays as it was rolled, a scrap goes)
     const back = () => { for (const body of found) if (body.length >= BODY_MIN && g.includes(body[0])) for (const i of body) b.tiles[i].ground = kind; };
-    const spot = site(b, kind, g, size);
+    const spot = site(b, kind, g, size, keepLevel);
     if (!spot) {
       back();
       continue;
     }
     const low = Math.min(...spot.map((i) => b.tiles[i].h));
-    const laid = tryOn(b, spot, () => {
+    const lay = () => {
       for (const i of spot) {
         b.tiles[i].ground = kind;
         delete b.tiles[i].bush;
         if (liquid) b.tiles[i].h = low;
       }
-    });
+    };
+    // (what lies on the ground stops nobody: only a height moved can)
+    const laid = spot.every((i) => !liquid || b.tiles[i].h === low) ? (lay(), true) : tryOn(b, spot, lay);
     if (!laid) back();
   }
 }
 
 /** The best place for a body of `size` tiles near where its scraps lay: grown tile by tile from each tile near by, the one that costs least. */
-function site(b: Board, kind: Ground, from: number[], size: number): number[] | null {
+function site(b: Board, kind: Ground, from: number[], size: number, keepLevel: boolean): number[] | null {
   const home = part(b, from[0]);
   const liquid = kind === 'water' || kind === 'lava';
-  const ok = (i: number) => plain(b.tiles[i]) && part(b, i) === home && from.some((j) => apart(b, i, j) <= SHIFT);
+  // (worked out once a search: how far each tile is from the nearest of the scraps, and whether it may be built on)
+  const far = b.tiles.map((_, i) => from.reduce((n, j) => Math.min(n, apart(b, i, j)), Infinity));
+  const may = b.tiles.map((t, i) => far[i] <= SHIFT && part(b, i) === home && plain(t));
+  const ok = (i: number) => may[i];
   const nearEdge = (i: number) => { const [u, v] = at(b, i); return u === b.w - 1 || v === b.d - 1; };
   const farEdge = (i: number) => i % b.w === 0 || i < b.w;
   let best: number[] | null = null;
@@ -176,7 +199,7 @@ function site(b: Board, kind: Ground, from: number[], size: number): number[] | 
       let score = -Infinity;
       for (const i of body)
         for (const j of beside(b, i)) {
-          if (body.includes(j) || !ok(j) || (liquid && Math.abs(b.tiles[j].h - h) > 1)) continue;
+          if (body.includes(j) || !ok(j) || (liquid && Math.abs(b.tiles[j].h - h) > (keepLevel ? 0 : 1))) continue;
           const touch = beside(b, j).filter((k) => body.includes(k)).length;
           const sc = touch * 2 - Math.abs(b.tiles[j].h - h) * 3 - (liquid && nearEdge(j) ? 4 : 0) + ((mixSeed(b.seed, 0x5e75e, j) >>> 0) % 100) / 200;
           if (sc > score) (score = sc), (next = j);
@@ -186,7 +209,7 @@ function site(b: Board, kind: Ground, from: number[], size: number): number[] | 
     }
     if (body.length < Math.min(size, BODY_MIN)) continue;
     const low = Math.min(...body.map((i) => b.tiles[i].h));
-    let cost = body.reduce((n, i) => n + Math.min(...from.map((j) => apart(b, i, j))), 0) / body.length;
+    let cost = body.reduce((n, i) => n + far[i], 0) / body.length;
     cost += (size - body.length) * 2;
     if (liquid) {
       const bank = new Set(body.flatMap((i) => beside(b, i)).filter((j) => !body.includes(j)));

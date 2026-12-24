@@ -22,7 +22,7 @@ import { PERK } from '../src/sim/traitPerks';
 import { TRAITS } from '../src/sim/traits';
 import { HASTE_MULT, SLOW_MULT } from '../src/sim/spells';
 import { MATCH_WORDS, RESIST_WORDS, WEAK_WORDS } from '../src/armyWeaknessRules';
-import { STEPS } from '../src/firstStepsRules';
+import { TUTORIALS } from '../src/tutorialRules';
 import { statRows } from '../src/hallRules';
 import { heartsLabel } from '../src/heartRowsRules';
 import { AILMENT_WORDS } from '../src/heroLiveRules';
@@ -256,14 +256,11 @@ test('an Eidolon\'s trial: its summoning says how many it calls, and its hide wh
 test('the lives: ten, a rise after five seconds, in every place that says so', () => {
   assert.equal(LIVES, 10);
   assert.equal(REVIVE_MS, 5000);
-  const step = STEPS.find((s) => s.id === 'lives')!;
-  has(step.title, 'Ten lives', 'the first steps');
-  has(step.line, 'ten lives', 'the first steps');
-  has(step.line, 'after five seconds', 'the first steps');
+  const told = TUTORIALS.find((t) => t.id === 'lives')!;
+  has(told.title, 'Ten lives', 'the tutorial');
+  has(told.lines.join(' '), 'ten lives', 'the tutorial');
+  has(told.lines.join(' '), 'after five seconds', 'the tutorial');
   has(heartsLabel(7, LIVES, REVIVE_MS / 1000), `7 of ${LIVES} lives left. A fallen hero rises after ${REVIVE_MS / 1000} seconds`, 'the hearts');
-  // (the tip is in a module of the page: its words are read from the file)
-  const tips = readFileSync('src/tips.ts', 'utf8');
-  has(tips, `the party shares ten, and a fallen hero rises after ${REVIVE_MS / 1000} seconds for one`, 'the tip');
   const road = readFileSync('src/roadRules.ts', 'utf8');
   // (FIX-RULES: built from the run's real all, `livesMax`: "ten", or the Marrow Chalice's more; `fix-rules-traits.test.ts` reads both)
   has(road, "Your lives are refilled to ${lives === 10 ? 'ten' : lives}.", 'the waystone');
@@ -271,7 +268,7 @@ test('the lives: ten, a rise after five seconds, in every place that says so', (
   has(VIGILS.shielded.line, `shield of ${pct(RITES.SHIELD)} of its health`, 'the Vigil');
   has(VIGILS.swift.line, `hasted for ${RITES.HASTE_MS / 1000} s`, 'the Vigil');
   // (no page speaks of the old two hearts)
-  for (const f of ['src/tips.ts', 'src/firstStepsRules.ts', 'src/tutorialRules.ts', 'src/heartRowsRules.ts']) assert.doesNotMatch(readFileSync(f, 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''), /two hearts|a heart is|second heart/i, f);
+  for (const f of ['src/firstStepsRules.ts', 'src/tutorialRules.ts', 'src/heartRowsRules.ts']) assert.doesNotMatch(readFileSync(f, 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''), /two hearts|a heart is|second heart/i, f);
 });
 
 test('army weakness, the tiers and the Hall in words', () => {

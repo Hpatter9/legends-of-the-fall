@@ -17,7 +17,7 @@ html, body, button, input { font-synthesis: none; }
 #top h1 { display: none; }
 #status { padding-right: 180px; font-size: 12px; white-space: normal; line-height: 1.3; }
 .card b, .ptCard b, .ptSlot b { letter-spacing: -1px; }
-button, .card, .chip, .hmCard, .hmNote, .hmLink, #panel, #hmTabs, #hmTop, .hmBanner, .trait, .spell, .round, .hmPanel, .hsheet, #tip, .hcard, .hrow, .brow,
+button, .card, .chip, .hmCard, .hmNote, .hmLink, #panel, #hmTabs, #hmTop, .hmBanner, .trait, .spell, .round, .hmPanel, .hsheet, .hcard, .hrow, .brow,
 .setting, .toast, .flip .face, .flip .back, #collection .hero, #banner, #hmSub h2, #settings h2, #gacha h2, body #spellbook h2 { image-rendering: pixelated; }
 /* a hard four-way outline for text that sits straight on the board or the sky */
 :root { --outline: 0 1px 0 var(--black), 0 -1px 0 var(--black), 1px 0 0 var(--black), -1px 0 0 var(--black), 0 2px 0 var(--black); }
@@ -130,21 +130,12 @@ body .sbMeter i span { background: linear-gradient(var(--e8) 50%, var(--e5) 50%)
 #mana b { text-shadow: var(--outline); }
 
 /* ---- panels: the framed wood with rivets (12px) ---- */
-.hmPanel, .hsheet, #tip {
+.hmPanel, .hsheet {
   border-style: solid; border-width: 12px; border-radius: 0; box-shadow: none; outline: 0; background: none; margin-top: 2px; margin-bottom: 2px;
   border-image: url(ui/panel.png) 6 fill / 12px stretch;
 }
 .hmPanel { padding: 4px; }
 .hsheet { padding: 4px; }
-#tip { padding: 0; }
-#tip button { min-height: 40px; font-size: 14px; }
-#tip #tipSkip { background: none; border: 0; border-image: none; min-height: 40px; padding: 0 4px; }
-#tip i { width: 16px; height: 16px; border: 0; background: var(--gold-hi); clip-path: polygon(0 0, 100% 0, 100% 12.5%, 87.5% 12.5%, 87.5% 25%, 75% 25%, 75% 37.5%, 62.5% 37.5%, 62.5% 50%, 37.5% 50%, 37.5% 37.5%, 25% 37.5%, 25% 25%, 12.5% 25%, 12.5% 12.5%, 0 12.5%); }
-#tip[data-side='above'] i { bottom: -16px; left: calc(var(--ax) - 8px); transform: none; }
-#tip[data-side='below'] i { top: -16px; left: calc(var(--ax) - 8px); transform: rotate(180deg); }
-#tip[data-side='left'] i { right: -16px; top: calc(var(--ay) - 8px); transform: rotate(-90deg); }
-#tip[data-side='right'] i { left: -16px; top: calc(var(--ay) - 8px); transform: rotate(90deg); }
-#tip[data-side] i { border: 0; }
 .tipLit { outline: 2px solid var(--gold-hi); outline-offset: 2px; box-shadow: 0 0 0 4px rgb(var(--e7-rgb) / 0.35); animation: none; }
 @media (prefers-reduced-motion: reduce) { .tipLit { animation: none; } }
 

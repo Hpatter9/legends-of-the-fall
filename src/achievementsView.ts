@@ -78,8 +78,8 @@ function row(a: Achievement, m: Meta, claim: (ids: string[]) => void): HTMLEleme
 }
 
 /** Pop up a toast for each achievement just earned, one after another. */
-export function toastAchievements(list: readonly Achievement[]): void {
-  for (const a of list) toast(`Achievement: ${a.name} · claim ${countOf(a.crowns, 'crown')} and ${stoneWord(stonesOfAchievement(a))}`);
+export function noteAchievements(list: readonly Achievement[]): void {
+  for (const a of list) noteNotice(`Achievement: ${a.name} · claim ${countOf(a.crowns, 'crown')} and ${stoneWord(stonesOfAchievement(a))}`);
 }
 
 /** The one-time toast for a save from before the summoning stones: the stones it was given so it is not set back. */
@@ -109,6 +109,9 @@ export function clearNotices(): void {
 export function noteNotice(line: string): void {
   if (!told.includes(line)) told.push(line);
 }
+
+/** Keep these lines for the run's recap, without a toast. */
+export const noteLines = (lines: readonly string[]): void => lines.forEach(noteNotice);
 
 function toast(line: string): void {
   noteNotice(line);

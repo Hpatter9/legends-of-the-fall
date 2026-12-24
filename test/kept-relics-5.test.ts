@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FOLDED_BOONS, GREAT_RELIC_IDS, RELIC_IDS, RELICS, relicEffects } from '../src/sim/relics';
 import { newMeta } from '../src/sim/meta';
-import { dueOnPage, settleTutorials, tutorialOf } from '../src/tutorialRules';
+import { unreadTutorials, settleTutorials, tutorialOf } from '../src/tutorialRules';
 import { SETS } from '../src/sim/relicSets';
 import { relicTaken } from '../src/sim/relicFight';
 import type { Battle, Unit } from '../src/sim/battle';
@@ -22,21 +22,21 @@ test('the Phoenix Feather, the Ember of the Great Hall and the Crown of the Firs
   assert.ok(RELIC_IDS.includes('warDrum') && GREAT_RELIC_IDS.includes('dragonHeart') && !!RELICS.dragonScale);
 });
 
-test('the Relics tutorial: told on the War Council once the guided first run is over, and once to a save from before', () => {
+test('the Relics tutorial: there to read once the guided first run is over, and once to a save from before', () => {
   const t = tutorialOf('relics');
   assert.ok(t && t.at === 'warCouncil' && t.newer);
   const m = newMeta(1);
   settleTutorials(m);
   // (in the guided first run: not yet)
   m.firstSteps = { done: [] };
-  assert.ok(!dueOnPage(m, 'warCouncil').includes('relics'));
+  assert.ok(!unreadTutorials(m).includes('relics'));
   // (the first run over, or the guide skipped; CASTLE-GATES: and the Reliquary standing)
   m.firstSteps = { done: [], ran: true };
-  assert.ok(!dueOnPage(m, 'warCouncil').includes('relics'), 'not before the Reliquary');
+  assert.ok(!unreadTutorials(m).includes('relics'), 'not before the Reliquary');
   m.castle.armoury = 1;
-  assert.ok(dueOnPage(m, 'warCouncil').includes('relics'));
+  assert.ok(unreadTutorials(m).includes('relics'));
   m.firstSteps = { done: [], off: true };
-  assert.ok(dueOnPage(m, 'warCouncil').includes('relics'));
+  assert.ok(unreadTutorials(m).includes('relics'));
   // (a veteran's first load with the tutorials does not mark it seen: it is newer than its unlock)
   const old = { ...newMeta(2), pulls: 3, tutorials: undefined } as unknown as ReturnType<typeof newMeta>;
   settleTutorials(old);

@@ -40,7 +40,6 @@ export const GUARDED: readonly GuardedPopup[] = [
   { sel: '#result.passing:not([hidden])', always: true, file: 'main.ts' },
   { sel: '#recap', always: true, file: 'recapView.ts' },
   { sel: '#autoSum', always: true, file: 'main.ts' },
-  { sel: '#tip:not([hidden])', file: 'tips.ts' },
   // (rewards and reveals: a chest opened, a film's end card, an Eidolon's piece)
   { sel: '.chestShow', always: true, file: 'chestStash.ts' },
   { sel: '.rvCard', always: true, file: 'revealCard.ts' },

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { GROUND_FIRE, GUARDIAN, groundFireFrame, guardianFrame, guardianMs } from '../src/render/wiredStripRules';
+import { GUARDIAN, guardianFrame, guardianMs } from '../src/render/wiredStripRules';
 import { LAND_PIECES } from '../src/render/landPiecesData';
 import { PB_ICONS } from '../src/paintedButton';
 import layout from '../src/art/units/sheets.json';
@@ -18,16 +18,6 @@ const webpSize = (path: string): [number, number] => {
   }
   return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
 };
-
-test('the ground fire loops through its eight frames and lays its diamond on the tile', () => {
-  assert.deepEqual(webpSize('src/art/fx/ground-fire.webp'), [GROUND_FIRE.w * GROUND_FIRE.n, GROUND_FIRE.h]);
-  assert.equal(groundFireFrame(0), 0);
-  assert.equal(groundFireFrame(GROUND_FIRE.frameMs * 9), 1, 'it loops');
-  assert.equal(groundFireFrame(5000, true), 0, 'still for reduced motion');
-  // (the diamond, 128 wide, lies on the board's 64 px tile; its middle is the anchor)
-  assert.equal(GROUND_FIRE.w * GROUND_FIRE.scale, 64);
-  assert.equal(GROUND_FIRE.anchorY * GROUND_FIRE.h, 56);
-});
 
 test("Ilyra's guardian plays once, holding its catching pose longest, and keeps that pose still for reduced motion", () => {
   assert.deepEqual(webpSize('src/art/fx/ilyra-guardian.webp'), [GUARDIAN.w * GUARDIAN.n, GUARDIAN.h]);

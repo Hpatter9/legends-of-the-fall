@@ -85,6 +85,9 @@ export class WeatherView {
 
   constructor() {
     this.root.eventMode = 'none';
+    // (a group of its own: its sheets cover the whole screen, and drawn in one batch with a dozen of the board's pictures every pixel of them
+    // costs more; measured in docs/notes/battle-fx.md)
+    this.root.isRenderGroup = true;
     this.lights.eventMode = 'none';
     this.lights.zIndex = 9e6;
     this.tint.alpha = 0;

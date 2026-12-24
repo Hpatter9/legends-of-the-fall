@@ -16,6 +16,7 @@ import { shopPrice } from './chestShop';
 import { modeOpen } from './modeUnlock';
 import { readyToRise } from './rankUp';
 import { ravensHelp } from './unlock';
+import { CLASS_OF } from './starter';
 import { roleOf } from './suggest';
 import { canLearn, pointsFree, TREES } from './talents';
 import { countTraits, traitsOf } from './traits';
@@ -157,7 +158,9 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
     out.push({ id: 'synergy', text: `One more ${c.trait.name} hero wakes "${next.text}". ${nameOf(who)} is on the bench and has it.`, button: 'Party', go: { to: 'party' } });
     break;
   }
-  if (party.length && !party.some((k) => roleOf(k) === 'front')) out.push({ id: 'front', text: 'Nobody stood at the front. Bring a sturdy hero to take the blows, and keep the shooters behind them.', button: 'Party', go: { to: 'party' } });
+  // (FIRST-HOUR-4: a hero the game calls a Front-liner stands at the front, whatever else it does: the Paladin counts as a support to the party's
+  //  suggester, and a new player's Holy band, with him in it, was told "Nobody stood at the front")
+  if (party.length && !party.some((k) => roleOf(k) === 'front' || CLASS_OF[k] === 'front')) out.push({ id: 'front', text: 'Nobody stood at the front. Bring a sturdy hero to take the blows, and keep the shooters behind them.', button: 'Party', go: { to: 'party' } });
 
   // (the plain advice, when the save has little else to say)
   out.push({ id: 'ground', text: 'Tanks in the front row, shooters on high ground. Shots from above hit harder.' });

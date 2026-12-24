@@ -77,7 +77,9 @@ export function tiersOf(ids: readonly SpellId[]): SpellTier[] {
 /** Owe spells learnt: they join the one spells notice already owed (its tiers merged), or start one. Never a notice a spell.
  *  Returns the queue (changed in place). */
 export function oweSpells(q: Notice[], ids: readonly SpellId[]): Notice[] {
-  if (!ids.length) return q;
+  // (FIRST-HOUR-4: the Mage Tower's own card is owed, as it first stands: it says the king can learn spells and leads to them, so the first
+  //  tier has no second card behind it)
+  if (!ids.length || q.some((n) => n.kind === 'gate' && n.feature === 'spells')) return q;
   const have = q.find((n): n is Extract<Notice, { kind: 'spells' }> => n.kind === 'spells');
   if (!have) {
     q.push({ kind: 'spells', tiers: tiersOf(ids) });

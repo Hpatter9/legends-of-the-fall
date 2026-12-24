@@ -84,7 +84,6 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   // menu now, the first rule's)
   // (the short card over the march, by a tap)
   { sel: '#result.passing:not([hidden])', kind: 'overlay', file: 'main.ts' },
-  { sel: '#tip:not([hidden])', kind: 'overlay', act: ['#tipGot'], file: 'tips.ts' },
   // (the cards and pages built before the standard)
   // (FIX-RUNS: a chest's way out reads "Collect", which is none of the way-out words: named, so Back collects once it shows; while the
   //  chest is still opening the button is hidden, and Back falls through to the tap that hurries it)

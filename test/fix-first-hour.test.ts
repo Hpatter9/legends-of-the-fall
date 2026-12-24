@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 // @ts-expect-error: a plain Node module of the tool's, with no types
 import { listFaults, NOT_KEPT } from '../tools/fix-first-hour/list.mjs';
 import { KING_FIELD_H, kingCover } from '../src/kingFieldRules';
-import { aimPlace, ALWAYS_OPEN, currentStep, RUN_ORDER, runeCardWaits, runPartOn, type CoachScreen, type FirstSteps } from '../src/firstStepsRules';
+import { aimPlace, ALWAYS_OPEN, RUN_ORDER, runeCardWaits, runPartOn, type FirstSteps } from '../src/firstStepsRules';
 import { RAVEN_ART, ravenArtToLoad } from '../src/heroHorizonRules';
 import { fingerUnder, HOLD_LIFT } from '../src/mergeDropRules';
 import { comebackTips } from '../src/sim/comeback';
@@ -50,7 +50,7 @@ describe('FIX-FIRST-HOUR: the tutorial\'s tile', () => {
 describe('FIX-FIRST-HOUR: the first rune\'s card', () => {
   const fs = (done: string[], more: Partial<FirstSteps> = {}): FirstSteps => ({ done, ...more }) as FirstSteps;
   it('waits while the guided run still has marks to show', () => {
-    const early = fs(['hire', 'place', 'hire2', 'place2', 'fight']);
+    const early = fs(['hire', 'place', 'hire2', 'fight']);
     assert.ok(runPartOn(early));
     assert.equal(runeCardWaits(early, false, 1), true, 'the second wave\'s deploy: the marks hold the screen');
   });
@@ -82,19 +82,6 @@ describe('FIX-FIRST-HOUR: the raven paintings', () => {
   });
 });
 
-describe('FIX-FIRST-HOUR: the camp\'s tour lets the Rookery be raised', () => {
-  const fs: FirstSteps = { done: [...RUN_ORDER, 'campCastle'], ran: true };
-  const shut = ['summoning', 'heroes', 'spells', 'relics', 'eidolons'] as const;
-  const camp = (more: Partial<CoachScreen>): CoachScreen => ({ where: 'home', clear: true, tab: 'battle', claimable: 2, castleOpen: true, ...more });
-  it('the achievements\' mark does not come up over the Castle\'s map while the Rookery is still to raise', () => {
-    assert.equal(currentStep(fs, camp({ tab: 'castle', shut })), null, 'the call was tapped, the map is on the Rookery\'s plot: nothing covers it');
-  });
-  it('it comes once the Rookery stands, or back on the Battle tab', () => {
-    assert.equal(currentStep(fs, camp({ tab: 'castle', shut: shut.filter((f) => f !== 'summoning') }))?.id, 'campTrophy');
-    assert.equal(currentStep(fs, camp({ tab: 'battle', shut }))?.id, 'campTrophy');
-  });
-});
-
 describe('FIX-FIRST-HOUR: the first loss\'s pointers', () => {
   const lost = () => {
     const m = startedMeta(7);
@@ -117,6 +104,13 @@ describe('FIX-FIRST-HOUR: the first loss\'s pointers', () => {
     const tips = comebackTips(m, { army: 'undead', tier: 0, party: m.party, shut: [] }, 10);
     assert.deepEqual(tips.find((t) => t.id === 'train')?.go, { to: 'heroes' });
     assert.ok(tips.some((t) => t.id === 'summon'));
+  });
+  it('a band with a Front-liner is never told that nobody stood at the front (FIRST-HOUR-4: the Paladin)', () => {
+    const m = lost();
+    const front = (party: string[]) => comebackTips(m, { army: 'orcs', tier: 0, party, shut: [] }, 10).some((t) => t.id === 'front');
+    assert.equal(front(['paladin', 'inquisitor', 'cleric']), false);
+    assert.equal(front(['knight', 'ranger']), false);
+    assert.equal(front(['inquisitor', 'cleric']), true);
   });
   it('a pointer to a hero opens no sheet under the Hall\'s shut card', () => {
     const home = readFileSync('src/home.ts', 'utf8');
@@ -243,10 +237,3 @@ describe('SECOND-HOUR: the king\'s magic mark', () => {
   });
 });
 
-describe('FIX-FIRST-HOUR: a page\'s card and a tip\'s bubble', () => {
-  it('the card waits for the bubble to go, as it does for a hero\'s reveal', () => {
-    const view = readFileSync('src/tutorialView.ts', 'utf8');
-    assert.equal(view.match(/if \(revealing\(\) \|\| tipUp\(\)\)/g)?.length, 2);
-    assert.match(view, /#tip:not\(\[hidden\]\)/);
-  });
-});

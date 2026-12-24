@@ -83,78 +83,6 @@ button.danger:active:not(:disabled) {
 #ask .omFoot button { flex: 1 1 0; min-width: 0; font: 700 14px var(--body); letter-spacing: 0; }
 
 /* --------------------------------------------------------------------------
-   4. ADVISOR'S COUNSEL TOOLTIP POPUP (#tip)
-   -------------------------------------------------------------------------- */
-#tip {
-  border: 2px solid var(--ornate-brass-mid);
-  border-radius: 6px;
-  background: linear-gradient(180deg, #242820f8 0%, #171a14fa 100%), url(ui/page.png);
-  color: #f1ead9;
-  box-shadow: inset 0 0 0 1px #483d27, inset 0 1px 0 rgba(255, 230, 170, 0.25), 0 10px 25px rgba(0, 0, 0, 0.8);
-  padding: 14px 14px 12px;
-  max-width: min(320px, calc(100vw - 28px));
-  box-sizing: border-box;
-}
-
-.tipEyebrow {
-  display: block;
-  text-align: center;
-  color: var(--ornate-brass);
-  font: 700 10px/1.2 var(--body);
-  letter-spacing: 0.16em;
-  margin-bottom: 6px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-}
-
-#tipText {
-  margin: 0 0 10px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: #e8dfcd;
-  text-align: center;
-}
-
-#tip .tipRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-#tip button {
-  min-height: 44px;
-  font-size: 13px;
-  padding: 6px 14px;
-}
-
-#tip #tipSkip {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  color: #a89f89;
-  font-size: 12px;
-  text-decoration: underline;
-  cursor: pointer;
-  padding: 6px 4px;
-}
-
-#tip #tipSkip:hover,
-#tip #tipSkip:active {
-  color: var(--ornate-brass);
-  background: transparent;
-  transform: none;
-}
-
-#tip #tipGot {
-  flex: 1;
-}
-
-#tip i {
-  background: var(--ornate-brass);
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
-}
-
-/* --------------------------------------------------------------------------
    5. DEVICE ORIENTATION PROMPT (#turnUp)
    -------------------------------------------------------------------------- */
 #turnUp {
@@ -1188,8 +1116,6 @@ body #spellbook h2 {
    TAP FLOOR: every control this restyle draws is at least 44 px each way on a phone
    -------------------------------------------------------------------------- */
 #settingsClose,
-#tip button,
-#tip #tipSkip,
 #party #ptBack,
 #party #ptSuggest,
 .heroBack,
@@ -1220,7 +1146,6 @@ body #spellbook h2 {
 
 /* The small caps eyebrows and the "New" dot read at 11 px or more on a phone. */
 .settingsEyebrow,
-.tipEyebrow,
 #settingsBody .newDot {
   font-size: 11px;
 }
@@ -1875,3 +1800,10 @@ dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--or
    two smaller (`fitNames`), and the cell's column is a little wider than its emblem so most never need it */
 .om .stName.fit1 { font-size: calc(var(--om-small) * 0.88); letter-spacing: -0.01em; }
 .om .stName.fit2 { font-size: calc(var(--om-small) * 0.76); letter-spacing: -0.02em; }
+
+/* LAST-WAVE RETRY (docs/notes/last-wave-retry.md): the try is the loss card's first button, across its foot; the run's end under it. */
+#resultCard .omFoot, .omFoot.lastWaveFoot { flex-wrap: wrap; }
+#lastWave { flex: 1 1 100%; }
+#lastWave[hidden] { display: none; }
+.lastWaveFoot .omPrimary { order: -1; flex: 1 1 100%; }
+.lastWaveFoot .omBack, #resultCard .omFoot > #next.omBack { flex: 1 1 100%; }
