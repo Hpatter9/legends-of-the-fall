@@ -18,9 +18,29 @@ scene, the starter pick.
 |---|---|---|
 | 1, "The last keep but one" | Put them on the field; Fight | Five heroes at level 60. An easy win, about 13 s |
 | 2, "They have found the gate" | Merge two alike; tap a full ultimate; cast a spell (book, meteor, foe) | All five come close to falling, none does. About 40 s |
-| 3, "The one who raised them" | Blow the War Horn and call Aurelan | The field is cleared, the dead get up, the five fall one by one, lives and all, within 38 s; the king is taken |
+| 3, "The one who raised them" | Blow the War Horn and call Aurelan | The field is cleared, the dead get up, the five fall one by one, lives and all, within 38 s of the fight; the king is taken |
 
-One mark at a time, on the thing itself, with one line of words. A hero's ultimate waits its turn, so only what is asked for glows.
+One mark at a time, on the thing itself, with one line of words. One ultimate is ready at a time too (`oneReady`): none before hers is taught, and in
+the last stand each hero's in turn.
+
+## The keep
+
+It stands in a place of its own, which no run draws: `Area` is a `Land` of the map, or `keep` / `keepAfire` (`src/sim/board.ts`; what a keep has no
+entry of its own in, it takes from `landOf`). All of it is art the game had: the floor, walls, towers and gate of the golems' hold sheet graded to cold
+grey (`floorRules.ts`), written out by hand in `landScenes.ts`, walled and lit by `landRimRules.ts`, over the graveyard's painting in the rain; then the
+same ward broken and burning over the ashlands' painting. The floor is level, a red runner lies from the gate to the king (`GATE_U`), and the dead come
+in at the gate.
+
+The camera is nearer than any other fight's (`NEAR_TILE`), the fight in the middle of the room. As the second wave is set out it looks at the gate and back.
+
+What is said lies on one plain strip under the boss's bar; a cut-in has the screen first and the strip waits for it. In the last stand the Lich King's
+named blows have no cut-in.
+
+## The last stand
+
+Three lives are spent first. Then each hero down for good slows the fight for a second (`FALL_BEAT`), the camera leans to them and the strip names them;
+the paladin is always the last ("Karim stands alone."). When he falls the dead walk to the king (`closeIn`), who kneels, looked at closely, for almost
+four seconds; then the dark.
 
 ## Why it cannot be won, or stick
 
@@ -47,9 +67,16 @@ Settings, Gameplay: "The intro" (Watch) and "The last keep but one" (Play), from
 
 - `node tools/the-fall/play.mjs [guided still lone deaf wild closer skip midskip]` plays the built page those ways and says how each ended.
 - `node tools/the-fall/film.mjs --out <mp4> --stills <dir>` films the whole of it, picture and sound, and keeps its moments as stills.
+- `node tools/the-fall/again.mjs` plays it again from Settings; `offline.mjs` plays it, and the intro from its row, with the server stopped; `look.mjs` pictures the waves.
 - `test/the-fall.test.ts` holds the script: five careless players, the length of the last stand, the same play twice, who is due it, and that no save is touched.
 - Under automation the Fall plays only with `?fall=1`, so the older tools' new saves go straight to the king's pick as before.
 
-## Still to do
+## The first run after it
 
-- The first run's tour, cut to eight marks by the first-hour work, still teaches placing, merging and the ultimate again. Once that is in, the marks the Fall has taught are dropped for a player who saw it through.
+What the player did in it with their own hand (set a hero out, begin a fight, merge, cast) the first run's tour leaves out: `FALL_TEACHES`, `fallDid`,
+`fallOver`. What the page did for a still hand counts for nothing, and a player who skips it has the whole tour.
+
+## Found on the way
+
+After every Eidolon's film, in any fight, the boss's bar was laid by where the slid-away top bar was and stood off the top of the screen until the wave
+ended. It is laid by where the bar rests now (`atRest` in `main.ts`).
