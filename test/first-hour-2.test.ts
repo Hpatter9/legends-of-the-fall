@@ -19,7 +19,6 @@ import { campWarning, overmatchAdvice, partyLevel } from '../src/campAdviceRules
 import { ownedOfClass, roleAndClass, weakClassName } from '../src/classWordsRules';
 import { ARMY_MATCH, classOf } from '../src/sim/armyWeakness';
 import { TITLE_BEAT } from '../src/titleBeat';
-import { TIPS } from '../src/tips';
 import { armyRun, summon, summonCost, SUMMON_BASE, SUMMON_STEP } from '../src/sim/run';
 import { EASY_STEP, easyHires, freshHire } from '../src/sim/firstHires';
 import { mixSeed, Rng } from '../src/sim/rng';
@@ -88,8 +87,8 @@ describe('FIRST-HOUR-2: one card a fight in the first runs', () => {
     assert.match(rune.lines.join(' '), /Drag it onto a hero/);
     // (a page's cards wait for a hero's reveal, showing or queued, to close)
     const view = readFileSync('src/tutorialView.ts', 'utf8');
-    assert.match(view, /if \(revealing\(\)(?: \|\| tipUp\(\))?\) \{\n\s*setTimeout\(\(\) => offerPageTutorials\(page\), 1000\);/);
-    assert.match(view, /if \(revealing\(\)(?: \|\| tipUp\(\))?\) \{\n\s*setTimeout\(show, 1000\);/);
+    assert.match(view, /if \(revealing\(\)\) \{\n\s*setTimeout\(\(\) => offerPageTutorials\(page\), 1000\);/);
+    assert.match(view, /if \(revealing\(\)\) \{\n\s*setTimeout\(show, 1000\);/);
   });
 });
 
@@ -107,8 +106,6 @@ describe('FIRST-HOUR-2: the coach card and the words on screen', () => {
 
   it('Recycle is said where it comes from, and the chests where they are (no cart)', () => {
     assert.match(tutorialOf('spareCopy')!.lines.join(' '), /drag it off the bench: a Recycle spot appears/);
-    assert.doesNotMatch(TIPS.stash.text, /cart/);
-    assert.match(TIPS.stash.text, /Battle tab/);
     assert.doesNotMatch(readFileSync('src/sim/comeback.ts', 'utf8'), /on the cart/);
   });
 
@@ -258,7 +255,7 @@ describe('FIRST-HOUR-2 A and C: the warband\'s words; cards wait for their featu
     assert.match(readFileSync('src/main.ts', 'utf8'), /· Hire from your warband`/);
   });
 
-  it('a new save has every feature shut until its building stands (CASTLE-GATES); the coach and the mana tip ask it', () => {
+  it('a new save has every feature shut until its building stands (CASTLE-GATES); the coach asks it', () => {
     const m = newMeta(1);
     assert.deepEqual(shutFeatures(m), GATE_FEATURES);
     assert.ok(GATE_FEATURES.every((f) => !featureOpen(m, f)));
@@ -266,7 +263,6 @@ describe('FIRST-HOUR-2 A and C: the warband\'s words; cards wait for their featu
     assert.deepEqual(shutFeatures(m), GATE_FEATURES.filter((f) => f !== 'spells'));
     const main = readFileSync('src/main.ts', 'utf8');
     assert.match(main, /shut: shutFeatures\(this\.meta\)/);
-    assert.match(main, /featureOpen\(this\.meta, 'spells'\)\) tips\.offer\('mana'/);
   });
 });
 

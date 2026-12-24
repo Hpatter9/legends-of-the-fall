@@ -3,7 +3,6 @@
 // (heals, holy, lightning) keep a soft glow under their pixels. A clip is a run of frames in an atlas (`blenderFxData.ts`, written by the
 // pipeline): this says which frame shows when, how big it is drawn, where it stands, and which clips each king's spell plays.
 
-import { lookOf } from '../sim/spellSounds';
 import type { SpellId } from '../sim/spells';
 import { TW } from './iso';
 import { BFX_CLIPS, BFX_DENSITY, BFX_GLOW_SHRINK } from './blenderFxData';
@@ -115,40 +114,18 @@ export function bfxBudget(saver: boolean): { glow: boolean; hits: number } {
 
 /* ------------------------------------------------------------------ the king's spells */
 
-/** The parts a king's spell can have: `cast` where it lands, `hit` on each fighter it touches, `fly` and `land` for what comes from the sky,
- *  `stand` for what stays on the ground while the spell lasts. */
-export type SpellPartName = 'cast' | 'hit' | 'fly' | 'land' | 'stand';
-
-/** A spell's part's clip key (`spell-<id>-<part>`), when the pipeline has made it. */
-export const spellBfx = (id: SpellId, part: SpellPartName): string | undefined => {
-  // (KING-FIRST: a spell's own rendered clip; only a spell without one wears the look it borrows)
-  const own = `spell-${id}-${part}`;
-  if (BFX_CLIPS[own]) return own;
-  const key = `spell-${lookOf(id)}-${part}`;
-  return BFX_CLIPS[key] && lookOf(id) !== id && !Object.keys(BFX_CLIPS).some((k) => k.startsWith(`spell-${id}-`)) ? key : undefined;
-};
-
 /** How a spell's cast is laid, where it is not simply played once on the spell's own tile:
  *  - `tiles`: played on every tile the spell touches (`spellTiles`), each `step` ms after the one before, so a beam runs down its line;
- *  - `flip`: mirrored left to right, which turns a clip rendered along the board's u into one along its v (the Lance's column);
- *  - `lift`: raised over the ground, in tiles' heights (an eye that hangs over the squad). */
+ *  - `flip`: mirrored left to right, which turns a clip rendered along the board's u into one along its v (the Lance's column). */
 export const SPELL_LAY: Partial<Record<SpellId, { tiles?: true; step?: number; flip?: true }>> = {
   lance: { tiles: true, step: 45, flip: true },
   sunbeam: { tiles: true, step: 70 },
 };
 
-/** The spells whose `stand` clip is one tile's worth, laid on each tile the spell touches for as long as it lasts (a cloud, a wall). */
-export const SPELL_STANDS: Partial<Record<SpellId, 'cloud' | 'wall'>> = { poison: 'cloud', firewall: 'wall', icewall: 'wall', bonewall: 'wall' };
-
 /** A standing clip's first frame on a tile: each tile a few frames on from its neighbours, so a row of them never moves as one. */
 export const standPhase = (u: number, v: number, n: number): number => (((u * 5 + v * 3) % n) + n) % n;
 
-/** Which spell's `stand` loop each kind of the king's walls is (`WALLS` in the sim). */
-export const BFX_WALL_SPELL: Partial<Record<string, SpellId>> = { fire: 'firewall', ice: 'icewall', stone: 'bonewall' };
-
-/** What falls from the sky (the meteor, the shower's stars) flies in from here, relative to where it lands, in world px: up and to the right,
- *  the slant its sheet was rendered at; and the longest its flight takes (a later star of a shower waits, then falls as fast as the first). */
-export const BFX_FLY_FROM: readonly [number, number] = [300, -333];
+/** The longest a rock's flight out of the sky takes (a later star of a shower waits, then falls as fast as the first). */
 export const BFX_FLY_MS = 900;
 
 /* ------------------------------------------------------------------ the ground loops */
@@ -157,8 +134,6 @@ export const BFX_FLY_MS = 900;
  *  (`alivePatch`: an area's warning, a spell's tiles, an aura, a Mythic's diamond). Undefined for an element the pipeline has not made. */
 export const groundBfx = (el: string): string | undefined => (BFX_CLIPS[`ground-${el}`] ? `ground-${el}` : undefined);
 
-/** Burning ground's loop (the fire a skill leaves on a 3x3): a tile of tall flames. */
-export const ZONE_BFX = 'zone-fire';
 
 /* ------------------------------------------------------------------ the ultimates */
 
@@ -289,13 +264,10 @@ export function bfxDrop(held: readonly number[], now: ReadonlySet<number>, befor
  *  - `backstab`: a killing blow from behind: two crossed strokes in the dark;
  *  - `crit`: a heavy blow: crossed strokes in gold, plainly the largest.
  *  Each is small and quick (`ms` under 300); `size` is a multiple of the clip's own. */
-export type HitKind = 'blow' | 'burst' | 'block' | 'backstab' | 'crit';
-export const HIT_SPARK: Readonly<Record<HitKind, { clip: 'blow' | 'cut' | 'block'; el?: string; size: number; grow: number; ms: number }>> = {
-  blow: { clip: 'blow', el: 'light', size: 1.0, grow: 0.5, ms: 200 },
-  burst: { clip: 'blow', size: 1.0, grow: 0.5, ms: 220 },
+export type HitKind = 'block' | 'backstab';
+export const HIT_SPARK: Readonly<Record<HitKind, { clip: 'cut' | 'block'; el?: string; size: number; grow: number; ms: number }>> = {
   block: { clip: 'block', size: 1.1, grow: 0, ms: 220 },
   backstab: { clip: 'cut', el: 'dark', size: 0.7, grow: 0, ms: 260 },
-  crit: { clip: 'cut', el: 'light', size: 0.8, grow: 0.2, ms: 280 },
 };
 /** The spark for a landing of `kind`: its clip (in `el` where the kind has no element of its own), how large it is drawn for a blow
  *  that took `share` of the target's health (0 to 1), and how long it plays. Undefined where the pipeline has not made the clip. */
@@ -307,13 +279,8 @@ export function hitSpark(kind: HitKind, el: string, share: number): { key: strin
   return { key, size: h.size + h.grow * Math.max(0, Math.min(1, share * 3)), ms: h.ms };
 }
 
-/** SHOTS (docs/notes/shots.md): the rendered orb of a shot in `el`, its tail behind it (the clip flies to the screen's right and the
- *  renderer turns it to its heading). Undefined where the pipeline has not made it: the painted orb flies. */
-export const shotOrb = (el: string): string | undefined => (BFX_CLIPS[`shot-orb-${el}`] ? `shot-orb-${el}` : undefined);
-/** How large a shot's rendered orb is drawn, as a multiple of the clip's own size at the missile's scale of 1. */
-export const SHOT_ORB_SIZE = 1.25;
-/** The rendered strand between two fighters, by what runs along it: chain lightning's bolt, a charm's thread, a hex's. */
-export const ARC_STRAND: Readonly<Record<'lightning' | 'charm' | 'hex', string>> = { lightning: 'arc-bolt', charm: 'arc-charm', hex: 'arc-hex' };
+/** The rendered strand between two fighters, by what runs along it: a charm's thread, a hex's (lightning is painted: BATTLE-FX). */
+export const ARC_STRAND: Readonly<Record<'charm' | 'hex', string>> = { charm: 'arc-charm', hex: 'arc-hex' };
 /** How far a strand's clip may be stretched or squeezed along its length before it is laid as more (or fewer) lengths end to end. */
 export const STRAND_STRETCH = 1.35;
 /** A strand of clips of length `own` (world px) laid from (x0, y0) to (x1, y1): how it is turned, how many lengths lie end to
@@ -325,23 +292,12 @@ export function strandLay(x0: number, y0: number, x1: number, y1: number, own: n
   return { turn: Math.atan2(y1 - y0, x1 - x0), stretch: len / n / own, at };
 }
 
-/** SWINGS (docs/notes/swings.md): the rendered stroke of a melee blow, by the slash its weapon draws (`slashOf`): a sword's
- *  crescent, a club's heavy arc, a spear's thrust, raking claws. Each travels to the screen's right; the renderer turns it to the
- *  blow. `size` is a multiple of the clip's own, `ms` how long it plays (quick, as a hit's spark is). */
-export const SWING: Readonly<Record<'slashLight' | 'slashEarth' | 'slashWind' | 'darkSlash', { key: string; size: number; ms: number }>> = {
-  slashLight: { key: 'swing-blade', size: 1.15, ms: 240 },
-  slashEarth: { key: 'swing-heavy', size: 1.2, ms: 290 },
-  slashWind: { key: 'swing-thrust', size: 1.1, ms: 200 },
-  darkSlash: { key: 'swing-claw', size: 1.05, ms: 260 },
-};
-/** The swing for a slash sheet, or undefined where the pipeline has not made its clip (the painted slash plays). */
-export const swingClip = (sheet: keyof typeof SWING): { key: string; size: number; ms: number } | undefined => (BFX_CLIPS[SWING[sheet].key] ? SWING[sheet] : undefined);
 /** What a fighter leaves as it falls, by its kind (`deathKind`): the rendered clip, or undefined where it is not made. */
 export const deathClip = (kind: string): string | undefined => (BFX_CLIPS[`death-${kind}`] ? `death-${kind}` : undefined);
 /** A gun's shot: the flash at its muzzle and the bullet with its streak (both to the screen's right, turned to the shot). */
 export const GUN = { muzzle: 'shot-muzzle', tracer: 'shot-tracer', muzzleSize: 1.3, tracerSize: 1 } as const;
-/** The rendered clip a shot's missile flies as: an orb's in its element, a bullet's tracer; an arrow and a bone stay painted. */
-export const shotClip = (look: string, el: string): string | undefined => (look === 'orb' ? shotOrb(el) : look === 'tracer' && BFX_CLIPS[GUN.tracer] ? GUN.tracer : undefined);
+/** The rendered clip a shot's missile flies as: a bullet's tracer; the rest are painted (BATTLE-FX). */
+export const shotClip = (look: string): string | undefined => (look === 'tracer' && BFX_CLIPS[GUN.tracer] ? GUN.tracer : undefined);
 
 /** A blink that strikes (a teleport slash's hop): the rendered streak from where the fighter was to where it lands (`streak`, one
  *  stroke `ms` long, fitted to the hop: stretched up to `STRETCH` of its length before a second is laid) and the crossed cut on the

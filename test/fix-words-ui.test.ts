@@ -18,7 +18,6 @@ import { KING_SLOTS } from '../src/sim/kingTree';
 import { SPARE } from '../src/sim/spare';
 import { SLOT_STARS } from '../src/sim/spellSlots';
 import { LEVEL_POINT_EVERY } from '../src/sim/talents';
-import { TIPS } from '../src/tips';
 import { TUTORIALS, tutorialOf } from '../src/tutorialRules';
 
 const NUMBER = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -55,12 +54,10 @@ test('the tutorials name the levels, stars and counts the sim uses', () => {
   assert.ok(words('duels').includes(clockWords(duelMs())), 'the duel’s clock');
 });
 
-test('the tips and the coach name the lives, grades and slots the sim uses', () => {
-  assert.ok(TIPS.retry.text.includes(`shares ${NUMBER[LIVES]}`) && TIPS.retry.text.includes(`after ${REVIVE_MS / 1000} seconds`), 'the lives tip');
-  assert.ok(TIPS.summon.text.includes(`up to grade ${NUMBER[MAX_GRADE]}`), 'the merge tip');
-  assert.ok(TIPS.summon.text.includes(`Beating the ${ORDINAL[FEATURES.autoMerge.army! + 1]} army unlocks Auto merge`), 'the Auto merge tip');
-  assert.ok(TIPS.spellbook.text.toLowerCase().includes(`${NUMBER[KING_SLOTS]} spells ride into every fight`), 'the spellbook tip');
-  assert.doesNotMatch(TIPS.mana.text, /begin with Heal|slots open/, 'a king begins with its own school’s first two, and no star opens a slot');
+test('the tutorials name the lives, grades and slots the sim uses', () => {
+  const words = (id: string) => TUTORIALS.find((t) => t.id === id)!.lines.join(' ');
+  assert.ok(words('autoMerge').includes(`up to grade ${NUMBER[MAX_GRADE]}`), 'the merge');
+  assert.ok(words('spellSlots').includes(`${NUMBER[KING_SLOTS]} spells into every fight`), 'the battle slots');
   const lives = TUTORIALS.find((t) => t.id === 'lives');
   assert.ok(lives, 'the lives’ explanation');
   const said = lives.lines.join(' ');
@@ -69,7 +66,7 @@ test('the tips and the coach name the lives, grades and slots the sim uses', () 
 
 test('no tutorial, tip or coach line names a thing that is gone', () => {
   const gone = /weekly trial|calamity|last stand|\bassault\b|drill yard|smithy|\btavern\b|rarity|\bhearts?\b|auto spells?|legends of the fall|developer page|sideways|landscape|\bgear\b|\bdais\b/i;
-  const lines = [...TUTORIALS.flatMap((t) => [t.title, t.when, ...t.lines]), ...Object.values(TIPS).map((t) => t.text), ...STEPS.flatMap((s) => [s.title, s.line])];
+  const lines = [...TUTORIALS.flatMap((t) => [t.title, t.when, ...t.lines]), ...STEPS.flatMap((s) => [s.title, s.line])];
   for (const line of lines) assert.ok(!gone.test(line), `"${line}" names a thing that is gone`);
 });
 

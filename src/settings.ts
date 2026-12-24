@@ -15,8 +15,7 @@ import { entitledHere, productById, PRODUCTS } from './iapRules';
 const STARFALL = 'starfall_summons';
 import { diagClear, diagCopy, diagShown } from './diag';
 import { glyphWord, medal } from './paintedButton';
-import { tips } from './tips';
-import { onReplayTutorial, onShowTipsAgain, openTutorialsPage, unreadCount } from './tutorialView';
+import { openTutorialsPage, unreadCount } from './tutorialView';
 import { showCopyCode, showLoadCode } from './saveCodeView';
 import { DEFAULT_RULER, PAID_RULERS, RULERS, rulerHeld, rulerOf, rulerOwned, type RulerId } from './rulerRules';
 import { kingWay } from './sim/kingsOwned';
@@ -325,8 +324,11 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
         toggleRow('Pause while aiming', 'On, the fight stops while you aim a spell. Off, it runs at a quarter of its pace until the spell lands or is put back', 'aimPause', s.aimPause === true),
         toggleRow('King on the field', 'On, your king rides a magic disc behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),
         toggleRow('Full Eidolon calls', 'On, an Eidolon called by the War Horn plays its whole scene: the horn, the summoning circle, the sky torn open and its attack in beats. Off, a short version of about two seconds. The first call of each Eidolon always plays in full', 'eidolonFull', s.eidolonFull),
+<<<<<<< HEAD
         ...storyRows(),
         resetTipsRow(),
+=======
+>>>>>>> origin/claude/next-820
       ];
     case 'ruler':
       // (COSMETICS: Starfall's row where the Shop sells it, or once it is owned)
@@ -395,12 +397,9 @@ function showCredits(from: HTMLElement): void {
   });
 }
 
-/** PAUSE-TIPS: the Tutorials page over Settings, as the Credits page is; on "‹ Back" the focus returns to what opened it. Its Show tips
- *  again starts the first-run tips over too. */
+/** PAUSE-TIPS: the Tutorials page over Settings, as the Credits page is; on "‹ Back" the focus returns to what opened it. */
 function showTutorials(from: HTMLElement): void {
   closePicker();
-  onShowTipsAgain(() => tips.reset());
-  onReplayTutorial(() => tips.cover(tips.covered()));
   const close = $('settingsClose');
   const wasHidden = close.hidden;
   close.hidden = true;
@@ -889,6 +888,7 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
   return r;
 }
 
+<<<<<<< HEAD
 /** THE FALL (docs/notes/the-fall.md): the intro and the first fight, to see again; from the camp only (a run going on is not left for them). */
 let story: { intro: () => void; fall: () => void; here: () => boolean } | null = null;
 export const onStoryAgain = (fns: typeof story): void => void (story = fns);
@@ -922,6 +922,8 @@ function resetTipsRow(): HTMLElement {
   return r;
 }
 
+=======
+>>>>>>> origin/claude/next-820
 /** The saves "Start over" wipes: the meta (heroes, crowns, castle, armies, gear, chests), every run in progress (the
  *  ordinary one, a quest battle's, the Muster's and the Long Road's own slots), the tips, the tavern's camera and what the achievements page
  *  has shown. The settings (volume, speed and the rest) and the sound switch are kept. */

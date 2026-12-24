@@ -63,7 +63,6 @@ import { todayKey } from './modes';
 import { openSettings, settings } from './settings';
 import { homeMotion, type Motion } from './homeMotionRules';
 import { chapelOpen, chapelWaits, MODE_NEED, progressLine } from './sim/modeUnlock';
-import { tips } from './tips';
 import { ICONS, icon } from './menuArt';
 import { drawHeroSheet, strongest } from './menuHeroes';
 import { HeroField } from './heroField';
@@ -408,9 +407,6 @@ export class Home {
       saveMeta(this.meta);
       openSettledCard(raised, () => (this.show('castle'), this.castle.focusGate(gateOf(raised[0]).site)));
     }
-    tips.offer('home', $('hmBattle'));
-    // (a run has just ended: the crowns are there to spend)
-    if (note) tips.offer('crowns', $('hmTabs'));
     // (the Nemesis War: the Dark Council takes its turn on the day's first visit, phase 2)
     if (this.meta.war && councilTurn(this.meta, 'visit', todayKey())) saveMeta(this.meta);
     // (a hero who joined and has not had its first-time reveal, one earned in play or one whose reveal was missed, has it now)

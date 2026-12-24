@@ -10,7 +10,8 @@ import { sceneList } from '../src/sim/sceneRules';
 import { FOE_ENTRIES, whereMet } from '../src/sim/codex';
 import { ALL_HEROES } from '../src/sim/units';
 import { ARMIES } from '../src/sim/armies';
-import { hireHintWords, TIPS } from '../src/tips';
+import { hireHintWords } from '../src/hireHint';
+import { tutorialOf } from '../src/tutorialRules';
 
 test('a hero\'s card number is a true Roman numeral for every hero', () => {
   assert.equal(roman(67), 'LXVII');
@@ -43,16 +44,17 @@ test('where a foe is met names no hidden mode for a foe of the armies', () => {
   for (const e of met) for (const line of whereMet(e)) assert.doesNotMatch(line, /Last Stand|Calamity/, `${e.id}: ${line}`);
 });
 
-test('the hire hint counts the party picked, and the first-run tips name what is on the screen', () => {
+test('the hire hint counts the party picked, and the explanations name what is on the screen', () => {
   assert.match(hireHintWords(3), /your three are the pool/);
   assert.match(hireHintWords(5), /your five are the pool/);
   assert.match(hireHintWords(0), /your heroes are the pool/);
-  // (FIRST-HOUR-2: the SPELL switch went with KING-FIRST 6; the tip names the spell button the player taps)
-  assert.match(TIPS.mana.text, /spell button/);
-  assert.doesNotMatch(TIPS.mana.text, /SPELL switch/);
-  assert.match(TIPS.recycle.text, /Recycle spot appears/);
+  const words = (id: string) => tutorialOf(id)!.lines.join(' ');
+  // (FIRST-HOUR-2: the SPELL switch went with KING-FIRST 6; the words name the spell button the player taps)
+  assert.match(words('spellSlots'), /spell button/);
+  assert.doesNotMatch(words('spellSlots'), /SPELL switch/);
+  assert.match(words('spareCopy'), /Recycle spot appears/);
   // (RUNE-FLOAT: the rune floats over the bar now; the bench it was in is gone)
-  assert.match(TIPS.runes.text, /floats over the bar/);
+  assert.match(words('runeFirst'), /floats over the bar/);
 });
 
 // ---- FIRST-HOUR 2: the director's calls after the first pass ----
@@ -129,8 +131,7 @@ test('what only the Calamity or the old spire gave is no longer offered: achieve
 
 test('one word for a hero\'s merge level, and the chest and the shop say what they mean', async () => {
   const { ACHIEVEMENTS } = await import('../src/sim/achievements');
-  assert.match(TIPS.summon.text, /same kind and grade/);
-  assert.doesNotMatch(TIPS.summon.text, /star/);
+  assert.match(tutorialOf('autoMerge')!.lines.join(' '), /same kind and grade/);
   assert.match(ACHIEVEMENTS.find((a) => a.id === 'threeStar')!.text, /grade three/);
 });
 

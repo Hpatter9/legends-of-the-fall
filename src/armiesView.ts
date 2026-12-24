@@ -18,7 +18,7 @@ import { nextFight } from './nextFightRules';
 import { newcomer } from './sim/firstWin';
 import { AUTO_COUNTS, AUTO_TICKETS, canAutoReplay, ticketsLeft } from './sim/autoReplay';
 import { todayKey } from './modes';
-import { armyRules, chestKind, chestsOf, type StarResult } from './sim/armyStars';
+import { armyRules, chestsOf, type StarResult } from './sim/armyStars';
 import { ARMY_STARS, MILESTONES, TIERS, tierRange } from './sim/tiers';
 import { armyRelicWords } from './relicLookRules';
 import { relicIcon } from './relicLook';
@@ -379,6 +379,5 @@ export function drawRunStars(root: HTMLElement, res: StarResult | null, tierName
     root.append(row);
   });
   if (res.hero) root.append(el('div', 'armyChestNote armyHeroNote', `A new hero joins: ${heroName(res.hero)}!`));
-  if (res.firstClear) root.append(el('div', 'armyChestNote', `First ${tierName} clear! A ${CHEST_NAME[chestKind(res.firstClear)].toLowerCase()} was added to your stash on the Battle tab!`));
-  for (const at of res.chests) root.append(el('div', 'armyChestNote', `A ${CHEST_NAME[chestKind(at)].toLowerCase()} was added to your stash on the Battle tab!`));
+  // (FIRST-HOUR-4: the chests won are the chip on the same card, `waveCardView.ts`, once: two sentences here said it again)
 }

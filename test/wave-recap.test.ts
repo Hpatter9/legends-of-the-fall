@@ -64,6 +64,7 @@ test('FIRST-HOUR-4: the king\'s level and the army a clear opens are lines on th
   assert.equal(n[0].text, 'Undead Legion: its camp is on the war table');
   assert.equal(waveNotes(quiet).length, 0);
   const main = readFileSync('src/main.ts', 'utf8');
+  assert.doesNotMatch(readFileSync('src/armiesView.ts', 'utf8'), /added to your stash/, 'the chests are named once, on their chip');
   assert.doesNotMatch(main, /showKingMoment\(levelMoment\(toldBefore/, 'no plate over the wave\'s card');
   assert.match(main, /this\.armyDone\(\) \? void this\.revealEarned\(\)\.then\(\(\) => this\.afterResult\(\)\) : this\.showRunRecap\(\)/);
   assert.match(main, /kind === 'nextArmy' && !this\.auto && !this\.homeUp && this\.armyDone\(\)\) return;/);

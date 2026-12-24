@@ -429,6 +429,10 @@ for (const f of readdirSync('src/art/fx/royal').filter((f) => f.endsWith('.webp'
   copyFileSync(`src/art/fx/royal/${f}`, `${out}/fx/royal/${f}`);
   SPELL_ART_FILES.push(`fx/royal/${f}`);
 }
+// (BATTLE-FX: the everyday battle effects' one painted sheet, tools/battle-fx/paint.py)
+mkdirSync(`${out}/fx/brush`, { recursive: true });
+copyFileSync('src/art/fx/brush/brush.webp', `${out}/fx/brush/brush.webp`);
+SPELL_ART_FILES.push('fx/brush/brush.webp');
 mkdirSync(`${out}/fx/spells/half`, { recursive: true });
 for (const f of readdirSync('src/art/fx/spells/half').filter((f) => f.endsWith('.webp'))) {
   copyFileSync(`src/art/fx/spells/half/${f}`, `${out}/fx/spells/half/${f}`);

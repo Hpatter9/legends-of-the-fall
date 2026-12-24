@@ -1,7 +1,7 @@
 /* ===== Stone and iron: the rules the tokens alone can't carry. Loaded last, so it wins over pixel.css and the screens' own CSS. ===== */
 html { background: var(--page); }
 /* panels: the slate page texture inside the iron frame (the frame's own middle is clear) */
-.hmPanel, .hsheet, #tip { background: var(--panel-bg); background-clip: padding-box; }
+.hmPanel, .hsheet { background: var(--panel-bg); background-clip: padding-box; }
 /* ribbons and headings: pale ink on iron, with a black edge */
 .hmBanner, #hmSub h2, #settings h2, #gacha h2, body #spellbook h2, #party h2, .asRib b, .unlockRib b, #bossCard b, #banner { color: var(--text); text-shadow: 0 2px 0 var(--black); }
 .hmBanner b, .hmBanner span { color: inherit; }

@@ -5,7 +5,6 @@ import url from '../art/fx/painted-battle.webp';
 import { loadImage } from './loadImage';
 import { keepReady } from './texReady';
 import type { Particles } from './particles';
-import { BODY } from './onFighterRules';
 
 const CELL = 160;
 let art: { rock: Texture[]; burst: Texture[]; cracks: Texture[]; cut: Texture[]; sparks: Texture[] };
@@ -23,19 +22,6 @@ export function loadBattlePaint(): Promise<void> {
     }));
     art = { rock: row(0), burst: row(1, 8), cracks: row(3), cut: row(4), sparks: row(5) };
   });
-}
-
-/** Centre the bright edge of the crescent on the reach of the swing, and the spark on the contact.
- * The sparks' point is a quarter of the way across the cell. Both layers turn with the blow. */
-export function criticalCut(pool: Particles, x: number, y: number, hitX: number, hitY: number, turn: number, left: boolean, still: boolean): void {
-  const side = left ? -1 : 1;
-  const pose = { rotation: turn, stretchX: side, prio: true, bare: true };
-  const life = BODY.FLASH_MS;
-  pool.spawn({ ...pose, frames: still ? [art.cut[1]] : art.cut, x, y, scale: 90 / CELL, frameMs: life / 4, life });
-  const width = still ? 46 : 66;
-  pool.spawn({ ...pose, frames: still ? [art.sparks[0]] : art.sparks,
-    x: hitX + side * Math.cos(turn) * width * 0.26, y: hitY + side * Math.sin(turn) * width * 0.26,
-    scale: width / CELL, life, frameMs: life / 4, add: true });
 }
 
 /** The leading tip, rather than the centre of the fiery tail, meets the tile at the scheduled instant. */

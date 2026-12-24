@@ -149,7 +149,7 @@ test('the Watchtower is gone from the castle\'s words, rooms and art', () => {
   // (src/art/castle/watchtower.png is no building: it is the corner of the old yard's wall, castleSpots.ts)
   assert.ok(!MAP_SITES.includes('watchtower'));
   assert.ok(ROOMS.every((r) => r.building !== 'watchtower'));
-  for (const f of ['src/castle.ts', 'src/castleArt.ts', 'src/keepMapView.ts', 'src/keepMapArtData.ts', 'src/crownTerrace.ts', 'src/marchCard.ts', 'src/quipData.ts', 'src/tips.ts', 'src/tutorialRules.ts']) assert.doesNotMatch(readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''), /watchtower/i, f);
+  for (const f of ['src/castle.ts', 'src/castleArt.ts', 'src/keepMapView.ts', 'src/keepMapArtData.ts', 'src/crownTerrace.ts', 'src/marchCard.ts', 'src/quipData.ts', 'src/tutorialRules.ts']) assert.doesNotMatch(readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''), /watchtower/i, f);
   for (const d of ['src/art/castle', 'src/art/castle-remake', 'src/art/crown-terrace', 'src/art/keep-map']) if (existsSync(d)) assert.deepEqual(readdirSync(d).filter((f) => /watchtower/i.test(f) && f !== 'watchtower.png'), [], d);
 });
 

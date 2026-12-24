@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.819.0',
+    date: '2026-12-23',
+    title: 'Bones, Thorns and Talons',
+    notes: ['Light, dark, earth, wind, forest, poison and blood each have a painted effect of their own.', 'Leaves, curses and poison fly as themselves, and skeletons fall to bones.', 'Duchess stays behind every card, and no longer takes the taps meant for its buttons.', 'The victory card names your chests once.', 'A last wave fought again counts as the party having fallen, for the star that asks it never did.'],
+  },
+  {
+    version: '0.818.0',
+    date: '2026-12-23',
+    title: 'A Quieter First Hour',
+    notes: ['Blows, arrows, fire, frost, lightning, heals, hazards and traps all have new painted effects.', 'Far fewer pop-ups: explanations come once, and an army beaten shows one result card.', 'The second army opens sooner, and a lost last wave of an army run may be fought once more, for 1 stamina.', 'Ponds, ice, lava and tall grass lie in proper patches on every land and army road; the Knight has 3% less health.', 'The Gilded Necromancer\'s Drain Life raises a fallen hero once a fight; the Moon Oracle\'s first Renewal freezes every foe.'],
+  },
+  {
     version: '0.817.0',
     date: '2026-12-23',
     title: 'Lands and Long Roads',

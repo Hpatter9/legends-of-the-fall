@@ -12,7 +12,7 @@
 button:not([class]):not(#mute):not(#gear):not(#speed),
 button.small, button.pbPlate, button.pbSecondary,
 .omFoot button, button.omBack,
-#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #seeRecap, #autoStop, #gachaClose:not(.primary),
+#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #revealAll, #pull1, #qbLeave, #seeRecap, #autoStop, #gachaClose:not(.primary),
 :is(.asBack, .heroBack, .shopClose, .qlShut, .ecnShut, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary) {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch;
@@ -21,12 +21,12 @@ button.small, button.pbPlate, button.pbSecondary,
 button:not([class]):not(#mute):not(#gear):not(#speed):active:not(:disabled),
 button.small:active:not(:disabled), button.pbPlate:active:not(:disabled), button.pbSecondary:active:not(:disabled),
 .omFoot button:active:not(:disabled), button.omBack:active:not(:disabled),
-:is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #seeRecap, #autoStop):active:not(:disabled),
+:is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #revealAll, #pull1, #qbLeave, #seeRecap, #autoStop):active:not(:disabled),
 :is(.asBack, .heroBack, .shopClose, .qlShut, .ecnShut, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):active:not(:disabled) {
   border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; background: none; box-shadow: none; transform: translateY(1px);
 }
 button:not([class]):not(#mute):not(#gear):not(#speed):disabled, button.small:disabled, button.pbPlate:disabled, .omFoot button:disabled,
-:is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #seeRecap, #autoStop):disabled,
+:is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #revealAll, #pull1, #qbLeave, #seeRecap, #autoStop):disabled,
 :is(.asBack, .heroBack, .shopClose, .qlShut, .ecnShut, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):disabled {
   border-image: url(ui/buttons/plate-secondary-off.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; opacity: 1; color: #b9b3a4;
 }
