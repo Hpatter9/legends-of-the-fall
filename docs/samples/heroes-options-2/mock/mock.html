@@ -1,0 +1,49 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:Cinzel;font-weight:700;src:url(/fonts/cinzel-decorative-latin-700-normal.woff2)}
+@font-face{font-family:Aleg;font-weight:400;src:url(/fonts/alegreya-sans-latin-400-normal.woff2)}
+@font-face{font-family:Aleg;font-weight:700;src:url(/fonts/alegreya-sans-latin-700-normal.woff2)}
+@font-face{font-family:Fell;font-weight:400;src:url(/fonts/im-fell-english-latin-400-normal.woff2)}
+@font-face{font-family:Fell;font-style:italic;src:url(/fonts/im-fell-english-latin-400-italic.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}body{width:393px;height:852px;position:relative;overflow:hidden;background:#14110f;font:400 14px Aleg;color:#e9dfc6}
+.top{position:absolute;left:0;top:0;width:393px;z-index:90}.tabs{position:absolute;left:0;bottom:0;width:393px;z-index:90}
+#p{position:absolute;left:0;top:85px;width:393px;height:700px;overflow:hidden;isolation:isolate}
+.a{position:absolute}.f{position:absolute;inset:0}
+h2{position:absolute;left:13px;top:8px;font:700 22px Cinzel;color:#f6e6b4;text-shadow:0 1px 2px #000,0 0 8px #000a;white-space:nowrap}h2 small{font:400 14px Aleg;color:#efe5cb;margin-left:9px;letter-spacing:0}
+.chips{position:absolute;left:8px;top:42px;display:flex;gap:6px;z-index:50}.chip{display:flex;align-items:center;gap:5px;height:36px;padding:0 1px;border:solid transparent;border-width:0 17px;border-image:url(/src/art/ui/buttons/chip.webp) 0 58 fill/0 17px;font:700 14px Aleg;color:#f3e8cd;text-shadow:0 1px 1px #000;white-space:nowrap}.chip>:first-child{margin-left:-5px}.chip>:last-child{margin-right:-5px}.chip.on{border-image-source:url(/src/art/ui/buttons/chip-lit.webp);color:#fff5d2}.chip img{height:20px}
+.sig{display:inline-block;background:url(/src/art/release/class-sigils.webp);background-size:1300% 100%;flex:none}
+.nm{position:absolute;text-align:center;font:700 14px Aleg;color:#fff4d6;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 5px #000;line-height:1.08;white-space:nowrap}.nm small{display:block;font:700 12.5px Aleg;color:#f0d692}.nm img{height:11px;vertical-align:-1px;margin-left:1px}
+.btn{position:absolute;display:flex;align-items:center;justify-content:center;gap:7px;height:50px;border:solid transparent;border-width:16px 20px;border-image:url(/src/art/ui/buttons/plate-secondary.webp) 38 46 fill/16px 20px;font:700 17px Aleg;color:#fff2cc;text-shadow:0 1px 2px #000;white-space:nowrap}.btn.gold{border-image-source:url(/src/art/ui/buttons/plate-primary.webp)}.btn img{height:24px}.btn>*{margin:-12px 0}
+.panel{position:absolute;border:solid transparent;border-width:13px;border-image:url(/src/art/ui/combat-panel.png) 22 fill/13px;filter:drop-shadow(0 6px 14px #000c)}
+.big{font:700 31px Cinzel;color:#ffe9b0;text-shadow:0 2px 5px #000;white-space:nowrap}.ti{font:italic 400 18px Fell;color:#eadfc2;text-shadow:0 1px 3px #000}
+.row{display:flex;align-items:center;justify-content:center;gap:7px}.stars img{height:20px;margin:0 1px;vertical-align:middle}
+.st{display:flex;flex-direction:column;align-items:center;font:400 13px Aleg;color:#cfc4a4}.st b{font:700 18px Aleg;color:#fff1cb}
+.bar{height:9px;background:#0009;border:1px solid #8d7340;border-radius:5px;overflow:hidden}.bar b{display:block;height:100%;background:linear-gradient(#ffe08a,#c98f2c)}
+.pips{position:absolute;display:flex;align-items:center;justify-content:center;gap:8px;font:700 13.5px Aleg;color:#f3e6c2;text-shadow:0 1px 2px #000,0 0 4px #000}.pips i{width:9px;height:9px;border-radius:50%;border:1px solid #e6c97e;background:#000a}.pips i.on{background:#f7d576;box-shadow:0 0 6px #f7d576}
+.up{position:absolute;filter:drop-shadow(0 0 5px #ffc84a) drop-shadow(0 1px 2px #000)}
+</style><div id=p></div><img class=top src=/w/top.png><img class=tabs src=/w/tabs.png>
+<script type=module>
+const Q=new URLSearchParams(location.search),o=Q.get('o'),v=Q.get('v')||'list';const D=await(await fetch('/w/data.json')).json(),I=D.info,p=document.getElementById('p');D.faces=await(await fetch('/w/faces.json')).json();
+const mine=['knight','samurai','kunoichi','archer','wizard','barbarian','paladin','kitsune','ranger','minotaur','lancer','druid','cleric','priestess'];
+const near=['ninjaMonk','lightningMage','gorgon','wolfBard','gunslinger','satyr'];const free=D.kinds.filter(k=>!I[k].secret),all=v==='70';
+const owned=all?[...mine,...near,...D.kinds.filter(k=>!mine.includes(k)&&!near.includes(k))]:mine,not=[...near,...free.filter(k=>!mine.includes(k)&&!near.includes(k)),...D.kinds.filter(k=>I[k].secret)];
+const lv=k=>all?Math.max(20,72-owned.indexOf(k)):[23,22,21,20,19,17,16,15,14,13,12,11,10,9][mine.indexOf(k)]??1,stars=k=>all?Math.max(0,4-Math.floor(owned.indexOf(k)/15)):[3,2,2,2,1,1,1,1,0,0,1,0,0,0][mine.indexOf(k)]??0;
+const upset=['archer','kitsune','druid','knight'],canUp=k=>all?[1,3,7,12,18,22,30,37].includes(owned.indexOf(k)):upset.includes(k),ups=owned.filter(canUp).length,plea=k=>[11,9,6,4,3,2][near.indexOf(k)]??(D.kinds.indexOf(k)*5+3)%4;
+const S=n=>`/src/art/ui/sweep/${n}.webp`;const add=(h,to=p)=>to.insertAdjacentHTML('beforeend',h);
+const sig=(c,s,x='')=>`<span class=sig style="width:${s}px;height:${s}px;background-position:${D.order.indexOf(c)/12*100}% 0;${x}"></span>`;
+const ctx={o,v,all,D,I,p,mine,near,owned,not,lv,stars,canUp,ups,plea,S,add,sig,
+ bg:(u,x='')=>add(`<div class=f style="background:url(${u}) 50% 50%/cover;${x}"></div>`),
+ head:(t,s)=>add(`<div class=a style="left:0;right:0;top:0;height:96px;background:linear-gradient(#0a0706d8,#0a070699 55%,transparent);z-index:40"></div><h2 style="z-index:50">${t}<small>${s??`${owned.length} of 70 heroes`}</small></h2>`),
+ chips:(ex='')=>add(`<div class=chips><span class="chip on"><span>All</span></span><span class=chip><img src=${S('upgrade')}><b>${ups} to rank up</b></span><span class=chip>${raven(20)}<b>${all?'Letters':`${70-owned.length} to win`}</b></span>${ex}</div><img class=a src=/src/art/ui/buttons/sort.webp style="right:8px;top:41px;width:37px;z-index:50">`),
+ fig:(k,x,y,h,q={})=>{const u=`/src/art/crown-terrace/hero-${k}.webp`,lit=q.lit;return `<div class=a style="left:${x}px;top:${y}px;z-index:${q.z??Math.round(y)};"><div class=a style="left:${-h*.27}px;top:${-h*.045}px;width:${h*.54}px;height:${h*.09}px;border-radius:50%;background:radial-gradient(#000c,#0007 45%,transparent 70%)"></div><div class=a style="bottom:${-h*.012}px;left:0;transform:translateX(-50%);height:${h}px;filter:${q.f??'none'}"><img src=${u} style="height:${h}px;display:block">${lit?`<div class=f style="-webkit-mask:url(${u}) 0 0/100% 100%;background:${lit};mix-blend-mode:${q.blend??'soft-light'}"></div>`:''}${q.lit2?`<div class=f style="-webkit-mask:url(${u}) 0 0/100% 100%;background:${q.lit2};mix-blend-mode:multiply"></div>`:''}</div></div>`},
+ nm:(k,x,y,q={})=>`<div class=nm style="left:${x-60}px;top:${y}px;width:120px;z-index:${q.z??Math.round(y+400)};${q.st??''}">${I[k].name}${q.in?` <span style="color:#f0d692;font-size:12.5px">${lv(k)}</span>`:q.lv===0?'':`<small>Lv ${lv(k)}${stars(k)?` <img src=${S('star')}>${stars(k)}`:''}</small>`}</div>`,
+ up:(k,x,y,s=24,z=900)=>canUp(k)?`<img class=up src=${S('upgrade')} style="left:${x}px;top:${y}px;width:${s}px;z-index:${z}">`:'',
+ starRow:(k,s=20)=>`<span class=stars>${[0,1,2,3].map(i=>`<img src=${S(i<stars(k)?'star':'star-empty')} style="height:${s}px">`).join('')}</span>`,
+ stats:k=>{const m=1+.045*(lv(k)-1);return `<div class=row style="gap:26px"><span class=st><b>${lv(k)}</b>Level</span><span class=st><b>${Math.round(I[k].hp*m)}</b>Health</span><span class=st><b>${Math.round(I[k].atk*m)}</b>Attack</span><span class=st>${ctx.starRow(k,19)}<span style="margin-top:3px">Rank ${stars(k)}</span></span></div>`},
+ cls:k=>`<span class=row style="font:700 15px Aleg;color:#f1e4c0;text-shadow:0 1px 3px #000">${sig(I[k].cls,22)}${I[k].clsName}</span>`,
+ pips:(x,y,w,of,at,t='')=>add(`<div class=pips style="left:${x}px;top:${y}px;width:${w}px;z-index:950">${t}${Array.from({length:of},(_,i)=>`<i class="${i===at?'on':''}"></i>`).join('')}</div>`),
+ raven:h=>raven(h),btn:(t,x,y,w,q={})=>`<div class="btn ${q.gold?'gold':''}" style="left:${x}px;top:${y}px;width:${w}px;z-index:960">${q.img?`<img src=${q.img}>`:''}${q.pre??''}<span>${t}</span></div>`};
+function raven(h,fr=0){return `<span style="display:inline-block;width:${h*1.05}px;height:${h}px;background:url(/src/art/ravens/raven-perch.webp) ${-fr*h*1}px 0/auto ${h}px;filter:drop-shadow(0 0 1px #cfd6ff) brightness(1.5)"></span>`}
+const {default:draw}=await import(`/m/${o.toLowerCase()}.js`);await draw(ctx);
+await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>console.log('LOST '+i.src))));
+await Promise.all([...new Set([...document.querySelectorAll('*')].flatMap(e=>[...(getComputedStyle(e).backgroundImage+getComputedStyle(e).webkitMaskImage+getComputedStyle(e).borderImageSource).matchAll(/url\("([^"]+)"\)/g)].map(m=>m[1])))].map(u=>{const i=new Image;i.src=u;return i.decode().catch(()=>console.log('LOST '+u))}));window.ready=1;
+</script>
