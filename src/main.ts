@@ -25,7 +25,7 @@ import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, TIME_LIMIT_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
 // (`saveSlot`, through this file's `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
-import { hasLives, livesLeft, livesMax, settleLives, isCastHero, isDown, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
+import { wavesOf, type RunMode, hasLives, livesLeft, livesMax, settleLives, isCastHero, isDown, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
 import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
 import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
@@ -108,7 +108,7 @@ import { flickToBench, inReturnZone, pushTrail, type DragPoint } from './benchDr
 import { canSwapTwin, fieldTwin, swapTwin } from './sim/oneEach';
 import { farewellOf, guestBoost, guestLevel, guestOf, guestOwned, splitGuestXp } from './sim/guest';
 import { downWords, sitOutWords, twinNote, twinWords } from './oneEachNote';
-import { afterFight, canAutoQuest, maxSpeed, spendTicket, startAuto, startAutoDaily, startAutoQuest, stopAuto, type AutoReplay } from './sim/autoReplay';
+import { afterFight, canAutoQuest, maxSpeed, spendTicket, startAuto, startAutoDaily, startAutoQuest, stopAuto, type AutoEnd, type AutoReplay } from './sim/autoReplay';
 import { Gacha } from './gacha';
 import { queueReveal, revealing } from './summonTarot';
 import { Events } from './events';
@@ -157,7 +157,9 @@ import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { medal } from './paintedButton';
-import { countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
+import { beginStamina, chargeWave, forgiveFirstLoss, roadCost, runCost, slotOf } from './sim/stamina';
+import { staminaAllows } from './staminaView';
+import { guidedFree, countRunBegun, easyStartFor, fightCardCap } from './firstHourRules';
 import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
 import { warmGearTextures } from './render/gearTex';
@@ -214,7 +216,6 @@ import { bindSpellbook } from './spellbook';
 import { snapSpell } from './sim/spellAim';
 import { aimHits, aimPlan, aimSide, type AimHow, type AimPlan } from './spellAimRules';
 import { fitSchool, schoolOf } from './sim/schools';
-import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId } from './sim/decrees';
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
 import { surfaceCorners, type Plateau } from './render/vistaRules';
 import { BoardView, loadBoardArt } from './render/boardView';
@@ -339,8 +340,6 @@ import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sw
 import { coachOn, COVERED_TIPS, runeCardWaits, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
 import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
-import { openDecreeCard } from './decreeCard';
-import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
 import { keptMode, settleKept } from './sim/keptFeats';
 import { loadoutOf } from './sim/keptCollection';
 import { RelicSeal } from './relicSeal';
@@ -887,7 +886,7 @@ class Game {
           // (WAR-TABLE-BACK: Back goes to the war table, the camp looked at in view, not the home screen's Battle tab)
           this.home.open();
           this.home.openArmies(undefined, { centre: id });
-        });
+        }, this.costOf({ kind: 'army', army: id }, armyById(id)!.waves.length));
       },
       onParty: () =>
         this.party.open('edit', () => {
@@ -2407,6 +2406,8 @@ class Game {
     // (FORMATIONS-FIT: the shape picked is read first, so heroes set out in it stand in it)
     setFormations(this.b, autoPlaceOpen(this.meta), pickedFormation(this.meta.formations, this.run.mode));
     if (!fight(this.b)) return;
+    // (STAMINA: the wave's price, taken once however often it is opened again; a run is never stopped for want of it)
+    if (chargeWave(this.meta, slotOf(this.run.mode), this.run.seed, roadStageOf(this.run), Date.now())) saveMeta(this.meta);
     // (FIX-FINGERS: a fight that ended with a spell half aimed left the aim's slow pace (or, with Pause while aiming, its stop) behind:
     // the pace is stepped only while a fight is on, so the next fight opened slowed or stopped until it eased back. Each fight begins at its own pace)
     this.aimPace = 1;
@@ -2414,10 +2415,8 @@ class Game {
     // (EIDOLONS: the fight may call the chosen Eidolon when the War Horn is full; a mid-boss wave's boss counts as an elite, and an Eidolon
     // in its own trial as a great being, EIDOLON-TRIAL)
     const qbNow = questBattleOfRun(this.run);
-    // (phase 4: a duel has no War Horn and no Decree: the king stays out of it)
+    // (phase 4: a duel has no War Horn: the king stays out of it)
     if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), (qbNow && trialOfBattle(qbNow.id)?.chain) || false, onTheField(this.b));
-    // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
-    if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)
     armKing(this.b, { ...kingFxOf(this.meta, settings().ruler), pass: passivesOf(this.meta, settings().ruler) });
     // (the ultimates: tapped by the player, or on their own with Auto on, or under auto-replay)
@@ -2895,8 +2894,6 @@ class Game {
       if (b.t > 0) this.waveTips = [];
       else if (teach()) return this.showWaveTips();
     }
-    // (DECREE-EXPLAIN: the first time a Decree fills in a fight the player plays, its card, the fight held: once a save, never over a show)
-    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && mayStopFight(this.meta, this.fightCards, 'decree') && !document.getElementById('coachCard') && teach()) return this.showDecreeCard(true);
     // (EIDOLONS: the call's cinematic moves on in real time; it may outlast the fight its strike ended)
     // (FREEZE-FIX: no show outlives the fight. The owner's freeze was a wave's end waiting, 10 to 20 s or for good, on shows with
     // nothing left to strike: once the fight is over the call and the moment playing are cut to a second of aftermath at most, and
@@ -4088,9 +4085,9 @@ class Game {
   /** QUEST-POSSIBLE: the Auto switches a taken quest holds off for this fight (the player's own setting is left as it is). */
   private autoHeld: AutoHold = {};
   /** Tell the battle what Auto covers (AUTO-CAST). KING-FIRST 6 (hand casting, the owner's rule "no auto cast"): in a fight the player
-   *  plays, the king's spells and the Decree are cast by the player's hand alone, and Auto covers the heroes' ultimates only.
+   *  plays, the king's spells are cast by the player's hand alone, and Auto covers the heroes' ultimates only.
    *  AUTO-PLAY-CASTS (the owner: "in auto play, ultimates and spells are automatic"): under an auto-replay the game plays the waves, so it
-   *  casts them too: the king's spells (his cast list) and the Decree by the chooser, at the good hand-casting player's pace (`GOOD_REACT`,
+   *  casts them too: the king's spells (his cast list) by the chooser, at the good hand-casting player's pace (`GOOD_REACT`,
    *  `GOOD_CASTS`), and every ultimate on its own (`ultAutoOn`). Called every frame: the chooser's own state is left as it is. */
   private setAutoOn(b: Battle): void {
     b.autoUlt = this.ultAutoOn();
@@ -4456,8 +4453,8 @@ class Game {
   private pauseCard: OrnateMenu | null = null;
   /** The tutorials due as this wave's fight begins (`dueAt`: at most `WAVE_CAP`), shown before its first tick. */
   private waveTips: TutorialId[] = [];
-  /** FIRST-HOUR-2: the cards shown over this fight so far (coach marks by id, 'decree', the tutorials' ids); in a save's first runs one at
-   *  most (`mayStopFight`). */
+  /** FIRST-HOUR-2: the cards shown over this fight so far (coach marks by id, the tutorials' ids); in a save's first runs one at
+   *  most (`fightCardCap`). */
   private fightCards: string[] = [];
 
   /** Hold the fight where it is: the renderer stops stepping the battle (the sim is never touched), the shows and effects stand still,
@@ -4475,34 +4472,6 @@ class Game {
     $('pause').dataset.on = '';
     diagMark(why === 'tips' ? 'the fight held for its tutorials' : why === 'settings' ? 'the fight held under Settings' : 'the fight paused');
     if (why === 'player') this.showPauseCard(asked);
-  }
-
-  /** DECREE-EXPLAIN: the Decree's card is up. */
-  private decreeCardUp = false;
-  /** DECREE-EXPLAIN: the Decree's card (`decreeCard.ts`), the fight held while it is up: raised the first time a Decree fills (`first`:
-   *  then marked seen in the save's tutorials), or asked for with a hold on its crown in the spell fan. */
-  private showDecreeCard(first: boolean): void {
-    if (this.decreeCardUp) return;
-    const b = this.b;
-    const id = (b.spells.decree?.id ?? decreeOfRuler(settings().ruler)) as DecreeId;
-    if (!DECREES[id]) return;
-    this.decreeCardUp = true;
-    if (first && b.phase === 'fight') this.fightCards.push('decree');
-    const hold = b.phase === 'fight' && !this.paused;
-    if (hold) this.pauseFight('tips', false);
-    if (first) {
-      markTutorialSeen(this.meta, DECREE_TUTORIAL);
-      saveMeta(this.meta);
-    }
-    openDecreeCard(id, {
-      first,
-      // (FIX-FIRST-HOUR: a king with no spell to cast yet has no fan: the crown stands alone)
-      where: this.fan.decreeOnly ? 'alone' : 'fan',
-      onClose: () => {
-        this.decreeCardUp = false;
-        if (hold && this.paused === 'tips') this.resumeFight();
-      },
-    });
   }
 
   /** Let the fight run on from exactly where it stood. */
@@ -4559,7 +4528,7 @@ class Game {
       meta: () => this.meta,
       save: () => saveMeta(this.meta),
       screen: () => this.coachScreen(),
-      hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !this.waveTips.length && !document.getElementById('tutorialCard') && !document.getElementById('decreeCard') && this.resumeFight()),
+      hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !this.waveTips.length && !document.getElementById('tutorialCard') && this.resumeFight()),
       tiles: () => this.coachBox(this.b.phase === 'deploy' ? this.deployBox() : null),
       spot: () => this.coachSpot(),
       pair: () => this.coachPair(),
@@ -4709,8 +4678,8 @@ class Game {
       fightCap: fightCardCap(this.meta),
       shut: shutFeatures(this.meta),
       // (SECOND-HOUR: and the button holds them already: the Mage Tower finished mid-fight, the mark went up in the same moment and held the
-      //  fight, the button still the Decree's alone, and "Cast to go on" could never be done)
-      spellReady: b.phase === 'fight' && featureOpen(this.meta, 'spells') && !this.fan.stale() && !this.fan.decreeOnly && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
+      //  fight, the button not yet built, and "Cast to go on" could never be done)
+      spellReady: b.phase === 'fight' && featureOpen(this.meta, 'spells') && !this.fan.stale() && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
     };
   }
 
@@ -4897,6 +4866,8 @@ class Game {
     if (next === 'wave') {
       this.autoPrep();
     } else if (next === 'run') {
+      // (STAMINA: the next run is not begun without enough for it: the replay ends there, its summary saying so)
+      if ((!a.kind || a.kind === 'army') && !staminaAllows(this.meta, this.costOf({ kind: 'army', army: a.army }, armyById(a.army)!.waves.length))) return void this.endAuto('stamina');
       // (each run spends a day's auto ticket; a new day mid-replay refills them)
       if (!spendTicket(this.meta, todayKey())) return void this.endAuto('tickets');
       saveMeta(this.meta);
@@ -4930,7 +4901,7 @@ class Game {
   }
 
   /** The replay is over (the count ran out, a run was lost, or Stop was tapped): the banner goes and the summary card shows the totals. */
-  private endAuto(why: 'done' | 'loss' | 'stopped' | 'tickets'): void {
+  private endAuto(why: AutoEnd): void {
     const a = this.auto;
     if (!a) return;
     if (why === 'stopped') stopAuto(a);
@@ -4947,6 +4918,8 @@ class Game {
           ? `${theArmy(army.name)} held at wave ${a.lostAt}. ${a.totals.runs} of ${count(a.count, 'run')} cleared first`
           : why === 'tickets'
             ? `No auto runs left today. ${a.totals.runs} of ${count(a.count, 'run')} cleared`
+            : why === 'stamina'
+              ? `Not enough stamina for the next run. ${a.totals.runs} of ${count(a.count, 'run')} cleared`
             : `You stopped it. ${a.totals.runs} of ${count(a.count, 'run')} cleared`;
     // (CLOSE-SCREENS: a flow screen; one already up is closed first. FIX-UI: a standard ornate menu, whose one button is its way on, as
     // Back and Escape are; the music lowered while it is up)
@@ -4965,18 +4938,23 @@ class Game {
       rows.append(Object.assign(document.createElement('span'), { textContent: label }), Object.assign(document.createElement('b'), { textContent: String(n) }));
     }
     // (FIX-RUNS: the button says where it goes: a loss goes home, and out of tickets the last fight's own card comes next)
-    const word = why === 'stopped' ? 'Back to the board' : why === 'tickets' ? 'Continue' : why === 'loss' || (a.kind && a.kind !== 'army') ? 'Home' : 'To the armies';
+    const word = why === 'stopped' ? 'Back to the board' : why === 'tickets' ? 'Continue' : why === 'loss' || why === 'stamina' || (a.kind && a.kind !== 'army') ? 'Home' : 'To the armies';
     menuFoot(menu, { primary: { label: word, onClick: goOn } }).primary!.id = 'asumOk';
     this.refresh();
   }
   private autoSumCloser: (() => void) | null = null;
 
   /** The summary left: `why` the replay ended, and whether it was an army's. */
-  private closeAutoSummary(why: 'done' | 'loss' | 'stopped' | 'tickets', ofArmy: boolean): void {
+  private closeAutoSummary(why: AutoEnd, ofArmy: boolean): void {
     this.autoSumCloser?.();
     // (a run that was stopped carries on by hand where it stands; a finished one goes on to the armies, a lost one home)
     if (why === 'done') !this.auto && ofArmy ? void this.armyWon() : this.goHome();
     else if (why === 'loss') this.goHome();
+    // (STAMINA: not enough for the next run: the camp, with no line of its own. The last run was cleared, and the summary has said why)
+    else if (why === 'stamina') {
+      this.closeResult();
+      this.home.open();
+    }
     // (FIX-RUNS: stopped, or out of tickets, on a fight that had already ended: its own card, held back under the summary, comes up now)
     else this.refresh();
   }
@@ -5081,7 +5059,7 @@ class Game {
     // (LONG-ROAD 5: a waystone with its snapshot takes the run up exactly as it stood there: no party to pick, the same heroes)
     const kept = s.id === 'waystone' ? loadStone(s.from) : null;
     if (kept) return this.startRun(kept);
-    this.party.open('start', () => this.startRun(startRoad(this.meta.party, this.meta.castle, clockSeed(), s.from)));
+    this.party.open('start', () => this.startRun(startRoad(this.meta.party, this.meta.castle, clockSeed(), s.from)), undefined, undefined, roadCost());
   }
 
   /** LONG-ROAD: a road run has stopped (LONG-ROAD 5: a waystone no longer ends it): the loss card, to restart from the waystone (the run as
@@ -5199,9 +5177,16 @@ class Game {
   /** LONG-ROAD: what the waystone the last wave reached paid (its card shows it), or null. */
   private roadPay: WaystonePay | null = null;
 
+  /** STAMINA: what a run of this mode costs to begin (0: free). */
+  private costOf(mode: RunMode, waves: number): number {
+    return runCost(mode, waves, mode.kind === 'army' && guidedFree(this.meta));
+  }
+
   private startRun(run: Run): void {
     // (RUNE-FLOAT-END: nothing of the last run's drops is carried into a new one)
     this.runeFloat?.dropAll(true);
+    // (STAMINA: the run's own record begins, nothing paid yet: each wave pays as its fight begins, `begin`)
+    beginStamina(this.meta, slotOf(run.mode), run.seed, roadStageOf(run), run.mode ? this.costOf(run.mode, wavesOf(run)) : 0, Date.now());
     // (POPUP-GUARD: a new run's notices start empty; its recap lists what its toasts said)
     if (this.noticeRun !== run.seed || !run.recap?.fights) clearNotices();
     this.noticeRun = run.seed;
@@ -6569,29 +6554,13 @@ class Game {
   private setUpFan(): void {
     this.fan = new SpellFan({
       battle: () => this.b,
-      // (CASTLE-GATES: no king's spells before the Mage Tower stands; the Decree, the ruler's own, stays)
+      // (CASTLE-GATES: no king's spells before the Mage Tower stands)
       spells: () => (featureOpen(this.meta, 'spells') ? kingCastList(this.meta, settings().ruler) : []),
       armed: () => this.spell,
       arm: (id) => {
         this.spell = id;
         this.hover = null;
       },
-      // (COMBAT-KING: the ruler's Decree, the fan's last node; none in a duel. Its name is the ruler's school's before the fight arms it)
-      decree: () => {
-        const b = this.b;
-        if (b.duel) return null;
-        const d = b.spells.decree;
-        const id = (d?.id ?? schoolOf(settings().ruler).decree) as DecreeId;
-        const def = DECREES[id];
-        if (!def) return null;
-        return { name: def.name, fill: d ? Math.min(1, d.fill / DECREE_FULL) : 0, ready: decreeReady(b), used: !!d?.used };
-      },
-      castDecree: () => {
-        const done = castDecree(this.b);
-        if (done) this.refreshSpells();
-        return done;
-      },
-      explainDecree: () => this.showDecreeCard(false),
       castAll: (id) => {
         const plan = aimPlan(this.b, id, 0, 0);
         const done = castSpell(this.b, id, 0, 0);
@@ -6659,10 +6628,10 @@ class Game {
     const dropped = this.spell && !canAfford(b, this.spell);
     if (dropped) this.spell = null;
     // (COMBAT-KING: the mana box at the top is gone, the owner's ask: the mana shows on the spell button's ring and number, and on each
-    // node's cost and greying; the Decree it cast is the fan's last node)
+    // node's cost and greying)
     // (THUMB-HUD: the fan shuts when the fight ends)
     if (b.phase !== 'fight' && (this.fan.open || this.fan.pressing)) this.fan.close();
-    // (FIRST-HOUR-3: the spells came mid-run, as the Mage Tower stood: the Decree's lone crown gives way to the book, with its flourish)
+    // (FIRST-HOUR-3: the spells came mid-run, as the Mage Tower stood: the book arrives with a flourish)
     if (!this.fan.open && !this.fan.pressing && this.fan.stale()) this.buildSpells();
     this.fan.refresh();
     if (b.spells.mana >= 3 && featureOpen(this.meta, 'spells')) tips.offer('mana', this.fan.button);
@@ -6723,6 +6692,8 @@ class Game {
       // (the heroes' skills keep their charge for the next wave)
       if (won) keepCharges(run, b);
       finish(run, won, rating.stars);
+      // (STAMINA: the save's first army run lost gives back what it took; saved with the wave's pay below)
+      if (army && run.over && !run.cleared) forgiveFirstLoss(this.meta, run.seed, Date.now());
       // (LONG-ROAD: a stage won is the road's best; the stretch's last boss is a waystone: it pays once, ever, and the run is saved walked
       // on to the next stretch with its warband, so leaving for the camp carries on from there)
       this.roadPay = null;

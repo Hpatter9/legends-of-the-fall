@@ -30,10 +30,9 @@ test('a delayed sound neither empties the mix nor fills it before it starts', ()
   assert.equal(m.load(2501), CUES.fireBoom.weight, 'the ultimate is over by the time it lands');
 });
 
-test('a boss\'s weakness struck and the king\'s Decree are heard', () => {
+test('a boss\'s weakness struck is heard', () => {
   const b = startBattle(1, 'orcs', {});
   assert.deepEqual(cuesFor(b, { kind: 'weakness', by: 1, def: 'x' } as BattleEvent).map((c) => c.cue), ['weakPoint']);
-  assert.deepEqual(cuesFor(b, { kind: 'decree', id: 'redSky', look: 'starfall' } as BattleEvent).map((c) => c.cue), ['greatHorn']);
   assert.ok(CUES.weakPoint.gap >= 2000, 'a weakness struck blow after blow rings now and then');
 });
 

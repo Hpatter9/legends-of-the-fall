@@ -1,6 +1,6 @@
 // FIRST-WIN (docs/notes/first-win.md), the owner's call: after a new player's first win the game points them to a fight they can win. The
 // camp pointed at the Undead Legion, called "Matched" or "Stretch" by an estimate that holds a full company against it; measured over the
-// save a new player really has (its band of three, level 7, its king's Decree, no spell yet), it is won 2 times in 105, and the Orc Warband's Hard 5.
+// save a new player really has (its band of three, level 7, no spell yet), it is won 2 times in 105, and the Orc Warband's Hard 5.
 // - A newcomer: the first army beaten on Normal and nothing else, its party still under the level the Legion becomes a fight at (`grownAt`).
 // - Its next fight: the Daily, on a day whose theme is a kind one (`FAIR_THEMES`), until it has been played that day; else the first army again.
 // - Every other fight is called Overmatched for it (`armyChallenge`), so the camp, the war table and the army's page all say the same.

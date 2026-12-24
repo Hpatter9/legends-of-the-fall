@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import { AREAS, boardOk, DEPLOY_ROWS, makeBoard, standable } from '../src/sim/board';
 import { startBattle } from '../src/sim/battle';
 import { FLOODS, LAND_TERRAIN, layLandTerrain } from '../src/sim/landTerrain';
+import { LAND_SENSE } from '../src/sim/landSense';
+// (this rule by itself: the ground put in order after it has its own test, `map-sense.test.ts`)
+LAND_SENSE.on = false;
 
 /** Play `run` with the switch set, and put it back as it was. */
 const withSwitch = <T>(on: boolean, run: () => T): T => {

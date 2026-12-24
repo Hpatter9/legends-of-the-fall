@@ -9,7 +9,6 @@ import type { Battle, BattleEvent } from './battle';
 import { ultimateOf } from './abilities';
 import { heroKitOf, ultFull } from './heroKits';
 import { castSpell, type SpellId } from './spells';
-import { castDecree } from './decrees';
 import { isSilenced } from './ailments';
 import { canCallEidolon, mayAnswer, strikeEidolon } from './eidolons';
 import type { EidolonAim } from './eidolonShapes';
@@ -18,7 +17,7 @@ import { applyCharge, applyTactic, orderCharge, orderTactic, type Tactic } from 
 /** A tap waiting for the next tick. */
 export type Order = { t: number; kind: 'ult'; unit: number } | { t: number; kind: 'eidolon'; id: string; aim?: EidolonAim } | { t: number; kind: 'charge' } | { t: number; kind: 'tactic'; to: Tactic };
 /** What a fight's log keeps: each ultimate ordered, each king's spell cast, and the War Horn blown (EIDOLONS), at the battle time it was asked for. */
-export type LogEntry = { t: number; kind: 'ult'; unit: number } | { t: number; kind: 'spell'; id: SpellId; u: number; v: number } | { t: number; kind: 'eidolon'; id: string; aim?: EidolonAim } | { t: number; kind: 'charge' } | { t: number; kind: 'decree' } | { t: number; kind: 'tactic'; to: Tactic };
+export type LogEntry = { t: number; kind: 'ult'; unit: number } | { t: number; kind: 'spell'; id: SpellId; u: number; v: number } | { t: number; kind: 'eidolon'; id: string; aim?: EidolonAim } | { t: number; kind: 'charge' } | { t: number; kind: 'tactic'; to: Tactic };
 
 /** How long a queued ultimate waits for its hero to be free and to have something to hit, before the order lapses (the meter stays full). */
 export const ORDER_WAIT_MS = 3000;
@@ -94,7 +93,6 @@ export function replayLog(b: Battle, log: readonly LogEntry[]): void {
     if (e.t !== b.t) continue;
     if (e.kind === 'ult') orderUltimate(b, e.unit);
     else if (e.kind === 'eidolon') orderEidolon(b, e.id, e.aim);
-    else if (e.kind === 'decree') castDecree(b);
     else if (e.kind === 'charge') orderCharge(b);
     else if (e.kind === 'tactic') orderTactic(b, e.to);
     else castSpell(b, e.id, e.u, e.v);

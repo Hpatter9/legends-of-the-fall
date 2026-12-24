@@ -1,4 +1,4 @@
-// AUTO-PLAY-CASTS (docs/notes/auto-play-casts.md): a clip at 393x852 of an auto-replay's wave, the king's spells, his Decree and the heroes'
+// AUTO-PLAY-CASTS (docs/notes/auto-play-casts.md): a clip at 393x852 of an auto-replay's wave, the king's spells and the heroes'
 // ultimates cast on their own, nothing tapped. The mid-game save's heroes raised to level 45 (ultimates open at 30), the Orc Warband
 // cleared; Auto-fight x1 begun on its last wave, the Orc Warlord's (long enough for the ultimates to fill and the four casts). Counts what was cast in the wave (the page's own events, and its ultimates fired) and
 // fails if no spell or no ultimate was. Writes docs/samples/auto-play-casts/auto-wave-393.mp4 from the fight on (the raw .webm without ffmpeg).
@@ -24,7 +24,7 @@ await page.evaluate(() => {
   const g = window.__game;
   window.__seen = [];
   const show = g.fx.show.bind(g.fx);
-  g.fx.show = (b, ev) => { window.__seen.push(...ev.filter((e) => e.kind === 'spell' || e.kind === 'decree').map((e) => ({ kind: e.kind, id: e.id, t: b.t }))); return show(b, ev); };
+  g.fx.show = (b, ev) => { window.__seen.push(...ev.filter((e) => e.kind === 'spell').map((e) => ({ kind: e.kind, id: e.id, t: b.t }))); return show(b, ev); };
   // (as the War Room's Auto-fight does: the army's run begun on wave 1, then the auto-replay over it)
   const r = JSON.parse(JSON.stringify(g.run));
   Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs', tier: 0 }, stage: 15, over: false, cleared: false, gold: 0, event: undefined, roster: g.meta.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
@@ -45,7 +45,7 @@ await page.waitForFunction(() => window.__game.b.phase !== 'fight', null, { time
 await page.waitForTimeout(1500);
 const got = await page.evaluate(() => {
   const g = window.__game;
-  return { auto: !!g.auto, spells: window.__seen.filter((e) => e.kind === 'spell').map((e) => e.id), decrees: window.__seen.filter((e) => e.kind === 'decree').map((e) => e.id), ults: g.ultsFired.length - window.__ults0, autoUlt: g.b.autoUlt, ultAutoSaved: !!g.meta.ultAuto };
+  return { auto: !!g.auto, spells: window.__seen.filter((e) => e.kind === 'spell').map((e) => e.id), ults: g.ultsFired.length - window.__ults0, autoUlt: g.b.autoUlt, ultAutoSaved: !!g.meta.ultAuto };
 });
 console.log('wave played in', Math.round((Date.now() - t0) / 1000), 's:', JSON.stringify(got));
 await context.close();

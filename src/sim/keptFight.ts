@@ -1,6 +1,6 @@
 // KEPT-RELICS (docs/notes/kept-relics-2.md): the king's relics' rules in a fight. Each function is a small hook the battle calls at one place:
 // the fight's start (`keptStart`), a blow (`keptDamage`), a hero that would fall (`keptSpare`), a foe felled (`keptFell`), a spell cast
-// (`keptCast`), each tick (`keptTick`), a summon made (`keptSummon`), and the numbers other rules read (the spells', the runes', the Decree's).
+// (`keptCast`), each tick (`keptTick`), a summon made (`keptSummon`), and the numbers other rules read (the spells', the runes', the king's mana).
 // Every hook does nothing unless the fight carries relics (`Battle.keptRelics`, set from the run's loadout, `Stage.keptRelics`), so a fight
 // with none plays exactly as it did. No randomness at all: no stream is drawn, so nothing else of a fight moves.
 //
@@ -32,6 +32,8 @@ export interface KeptState {
   kin?: string[];
   /** LONG-ROAD 3, Gravesong: each hero's kills this fight (by its id), each a stack of its attack. */
   song?: Record<number, number>;
+  /** The Crown of the First King: how many of its free spells the king has cast this fight. */
+  crown?: number;
 }
 
 /** The Spellwoven Crown: how long a stack lasts, and how many stack. */
@@ -275,11 +277,19 @@ export function keptSummon(b: Battle, u: Unit): void {
 
 /** The Astrologer's Lens: the king's spells' strength. */
 export const keptSpellMult = (b: Battle): number => 1 + val(b, 'astroLens', 'spell');
-/** The Herald's Horn: the Decree's meter. */
-export const keptDecreeMult = (b: Battle): number => 1 + val(b, 'heraldHorn', 'decree');
+/** The Herald's Horn: how fast the king's mana fills. */
+export const keptManaMult = (b: Battle): number => 1 + val(b, 'heraldHorn', 'rate');
 /** The Rune-Setter's Loupe: what a worn rune gives. */
 export const keptRuneMult = (load: KeptLoadout | undefined): number => (KEPT_RELICS.on ? 1 + keptValue(load, 'runeLoupe', 'rune') : 1);
 /** The Marrow Chalice: the lives a run starts with beyond its ten. */
 export const keptLives = (load: KeptLoadout | undefined): number => (KEPT_RELICS.on ? keptValue(load, 'marrowChalice', 'lives') : 0);
-/** The Crown of the First King: the Decree twice, the first full at the start. */
-export const crownsDecree = (b: Battle): boolean => has(b, 'firstCrown');
+/** The Crown of the First King: this many spells a fight cost no mana and are ready again at once (a Basic, which costs none, is never one). */
+export const CROWN_SPELLS = 2;
+export const crownFree = (b: Battle): boolean => !!b.kr && (b.kr.crown ?? 0) < CROWN_SPELLS && has(b, 'firstCrown');
+/** A spell that costs mana is cast: whether it is one of the Crown's, which is then counted. */
+export function crownSpend(b: Battle, out: BattleEvent[]): boolean {
+  if (!crownFree(b)) return false;
+  b.kr!.crown = (b.kr!.crown ?? 0) + 1;
+  ping(out, 'firstCrown');
+  return true;
+}

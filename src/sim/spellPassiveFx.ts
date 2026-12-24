@@ -20,7 +20,7 @@ import {
   CHAIN_FALLOFF, CHAIN_POWER, CHAIN_REACH, HASTE_MS, HEX_MS, HEX_MULT, kingMight, POISON_DMG, SHATTER_POWER, SLOW_MS, SQUALL_SHARE, STORM_POWER, STRIKES,
   THUNDER_POWER, WALLS,
   ARMY_WRAITHS, BURST_POWER, DECOYS, DRAIN_POWER, ECLIPSE_MS, MANA_MAX, RAISE_COUNT, RENEWAL_MS, RENEWAL_SHARE, RISEN_BOOST, SLIP_COOL_MS, SPELLS, STAR_POWER,
-  WALL_HALF, WELL_REACH, WELL_TOP, WOLF_BOOST, WOLVES, feedDecree, layShield, risen, SPILL_MAX, BASIC_MANA,
+  WALL_HALF, WELL_REACH, WELL_TOP, WOLF_BOOST, WOLVES, layShield, risen, SPILL_MAX, BASIC_MANA,
 } from './spells';
 
 type At = { u: number; v: number };
@@ -138,15 +138,14 @@ const rowAt = (b: Battle, u: number, v: number, half: number): At[] => Array.fro
 /** The 3x3 round a tile, on the board. */
 /** The tiles of the passive's reach round `at` on the board (`passiveReach`: the 3x3 unless its spell is reshaped). */
 const area = (b: Battle, at: At, id?: SpellId): At[] => reachTilesOn(passiveReach(id), at.u, at.v, b.board.w, b.board.d).filter((t) => tileAt(b.board, t.u, t.v));
-/** Mana for the king, what will not fit spilt as a Basic's is (or fed to an armed Decree). */
+/** Mana for the king, what will not fit spilt as a Basic's is. */
 function giveMana(b: Battle, n: number): void {
   const s = b.spells;
   s.mana += n;
   if (s.mana <= MANA_MAX) return;
   const over = s.mana - MANA_MAX;
   s.mana = MANA_MAX;
-  if (s.decree && !s.decree.used) feedDecree(b, over);
-  else s.spill = Math.min(SPILL_MAX, (s.spill ?? 0) + over);
+  s.spill = Math.min(SPILL_MAX, (s.spill ?? 0) + over);
 }
 /** The free tiles within `r` of a tile (itself first), nearest first. */
 const freeNear = (b: Battle, at: At, r: number): At[] => {

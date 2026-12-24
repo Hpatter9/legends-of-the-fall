@@ -83,7 +83,7 @@ const read = (page) => page.evaluate(() => {
     W: innerWidth, H: innerHeight,
     spell: q('#spellBtn'), horn: q('#panel > .ehFight'), tactic: q('#tacticBtn'), ult: q('.fhAutoUlt'), ultOn: !!document.querySelector('.fhAutoUlt.on'), mana: q('#mana'), top: q('#top'),
     rows: q('#fightHud'), panel: q('#panel'), boss: q('#bossBar'), combo: q('#comboBar'),
-    nodes: [...document.querySelectorAll('.sfNodes .sfNode')].map(shown).filter(Boolean), decree: q('.sfNodes .sfDecree'),
+    nodes: [...document.querySelectorAll('.sfNodes .sfNode')].map(shown).filter(Boolean),
   };
 });
 

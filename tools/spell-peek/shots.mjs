@@ -1,5 +1,5 @@
 // SPELL-PEEK (docs/notes/spell-peek.md): the king's spell book in a fight at rest, its spells as small circles round it with their
-// cooldowns (one ready, one cooling, one short of mana, the Decree filling), and open, at the three upright sizes; with --clip, a video of
+// cooldowns (one ready, one cooling, one short of mana), and open, at the three upright sizes; with --clip, a video of
 // the fan opening and shutting at 393. Checks that each circle is on the screen, over the board, clear of the War Horn, the hero rows and
 // the rune bar, and that a tap on one opens the fan. Exits 1 on a failed check. TAG=before with ROOT=<a build of main> shoots the old book.
 //
@@ -81,7 +81,7 @@ for (const [w, h] of SIZES) {
   if (after) {
     const read = await page.evaluate(() => {
       const box = (el) => { const r = el?.getBoundingClientRect(); return r && r.width ? { l: r.left, r: r.right, t: r.top, b: r.bottom } : null; };
-      const nodes = [...document.querySelectorAll('.sfNodes.peek .sfNode')].filter((n) => !n.hidden).map((n) => ({ id: n.dataset.id ?? 'decree', peek: n.dataset.peek, ...box(n) }));
+      const nodes = [...document.querySelectorAll('.sfNodes.peek .sfNode')].filter((n) => !n.hidden).map((n) => ({ id: n.dataset.id, peek: n.dataset.peek, ...box(n) }));
       const horn = box(document.querySelector('.ehFight'));
       const panel = document.getElementById('panel').getBoundingClientRect().top;
       const rune = box(document.getElementById('runeBand'));

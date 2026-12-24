@@ -20,11 +20,11 @@
 
 import { standable, tileAt } from './board';
 import { apart, defOf, unitAt, type Battle, type Unit } from './battle';
+import { fallenHeroes } from './lives';
 import { canAfford, castSpell, cooldownLeft, fallenFoesIn, fallenIn, freeNext, HEAL_SHARE, HEARTH_SHARE, kingMight, MANA_MAX, RENEWAL_MS, RENEWAL_SHARE, SHOWER_SPOTS, SMITE_POWER, SPELLS, type SpellId } from './spells';
 import { CHARGE_MAX } from './abilities';
 import { hasAil, isFrozen } from './ailments';
 import { ELITE_FOES } from './eliteFoes';
-import { autoDecree } from './decrees';
 import { inReach, reachOf } from './spellShapes';
 
 /** The least time between two spells cast on their own (ms): a beat for the eye, and no burst of three at once. */
@@ -354,8 +354,8 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       return x && { id, u: x.u, v: x.v };
     }
     case 'drain': {
-      // (a help spell: when a hero is hurt and a foe worth the bite is at the heroes)
-      if (!heroes.some((h) => share(h) < HURT)) return;
+      // (a help spell: when a hero is hurt, or down and not yet raised by it, and a foe worth the bite is at the heroes)
+      if (!heroes.some((h) => share(h) < HURT) && (b.spells.drainRose || !fallenHeroes(b).length)) return;
       const x = worthy.filter((f) => engaged(f, heroes)).sort((f, g) => g.hp - f.hp || f.id - g.id)[0];
       return x && { id, u: x.u, v: x.v };
     }
@@ -435,11 +435,6 @@ export function autoCast(b: Battle): SpellId | undefined {
   // (and out of a duel, phase 4)
   if (!ids?.length || b.phase !== 'fight' || b.duel) return;
   if (b.spells.autoAt !== undefined && b.t - b.spells.autoAt < AUTO_GAP_MS) return;
-  // (the ruler's Decree, by its own rule, before any spell: KING-SPELLS batch 2)
-  if (autoDecree(b)) {
-    b.spells.autoAt = b.t;
-    return;
-  }
   // (KING-FIRST 6, the hand-casting bot: no more than its casts a wave)
   if (b.autoCasts !== undefined && (b.spells.autoN ?? 0) >= b.autoCasts) return;
   const pick = chooseSpell(b, ids);

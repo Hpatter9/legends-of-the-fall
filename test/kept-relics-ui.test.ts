@@ -49,7 +49,7 @@ test('the gold combo mark: a relic that plays off the party, the army ahead or t
   assert.equal(comboWith('scoutLedger', { kinds: ['archer'], army: 'orcs', set: [] }), true);
   assert.equal(comboWith('scoutLedger', { kinds: ['wizard'], army: 'orcs', set: [] }), false);
   assert.equal(comboWith('weakCodex', { kinds: ['archer'], set: [] }), false, 'no army ahead, no weakness');
-  // (the lives relics with each other; the Decree's horn and crown together)
+  // (the lives relics with each other; the king's spells' relics together)
   assert.equal(comboWith('mourningBell', { kinds: [], set: ['mourningBell', 'marrowChalice'] }), true);
   assert.equal(comboWith('mourningBell', { kinds: [], set: ['mourningBell'] }), false);
   assert.equal(comboWith('heraldHorn', { kinds: [], set: ['firstCrown'] }), true);

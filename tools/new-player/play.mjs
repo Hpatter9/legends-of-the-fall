@@ -171,12 +171,11 @@ while (Date.now() - t0 < LIMIT) {
     const bench = [...document.querySelectorAll('#bench .slot, #bench > *')].filter(vis).length;
     const ready = [...document.querySelectorAll('.fhRow.ready')].filter(vis).map((r) => mid(r.firstElementChild ?? r));
     const spell = btn('spellBtn');
-    const nodes = [...document.querySelectorAll('#spellFan .sfNode:not(.sfDecree)')].filter((e) => vis(e) && !e.classList.contains('off') && !e.disabled && !e.classList.contains('short')).map(mid);
-    const decree = [...document.querySelectorAll('#spellFan .sfDecree')].filter((e) => vis(e) && (e.classList.contains('ready') || e.classList.contains('on'))).map(mid)[0] ?? null;
+    const nodes = [...document.querySelectorAll('#spellFan .sfNode')].filter((e) => vis(e) && !e.classList.contains('off') && !e.disabled && !e.classList.contains('short')).map(mid);
     const gold = Number(document.getElementById('gold')?.textContent?.replace(/\D/g, '') || 0);
     const hire = document.getElementById('summon');
     const cost = Number(hire?.textContent?.replace(/\D/g, '') || 999);
-    return { kind: 'play', phase, status, fight: btn('fight'), hire: vis(hire) && !hire.disabled && gold >= cost ? mid(hire) : null, auto: btn('auto'), speed: btn('speed'), speedOn: document.getElementById('speed')?.dataset.speed, ready, spell, nodes, decree, bench, fanOpen: document.getElementById('spellFan')?.classList.contains('open') };
+    return { kind: 'play', phase, status, fight: btn('fight'), hire: vis(hire) && !hire.disabled && gold >= cost ? mid(hire) : null, auto: btn('auto'), speed: btn('speed'), speedOn: document.getElementById('speed')?.dataset.speed, ready, spell, nodes, bench, fanOpen: document.getElementById('spellFan')?.classList.contains('open') };
   });
 
   // (FIX-FIRST-HOUR: NOW=1 keeps a picture of the screen as it is, _now.jpg, and a line of what the walk sees, every twentieth look)
@@ -188,7 +187,7 @@ while (Date.now() - t0 < LIMIT) {
       const at = (sel) => page.evaluate((sel) => { const e = [...document.querySelectorAll(sel)].find((x) => x.getBoundingClientRect().width > 0); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
       const btn = await at('#spellBtn');
       if (btn) { await p.tap(...btn); await p.wait(900); }
-      const node = await at('.sfNode:not(.sfDecree):not(.dim)');
+      const node = await at('.sfNode:not(.dim)');
       if (node) { await p.tap(...node); await p.wait(600); await shot('the first spell aimed', ''); const foe = await page.evaluate(() => { const g = window.__game; const card = document.querySelector('#coachCard .om')?.getBoundingClientRect(); for (const u of g?.b?.units ?? []) { if (u.side === 'hero' || !u.alive) continue; const b = g.spriteBox(u.id); if (!b) continue; const x = b.x + b.w / 2, y = b.y + b.h / 2; if (y < 120 || y > innerHeight - 330 || (card && y > card.top - 10 && y < card.bottom + 10)) continue; return [x, y]; } return null; }); await p.tap(...(foe ?? [197, 470])); await p.wait(1500); await shot('the first spell cast', ''); }
       continue;
     }
@@ -368,9 +367,8 @@ while (Date.now() - t0 < LIMIT) {
       await p.wait(1100);
       const nodes = await page.evaluate(() => [...document.querySelectorAll('.sfNode')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return { at: [r.left + r.width / 2, r.top + r.height / 2], cls: e.className, label: e.getAttribute('aria-label') ?? e.title ?? '' }; }));
       await once(`fan:${runs}`, 'the spell fan open', JSON.stringify(nodes.map((x) => `${x.label} [${x.cls}]`)));
-      const decreeNode = nodes.find((x) => /sfDecree/.test(x.cls) && !/dim/.test(x.cls));
       const wave = Number(/Wave (\d+)\/(\d+)/.exec(s.status)?.[1] ?? 0);
-      const pick = (decreeNode && (wave >= 13 || /boss|Warlord/i.test(s.status)) ? decreeNode : null) ?? nodes.find((x) => !/sfDecree|dim/.test(x.cls));
+      const pick = nodes.find((x) => !/dim/.test(x.cls));
       if (pick) { await p.tap(...pick.at); await p.wait(400); await p.tap(197, 300); await p.wait(400); }
       else await p.tap(...s.spell);
       await p.wait(500);
