@@ -15,7 +15,7 @@ import { passiveCan, passiveCast, tickPassives } from './spellPassiveFx';
 import { displace, moveMany } from './toolkit/move';
 import { relicFoeSlow, relicMana, relicSpeed } from './relicFight';
 import { perkSpeed, perkSpell, spellCost, spellHook, spellPower } from './traitPerks';
-import { keptCast, keptDecreeMult } from './keptFight';
+import { crownFree, crownSpend, keptCast, keptManaMult } from './keptFight';
 import { inReach, reachOf, reachScale, type Reach } from './spellShapes';
 
 export type SpellId =
@@ -256,8 +256,6 @@ export interface SpellState {
   events: BattleEvent[];
   /** Mana over the bar's top, kept to pour back in (`fillMana`); unset until some spills. */
   spill?: number;
-  /** The ruler's Decree on this fight (KING-SPELLS batch 2, `decrees.ts`); unset when none was armed. */
-  decree?: DecreeState;
   /** The fallen foes Raise Dead has already lifted (KING-SPELLS batch 4), so none rises twice. */
   risen?: number[];
   /** Each spell's rank, 1 to 3 (KING-SPELLS batch 3: the page copies the save's ranks onto the fight); unset is rank 1 for all. */
@@ -346,36 +344,13 @@ export const speedOf = (b: Battle, x: Unit) => (isHasted(b, x) ? (x.pv?.over !==
  *  soon as a cast makes room, so a king who waits for the right moment loses nothing. */
 export const SPILL_MAX = 10;
 
-/** A ruler's Decree on a fight (KING-SPELLS batch 2; its rules and effects are in `decrees.ts`): which, how full its meter, and whether it was cast. */
-export interface DecreeState {
-  id: string;
-  fill: number;
-  used: boolean;
-  /** KEPT-RELICS: this is the Crown of the First King's second Decree. */
-  second?: boolean;
-}
-/** The Decree's meter: its top, and what feeds it (the spill one for one, three quarters of the mana spent on spells, and a trickle a second). */
-export const DECREE_FULL = 8;
-export const DECREE_PER_SPENT = 0.75;
-export const DECREE_PER_SEC = 0.1;
-/** Add to the meter (to its top); nothing when no Decree is armed or it was cast. */
-export function feedDecree(b: Battle, n: number): void {
-  const d = b.spells.decree;
-  // (KEPT-RELICS: the Herald's Horn fills it faster)
-  if (d && !d.used && n > 0) d.fill = Math.min(DECREE_FULL, Math.round((d.fill + n * (b.kr ? keptDecreeMult(b) : 1)) * 1000) / 1000);
-}
-
-/** Mana gain for one tick; what will not fit in the bar goes to the spill, and the spill tops the bar up when there is room. With a Decree armed
- *  (KING-SPELLS batch 2) what will not fit feeds the Decree's meter instead, and the meter takes its trickle. */
+/** Mana gain for one tick; what will not fit in the bar goes to the spill, and the spill tops the bar up when there is room.
+ *  (KEPT-RELICS: the Herald's Horn brings it in sooner.) */
 export function fillMana(b: Battle): void {
   const s = b.spells;
   const r3 = (n: number) => Math.round(n * 1000) / 1000;
-  const total = r3(s.mana + (s.spill ?? 0) + (TICK_MS * MANA_PER_SEC * s.rate * relicMana(b)) / 1000);
+  const total = r3(s.mana + (s.spill ?? 0) + (TICK_MS * MANA_PER_SEC * s.rate * relicMana(b) * (b.kr ? keptManaMult(b) : 1)) / 1000);
   s.mana = Math.min(MANA_MAX, total);
-  if (s.decree && !s.decree.used) {
-    feedDecree(b, r3(total - s.mana) + (DECREE_PER_SEC * TICK_MS) / 1000);
-    return;
-  }
   const spill = Math.min(SPILL_MAX, r3(total - s.mana));
   if (spill > 0 || s.spill !== undefined) s.spill = spill;
 }
@@ -476,11 +451,12 @@ export const canAfford = (b: Battle, id: SpellId) => b.phase === 'fight' && b.sp
 export const costOf = (b: Battle, id: SpellId): number => (freeNext(b, id) ? 0 : spellCost(b, SPELLS[id].cost));
 /** FIX-PAID 2: whether this spell's next cast is the free third of a Key Passive ("Every third spell you pay for costs no mana"): it asks for
  *  no mana in hand, so the button lights with an empty bar (it used to need its whole cost held, and then keep it). A Basic is never counted. */
-export const freeNext = (b: Battle, id: SpellId): boolean => !!b.spells.kingFx?.mods.thirdFree && !SPELLS[id].basic && ((b.spells.paid ?? 0) + 1) % 3 === 0;
+/** (KEPT-RELICS: nor do the Crown of the First King's two, `crownFree`.) */
+export const freeNext = (b: Battle, id: SpellId): boolean => !SPELLS[id].basic && (crownFree(b) || (!!b.spells.kingFx?.mods.thirdFree && ((b.spells.paid ?? 0) + 1) % 3 === 0));
 
 /** FIX-PAID 2 (the owner's call): a shield of the king's never takes the place of a larger one. A hero already under a live shield with
  *  more left on it than the new one would give keeps it, whole and with its own time; otherwise the new shield is laid as ever. (Every
- *  shield spell, its passives' shields and Stand Fast lay theirs through here; the heroes' own skills lay theirs as they did.) */
+ *  shield spell and its passives' shields lay theirs through here; the heroes' own skills lay theirs as they did.) */
 export function layShield(b: Battle, x: Unit, sh: NonNullable<Unit['shield']>): void {
   const worn = x.shield;
   if (worn && worn.until > b.t && worn.hp > sh.hp) return;
@@ -674,17 +650,16 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   // (KING-FIRST 3: a Key Passive frees every third paid spell; FIX-PAID 2: `costOf` answers nothing for the free one, so `canAfford` asked
   // for no mana either. An echo pays nothing in any case and is not counted.)
   const cost = costOf(b, id);
-  if (echo === undefined && s.kingFx?.mods.thirdFree && !spell.basic) s.paid = (s.paid ?? 0) + 1;
-  if (echo === undefined) {
-    s.mana -= cost;
-    feedDecree(b, cost * DECREE_PER_SPENT);
-  }
+  // (KEPT-RELICS: one of the two the Crown of the First King gives is not one the king pays for, so the Key Passive does not count it)
+  const crowned = echo === undefined && !spell.basic && crownSpend(b, s.events);
+  if (echo === undefined && s.kingFx?.mods.thirdFree && !spell.basic && !crowned) s.paid = (s.paid ?? 0) + 1;
+  if (echo === undefined) s.mana -= cost;
   // (the rank: its strength, its cooldown, and at the top its rider; TRAIT-PERKS: Arcanist I's Runic Study, an echo's share)
   // (KING-FIRST 3: by the king's tree when the fight carries one: ranks to 5, the Enhancement for the rider, the passives' shares)
   const pot = grade.power * spellPower(b) * (echo ?? 1);
   const top = grade.top;
   const basicCut = spell.basic && s.kingFx ? s.kingFx.mods.basicCool * 1000 : 0;
-  if (echo === undefined) s.ready[id] = b.t + Math.max(1000, Math.round(spell.cooldownMs * grade.cool - basicCut));
+  if (echo === undefined && !crowned) s.ready[id] = b.t + Math.max(1000, Math.round(spell.cooldownMs * grade.cool - basicCut));
   s.events.push({ kind: 'spell', id, u, v });
   // (kept in the fight's log with the heroes' ultimates, so a recorded fight replays whole: `orders.ts`)
   if (echo === undefined) (b.log ??= []).push({ t: b.t, kind: 'spell', id, u, v });
@@ -1263,8 +1238,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     if (s.mana > MANA_MAX) {
       const over = s.mana - MANA_MAX;
       s.mana = MANA_MAX;
-      if (s.decree && !s.decree.used) feedDecree(b, over);
-      else s.spill = Math.min(SPILL_MAX, (s.spill ?? 0) + over);
+      s.spill = Math.min(SPILL_MAX, (s.spill ?? 0) + over);
     }
   }
   return true;

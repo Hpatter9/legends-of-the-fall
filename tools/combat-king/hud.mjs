@@ -2,7 +2,7 @@
 //   fight          the fight: the spell button at the bottom right, the War Horn at the bottom left with Advance right above it and the
 //                  Auto ultimates switch above that (ULT-MOVE), no mana bar at the top
 //   fan            the spell button tapped: its nodes burst up and to the left, all on the screen, none over the hero rows or the horn;
-//                  the Decree (cast from the mana box until it went) is the last node
+//                  the Decree went with DECREES-GONE
 //   cast           a node tapped, then the board: the spell is cast (the fan still casts from the right)
 //   deploy         the deploy screen (the bench, the merge drag's lifted hero over the board): nothing of the fight's corners shows there
 // It prints each part's box and what it lies over, and exits 1 on a failed check. TAG=before with ROOT=<a build of main> photographs main.
@@ -83,7 +83,7 @@ const read = (page) => page.evaluate(() => {
     W: innerWidth, H: innerHeight,
     spell: q('#spellBtn'), horn: q('#panel > .ehFight'), tactic: q('#tacticBtn'), ult: q('.fhAutoUlt'), mana: q('#mana'), top: q('#top'),
     rows: q('#fightHud'), panel: q('#panel'), boss: q('#bossBar'), combo: q('#comboBar'),
-    nodes: [...document.querySelectorAll('.sfNodes .sfNode')].map(shown).filter(Boolean), decree: q('.sfNodes .sfDecree'),
+    nodes: [...document.querySelectorAll('.sfNodes .sfNode')].map(shown).filter(Boolean),
   };
 });
 
@@ -126,7 +126,6 @@ for (const [w, h] of SIZES) {
       check(o.nodes.length >= 3 && o.nodes.every((n) => n.l >= 0 && n.r <= w && n.t >= 0 && n.b <= o.panel.t), `${w}: ${o.nodes.length} nodes on the screen, over the board`);
       check(o.nodes.every((n) => n.r <= o.spell.r && (n.l + n.r) / 2 < (o.spell.l + o.spell.r) / 2 + 30), `${w}: they burst up and to the left`);
       check(o.nodes.every((n) => !overlap(n, o.horn) && !overlap(n, o.tactic) && !overlap(n, o.rows)), `${w}: none over the horn, Advance or the hero rows`);
-      check(!!o.decree && !overlap(o.decree, o.spell) && !overlap(o.decree, o.horn) && o.decree.b <= o.panel.t, `${w}: the Decree's crown is the fan's last node (it left the mana box)`);
       // (a node, then a foe: cast)
       // (a spell that costs mana: a Basic is free and gives one back)
       const node = o.nodes.find((n, i) => i > 0) ?? o.nodes[0];

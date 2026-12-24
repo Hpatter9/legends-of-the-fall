@@ -8,7 +8,6 @@ import { SPELLS, SPELL_IDS, RANK_MAX, RIDERS, type SpellId } from './sim/spells'
 import { castList, equipBlock, equipSpell, fitSchool, LOADOUT_SLOTS, schoolOf, schoolsOfSpell, SCHOOL_SLOTS, unequipSpell } from './sim/schools';
 import { slotLockLine, spellSlots } from './sim/spellSlots';
 import { medal } from './paintedButton';
-import { DECREES } from './sim/decrees';
 import { marksEarned, marksFree, rankBlock, rankIn, rankUp } from './sim/spellRanks';
 import { iconEl } from './sweepIcons';
 
@@ -57,7 +56,6 @@ export function spellbookView(onDraw: () => void = () => {}): { root: HTMLElemen
     const l = m.spellbook;
     const sc = schoolOf(rulerId());
     fitSchool(l, sc.id, spellSlots(m));
-    const dc = DECREES[sc.decree];
     body.replaceChildren();
 
     const loadout = menuWell(body);
@@ -108,9 +106,8 @@ export function spellbookView(onDraw: () => void = () => {}): { root: HTMLElemen
 
     const school = el('details', 'sbSchool');
     school.open = schoolExpanded;
-    school.append(el('summary', '', `School of ${sc.name} · ${dc.name}`));
+    school.append(el('summary', '', `School of ${sc.name}`));
     school.append(el('p', '', `Your ruler grants three ${sc.name} slots and one open slot for any known spell${openN < LOADOUT_SLOTS ? `; ${openN} of the four ${openN === 1 ? 'is' : 'are'} open so far, and the rest open as you win army stars` : ''}. Change ruler in Settings to change school.`));
-    school.append(el('p', '', `Decree: ${dc.text}. Once a fight, tap the mana when the Decree meter is full.`));
     school.addEventListener('toggle', () => { schoolExpanded = school.open; });
     body.append(school);
 

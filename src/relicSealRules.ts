@@ -22,7 +22,7 @@ export function tallyKept(t: SealTally, events: readonly BattleEvent[]): SealTal
 export const AT_START: ReadonlySet<KeptId> = new Set<KeptId>(['squireSignet', 'barracksQuilt', 'greatEmber', 'scribeInkwell', 'kinshipCord']);
 
 /** What the seal's card says a relic has done this fight: "Since the start", "Once", "×4", or "Not yet" (a relic waits for its moment:
- *  a fall, a kill, the Decree). On the deploy, before the fight, "Ready". */
+ *  a fall, a kill). On the deploy, before the fight, "Ready". */
 export function sealLine(id: KeptId, n: number, fighting: boolean): string {
   if (!fighting) return 'Ready';
   if (!n) return 'Not yet';

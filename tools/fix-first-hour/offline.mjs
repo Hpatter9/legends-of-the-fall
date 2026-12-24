@@ -206,7 +206,7 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
       await wait(1300);
     }
     await page.evaluate(() => { const g = window.__game; if (g) g.speed = 3; });
-    // (the Decree's card holds the fight the first time it fills: closed by its own button, as any card that comes up is)
+    // (any card that comes up over the fight is closed by its own button)
     for (let i = 0; i < 150 && (await page.evaluate(() => window.__game?.b?.phase)) === 'fight'; i++) { await page.evaluate(() => document.querySelectorAll('.omVeil .omPrimary').forEach((b) => b.click())); await wait(2000); }
     if ((await page.evaluate(() => window.__game?.b?.phase)) === 'fight') rec.bad.push(`${rec.where}: the first fight did not end`);
     await wait(3000);

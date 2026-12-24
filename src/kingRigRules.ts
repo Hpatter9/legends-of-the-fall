@@ -83,7 +83,7 @@ export interface PoseState {
   riseAt: number | null;
   /** Whether a hero is being raised now (`reviveBeats` not empty), or stood up within `REVIVE_HOLD`. */
   reviving: boolean;
-  /** The page's clock now and when the last spell or the Decree went off (or null). */
+  /** The page's clock now and when the last spell went off (or null). */
   now: number;
   castAt: number | null;
 }

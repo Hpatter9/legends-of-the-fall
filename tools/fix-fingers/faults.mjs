@@ -122,7 +122,7 @@ const CASES = {
     await p.page.waitForFunction(() => window.__game.b.spells.mana >= 6, null, { timeout: 60000 }).catch(() => {});
     await p.fingers.tap(await need(p, '#spellBtn'));
     await p.wait(700);
-    const node = await p.page.evaluate(() => { const e = [...document.querySelectorAll('.sfNode')].find((x) => !x.classList.contains('dim') && x.dataset.id && x.dataset.id !== 'decree'); const r = e?.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const node = await p.page.evaluate(() => { const e = [...document.querySelectorAll('.sfNode')].find((x) => !x.classList.contains('dim') && x.dataset.id); const r = e?.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     if (!node) return 'no spell could be taken in hand (the case proves nothing)';
     await p.fingers.tap(node);
     await p.wait(1500);

@@ -1,18 +1,17 @@
 // FIX-PAID, the king (docs/notes/fix-paid-king.md): everything a player pays a skill point or a crown for on the King page gives what
 // its words say, measured in a fight the sim itself runs: a level's point, a spell's ranks (first and last), its Enhancement, the tree's
-// passives at every rank, the Key Passives, the Decrees, a bought ruler, and a respec's or a point back's refund to the last point.
-// Every check loops over the catalogue (`SCHOOLS`, `SPELLS`, `PASSIVES`, `KEYS`, `DECREES`, `RULERS`), so a spell, passive, Decree or
+// passives at every rank, the Key Passives, a bought ruler, and a respec's or a point back's refund to the last point.
+// Every check loops over the catalogue (`SCHOOLS`, `SPELLS`, `PASSIVES`, `KEYS`, `RULERS`), so a spell, passive, Decree or
 // ruler added later is held to the same.
 // FIX-PAID 2 (the foot of this file): the owner's decisions on round one's open questions, each held the same way.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
 import { addUnit, defOf, fight, place, startBattle, stepBattle, type Battle, type Unit } from '../src/sim/battle';
-import { burnFor, chillFor, fearFor, hasAil, isFeared, poisonFor } from '../src/sim/ailments';
+import { burnFor, chillFor, poisonFor } from '../src/sim/ailments';
 import { ARMIES } from '../src/sim/armies';
 import { tileAt } from '../src/sim/board';
 import { BUILDINGS } from '../src/sim/castle';
-import { armDecree, castDecree, DECREE_FULL, DECREE_PER_SEC, DECREE_PER_SPENT, decreeReady, DECREES, type DecreeId } from '../src/sim/decrees';
 import { gainKingXp, KING_AT, KING_CAP, kingLevel, kingPoints, kingProgress, tellKing } from '../src/sim/king';
 import {
   armKing, convertOld, enhance, enhanceBlock, FREE_PLACES, FREE_RESPEC_BELOW, KEY_NEED, keyBlock, KEYS, KING_ROW, kingFxOf, learn, learnBlock, PASSIVE_NEED, PASSIVE_RANKS,
@@ -28,7 +27,7 @@ import { SCHOOL_IDS, SCHOOLS, schoolOf, SHARED_SCHOOL, type SchoolId } from '../
 import { choosePassive, chosenPassive, passivesOf, SPELL_PASSIVES, type PassiveN } from '../src/sim/spellPassives';
 import { TOWER_ROW } from '../src/sim/spellSources';
 import {
-  BASIC_MANA, canAfford, castSpell, costOf, fillMana, HASTE_MS, MANA_MAX, MANA_START, noMods, RIDERS, SLOW_MS, speedOf, SPELL_IDS, SPELLS, TREE_RANK_MAX, WALLS, WARD_SPELLS,
+  BASIC_MANA, canAfford, castSpell, costOf, MANA_MAX, MANA_START, noMods, RIDERS, SPELL_IDS, SPELLS, TREE_RANK_MAX, WALLS, WARD_SPELLS,
   type KingFx, type KingMods, type SpellId,
 } from '../src/sim/spells';
 import { spellCard, statDefs } from '../src/sim/spellStats';
@@ -583,136 +582,19 @@ test('the Key Passives: bought at their points, each does in a fight what its li
   }
 });
 
-/* ------------------------------------------------------------------ the Decrees */
-
-/** A fight with the Decree armed and full: three heroes (one at a third of its health and afraid), one fallen, and three sturdy foes. */
-function decreeFight(id: DecreeId): { b: Battle; heroes: Unit[]; down: Unit; foes: Unit[] } {
-  const b = bare({ ranks: {}, enh: {}, mods: noMods() });
-  const heroes = [[3, 9], [4, 9], [2, 10]].map(([u, v]) => addUnit(b, 'knight', u, v));
-  for (const h of heroes) h.hp = Math.round(h.maxHp / 3);
-  fearFor(b, heroes[0], 9000);
-  const down = addUnit(b, 'knight', 4, 10);
-  down.alive = false;
-  down.hp = 0;
-  down.diedAt = 0;
-  const foes = [[3, 5], [4, 5], [2, 4]].map(([u, v]) => addUnit(b, 'orcGrunt', u, v));
-  for (const f of foes) f.hp = f.maxHp = 5000;
-  for (const x of [...heroes, ...foes]) x.busyUntil = 1e9;
-  armDecree(b, id);
-  b.spells.decree!.fill = DECREE_FULL;
-  return { b, heroes, down, foes };
-}
-const pcIn = (text: string, n = 0): number => Number([...text.matchAll(/(\d+)%/g)][n][1]) / 100;
-const secsIn = (text: string, n = 0): number => Number([...text.matchAll(/([\d.]+)s\b/g)][n][1]) * 1000;
-
-test('every school has its Decree, and every Decree is cast once a fight when its meter is full', () => {
-  for (const k of SCHOOL_IDS) assert.ok(DECREES[SCHOOLS[k].decree], `${k}: its Decree`);
-  for (const id of Object.keys(DECREES) as DecreeId[]) {
-    const { b } = decreeFight(id);
-    b.spells.decree!.fill = DECREE_FULL - 0.1;
-    assert.equal(castDecree(b), false, `${id}: not before it is full`);
-    b.spells.decree!.fill = DECREE_FULL;
-    assert.ok(decreeReady(b) && castDecree(b), `${id}: cast`);
-    assert.equal(castDecree(b), false, `${id}: once a fight`);
-  }
-});
-
-test('the Decrees: each does to every hero or every foe what its line says, to the number', () => {
-  const done = new Set<string>();
-  for (const id of Object.keys(DECREES) as DecreeId[]) {
-    const text = DECREES[id].text;
-    const { b, heroes, down, foes } = decreeFight(id);
-    const hp = heroes.map((h) => h.hp);
-    assert.ok(castDecree(b), id);
-    const lost = foes.map((f) => 5000 - f.hp);
-    const def = defOf(foes[0]).def;
-    if (id === 'standFast') {
-      for (const h of heroes) {
-        assert.equal(h.shield!.hp, Math.round(h.maxHp * pcIn(text)), 'the shield\'s share');
-        assert.equal(h.shield!.until - b.t, secsIn(text), 'and its time');
-      }
-      assert.equal(isFeared(b, heroes[0]), false, 'no hero stays afraid');
-    } else if (id === 'redSky') {
-      // (a meteor's blow: no less than the Meteor spell's own card)
-      const meteor = spellCard(fxOf('meteor'), 'meteor').lines.find((l) => l.label === 'Blow')!.value;
-      for (const [i, f] of foes.entries()) {
-        assert.ok(lost[i] >= meteor - def, `a meteor's blow on each (${lost[i]})`);
-        assert.ok(hasAil(f, 'burn', b.t), 'and it burns');
-      }
-    } else if (id === 'longWinter' || id === 'stopClock') {
-      for (const f of foes) {
-        assert.equal(f.stunUntil! - b.t, secsIn(text), `${id}: frozen for the time it says`);
-        assert.ok(hasAil(f, 'freeze', b.t));
-      }
-      if (id === 'longWinter') {
-        const t0 = b.t;
-        while (b.t < t0 + secsIn(text) + 200) stepBattle(b);
-        for (const f of foes) assert.equal(speedOf(b, f), 0.5, 'then at half speed');
-        assert.ok(SLOW_MS > secsIn(text), 'the slow outlasts the freeze');
-      } else for (const h of heroes) assert.equal(h.hasteUntil! - b.t, HASTE_MS, 'every hero hasted, as the Haste spell hastes');
-    } else if (id === 'tempest') {
-      for (const [i, f] of foes.entries()) {
-        assert.ok(lost[i] > 0, 'lightning strikes every foe');
-        assert.ok(hasAil(f, 'shock', b.t), 'and leaves it shocked');
-      }
-    } else if (id === 'rosePrice') {
-      for (const f of foes) {
-        assert.equal(f.ail!.filter((a) => a.kind === 'poison').reduce((n, a) => n + (a.stacks ?? 1), 0), 3, 'poisoned three times over');
-        assert.ok(Math.abs((f.power ?? 1) - (1 - pcIn(text))) < 1e-9, 'strikes weaker by its share');
-        assert.equal(f.weakUntil! - b.t, secsIn(text), 'for its time');
-      }
-      const t0 = b.t;
-      while (b.t < t0 + secsIn(text) + 300) stepBattle(b);
-      for (const f of foes) assert.ok(Math.abs((f.power ?? 1) - 1) < 1e-9, 'and its strength comes back after');
-    } else if (id === 'highNoon') {
-      heroes.forEach((h, i) => assert.equal(h.hp - hp[i], Math.round(h.maxHp * pcIn(text)), 'every hero regains its share'));
-      for (const n of lost) assert.ok(n > 0, 'a beam strikes every foe');
-    } else if (id === 'gildedToll') {
-      assert.ok(down.alive, 'the fallen hero rises');
-      // (it rises with the first share, then every hero regains the second, the risen one too)
-      assert.equal(down.hp, Math.round(down.maxHp * pcIn(text, 0)) + Math.round(down.maxHp * pcIn(text, 1)), 'with its share, and the heal every hero has');
-      heroes.forEach((h, i) => assert.equal(h.hp - hp[i], Math.round(h.maxHp * pcIn(text, 1)), 'every hero regains its share'));
-    }
-    done.add(id);
-  }
-  assert.deepEqual([...done].sort(), Object.keys(DECREES).sort(), 'every Decree measured (a new one needs its check here)');
-});
-
-test('the Decree\'s meter fills as its card says: from the mana that will not fit, from the mana spent, and slowly by itself', () => {
-  const id = SCHOOLS.iron_stag.decree;
-  // (by itself: its trickle a second, with the bar not full)
-  let b = bare({ ranks: {}, enh: {}, mods: noMods() });
-  armDecree(b, id);
-  b.spells.mana = 0;
-  b.spells.rate = 0;
-  for (let i = 0; i < 100; i++) fillMana(b);
-  assert.ok(Math.abs(b.spells.decree!.fill - DECREE_PER_SEC * 10) < 0.01, `ten seconds' trickle (${b.spells.decree!.fill})`);
-  // (the mana that will not fit: all of it, where without a Decree it would spill)
-  b = bare({ ranks: {}, enh: {}, mods: noMods() });
-  armDecree(b, id);
-  for (let i = 0; i < 10; i++) fillMana(b);
-  assert.ok(Math.abs(b.spells.decree!.fill - (0.5 + DECREE_PER_SEC)) < 0.01, `a second's mana over the top, and the trickle (${b.spells.decree!.fill})`);
-  // (the mana spent: its share)
-  b = still(fxOf('shield'));
-  armDecree(b, id);
-  assert.ok(castSpell(b, 'shield', 3, 9));
-  assert.equal(b.spells.decree!.fill, SPELLS.shield.cost * DECREE_PER_SPENT);
-});
-
 /* ------------------------------------------------------------------ every mode */
 
-/** A real fight of a run's first wave, begun as the page begins it: a hero placed, `fight`, then the king's tree and the Decree. */
+/** A real fight of a run's first wave, begun as the page begins it: a hero placed, `fight`, then the king's tree. */
 function begun(run: Run, m: Meta, school: SchoolId): Battle {
   const b = startStage(run);
   let placed = false;
   for (let v = b.board.d - 1; v >= 0 && !placed; v--) for (let u = 0; u < b.board.w && !placed; u++) placed = place(b, 'knight', u, v);
   assert.ok(placed && fight(b), 'the fight begins');
-  armDecree(b, schoolOf(school).decree);
   armKing(b, { ...kingFxOf(m, school), pass: passivesOf(m, school) });
   return b;
 }
 
-test('the tree and the Decree reach an army run, the daily, the Long Road and a quest battle alike; a duel has neither', () => {
+test('the tree reaches an army run, the daily, the Long Road and a quest battle alike; a duel has no spell', () => {
   const school: SchoolId = 'iron_stag';
   const m = flush();
   spendAll(m, school, 1);
@@ -738,30 +620,20 @@ test('the tree and the Decree reach an army run, the daily, the Long Road and a 
     const h = b.units.find((x) => x.side === 'hero')!;
     assert.equal(h.shield!.until - b.t, 9000, `${name}: with its Enhancement`);
     assert.equal(h.shield!.hp, Math.round(h.maxHp * spellCard(fx, 'shield').lines.find((l) => l.label === 'Shield')!.value), `${name}: as strong as its card`);
-    // (FIX-PAID 2, the owner's call: a shield never takes the place of a larger one. The Shield spell's, at its top rank, is the larger;
-    // it is taken off here so the Decree's own is read. That the larger one stays is held at the foot of this file.)
-    assert.ok(h.shield!.hp > Math.round(h.maxHp * pcIn(DECREES.standFast.text)));
-    h.shield = undefined;
-    b.spells.decree!.fill = DECREE_FULL;
-    assert.ok(castDecree(b), `${name}: the Decree`);
-    assert.equal(h.shield!.hp, Math.round(h.maxHp * pcIn(DECREES.standFast.text)), `${name}: and it does what it says`);
   }
   // (a duel: the king stays out of it, the words of its card)
   const d = begun(armyRun(11, ARMIES[0].id, ['knight'], m.castle), m, school);
   d.duel = { hero: 1, nem: 2, id: 1, mid: { u: 3, v: 5 }, r: 2 } as Battle['duel'];
   d.spells.mana = MANA_MAX;
-  d.spells.decree!.fill = DECREE_FULL;
   assert.equal(castSpell(d, 'shield', 3, 9), false, 'no spell in a duel');
-  assert.equal(castDecree(d), false, 'no Decree in a duel');
 });
 
 /* ------------------------------------------------------------------ the rulers */
 
-test('every ruler leads a school with ten spells and a Decree; a ruler bought in the Shop is a look alone, as its line says', () => {
+test('every ruler leads a school with ten spells; a ruler bought in the Shop is a look alone, as its line says', () => {
   for (const r of RULERS) {
     const s = schoolOf(r.id);
     assert.equal(s.spells.length, 10, `${r.name}: ten spells`);
-    assert.ok(DECREES[s.decree], `${r.name}: a Decree`);
     assert.ok(PASSIVES[s.id]?.length === 6 && KEYS[s.id]?.length === 2, `${r.name}: six passives and two Key Passives`);
     if (!PAID_RULERS[r.id]) {
       assert.equal(s.id, r.id, `${r.name}: its own school`);
@@ -774,7 +646,6 @@ test('every ruler leads a school with ten spells and a Decree; a ruler bought in
     spendAll(m, free, 0);
     assert.equal(treeOf(m, r.id), treeOf(m, free));
     assert.deepEqual(kingFxOf(m, r.id), kingFxOf(m, free), `${r.name}: the same fight`);
-    assert.equal(schoolOf(r.id).decree, schoolOf(free).decree);
     assert.equal(pointsFree(m, r.id), pointsFree(m, free));
   }
   const schools = new Set(RULERS.filter((r) => !PAID_RULERS[r.id]).map((r) => schoolOf(r.id).id));
@@ -1275,13 +1146,4 @@ test('FIX-PAID 2: a shield of the king\'s never takes the place of a larger one,
     for (const x of spents) if (laid.get(x.id)) assert.equal(x.shield!.hp, laid.get(x.id), `${c.what}: a spent shield gives way`);
   }
   assert.ok(layers >= 10, `the casts that lay a shield were found (${layers})`);
-  // (Stand Fast, the Iron Stag's Decree, the same)
-  for (const worn of [BIG, 1]) {
-    const b = still({ ranks: {}, enh: {}, mods: noMods() });
-    armDecree(b, 'standFast');
-    b.spells.decree!.fill = DECREE_FULL;
-    for (const x of heroesOf(b)) x.shield = { hp: worn, until: b.t + 60_000 };
-    assert.ok(castDecree(b));
-    for (const x of heroesOf(b)) assert.equal(x.shield!.hp, worn === BIG ? BIG : Math.round(x.maxHp * 0.4), `Stand Fast over a shield of ${worn}`);
-  }
 });

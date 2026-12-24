@@ -14,7 +14,6 @@ import { SCHOOLS, STARTING_SCHOOLS } from './sim/schools';
 import { SPELLS } from './sim/spells';
 // (ART-WIRE-7: the opening backdrop painted for the title, the king pick and the starter pick, art-source/first-hour-2/opening-backdrop.png)
 import backdropUrl from './art/first-hour/opening-backdrop.webp';
-import { DECREES } from './sim/decrees';
 // (KING-FACES: each starting king's face in the frame, cut from the ruler's painting by `tools/king-faces/cut.py`; bundled, so offline)
 import ironStagBust from './art/rulers/iron_stag-bust.webp';
 import ashEmpressBust from './art/rulers/ash_empress-bust.webp';
@@ -87,8 +86,7 @@ export function pickKing(meta: Meta): Promise<string> {
   const cards = STARTING_SCHOOLS.map((id) => {
     const r = RULERS.find((x) => x.id === id)!;
     const s = SCHOOLS[id];
-    // (DECREE-EXPLAIN: each king's Decree, the once-a-fight call, by name)
-    const card = menuChoice(list, { title: `${r.name}, ${r.role}`, lines: [KING_LINES[id] ?? s.name, `Decree: ${DECREES[s.decree].name}, once a fight`] });
+    const card = menuChoice(list, { title: `${r.name}, ${r.role}`, lines: [KING_LINES[id] ?? s.name] });
     card.classList.add('kpKing');
     card.dataset.king = id;
     card.setAttribute('aria-pressed', 'false');

@@ -1,6 +1,6 @@
 // KEPT-RELICS (docs/notes/kept-relics-2.md): the picker's gold "combo" mark (pure). A relic "combos" when what it plays off is in the
 // party now set, the army ahead, or the other relics set: the weakness relics with a hero of a class the army is weak to, the spell relics
-// with Mystics, the summoners' bell with summoners, the lives relics with each other, the Decree's horn and crown together.
+// with Mystics, the summoners' bell with summoners, the lives relics with each other.
 
 import { matchOf } from './sim/armyWeakness';
 import { countTraits, traitsOf } from './sim/traits';
@@ -17,6 +17,8 @@ export interface ComboCtx {
 
 const has = (kinds: readonly string[], trait: string, n = 1): boolean => kinds.filter((k) => traitsOf(k).includes(trait)).length >= n;
 const LIVES: readonly KeptId[] = ['mourningBell', 'lastLantern', 'marrowChalice', 'phoenixFeather'];
+/** What plays off the king's spells. */
+const SPELL_RELICS: readonly KeptId[] = ['astroLens', 'spellCrown', 'scribeInkwell', 'heraldHorn', 'firstCrown'];
 /** The traits whose heroes call things up (the bell's). */
 const SUMMONERS = ['undead', 'beast', 'machine', 'wild'];
 
@@ -30,7 +32,9 @@ export function comboWith(id: KeptId, c: ComboCtx): boolean {
     case 'astroLens':
     case 'spellCrown':
     case 'scribeInkwell':
-      return has(c.kinds, 'mystic', 2) || others.some((x) => x === 'astroLens' || x === 'spellCrown' || x === 'scribeInkwell');
+    case 'heraldHorn':
+    case 'firstCrown':
+      return has(c.kinds, 'mystic', 2) || others.some((x) => SPELL_RELICS.includes(x));
     case 'graveBell':
       return SUMMONERS.some((t) => has(c.kinds, t, 2));
     case 'kinshipCord':
@@ -42,9 +46,6 @@ export function comboWith(id: KeptId, c: ComboCtx): boolean {
     case 'bloodWhetstone':
     case 'gravesong':
       return has(c.kinds, 'assassin') || has(c.kinds, 'blade', 2);
-    case 'heraldHorn':
-    case 'firstCrown':
-      return others.includes(id === 'heraldHorn' ? 'firstCrown' : 'heraldHorn');
     case 'mourningBell':
     case 'lastLantern':
     case 'marrowChalice':

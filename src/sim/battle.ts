@@ -425,8 +425,6 @@ export type BattleEvent =
   /** DUCHESS-EIDOLON: a moment of the walk up the hill (`climb.ts`), each once a wave. */
   | { kind: 'climb'; by: number; what: ClimbBeat }
   | { kind: 'ultLapse'; by: number }
-  /** The ruler's Decree was cast (KING-SPELLS batch 2, `decrees.ts`): its name for the banner, the spell whose look it borrows. */
-  | { kind: 'decree'; id: string; look: SpellId }
   /** A fighter is drawn with another sheet (a form, a guise), or its own again (null). */
   | { kind: 'look'; by: number; sheet: string | null }
   /** Timed terrain from a kit is laid on a tile for `ms` (0: it is gone again). */

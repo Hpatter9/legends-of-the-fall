@@ -24,5 +24,5 @@ export interface FightScreen {
   taunt: boolean;
 }
 
-/** Whether a card that stops the fight to teach something (a wave's tips, the Decree's) may open now: only with nothing else on the screen. */
+/** Whether a card that stops the fight to teach something (a wave's tips) may open now: only with nothing else on the screen. */
 export const mayTeach = (s: FightScreen): boolean => !s.held && !s.boss && !s.ult && !s.call && !s.taunt;

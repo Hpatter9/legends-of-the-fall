@@ -97,12 +97,12 @@ for (const [w, h] of SIZES) {
       await stepAll(page, 70);
     }
     toWebp(files, `${OUT}/loop-${w}.webp`, 70);
-    for (const name of ['Set', 'Trigger', 'Rank I', 'Rank III', 'Rank V', 'Unlock', 'Rewind', 'Shade', 'Decree']) {
+    for (const name of ['Set', 'Trigger', 'Rank I', 'Rank III', 'Rank V', 'Unlock', 'Rewind', 'Shade', 'Crown']) {
       const shots = [];
       // (the clip a band round the moment's relic: its picture, with room for the largest burst)
       const band = await page.evaluate((n) => {
         const { pics, medals } = window.relicPreview;
-        const el = { Trigger: medals[3], 'Rank I': pics[0], 'Rank III': pics[2], 'Rank V': pics[3], Set: pics[1], Unlock: pics[2], Rewind: pics[4], Shade: pics[5], Decree: pics[6] }[n];
+        const el = { Trigger: medals[3], 'Rank I': pics[0], 'Rank III': pics[2], 'Rank V': pics[3], Set: pics[1], Unlock: pics[2], Rewind: pics[4], Shade: pics[5], Crown: pics[6] }[n];
         const b = el.getBoundingClientRect();
         return Math.max(0, Math.round(b.top + b.height / 2 - 110));
       }, name);

@@ -27,10 +27,9 @@ import { dailyBonus, dailyRun } from '../src/sim/modes';
 import { armEidolon } from '../src/sim/eidolons';
 import { orderEidolon } from '../src/sim/orders';
 import { RANK_MAX, STARTER_SPELLS, type SpellId } from '../src/sim/spells';
-import { castList, DEFAULT_SCHOOL, fitSchool, LOADOUT_SLOTS, schoolOf } from '../src/sim/schools';
+import { castList, DEFAULT_SCHOOL, fitSchool, LOADOUT_SLOTS } from '../src/sim/schools';
 import { kingCastList } from '../src/sim/kingTree';
 import { spellSlots } from '../src/sim/spellSlots';
-import { armDecree } from '../src/sim/decrees';
 import { TOWER_SPELLS } from '../src/sim/spellSources';
 import { giveMastery, MASTERY_AUTO } from './skills/mastery';
 import { GOOD_CASTS, GOOD_REACT } from '../src/sim/autoCast';
@@ -51,7 +50,7 @@ if (typeof process === 'undefined' || process.env?.LIVES !== '1') LIVES_RULE.on 
 // once it has wanted it this long (a human's delay); `BOT_CASTS=n`: at most n casts a wave. "A good player" is 1500 and 4, "a casual
 // player" 4000 and 2 (the design, section 12). The director's call: the good player is the tools' default player, so unset is 1500 and 4,
 // and every pinned window is measured with it; `BOT_REACT=0` with `BOT_CASTS=0` casts as the chooser did before, at once and without a cap
-// ("instant"). `BOT_KING=<school>`: it casts that king's slots as a new save has them (the king's own two spells) and arms its Decree.)
+// ("instant"). `BOT_KING=<school>`: it casts that king's slots as a new save has them (the king's own two spells).)
 /** The good hand-casting player (the design, section 12): a 1.5 s reaction and at most four casts a wave (kept in `sim/autoCast.ts`, where
  *  an auto-replay reads it too). */
 export { GOOD_REACT, GOOD_CASTS };
@@ -87,24 +86,17 @@ export function botRanks(ids: readonly SpellId[], castle: Castle, meta?: Meta): 
   return Object.keys(ranks).length ? ranks : undefined;
 }
 /** Set a fight just begun to cast the stage's spells on its own, when `botSpells` is on (the castle is the run's: it sets the stage); and,
- *  as the page does (KING-SPELLS batches 2 and 3), arm the default ruler's Decree and put the stage's ranks on the fight. */
+ *  as the page does (KING-SPELLS batch 3), put the stage's ranks on the fight. */
 export function maybeSpells(b: Battle, meta: Meta | undefined, castle: Castle = newCastle()): void {
   if (!botSpells.on) return;
-  // (FIRST-WIN: BOT_SPELLS=decree: a new save before its Mage Tower: no spell yet, the king's Decree all the same)
-  if (env('BOT_SPELLS') === 'decree' && !castle.mageTower) {
-    // (a loadout it may cast nothing from: `autoCast` does nothing at all, the Decree included, with an empty one)
-    b.autoSpells = [...STARTER_SPELLS];
-    b.autoCasts = 0;
-    return armDecree(b, schoolOf(botSpells.king ?? DEFAULT_SCHOOL).decree);
-  }
+  // (FIRST-WIN: BOT_SPELLS=tower: a new save, whose king casts nothing before its Mage Tower stands)
+  if (env('BOT_SPELLS') === 'tower' && !castle.mageTower) return;
   b.autoSpells = botLoadout(castle, meta);
   // (0 is none: the instant bot)
   if (botSpells.react) b.autoReact = botSpells.react;
   if (botSpells.casts) b.autoCasts = botSpells.casts;
   if (botSpells.loadout) return;
-  if (botSpells.king) return armDecree(b, schoolOf(botSpells.king).decree);
-  // (BOT_DECREE=0: no Decree, to measure what it is worth)
-  if (typeof process === 'undefined' || process.env?.BOT_DECREE !== '0') armDecree(b, schoolOf(DEFAULT_SCHOOL).decree);
+  if (botSpells.king) return;
   b.spells.ranks = botRanks(b.autoSpells, castle, meta);
 }
 

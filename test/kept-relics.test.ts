@@ -6,8 +6,7 @@ import { fight, hurt, stepBattle, type Battle, type BattleEvent, type Stage, typ
 import { KEPT, KEPT_IDS, KEPT_RELICS, keptRule, rankValue, readLoadout, ranksOf, type KeptId, type KeptLoadout } from '../src/sim/keptRelics';
 import { keptLives, keptRuneMult, kinTraits, WOVEN_MAX } from '../src/sim/keptFight';
 import { ARMY_WEAKNESS, matchOf } from '../src/sim/armyWeakness';
-import { castSpell, DECREE_FULL, feedDecree } from '../src/sim/spells';
-import { armDecree, castDecree } from '../src/sim/decrees';
+import { castSpell, costOf, fillMana, MANA_MAX, SPELLS } from '../src/sim/spells';
 import { countTraits, kindsOf } from '../src/sim/traits';
 import { runeStats } from '../src/sim/runes';
 import { livesMax, newRun } from '../src/sim/run';
@@ -157,11 +156,14 @@ test("the Gravecaller's Bell: what the heroes call up has +15% to +35% health an
   assert.ok(Math.abs((sb.power ?? 1) / (sa.power ?? 1) - 1.35) < 1e-9);
 });
 
-test("the Herald's Horn: the Decree fills 20% to 45% faster", () => {
-  const b = begun(one('heraldHorn', 5));
-  armDecree(b, 'standFast');
-  feedDecree(b, 2);
-  assert.equal(b.spells.decree!.fill, 2.9);
+test("the Herald's Horn: the king's mana fills 10% to 25% faster", () => {
+  const fill = (b: Battle) => {
+    b.spells.mana = 0;
+    for (let i = 0; i < 40; i++) fillMana(b);
+    return b.spells.mana;
+  };
+  assert.ok(Math.abs(fill(begun(one('heraldHorn', 5))) / fill(begun(undefined)) - 1.25) < 0.02);
+  assert.ok(Math.abs(fill(begun(one('heraldHorn', 1))) / fill(begun(undefined)) - 1.1) < 0.02);
 });
 
 test('the Last Light Lantern: with 3 lives or fewer, +12% to +25% attack and blows on heroes 8% to 15% lighter', () => {
@@ -316,21 +318,25 @@ test("the Lich King's Phylactery: a fallen hero fights on as a shade for 8 s, un
   // (it is a shade once: it falls for good the next time)
 });
 
-test('the Crown of the First King: the Decree may be called twice; the first comes full at the start', () => {
+test('the Crown of the First King: the first two spells that cost mana cost none and are ready again at once; a Basic is not one', () => {
   const b = begun([{ id: 'firstCrown', rank: 1 }]);
-  armDecree(b, 'standFast');
-  assert.equal(b.spells.decree!.fill, DECREE_FULL);
-  assert.ok(castDecree(b));
-  assert.equal(b.spells.decree!.used, false);
-  assert.equal(b.spells.decree!.second, true);
-  b.spells.decree!.fill = DECREE_FULL;
-  assert.ok(castDecree(b));
-  assert.equal(b.spells.decree!.used, true);
-  assert.equal(castDecree(b), false);
-  // (without it, once)
-  const plain = begun(undefined);
-  armDecree(plain, 'standFast');
-  assert.equal(plain.spells.decree!.fill, 0);
+  const x = b.units.find((u) => u.side === 'hero')!;
+  b.spells.mana = 0;
+  assert.ok(castSpell(b, 'shieldBash', x.u, x.v));
+  const held = b.spells.mana;
+  for (let i = 0; i < 2; i++) {
+    assert.equal(costOf(b, 'shield'), 0);
+    assert.ok(castSpell(b, 'shield', x.u, x.v), `cast ${i + 1} with an empty bar`);
+    assert.equal(b.spells.mana, held);
+    assert.ok(b.spells.ready.shield <= b.t);
+  }
+  assert.equal(b.spells.events.filter((e) => e.kind === 'kept' && e.id === 'firstCrown').length, 2, 'its medallion pulses for each');
+  assert.equal(costOf(b, 'shield'), SPELLS.shield.cost);
+  b.spells.mana = MANA_MAX;
+  assert.ok(castSpell(b, 'shield', x.u, x.v));
+  assert.ok(b.spells.ready.shield > b.t, 'the third pays and rests as ever');
+  // (without it, the first pays)
+  assert.equal(costOf(begun(undefined), 'shield'), SPELLS.shield.cost);
 });
 
 test('each relic that acts tells the page (its medallion pulses)', () => {
