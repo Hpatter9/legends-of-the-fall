@@ -21,7 +21,7 @@ export const LAND_SENSE = { on: true, levels: false, water: true, lava: false, t
 /** The same for an army's road (its big map, `scenario.ts`; the Long Road's stretches are fought on them too), behind a switch of its own:
  *  ice, tall growth and lava on the road's own tiles lie in bodies. The rivers, the arenas and every height are left as planned. A run
  *  keeps the road it began on (`Run.roadSense`), so the switch and `lava` are read only as a run begins. */
-export const ROAD_SENSE = { on: true, lava: false };
+export const ROAD_SENSE = { on: true, lava: true };
 /** How a run's road is put in order: as it was planned, its ice and growth gathered, or its lava with them. */
 export type RoadSense = 0 | 1 | 2;
 export const roadSenseNow = (): RoadSense => (!ROAD_SENSE.on ? 0 : ROAD_SENSE.lava ? 2 : 1);

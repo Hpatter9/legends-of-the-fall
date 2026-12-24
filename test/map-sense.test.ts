@@ -206,11 +206,11 @@ test('beside a road only a stream and a lake are drawn as water: no pool stands 
 
 // ---- the road's ground put in order -----------------------------------------------------------------------------------------------------
 
-test('an army\'s road put in order: no ice or growth alone on it, its rivers, arenas, heights and what blocks the way as they were', () => {
-  let was = 0;
+test('an army\'s road put in order: no ice or growth alone on it and little lava, its rivers, arenas, heights and what blocks the way as they were', () => {
+  let [was, hot0, hot1] = [0, 0, 0];
   for (const theme of ARMY_SCENARIOS) for (let seed = 1; seed <= 3; seed++) {
     const old = planScenario(seed, theme, 15, boss).sections;
-    const now = planScenario(seed, theme, 15, boss, undefined, 1).sections;
+    const now = planScenario(seed, theme, 15, boss, undefined, 2).sections;
     now.forEach((s, k) => {
       const [a, b] = [old[k].board, s.board];
       const where = `${theme}/${seed}/${k + 1}`;
@@ -219,15 +219,19 @@ test('an army\'s road put in order: no ice or growth alone on it, its rivers, ar
       b.tiles.forEach((t, i) => {
         const o = a.tiles[i];
         assert.deepEqual([t.h, t.rock, t.wall, t.barrel, t.bridge, t.scene, t.stream, t.tree], [o.h, o.rock, o.wall, o.barrel, o.bridge, o.scene, o.stream, o.tree], where);
-        if (o.stream || o.scene || o.ground === 'lava' || o.ground === 'water' || o.ground === 'shrine') assert.equal(t.ground, o.ground, `${where}: ${i}`);
+        if (o.stream || o.scene || o.ground === 'water' || o.ground === 'shrine') assert.equal(t.ground, o.ground, `${where}: ${i}`);
       });
       for (const kind of ['ice', 'tall'] as const) {
         was += alone(a, kind);
         assert.equal(alone(b, kind), 0, `${where}: ${kind} by itself`);
       }
+      // (lava is laid where a level place for a body is near; it is never let on to a step)
+      hot0 += alone(a, 'lava');
+      hot1 += alone(b, 'lava');
     });
   }
   assert.ok(was > 500, `${was} scraps before`);
+  assert.ok(hot1 < hot0 * 0.35, `${hot0} tiles of lava by themselves to ${hot1}`);
 });
 
 test('a run begun with the road\'s switch on keeps its road, and one begun before it walks the road it had', () => {
