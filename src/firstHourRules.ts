@@ -15,6 +15,9 @@ export const FIRST_RUNS = 3;
  *  played past them. */
 export const firstRuns = (m: Meta): boolean => runPartOn(m.firstSteps) || (m.runsBegun ?? FIRST_RUNS) < FIRST_RUNS;
 
+/** STAMINA: the guided run costs nothing (the run a new save's coach walks through; replayed from Settings on an older save, it costs as any). */
+export const guidedFree = (m: Meta): boolean => runPartOn(m.firstSteps) && (m.runsBegun ?? FIRST_RUNS) < FIRST_RUNS;
+
 /** How many cards may stop one fight: one in the first runs, otherwise no limit of this rule's (the tutorials keep their own `WAVE_CAP`). */
 export const fightCardCap = (m: Meta): number => (firstRuns(m) ? 1 : Infinity);
 
