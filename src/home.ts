@@ -136,7 +136,7 @@ export interface HomeHooks {
   /** Whether a run is saved and not over. */
   hasRun(): boolean;
   /** The saved run's stage and gold, if there is one going: with the army it fights (none for a daily or older run) and a line naming it. */
-  runInfo?(): { stage: number; gold: number; army?: string; label: string; lives?: number } | null;
+  runInfo?(): { stage: number; gold: number; army?: string; label: string; lives?: number; lost?: boolean } | null;
   onContinue(): void;
   /** Start an army from wave 1 (the page picks the party first). */
   onArmy(id: string, tier: number, auto?: number): void;
@@ -469,6 +469,11 @@ export class Home {
       return Promise.resolve();
     });
     else this.hooks.onRecruit();
+  }
+
+  /** Leave the home screen for what `then` puts up, from a card the page laid over it (LAST-WAVE RETRY). */
+  leave(then: () => void): void {
+    this.go(then);
   }
 
   private go(then: () => void): void {
@@ -1153,7 +1158,7 @@ export class Home {
     if (has) {
       const cont = el('button', 'hmLink hmSide hmCont');
       // (LIVES-KEPT: closing the page gives no life back, so the way back in says how many are left)
-      cont.append(el('b', '', 'Continue'), el('small', '', `${army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label : 'run'}${info?.lives !== undefined ? ` · ${livesLine(info.lives)}` : ''}`));
+      cont.append(el('b', '', 'Continue'), el('small', '', `${army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label : 'run'}${info?.lost ? ' lost · once more?' : info?.lives !== undefined ? ` · ${livesLine(info.lives)}` : ''}`));
       // (the run's gold shows here, beside its stage: the only place in camp it matters)
       if (info) {
         const gold = el('small', 'hmContGold');
