@@ -31,9 +31,9 @@ test("no tip comes up over an Eidolon's call, nor over the guided run; they wait
   assert.equal(tipsHeld(none), false);
   for (const k of ['mark', 'firstRun', 'call', 'cutIn'] as const) assert.equal(tipsHeld({ ...none, [k]: true }), true, k);
   // (and the game asks it of the call itself: `playing` is true from the horn to the end of the landing)
-  assert.match(readFileSync('src/main.ts', 'utf8'), /tips\.quiet = \(\) => tipsHeld\(\{[^}]*call: this\.eid\.playing/);
+  assert.match(readFileSync('src/main.ts', 'utf8'), /tips\.quiet = \(\) => !!this\.fall \|\| tipsHeld\(\{[^}]*call: this\.eid\.playing/);
   // (FIX-RUNS: nor under a boss's cut-in, or its change of form)
-  assert.match(readFileSync('src/main.ts', 'utf8'), /tips\.quiet = \(\) => tipsHeld\(\{.*cutIn: this\.bossm\.showing \|\| !!this\.phaseBoss/);
+  assert.match(readFileSync('src/main.ts', 'utf8'), /tips\.quiet = \(\) => !!this\.fall \|\| tipsHeld\(\{.*cutIn: this\.bossm\.showing \|\| !!this\.phaseBoss/);
 });
 
 test('a bubble goes beside its anchor, clear of it, and inside the screen', () => {

@@ -253,8 +253,8 @@ export const LAND_LIGHT: Partial<Record<Area, LandLight>> = {
   // (the graveyard lies under a dusk of its own, lighter than a roof's)
   graveyard: { dark: 0.24, colour: 0x060a14 },
   // (THE FALL: night in an open ward, and the light of the fires)
-  keep: { dark: 0.34, colour: 0x060c20 },
-  keepAfire: { dark: 0.26, colour: 0x160604 },
+  keep: { dark: 0.36, colour: 0x060c20 },
+  keepAfire: { dark: 0.28, colour: 0x160604 },
   // (the mire is not darkened: its ground sits just lighter than a hero, and any dark over it brings the two together)
 };
 export const MAX_DARK = 0.42;

@@ -3740,7 +3740,9 @@ class Game {
    *  again whenever the spell row or the boss's bar changes size or shows (`watchTopHud`). Returns the bottom of the parts over the board
    *  before the boss's bar, and the boss's bar's bottom (with its gap). */
   private placeTopHud(): { below: number; barBottom: number } {
-    const top = $('top').getBoundingClientRect();
+    // (as they rest: the top bar and the panel are slid off the screen for an Eidolon's film, and a bar laid by where they were then stood
+    //  off the screen's top for the rest of the fight)
+    const top = atRest($('top'));
     const bar = $('bossBar');
     // (a floor's twist banner sits under the top bar; the bar for a boss goes below it)
     const twist = $('twistBanner');
@@ -3759,7 +3761,7 @@ class Game {
     // (COMBAT-KING: Advance stands on the left right above the War Horn (the panel's top edge, 10 px up; the horn 56 px tall; 8 px between),
     // or in the horn's own place on the panel's edge when no Eidolon is bound and the horn does not show; centred over the horn)
     const dock = this.tactics.dock;
-    const panelTop = $('panel').getBoundingClientRect().top;
+    const panelTop = atRest($('panel')).top;
     const horn = this.eid.horn.root;
     const hornUp = !horn.hidden && horn.getBoundingClientRect().height > 0;
     const dockBottom = Math.round(innerHeight - panelTop + 10 + (hornUp ? HORN_PX + COLUMN_GAP : 0));
@@ -7655,6 +7657,13 @@ if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' 
  *  them on are kept with the run, so a deploy loaded again looks as it was left. */
 let spotsFor: ((run: Run) => Run['spots']) | null = null;
 /** Save a run where it belongs (`saveSlot`: a mode with a slot of its own in it, any other in the ordinary one), with its heroes' places. */
+/** Where an element lies on the page when it is not slid away: its box less its own shift. */
+function atRest(e: HTMLElement): { top: number; bottom: number } {
+  const r = e.getBoundingClientRect();
+  const shift = new DOMMatrixReadOnly(getComputedStyle(e).transform).m42;
+  return { top: r.top - shift, bottom: r.bottom - shift };
+}
+
 function saveRun(run: Run): boolean {
   // (THE FALL: its run is never written)
   if (isFall(run)) return true;

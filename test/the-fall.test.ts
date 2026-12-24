@@ -2,6 +2,7 @@
 // it never stops, never drags, and touches no other fight and no save.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { canPlace, fight, place, startBattle, stepBattle, type Battle } from '../src/sim/battle';
 import { boostOf, isBossRun, startStage, type Run } from '../src/sim/run';
 import { fightSheets, foeKinds } from '../src/render/fightSheetRules';
@@ -170,4 +171,10 @@ test('in the last stand one ultimate at most is ready, and the paladin is the la
     assert.ok(own().filter((u) => (u.charge2 ?? 0) >= 100).length <= 1);
   }
   assert.equal(last, 'paladin');
+});
+
+test('the boss\'s bar is laid by where the top bar rests, not where an Eidolon\'s film has slid it (it stood off the screen after every film)', () => {
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.match(main, /const top = atRest\(\$\('top'\)\);/);
+  assert.match(main, /const panelTop = atRest\(\$\('panel'\)\)\.top;/);
 });
