@@ -15,9 +15,9 @@ import { boardOk, DEPLOY_ROWS, DIRS, LAVA_LANDS, standable, type Board, type Gro
 import { mixSeed } from './rng';
 
 /** The switch: with it off every board is as `makeBoard` left it. Each part has its own, so each can be measured by itself
- *  (`node tools/map-sense/heroes.mjs`). Water, ice, lava and tall growth are gathered; the heights and the boulders are built but off, by
- *  their measure: they move single heroes the most (docs/notes/map-sense.md). */
-export const LAND_SENSE = { on: true, levels: false, water: true, tall: true, rocks: false };
+ *  (`node tools/map-sense/heroes.mjs`). Water, ice and tall growth are gathered; the heights, the boulders and the lava are built but off,
+ *  by their measure: the first two move single heroes the most, and lava gathered made the ashlands 2.6 points harder (docs/notes/map-sense.md). */
+export const LAND_SENSE = { on: true, levels: false, water: true, lava: false, tall: true, rocks: false };
 /** The fewest tiles a body of water, ice or lava, or a thicket, is made of. */
 export const BODY_MIN = 3;
 /** How far from where it was rolled a thing may be moved (tiles, walked). */
@@ -31,8 +31,9 @@ export function senseLand(b: Board): boolean {
   if (LAND_SENSE.levels) levelOdd(b);
   if (LAND_SENSE.water) {
     fords(b);
-    for (const kind of ['water', 'ice', 'lava'] as const) gather(b, kind);
+    for (const kind of ['water', 'ice'] as const) gather(b, kind);
   }
+  if (LAND_SENSE.lava) gather(b, 'lava');
   if (LAND_SENSE.tall) gather(b, 'tall');
   if (LAND_SENSE.rocks) settleRocks(b);
   return true;

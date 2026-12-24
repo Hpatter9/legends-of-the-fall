@@ -68,9 +68,9 @@ const beside = (b: Board, i: number) => DIRS.map(([du, dv]) => [(i % b.w) + du, 
 const alone = (b: Board, kind: Ground) => b.tiles.filter((t, i) => t.ground === kind && !beside(b, i).some((j) => b.tiles[j].ground === kind || b.tiles[j].ground === 'deep')).length;
 
 test('the ground is put in order: every tile still walkable, no scrap of water or growth by itself, and (with every part on) fewer odd steps', () => {
-  // (every part of the rule is held to its word here, the two that are off in the game too)
+  // (every part of the rule is held to its word here, the three that are off in the game too)
   const shipped = { ...LAND_SENSE };
-  Object.assign(LAND_SENSE, { on: true, levels: true, rocks: true });
+  Object.assign(LAND_SENSE, { on: true, levels: true, lava: true, rocks: true });
   let [steps0, steps1, lone0, lone1, water] = [0, 0, 0, 0, 0];
   const steps = (b: Board) => b.tiles.reduce((n, t, i) => n + beside(b, i).filter((j) => b.tiles[j].h !== t.h).length, 0);
   for (const area of AREAS)
@@ -102,7 +102,7 @@ test('the ground is put in order: every tile still walkable, no scrap of water o
 });
 
 test('as the game plays: water, ice and growth are gathered, no height or boulder is moved but a pool\'s own bed', () => {
-  assert.deepEqual(LAND_SENSE, { on: true, levels: false, water: true, tall: true, rocks: false });
+  assert.deepEqual(LAND_SENSE, { on: true, levels: false, water: true, lava: false, tall: true, rocks: false });
   let [lone0, lone1, moved, tiles] = [0, 0, 0, 0];
   for (const area of AREAS) for (let seed = 1; seed <= 30; seed++) {
     const was = makeBoard(seed, area);
@@ -111,7 +111,8 @@ test('as the game plays: water, ice and growth are gathered, no height or boulde
     assert.ok(boardOk(b), `${area} ${seed}`);
     b.tiles.forEach((t, i) => {
       assert.equal(!!t.rock, !!was.tiles[i].rock, `${area} ${seed}: a boulder at ${i}`);
-      if (t.h !== was.tiles[i].h) moved++, assert.ok(t.ground === 'water' || t.ground === 'lava', `${area} ${seed}: the height of ${i}`);
+      assert.equal(t.ground === 'lava', was.tiles[i].ground === 'lava', `${area} ${seed}: the lava at ${i}`);
+      if (t.h !== was.tiles[i].h) moved++, assert.ok(t.ground === 'water', `${area} ${seed}: the height of ${i}`);
       tiles++;
     });
     for (const kind of ['water', 'ice', 'tall'] as const) (lone0 += alone(was, kind)), (lone1 += alone(b, kind));

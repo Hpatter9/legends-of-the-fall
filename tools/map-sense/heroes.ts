@@ -8,7 +8,7 @@ import { AREAS, type Area } from '../../src/sim/board';
 import { addTallies, heroTally, liftsOf, SWEEP, type Tally } from '../heroSweep';
 
 const PARTS = 4;
-const WAYS = ['off', 'on', 'levels', 'water', 'tall', 'rocks'];
+const WAYS = ['off', 'on', 'levels', 'water', 'lava', 'tall', 'rocks'];
 /** A way is `off`, `on` (every part), or parts joined with a plus: `water+tall`; a hero's number tried with it goes after an @: `water+tall@knight.hp=291`. */
 const set = (whole: string) => {
   const [way, ...tries] = whole.split('@');
@@ -18,7 +18,7 @@ const set = (whole: string) => {
     Object.assign(UNITS[kind as keyof typeof UNITS], { [stat]: Number(n) });
   }
   const has = (part: string) => way === 'on' || way.split('+').includes(part);
-  Object.assign(LAND_SENSE, { on: way !== 'off', levels: has('levels'), water: has('water'), tall: has('tall'), rocks: has('rocks') });
+  Object.assign(LAND_SENSE, { on: way !== 'off', levels: has('levels'), water: has('water'), lava: has('lava'), tall: has('tall'), rocks: has('rocks') });
 };
 if (!isMainThread) {
   set(workerData.way);
