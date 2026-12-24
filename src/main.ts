@@ -65,7 +65,7 @@ import { settleStudy, studyWords } from './sim/books';
 import { fightUse, levelUpWords, settleSkillUse, useOf, useShare } from './sim/skillLevels';
 import { isBoss } from './sim/foes';
 import { awakenedOf } from './sim/awaken';
-import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, recordStars, saveMeta, type Meta } from './sim/meta';
+import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, recordStars, saveMeta, holdSavesTo, type Meta } from './sim/meta';
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { cardStay, END_WAIT_MS, endWaitMs, MARCH_RATE, waitingOnBench, waitingWords } from './betweenRules';
 import { showCopyCode } from './saveCodeView';
@@ -162,7 +162,7 @@ import { medal } from './paintedButton';
 import { beginStamina, chargeWave, forgiveFirstLoss, oweAgain, roadCost, runCost, slotOf } from './sim/stamina';
 import { costMark, staminaAllows } from './staminaView';
 import { guidedFree, countRunBegun, easyStartFor, fightCardCap } from './firstHourRules';
-import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
+import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, TUTORIALS, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
 import { warmGearTextures } from './render/gearTex';
 import { tauntFor, wavesTaunts } from './tauntCutRules';
@@ -289,7 +289,10 @@ import { CHAINS } from './sim/eidolonChainData';
 import { readMs } from './popupGuardRules';
 import { markReady, playMergeThread } from './mergeMark';
 import { tapMerge } from './mergeMarkRules';
-import { onDevEidolons, onDevGrant, onSettings, openSettings, refreshUpdatesDot, SAVE_KEYS, setSetting, settings, saverOn } from './settings';
+import { FALL_EIDOLON, FALL_KING, FALL_SPELL, FALL_TWIN, FALL_WAVES, isFall } from './sim/theFall';
+import { fallDue, fallHorn, fallMeta, fallRun, fallTwin, fallWave } from './sim/theFallRun';
+import { FALL_WORDS, fallEnding, FallView } from './theFallView';
+import { onDevEidolons, onDevGrant, onSettings, onStoryAgain, openSettings, refreshUpdatesDot, SAVE_KEYS, setSetting, settings, saverOn } from './settings';
 import { devGrant, unlockAllEidolons } from './sim/devGrant';
 import { FPS, FrameGate, stageFps, stageRendering, stageRes } from './coolRules';
 import { coolFrames, watchBattery } from './cool';
@@ -684,7 +687,7 @@ class Game {
     // any card on the screen, so it never opens over another)
     bindTutorials(() => this.meta, () => saveMeta(this.meta), () => revealing() || this.notices.due || this.cardUp() || this.eid.playing);
     // (nothing is said over an Eidolon's call or its landing: `callHoldRules.ts`)
-    muteQuips(() => this.eid.playing);
+    muteQuips(() => this.eid.playing || !!this.fall);
     // (FIRST-STEPS: a new save is guided through its first run and the camp; a save from before that has played past its first run is not.
     // The old bubbles it says better stay quiet while it is on, the rest wait until its run's steps are over, and none shows beside a mark)
     settleFirstSteps(this.meta);
@@ -692,47 +695,18 @@ class Game {
     settleKeepFilm(this.meta, keepStage(castleRank(this.meta), castleTopRank()));
     tips.covered = () => (coachOn(this.meta.firstSteps) ? COVERED_TIPS : []);
     tips.cover(tips.covered());
-    tips.quiet = () => tipsHeld({ mark: coach.showing, firstRun: runPartOn(this.meta.firstSteps), call: this.eid.playing, cutIn: this.bossm.showing || !!this.phaseBoss });
+    tips.quiet = () => !!this.fall || tipsHeld({ mark: coach.showing, firstRun: runPartOn(this.meta.firstSteps), call: this.eid.playing, cutIn: this.bossm.showing || !!this.phaseBoss });
     saveMeta(this.meta);
     initQuips(this.meta.seed);
     // (a new save, or one after Start over, picks its first three heroes before anything else; an address with a seed is a test page and takes the first pack)
+    // (THE FALL: before either, on a new save, the battle that opens the game: `theFall.ts`. The picks wait for its end, `endFall`)
+    const falls = !seed && fallDue(this.meta) && (!toolsOn() || query.has('fall'));
     let firstSession = false;
-    // (KING-FIRST 4: a new save chooses its king first of all; a test page with a seed takes the Iron Stag)
-    if (needsKing(this.meta)) {
-      if (seed) {
-        chooseKing(this.meta, 'iron_stag');
-        setSetting('ruler', 'iron_stag');
-      } else {
-        // (FIRST-HOUR-2: the game's name and a line of its story come first)
-        // (a save that is there but has no king yet has them here; a new player has just had both, above)
-        if (!title) await titleBeat();
-        const film = storyFilmsOn(false) ? introFilm(this.meta) : undefined;
-        if (film) {
-          markFilm(this.meta, film.name);
-          saveMeta(this.meta);
-          if (!title) await playStory(film);
-        }
-        await pickKing(this.meta);
-      }
+    if (falls) {
+      await this.opening(!!title);
       saveMeta(this.meta);
-    }
-    if (needsStarter(this.meta)) {
-      // (UX-FIXES: a new save goes from the pick straight to wave 1's deploy: the opening is the one title sequence, so the Orc Warband's
-      // own intro film is marked seen and not played again behind it; the Scenes list still has it)
-      firstSession = !seed;
-      // (the opening cinematic comes next, before the heroes' pick: the player has no heroes yet, so a fixed trio plays it; a test page with a
-      // seed has none. KING-FIRST 4: it plays after the king is chosen, with that king: the stand-in for the keep's attack, which the owner
-      // will make later)
-      if (!seed) await this.playDue({ kind: 'starter' }, { party: [...(SCENES.opening.trio ?? [])] });
-      if (seed) pickStarter(this.meta, 0);
-      else {
-        // (FIX-SPEED 2: the packs' heroes are in before they are offered)
-        await this.ready(STARTER_HEROES.flatMap((k) => heroSheets(k, 0)), 'Preparing the keep…');
-        await chooseStarter(this.meta);
-      }
-      if (firstSession) markSeen(this.meta, `intro:${ARMIES[0].id}`);
-      saveMeta(this.meta);
-    }
+      this.wearFall(true);
+    } else firstSession = await this.choose(seed, !!title);
     // (KING-FIRST: the Spell Lectern's refund, told once)
     if (this.meta.lecternPaid) {
       toastLines([lecternLine(this.meta.lecternPaid)]);
@@ -818,7 +792,7 @@ class Game {
       runRaw = rawOf(RUN_KEY);
       savedRun = null;
     }
-    this.run = savedRun || armyRun(seed || (Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
+    this.run = falls ? fallRun(fallWave(this.fall!.kept)) : savedRun || armyRun(seed || (Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
     // (FIX-SAVES 2: the loaded run's heroes stand where they were left; from here every save of the run on the screen keeps their places)
     this.takeSpots();
     spotsFor = (run) => (run === this.run ? Object.fromEntries([...this.placed].filter(([id]) => run.squad.includes(Number(id)))) : undefined);
@@ -1057,7 +1031,7 @@ class Game {
     const resume = sessionStorage.getItem(CTX_RESUME);
     sessionStorage.removeItem(CTX_RESUME);
     if (firstSession) saveRun(this.run);
-    else if (!seed && !(resume === 'run' && loadRun())) this.home.open(closed ?? undefined);
+    else if (!falls && !seed && !(resume === 'run' && loadRun())) this.home.open(closed ?? undefined);
     for (const r of fallen) this.notices.owe((q) => oweFallen(q, campRunLabel(r)));
     // (a fault in one frame's drawing or sound is logged and the next frame goes on: Pixi's ticker stops for good when a
     // listener throws, which froze fights mid-way)
@@ -1097,7 +1071,7 @@ class Game {
     // (PAUSE-TIPS: a fight whose page is hidden (the phone locked, another app) is paused, and stays paused on return until Resume is
     // tapped. Not an auto-replay's: it carries on by itself when the page is back, as it always has)
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && !this.auto) this.pauseFight('player', false);
+      if (document.hidden && !this.auto && !this.fall) this.pauseFight('player', false);
     });
     // (WAVE-DELAY: each picture handed to the graphics card is timed for the stops' log (`diag.ts`): a stop then says how many went
     // up in it and how long that took. Two clock reads a picture; a fault here leaves the renderer as it was)
@@ -1182,6 +1156,7 @@ class Game {
       return line;
     };
     onDevGrant((what, n) => devSaved(devGrant(this.meta, what, n)));
+    onStoryAgain({ here: () => this.homeUp, fall: () => this.fallAgain(), intro: () => void (introFilm({}) && playStory(introFilm({})!)) });
     onDevEidolons(() => devSaved(unlockAllEidolons(this.meta)));
     window.addEventListener('resize', () => this.layout());
     this.watchTopHud();
@@ -1234,6 +1209,7 @@ class Game {
     this.booted = true;
     gameIsUp();
     this.loadRest();
+    if (falls) this.showFall();
     toolHook('__game', this);
     toolHook('__sheets', () => ({ misses: sheetMisses.n, last: sheetMisses.last, behind: behindLeft(), readying: !!this.readying }));
     toolHook('__screens', openScreens);
@@ -1243,6 +1219,7 @@ class Game {
     guardRuns(() => !this.home.isOpen);
     initPhoneBack({
       place: () => {
+        if (this.fall) return { place: 'other' };
         if (this.home.isOpen) return { place: 'home', tab: this.home.currentTab };
         if (this.b.phase === 'deploy') return { place: 'deploy' };
         if (this.b.phase === 'fight') return { place: 'fight' };
@@ -1290,6 +1267,171 @@ class Game {
     });
   }
 
+  /** The game's name, a line of its story, and the intro film: before a new save's first choice, once. `shown`: the page had them as it loaded. */
+  private async opening(shown: boolean): Promise<void> {
+    // (FIRST-HOUR-2: the game's name and a line of its story come first)
+    // (a save that is there but has no king yet has them here; a new player has just had both, as the page loaded)
+    if (!shown) await titleBeat();
+    const film = storyFilmsOn(false) ? introFilm(this.meta) : undefined;
+    if (!film) return;
+    markFilm(this.meta, film.name);
+    saveMeta(this.meta);
+    if (!shown) await playStory(film);
+  }
+
+  /** A new save's choices: its king, the opening scene, its first three heroes. True when this is a save's first session. `fell`: the Fall's
+   *  dark, lifted once the king's pick stands under it. */
+  private async choose(seed: number, titled: boolean, fell?: () => void): Promise<boolean> {
+    let firstSession = false;
+    // (KING-FIRST 4: a new save chooses its king first of all; a test page with a seed takes the Iron Stag)
+    if (needsKing(this.meta)) {
+      if (seed) {
+        chooseKing(this.meta, 'iron_stag');
+        setSetting('ruler', 'iron_stag');
+      } else {
+        // (FIRST-HOUR-2: the game's name and a line of its story come first)
+        // (a save that is there but has no king yet has them here; a new player has just had both, above)
+        if (!fell) await this.opening(titled);
+        const picked = pickKing(this.meta);
+        fell?.();
+        await picked;
+      }
+      saveMeta(this.meta);
+    }
+    if (needsStarter(this.meta)) {
+      // (UX-FIXES: a new save goes from the pick straight to wave 1's deploy: the opening is the one title sequence, so the Orc Warband's
+      // own intro film is marked seen and not played again behind it; the Scenes list still has it)
+      firstSession = !seed;
+      // (the opening cinematic comes next, before the heroes' pick: the player has no heroes yet, so a fixed trio plays it; a test page with a
+      // seed has none. KING-FIRST 4: it plays after the king is chosen, with that king: the stand-in for the keep's attack, which the owner
+      // will make later)
+      if (!seed) await this.playDue({ kind: 'starter' }, { party: [...(SCENES.opening.trio ?? [])] });
+      if (seed) pickStarter(this.meta, 0);
+      else {
+        // (FIX-SPEED 2: the packs' heroes are in before they are offered)
+        await this.ready(STARTER_HEROES.flatMap((k) => heroSheets(k, 0)), 'Preparing the keep…');
+        await chooseStarter(this.meta);
+      }
+      if (firstSession) markSeen(this.meta, `intro:${ARMIES[0].id}`);
+      saveMeta(this.meta);
+    }
+    return firstSession;
+  }
+
+  /* ------------------------------------------------------------- THE FALL */
+
+  /** The battle that opens the game (docs/notes/the-fall.md), while it is on: the player's own save, put by, and the run that was on the board. */
+  private fall: { kept: Meta; run: Run | undefined; first: boolean; view?: FallView; over?: boolean } | null = null;
+
+  /** The page puts on the borrowed save: the same object, its contents changed, as every screen holds it. Nothing but the player's own is written. */
+  private wearFall(first: boolean): void {
+    const kept = structuredClone(this.meta);
+    this.fall = { kept, run: this.run, first };
+    holdSavesTo(kept);
+    // (nothing explained by a card: only the marks teach here)
+    this.dress({ ...fallMeta(), tutorials: TUTORIALS.map((t) => t.id) });
+    void loadRuler(FALL_KING);
+  }
+  private dress(m: Meta): void {
+    for (const k of Object.keys(this.meta)) delete (this.meta as unknown as Record<string, unknown>)[k];
+    Object.assign(this.meta, m);
+  }
+
+  /** Its marks and lines, once the board is up. */
+  private showFall(): void {
+    if (!this.fall) return;
+    this.setSpeed(1);
+    if (this.run.stage === FALL_WAVES) fallHorn(this.meta);
+    document.body.dataset.fall = String(this.run.stage);
+    this.fall.view = new FallView({
+      battle: () => this.b,
+      run: () => this.run,
+      tiles: () => this.coachBox(this.deployBox()),
+      unit: (id) => this.coachBox(this.spriteBox(id)),
+      horn: () => this.eid.horn.root,
+      placeAll: () => this.fallPlace(),
+      begin: () => (this.fallPlace(), this.begin()),
+      blow: () => this.eid.blowFor(FALL_EIDOLON),
+      busy: () => !!this.readying || !!this.intro || this.eid.playing || !!this.ultm.queue.current || this.chain.active || this.sceneHold > 0,
+      skip: () => void this.endFall(false),
+    });
+  }
+
+  /** Every hero left on the bench set out: a twin merged first. */
+  private fallPlace(): void {
+    if (this.b.phase !== 'deploy') return;
+    const two = this.run.roster.filter((h) => h.kind === FALL_TWIN);
+    if (two.length > 1) {
+      const on = two.find((h) => this.run.squad.includes(h.id)) ?? two[0];
+      this.mergeHeroes(two.find((h) => h !== on)!.id, on.id);
+    }
+    if (this.run.roster.some((h) => !this.run.squad.includes(h.id))) this.autoArrange(true);
+  }
+
+  /** A wave of it over: on to the next, or the end. No card, no pay. */
+  private fallWaveOver(): void {
+    const f = this.fall!;
+    if (f.over) return;
+    if (this.run.stage >= FALL_WAVES || this.b.phase === 'lost') return void this.endFall(true);
+    this.run.stage++;
+    if (this.run.stage === 2) fallTwin(this.run);
+    if (this.run.stage === FALL_WAVES) fallHorn(this.meta);
+    document.body.dataset.fall = String(this.run.stage);
+    // (closed from here, it opens at this wave)
+    if (f.first) {
+      f.kept.fall = { wave: this.run.stage };
+      saveMeta(f.kept);
+    }
+    this.newBattle();
+  }
+
+  /** Its end, seen through or skipped: the dark, the words, the game's name; then the player's own save again, and their first choices (or the camp). */
+  private async endFall(full: boolean): Promise<void> {
+    const f = this.fall;
+    if (!f || f.over) return;
+    f.over = true;
+    if (full) f.view?.tell(FALL_WORDS.taken, 4000);
+    if (full) await new Promise((ok) => setTimeout(ok, 2600));
+    const end = await fallEnding(full);
+    f.view?.close();
+    delete document.body.dataset.fall;
+    this.eid.fightOver();
+    this.ultm.clear();
+    endFight();
+    this.dress(f.kept);
+    holdSavesTo(null);
+    this.fall = null;
+    if (f.first) {
+      this.meta.fall = { done: true };
+      saveMeta(this.meta);
+      await this.choose(0, true, end.clear);
+      this.run = armyRun((Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
+      if (easyStartFor(this.meta)) this.run.easyStart = true;
+    } else this.run = f.run!;
+    this.syncPool();
+    this.takeSpots();
+    if (f.first) saveRun(this.run);
+    this.setSpeed(settings().speed as 1 | 2 | 3);
+    this.newBattle();
+    if (!f.first) {
+      this.home.open();
+      end.clear();
+    }
+  }
+
+  /** Played again from Settings, at the camp. */
+  private fallAgain(): void {
+    if (this.fall || !this.homeUp) return;
+    this.wearFall(false);
+    this.run = fallRun(1);
+    this.syncPool();
+    this.placed.clear();
+    this.home.leave(() => {
+      this.newBattle();
+      this.showFall();
+    });
+  }
+
   /* -------------------------------------------------------------- the fight */
 
   /** SWING-READY: the sheets of the fighters on the board, with their views from behind. */
@@ -1300,7 +1442,7 @@ class Game {
   private keptPredicted(run: Run | undefined = this.run): Set<string> {
     const heroes = new Set<string>(run?.roster.map((h) => h.kind) ?? []);
     for (const u of this.b?.units ?? []) heroes.add(u.def);
-    const spells = featureOpen(this.meta, 'spells') ? kingCastList(this.meta, settings().ruler) : [];
+    const spells = this.fall ? [FALL_SPELL] : featureOpen(this.meta, 'spells') ? kingCastList(this.meta, settings().ruler) : [];
     const army = run?.mode?.kind === 'army' ? run.mode.army : undefined;
     return predictKept(KEPT_NEEDS, { heroes: [...heroes], spells, army });
   }
@@ -2097,6 +2239,8 @@ class Game {
    *  short version follows it. None under auto-replay. Looks only: the battle is never touched, and the deploy waits under it. */
   private startIntro(sceneJustPlayed = false): void {
     const key = `${this.run.seed}:${this.run.stage}`;
+    // (THE FALL: only the one who raised them walks in)
+    if (this.fall && this.run.stage < FALL_WAVES) return;
     // (a boss gets the entrance)
     // (OWNER-LIST A: the boss of the run's last wave, whatever its kind (a pack's alpha, a bone captain), walks in every time)
     const finalDef = finalBossOf(waveArmyOf(this.run)?.waves, this.run.stage);
@@ -2399,6 +2543,8 @@ class Game {
     }
     // (BOSS-ENTRANCE: the fight never begins under an entrance: it goes first)
     if (this.intro) this.endIntro();
+    // (THE FALL: nobody is left behind, so nobody can fight it short)
+    if (this.fall) this.fallPlace();
     // (the Nemesis War, phase 4: a challenge waiting for its answer is answered first)
     if (this.duelWait && this.b.phase === 'deploy') return this.openDuel();
     // (QUEST-BATTLES: a quest battle begins only with its required cast on the board, and its rule kept)
@@ -2427,6 +2573,7 @@ class Game {
     // (the ultimates: tapped by the player, or on their own with Auto on, or under auto-replay)
     this.setAutoOn(this.b);
     this.showAuto();
+    this.hud.plain = !!this.fall;
     this.hud.build(this.b);
     this.ultm.clear();
     this.ultm.warm(this.b);
@@ -2464,7 +2611,7 @@ class Game {
     this.refresh();
     reclearQuip();
     // (PAUSE-TIPS: what has opened since the last wave is explained before this one's first tick; an auto-replay explains nothing)
-    this.waveTips = this.auto ? [] : dueAtFight(this.meta).slice(0, WAVE_CAP);
+    this.waveTips = this.auto || this.fall ? [] : dueAtFight(this.meta).slice(0, WAVE_CAP);
     // (FIRST-HOUR-2: the cards over this fight, counted afresh)
     this.fightCards = [];
   }
@@ -2849,7 +2996,7 @@ class Game {
     diagFrame(b.phase);
     // (KING-FIRST 8: the king behind the rows, through the deploy and the fight; not in a duel or on the march)
     // (KING-DISC: through the march too, its disc gliding after the marching party)
-    this.guard('the king on the field', () => this.kingField.frame(dt, b, settings().ruler, kingShown({ phase: b.phase, duel: !!b.duel, home: this.homeUp, marching: this.chain.active, on: settings().kingField !== false }), reducedMotion(), this.chain.partyFeet()));
+    this.guard('the king on the field', () => this.kingField.frame(dt, b, this.fall ? FALL_KING : settings().ruler, kingShown({ phase: b.phase, duel: !!b.duel, home: this.homeUp, marching: this.chain.active, on: !!this.fall || settings().kingField !== false }), reducedMotion(), this.chain.partyFeet()));
     // (EIDOLON-EPIC: the king on his disc steps out of an Eidolon's call: he fades as it begins and comes back once it is over, so nothing
     // of his stands in a strike's frame)
     {
@@ -2983,7 +3130,8 @@ class Game {
         const before = new Map(b.units.map((u) => [u.id, { u: u.u, v: u.v }]));
         const events = stepBattle(b);
         // (a hero's ultimate fired: its moment begins, and the fight is held from the next tick (the full setting))
-        if (fullScene(settings().ultFull, this.ultAutoOn()) && this.ultm.note(b, events, b.units.slice(born), before)) this.acc = 0;
+        // (THE FALL: in its last stand an ultimate has the short banner, so the stand never drags)
+        if (fullScene(settings().ultFull && this.b.fall?.risen === undefined, this.ultAutoOn()) && this.ultm.note(b, events, b.units.slice(born), before)) this.acc = 0;
         if (b.duel) this.duelShow.note(b, events);
         // (EIDOLON-EPIC: nothing covers an Eidolon's call: a boss's signature cut-in, its change of form, Duchess's card and
         // a combo's cut-in wait for the call to end: `callHoldRules.ts`)
@@ -4135,7 +4283,7 @@ class Game {
         if (now - this.goatAt.t > 500) this.goatAt = { t: now, top: $('panel').getBoundingClientRect().top };
         return this.goatAt.top;
       },
-      ultFull: (id) => fullScene(settings().ultFull, this.ultAutoOn()) && this.ultm.took(id),
+      ultFull: (id) => fullScene(settings().ultFull && this.b.fall?.risen === undefined, this.ultAutoOn()) && this.ultm.took(id),
       ultArt: (u) => heroArtUrl(u.def, awakenedOf(this.meta, u.def)),
       // (HERO-LIVE-STATS: the picked hero's tally, and its XP into its lasting level, with what this fight has earned it so far)
       statOf: (id) => this.stats?.find((s) => s.id === id),
@@ -5462,7 +5610,7 @@ class Game {
 
   /** LIVES-KEPT: the lives spent and owed for in the fight going, into its saved wave, the moment they change (a hero falls or rises). */
   private keepWave(b: Battle): void {
-    if (!b.lives) return;
+    if (!b.lives || b.fall) return;
     const owed = owedBy(b);
     const key = keptKey(this.run, owed);
     if (this.kept?.b === b && this.kept.key === key) return;
@@ -6586,7 +6734,7 @@ class Game {
     this.fan = new SpellFan({
       battle: () => this.b,
       // (CASTLE-GATES: no king's spells before the Mage Tower stands)
-      spells: () => (featureOpen(this.meta, 'spells') ? kingCastList(this.meta, settings().ruler) : []),
+      spells: () => (this.fall ? (this.run.stage > 1 ? [FALL_SPELL] : []) : featureOpen(this.meta, 'spells') ? kingCastList(this.meta, settings().ruler) : []),
       armed: () => this.spell,
       arm: (id) => {
         this.spell = id;
@@ -6778,6 +6926,7 @@ class Game {
     }
     // (LAST-WAVE RETRY: an army run lost on its last wave is held, nothing of it paid or recorded, until the player chooses on this card.
     //  An auto-replay ends at a loss, so it is never asked)
+    if (this.fall && ended) return void (ready && this.fallWaveOver());
     const held = this.lossHeld(ready);
     // (the first defeat has its cinematic as the loss shows; TEN-LIVES: a fall the lives raise never ends the fight, so a lost fight is
     // a real defeat)
@@ -7456,6 +7605,8 @@ if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' 
 let spotsFor: ((run: Run) => Run['spots']) | null = null;
 /** Save a run where it belongs (`saveSlot`: a mode with a slot of its own in it, any other in the ordinary one), with its heroes' places. */
 function saveRun(run: Run): boolean {
+  // (THE FALL: its run is never written)
+  if (isFall(run)) return true;
   const spots = spotsFor?.(run);
   // (none placed: none kept; a run that is not the one on the screen is written as it is)
   if (spots && Object.keys(spots).length) run.spots = spots;

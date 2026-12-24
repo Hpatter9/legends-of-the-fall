@@ -1,10 +1,10 @@
-import '../src/sim/battle';
-import { fight, place, stepBattle, canPlace } from '../src/sim/battle';
-import { startStage } from '../src/sim/run';
-import { fallMeta, fallRun } from '../src/sim/theFallRun';
-import { boostOf } from '../src/sim/run';
-import { heroRank } from '../src/sim/meta'; import { heroStats } from '../src/sim/talents';
-import { levelOfKind } from '../src/sim/levels';
+import '../../src/sim/battle';
+import { fight, place, stepBattle, canPlace } from '../../src/sim/battle';
+import { startStage } from '../../src/sim/run';
+import { fallMeta, fallRun } from '../../src/sim/theFallRun';
+import { boostOf } from '../../src/sim/run';
+import { heroRank } from '../../src/sim/meta'; import { heroStats } from '../../src/sim/talents';
+import { levelOfKind } from '../../src/sim/levels';
 const m = fallMeta();
 for (const wave of [1, 2, 3]) {
   const run = fallRun(wave);

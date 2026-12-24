@@ -325,6 +325,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
         toggleRow('Pause while aiming', 'On, the fight stops while you aim a spell. Off, it runs at a quarter of its pace until the spell lands or is put back', 'aimPause', s.aimPause === true),
         toggleRow('King on the field', 'On, your king rides a magic disc behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),
         toggleRow('Full Eidolon calls', 'On, an Eidolon called by the War Horn plays its whole scene: the horn, the summoning circle, the sky torn open and its attack in beats. Off, a short version of about two seconds. The first call of each Eidolon always plays in full', 'eidolonFull', s.eidolonFull),
+        ...storyRows(),
         resetTipsRow(),
       ];
     case 'ruler':
@@ -879,6 +880,27 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
   );
   r.append(b);
   return r;
+}
+
+/** THE FALL (docs/notes/the-fall.md): the intro and the first fight, to see again; from the camp only (a run going on is not left for them). */
+let story: { intro: () => void; fall: () => void; here: () => boolean } | null = null;
+export const onStoryAgain = (fns: typeof story): void => void (story = fns);
+function storyRows(): HTMLElement[] {
+  if (!story) return [];
+  const here = story.here();
+  const one = (title: string, hint: string, word: string, go: () => void): HTMLElement => {
+    const [r] = row(title, here ? hint : `${hint}. From the camp only`);
+    const b = document.createElement('button');
+    b.textContent = word;
+    b.disabled = !here;
+    b.addEventListener('click', () => {
+      closeSettings();
+      go();
+    });
+    r.append(b);
+    return r;
+  };
+  return [one('The intro', 'The film the game opens with', 'Watch', () => story!.intro()), one('The last keep but one', 'The battle the game opens with. It pays nothing and costs nothing', 'Play', () => story!.fall())];
 }
 
 function resetTipsRow(): HTMLElement {

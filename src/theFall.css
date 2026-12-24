@@ -1,8 +1,8 @@
 /* THE FALL (docs/notes/the-fall.md, `theFallView.ts`): a new save's first fight. What a run needs and this does not (the gold, Hire, Home, the speed,
    the tactics, the tabs of the deploy) is put away; what is left is the heroes, Fight! and what is taught. */
-body.theFall #gold, body.theFall #clock, body.theFall #homeBtn, body.theFall #speed, body.theFall #pause, body.theFall #gear, body.theFall #ver, body.theFall #summon, body.theFall #hireHint,
+body.theFall #gold, body.theFall #clock, body.theFall #homeBtn, body.theFall #speed, body.theFall #pause, body.theFall #gear, body.theFall #version, body.theFall #summon, body.theFall #hireHint,
 body.theFall #tacticBtn, body.theFall #ultDock, body.theFall #traits, body.theFall #traitLine, body.theFall #status, body.theFall .seal, body.theFall #relicSeal, body.theFall #autoPlace, body.theFall #auto,
-body.theFall #top h1 { display: none !important; }
+body.theFall #top h1, body.theFall #benchLine { display: none !important; }
 body.theFall:not([data-fall='3']) #lives { visibility: hidden; }
 .fallRoot { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .fallRing { position: absolute; border: 2px solid #ffd98a; border-radius: 12px; box-shadow: 0 0 14px #ffcf6acc, inset 0 0 10px #ffcf6a55; opacity: 0; transition: opacity 0.2s; animation: fallPulse 1.3s ease-in-out infinite; }
@@ -26,3 +26,4 @@ body.theFall:not([data-fall='3']) #lives { visibility: hidden; }
 .fallName b { font: 900 38px/1.05 'Cinzel Decorative', var(--display); }
 .fallName.on { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .fallRing { animation: none; } .fallLine, .fallName { transition: opacity 0.3s; transform: none; } }
+body.theFall #bench::before { visibility: hidden; }

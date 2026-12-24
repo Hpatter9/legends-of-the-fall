@@ -653,6 +653,13 @@ export class EidolonCall {
     setTimeout(once, READY_WAIT_MS);
   }
 
+  /** THE FALL: the horn blown for a player who has not touched it: this Eidolon called as if picked. */
+  blowFor(id: string): void {
+    if (this.pickWait || this.playing) return;
+    play('horn');
+    this.pickFromFan(id);
+  }
+
   /** The Eidolon the fan lights first: the one chosen at the camp, while it can answer. */
   defaultPick(): string | null {
     const b = this.b;

@@ -600,9 +600,13 @@ export function useStones(m: Meta, count: 1 | 10, opts: PullOpts = {}): Pull[] |
 const KEY = 'legends.meta';
 /** GUARDED-SAVES: where an unreadable save's text is kept before the game starts afresh (the first one kept, never written over). */
 export const UNREADABLE_KEY = 'legends.meta.unreadable';
+/** THE FALL: while the new player's first fight is on, the page plays on a borrowed save: only the player's own, put by, may be written. */
+let heldTo: Meta | null = null;
+export const holdSavesTo = (m: Meta | null): void => void (heldTo = m);
 /** Save the meta. GUARDED-SAVES: false if the storage refused it (full, say); it never throws, and the game plays on from memory.
  *  SAVE-FORMAT: written with this version's number, so an older one can leave it alone. */
 export function saveMeta(m: Meta, store: Pick<Storage, 'setItem'> = localStorage): boolean {
+  if (heldTo && m !== heldTo) return true;
   m.format = SAVE_FORMAT;
   return guardedSave(store, KEY, JSON.stringify(m));
 }

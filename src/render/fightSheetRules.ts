@@ -6,6 +6,7 @@ import { armyFoes } from '../sim/armies';
 import { PHASE2 } from '../sim/bossPhases';
 import { BOSS_BANDS, FOE_BANDS } from '../sim/foes';
 import { waveArmyOf, type Run } from '../sim/run';
+import { FALL_FOES, isFall } from '../sim/theFall';
 import { UNITS } from '../sim/units';
 import { awakenedSheet, battleSheet } from './awakenLook';
 import { heroLook, rearView } from './heroFacing';
@@ -47,6 +48,7 @@ export const unitSheet = (kind: string, grade: number, hero: boolean, step = 0):
 /** The foe kinds a run can meet: its army's, over every wave (a run with no army: every band's), the nemeses riding with it, what its
  *  bosses call in, and a quest battle's guests. */
 export function foeKinds(run: Run): string[] {
+  if (isFall(run)) return [...FALL_FOES];
   const army = waveArmyOf(run);
   const out = new Set<string>(army ? armyFoes(army) : [...Object.values(FOE_BANDS).flat(), ...BOSS_BANDS]);
   for (const n of run.nemesis?.members ?? []) out.add(n.base);

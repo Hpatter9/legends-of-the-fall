@@ -36,7 +36,9 @@ export function fallRun(wave = 1): Run {
   for (const k of FALL_FIVE) recruit(run, k, 0).grade = FALL_GRADE;
   run.stage = Math.max(1, Math.min(FALL_WAVES, Math.floor(wave)));
   if (run.stage > 1) run.squad = run.roster.map((h) => h.id);
-  if (run.stage > 1) fallTwin(run);
+  if (run.stage === 2) fallTwin(run);
+  // (opened again at the last wave: the two are one already)
+  if (run.stage === 3) run.roster.find((h) => h.kind === FALL_TWIN)!.grade = FALL_GRADE + 1;
   return run;
 }
 /** The second copy comes to the bench (once). */

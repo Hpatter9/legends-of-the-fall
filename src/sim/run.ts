@@ -4,7 +4,7 @@ import { mythicFits } from './mythicRules';
 // merge button), never on their own; grade 4 is the top. At most five fight, the rest wait on the bench. Stage n meets a band of foes made tougher by n, and every fifth stage a boss (its own band, led by the boss). A win pays gold; a lost
 // fight ends the run. Pure rules: no Pixi, no DOM; the summon draws from a side stream of the run's seed.
 
-import { FALL_LIVES, fallStage, type FallMode } from './theFall';
+import { FALL_LIVES, FALL_WAVES, fallStage, isFall, type FallMode } from './theFall';
 import { guardedSave, KEEP_KEY, saveAfter } from './saveGuard';
 import { FALL_GOLD_FALLS, HEART_LIVES, LIVES } from './lives';
 import { roomOpen } from './rooms';
@@ -355,6 +355,7 @@ export const waveArmyOf = (run: Run): Army | undefined =>
 export const runTheme = (run: Run): DailyTheme | null => (run.mode?.kind === 'daily' ? themeById(run.mode.theme) : null);
 /** Whether stage n of the run (its current one by default) has a boss. */
 export const isBossRun = (run: Run, stage = run.stage): boolean => {
+  if (isFall(run)) return stage === FALL_WAVES;
   const a = waveArmyOf(run);
   return a ? !!a.waves[stage - 1]?.boss : isBossStage(stage);
 };

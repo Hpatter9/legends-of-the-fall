@@ -20,9 +20,9 @@ export const FALL_WORDS = {
   horn: 'Blow the War Horn.',
   call: 'Call the light.',
   risen: 'They are getting up again.',
-  lives: 'They will not stop. Stand while you can.',
+  lives: 'They will not stop coming.',
   taken: 'The king is taken.',
-  end: ['The last keep but one fell before morning.', 'One keep still stands.'],
+  end: ['It fell before morning.', 'One keep still stands.'],
   skip: 'Skip',
 } as const;
 
@@ -143,7 +143,7 @@ export class FallView {
     }
     if (s.ask === 'ult') {
       const u = b.units.find((x) => x.def === FALL_ULT && x.alive && x.side === 'hero');
-      return this.mark(u && u.ultOrder === undefined ? { key: 'ult', words: FALL_WORDS.ult, at: boxOf(document.querySelector(`#fightHud .fhRow[data-unit="${u.id}"]`)) } : null);
+      return this.mark(u && u.ultOrder === undefined ? { key: 'ult', words: FALL_WORDS.ult, at: boxOf(document.querySelector(`#fightHud .fhRow[data-unit="${u.id}"] .fhPic`)) } : null);
     }
     if (s.ask === 'spell') {
       if (document.body.classList.contains('spellFanOpen')) {

@@ -11,6 +11,7 @@
 // - a plain stage run (a field fight, from an old save): each stage.
 
 import { isBossRun, waveArmyOf, type Run } from '../sim/run';
+import { isFall } from '../sim/theFall';
 import type { MusicId, Place } from './epicMusic';
 
 /** The one battle track, played in every battle (every army at every tier, the daily, a quest, a
@@ -61,6 +62,8 @@ export function crossfadeOf(from: MusicId | null, to: MusicId): number {
 export type BattleEnd = 'victory' | 'defeat' | 'next' | 'none';
 export function endOfFight(run: Run, won: boolean): BattleEnd {
   if (!won) return 'defeat';
+  // (THE FALL: its two won waves are not the end)
+  if (isFall(run)) return 'next';
   const army = waveArmyOf(run);
   return !army || run.stage >= army.waves.length ? 'victory' : 'next';
 }
