@@ -26,6 +26,8 @@ export function lowMemory(f: DeviceFlags): boolean {
 
 /** A painted spell atlas's address: its half-size copy on a device short of memory (`tools/iphone-memory/half.py`). */
 export const spellAtlasUrl = (session: string, low: boolean): string => (low ? `fx/spells/half/${session}.webp` : `fx/spells/${session}.webp`);
+/** The painted battle effects' sheet, the same way (BATTLE-FX; `tools/battle-fx/paint.py` writes both). */
+export const brushSheetUrl = (low: boolean): string => (low ? 'fx/brush/half.webp' : 'fx/brush/brush.webp');
 /** The resolution a spell atlas is loaded at: 0.5 for the half copy, so its parts' frames keep the full atlas's places. */
 export const spellAtlasRes = (low: boolean): number => (low ? 0.5 : 1);
 /** Whether the foes painted again at twice the density draw from those sheets (FOE-HIRES-WIRE): not on a device short of memory. */

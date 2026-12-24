@@ -27,6 +27,8 @@ const PARTY = opt('--party', 'samurai,archer,wizard,lightningMage,cleric').split
 // (`--parade <kinds>`: the ground's dangers set off one after another before the camera, looks only: hazards, traps as `trap:<kind>`, and a skill striking three as `skill:<its name>`)
 const PARADE = opt('--parade', '').split(',').filter(Boolean);
 const GAP = Number(opt('--gap', 1000));
+// (`--track <file.json>`: where the first of the party stands in each picture, for cutting close-ups)
+const TRACK = opt('--track', ''), track = [];
 const CASTS = opt('--casts', 'frost@4300,heal@7000,meteor@8700,chain@10500').split(',').filter(Boolean).map((c) => { const [id, at] = c.split('@'); return { id, at: Number(at) }; });
 
 const srv = serve(process.env.ROOT ?? 'out/web');
@@ -156,11 +158,13 @@ for (let t = 0; t < SECS * 1000; t += MS) {
     continue;
   }
   if (SHOTS) { if (t - last < EVERY - 1) continue; last = t; await page.screenshot({ path: `${SHOTS}/${String(Math.round(t + FROM)).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 92 }); n++; continue; }
+  if (TRACK) track.push(await page.evaluate((def) => { const g = window.__game, u = g.b.units.find((x) => x.def === def), s = u && g.fx.sprites.get(u.id); if (!s) return [0, 0]; const p = g.fx.root.toGlobal({ x: s.x, y: s.y }); const r = g.app.canvas.getBoundingClientRect(); return [p.x + r.x, p.y + r.y]; }, PARTY[0]));
   const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
   n++;
   if (!ff.stdin.write(buf)) await new Promise((ok) => ff.stdin.once('drain', ok));
 }
 if (ff) { ff.stdin.end(); await enc; }
+if (TRACK) writeFileSync(TRACK, JSON.stringify(track));
 const log = await page.evaluate(() => ({ from: window.__filmFrom, log: window.__log, cast: window.__cast }));
 if (LOG && !cost.length) writeFileSync(LOG, JSON.stringify(log));
 if (cost.length && LOG) writeFileSync(LOG, JSON.stringify(cost));

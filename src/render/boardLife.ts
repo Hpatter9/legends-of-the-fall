@@ -384,6 +384,9 @@ export class BoardLife {
     sp.scale.set(Q);
     sp.zIndex = 4300;
     this.view.root.addChild(sp);
+    // (a group of its own, as the weather's sheets are: it covers the screen, and in one batch with a dozen of the fight's pictures every
+    // pixel of it costs more; docs/notes/battle-fx.md)
+    sp.isRenderGroup = true;
     this.dark = sp;
   }
 

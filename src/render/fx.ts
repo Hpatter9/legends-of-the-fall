@@ -79,7 +79,7 @@ import { loadShowArt, showArt, type ShowArt } from './showArt';
 import { MOVE_LOOKS, PAINT, WALL_LOOKS, auraLook, type Look } from './toolkitLooks';
 import { KING_SHEET, KING_WALL } from './kingArt';
 import { lookOf } from '../sim/spellSounds';
-import { AREA_PAINT, SNARE, type AreaPaint, AURA_ALPHA, AURA_ALPHA_OF, AURA_MOTES, DIRGE_TINT, HANG_MULT, MOVE_PAINT, RIPOSTE, SONG_REACH, SONG_SHEET, SPIKES_SHEET, TRAVEL_MS, type StandState } from './movePaints';
+import { AREA_PAINT, SNARE, type AreaPaint, AURA_ALPHA, AURA_ALPHA_OF, AURA_MOTES, DIRGE_TINT, HANG_MULT, MOVE_PAINT, RIPOSTE, SONG_REACH, SONG_SHEET, SPIKES_SHEET, TRAVEL_MS, type StandState, SKY_FIRE } from './movePaints';
 import { SLASH_HOP_MS, type WallKind } from '../sim/toolkit';
 import { loadSpellArt, spellFrames } from './spellArt';
 import { loadWiredStrips, wiredFrames } from './wiredStrips';
@@ -113,7 +113,8 @@ import { flicker } from './cinematicRules';
 import { coverAlpha, overFighter } from './overFighter';
 import { brushBolt, brushFrames, loadBrushFx } from './brushFx';
 import { BRUSH_CELLS } from './brushFxData';
-import { boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, BURST_STANDS, MISSILE_SIZE, burstOver, strokeWith, brushFrame, brushIce, brushLanding, brushMissile, gatherOf, GATHER_TINT, type BrushClip, type GroundBrush } from './brushFxRules';
+import { deedMost, deedOf, DEED_FLY_MS, DEED_ON, deedSize, deedTint, thrownAs } from './skillDeeds';
+import { boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, BURST_STANDS, MISSILE_SIZE, thrownOf, burstOver, strokeWith, brushFrame, brushIce, brushLanding, brushMissile, gatherOf, GATHER_TINT, type BrushClip, type GroundBrush } from './brushFxRules';
 import { BODY_COVER } from './bodyCover';
 import { overAlpha, PAINT_OVER, UNDER, rowsUnder, behindRow, rowCut, ROW_PAINT, amongPicture, throughAlpha } from './onFighterRules';
 import { BossFx } from './bossFx';
@@ -173,11 +174,6 @@ export async function loadFx(): Promise<void> {
 
 /** The healers' painted spells by skill key (`healerPaint`): where each plays and its part. */
 const HEALER_PAINT: Record<string, { on: 'caster' | 'targets'; part: string }> = {
-  Smite: { on: 'targets', part: 'guiding-bolt.impact' },
-  Benediction: { on: 'caster', part: 'prayer.ground' },
-  'Holy Light': { on: 'targets', part: 'cure-wounds.impact' },
-  'Guardian Angel': { on: 'targets', part: 'death-ward.impact' },
-  'Flask Toss': { on: 'targets', part: 'healing-draught.impact' },
   Resurrection: { on: 'caster', part: 'mass-resurrection.ground' },
 };
 /** Each healer's painted revive (the brief's session C sheets), by the healer's kind; the High Priestess's for anyone else. */
@@ -510,7 +506,6 @@ export class Fx {
     let royalSky: 'meteor' | 'starfall' | 'inferno' | 'fallingStar' | undefined;
     this.royalAt.clear();
     const slashes = slashesOf(events);
-    this.healerPaint(events);
     // (the small heals pooled a second ago, or grown big, show now as one quieter number each)
     for (const h of this.heals.due(this.clock, (id) => this.sprites.get(id)?.unit.maxHp)) {
       const to = this.sprites.get(h.id)!;
@@ -529,7 +524,9 @@ export class Fx {
     const jumps = new Map<number, number>();
     for (const [by, name] of this.tickCasts) if (name === 'Chain Lightning') jumps.set(by, 0);
     this.brushMarks(b, events);
+    this.healerPaint(events);
     this.movePaint(b, events);
+    this.deeds(b, events);
     for (let i = 0; i < events.length; i++) {
       const e = events[i];
       this.setEpic(epicEvent(e, this.epic));
@@ -763,7 +760,7 @@ export class Fx {
         this.stopLeft = Math.max(this.stopLeft, hitStopMs(e.heavy, share, e.killed, this.calm(), backstab, isCrit));
         if (lethalBackstab) {
           this.microThud(to.x, to.y, 1.25, Math.cos(wayAngle), Math.sin(wayAngle) * 0.6);
-          if (!this.bfxHit('backstab', 'dark', to.x, to.y - to.tall * 0.45, share)) play(this.particles, 'dark-strike', to.x, to.y - to.tall * 0.45, { scale: 1.5, frameMs: 40 });
+          if (!this.brushPlay('dark', to.x, to.y - to.tall * 0.45, { size: 0.85 })) play(this.particles, 'dark-strike', to.x, to.y - to.tall * 0.45, { scale: 1.5, frameMs: 40 });
         } else if (isCrit) {
           this.microThud(to.x, to.y, 1.0, Math.cos(wayAngle), Math.sin(wayAngle) * 0.6);
         }
@@ -855,14 +852,169 @@ export class Fx {
     for (const [id, name] of this.tickCasts) {
       const by = b.units.find((u) => u.id === id);
       const mends = events.some((e) => e.kind === 'heal' && e.by === id && e.amount > 0);
+      // (step C: a skill told by what its caster does, where there is someone for it to be done to)
+      const deed = by && ultKeyOf(by) !== name ? deedOf(name) : undefined;
+      if (by && deed && (DEED_ON[deed] !== 'struck' || this.deedStruck(b, events, by).length)) {
+        this.brushCast.add(id);
+        continue;
+      }
       const strikes = events.some((e) => e.kind === 'hit' && e.by === id && e.src === 'skill');
       if (by && (!burstOver(skillElement(name)) || mends || (strikes && (!defOf(by).shot || ultKeyOf(by) !== name)))) this.brushCast.add(id);
     }
   }
 
+  /** Whom a cast of this tick is done to: the foes it struck, marked or reached with an arc. */
+  private deedStruck(b: Battle, events: readonly BattleEvent[], by: Unit): number[] {
+    const out = new Set<number>();
+    for (const e of events) {
+      const to = (e.kind === 'hit' && e.src === 'skill') || e.kind === 'mark' ? (e.by === by.id ? e.to : undefined) : e.kind === 'arc' && e.from === by.id ? e.to : undefined;
+      if (to !== undefined && to !== by.id && this.sprites.has(to) && b.units.find((u) => u.id === to)?.side !== by.side) out.add(to);
+    }
+    return [...out];
+  }
+
+  /** Step C: what each cast of this tick does, painted in its element's colour (`skillDeeds.ts`). The struck have their burst besides. */
+  private deeds(b: Battle, events: readonly BattleEvent[]): void {
+    for (const [id, name] of this.tickCasts) {
+      const by = this.sprites.get(id);
+      const deed = by && ultKeyOf(by.unit) !== name ? deedOf(name) : undefined;
+      if (!by || !deed || !this.brushCast.has(id) || deed === 'burst' || deed === 'cut') continue;
+      const el = skillElement(name);
+      const tint = deedTint(name, el);
+      const size = deedSize(name);
+      const most = deedMost(saverOn());
+      const from = (): [number, number] => this.emitOf(by, 0.5);
+      const chest = (s: UnitSprite): [number, number] => [s.x, s.y - s.tall * 0.45];
+      const struck = this.deedStruck(b, events, by.unit).slice(0, most).map((n) => this.sprites.get(n)!);
+      if (deed === 'wave' && events.some((e) => e.kind === 'area' && e.by === id)) continue;
+      if (deed === 'wave') this.brushPlay('wave', by.x, by.y + 2, { size, tint, ground: true });
+      else if (deed === 'call') this.brushPlay('rune', by.x, by.y + 2, { size: 1.3 * size, tint, ground: true });
+      else if (deed === 'whirl') this.brushPlay('whirl', by.x, by.y - by.tall * 0.38, { size, tint, soft: true });
+      else if (deed === 'cloud') this.brushPlay('smoke', by.x, by.y - 4, { size: 1.35 * size, tint });
+      else if (deed === 'song') this.brushPlay('song', by.x, by.y - by.tall * 0.42, { size: 1.2, tint, soft: true });
+      else if (deed === 'guard' || deed === 'rise') {
+        // (on each friend it marks; those it healed have the heal's own leaves; and on the caster, where it helps no other)
+        const healed = new Set<number>(), helped = new Set<number>();
+        for (const e of events) {
+          if (e.kind === 'heal' && e.by === id && e.amount > 0) healed.add(e.to);
+          else if (e.kind === 'mark' && e.by === id && b.units.find((u) => u.id === e.to)?.side === by.unit.side) helped.add(e.to);
+        }
+        if (deed === 'rise' && healed.size) continue;
+        const on = [...(helped.size ? helped : [id])].slice(0, most).map((n) => this.sprites.get(n)).filter((s): s is UnitSprite => !!s);
+        // (a shield stands before the body, low enough that the face looks over it)
+        on.forEach((s, i) => this.brushPlay(deed, s.x, deed === 'guard' ? s.y - s.tall * 0.24 : s.y + 2, { size: Math.max(0.8, Math.min(1.4, s.tall / 44)) * (deed === 'guard' ? 0.72 : 1), tint, ...(deed === 'guard' ? { whole: true } : { soft: true }), delay: i * 45 }));
+      } else if (deed === 'mark') for (const s of struck) this.brushPlay('mark', ...chest(s), { size: Math.max(0.95, Math.min(1.5, s.tall / 40)), tint, soft: true });
+      else if (deed === 'bind') for (const s of struck) this.brushPlay('bind', ...chest(s), { size: Math.max(0.9, Math.min(1.5, s.tall / 38)), tint, soft: true });
+      else if (deed === 'flurry') {
+        for (const s of struck) for (let i = 0; i < (this.reduced ? 1 : 4); i++) {
+          const [x, y] = chest(s);
+          this.brushPlay('bite', x + [0, -9, 8, -2][i], y + [0, -7, -3, 8][i], { size: 0.95 - i * 0.08, delay: i * 65 });
+        }
+      } else if (deed === 'beam') for (const s of struck) this.brushLine('beam', from, () => chest(s), 440, tint);
+      else if (deed === 'hook') for (const s of struck) this.brushLine('rope', from, () => chest(s), 460);
+      else if (deed === 'shot') {
+        const own = thrownAs(name);
+        const rounds = this.reduced ? 1 : own?.rounds ?? 1;
+        for (const s of struck) for (let i = 0; i < rounds; i++) this.brushThrow(own?.clip ?? thrownOf(el), from(), () => chest(s), own?.size ?? 0.95, i * 70);
+      }
+    }
+  }
+
+  /** A painted line held from one moving point to another, its lengths laid end to end: a rope of power, or a hook on its line, run out and then held. */
+  private brushLine(clip: 'beam' | 'rope', from: () => [number, number], to: () => [number, number], ms: number, tint?: number): void {
+    const frames = brushFrames(clip);
+    if (!frames.length) return;
+    const own = BRUSH_CELLS[clip].w;
+    const view = new Container();
+    // (a rope of power has a white heart: the same length again, thin and in no colour, over the coloured strands)
+    const parts: Sprite[] = [];
+    const hearts: Sprite[] = [];
+    const head = clip === 'rope' ? new Sprite(brushFrames('hook')[0]) : undefined;
+    if (head) {
+      head.anchor.set(BRUSH_CELLS.hook.ax, BRUSH_CELLS.hook.ay);
+      head.scale.set(BRUSH_SCALE);
+      view.addChild(head);
+    }
+    this.root.addChild(view);
+    let t = 0;
+    this.items.push({
+      view,
+      step: (dt) => {
+        t += dt;
+        if (t >= ms) return false;
+        const [ax, ay] = from();
+        const [zx, zy] = to();
+        const out = this.reduced ? 1 : Math.min(1, t / 110);
+        const len = Math.max(1, Math.hypot(zx - ax, zy - ay)) * out;
+        const n = Math.max(1, Math.round(len / (own * BRUSH_SCALE)));
+        while (parts.length < n) {
+          const sp = new Sprite(frames[0]);
+          sp.anchor.set(0, 0.5);
+          if (tint !== undefined) sp.tint = tint;
+          view.addChildAt(sp, 0);
+          parts.push(sp);
+          if (clip === 'beam') {
+            const heart = new Sprite(frames[0]);
+            heart.anchor.set(0, 0.5);
+            view.addChild(heart);
+            hearts.push(heart);
+          }
+        }
+        const way = Math.atan2(zy - ay, zx - ax);
+        parts.forEach((sp, i) => {
+          sp.visible = i < n;
+          sp.texture = frames[this.reduced ? 0 : Math.floor(t / 60) % frames.length];
+          sp.position.set(ax + (Math.cos(way) * len * i) / n, ay + (Math.sin(way) * len * i) / n);
+          sp.rotation = way;
+          sp.scale.set(len / n / own, BRUSH_SCALE);
+          const heart = hearts[i];
+          if (!heart) return;
+          heart.visible = sp.visible;
+          heart.texture = sp.texture;
+          heart.position.copyFrom(sp.position);
+          heart.rotation = way;
+          heart.scale.set(len / n / own, BRUSH_SCALE * 0.34);
+        });
+        if (head) {
+          head.position.set(ax + Math.cos(way) * len, ay + Math.sin(way) * len);
+          head.rotation = way;
+        }
+        view.alpha = Math.min(1, (ms - t) / 130);
+        return true;
+      },
+    });
+  }
+
+  /** A painted missile thrown by a skill, quickly, at one already struck. */
+  private brushThrow(clip: BrushClip, [x0, y0]: [number, number], to: () => [number, number], size: number, delay = 0): void {
+    const frames = brushFrames(clip);
+    if (!frames.length) return;
+    const c = BRUSH_CELLS[clip];
+    const sp = new Sprite(frames[0]);
+    sp.anchor.set(c.ax, c.ay);
+    sp.visible = false;
+    this.root.addChild(sp);
+    let t = -delay;
+    this.items.push({
+      view: sp,
+      step: (dt) => {
+        t += dt;
+        if (t < 0) return true;
+        sp.visible = true;
+        const f = Math.min(1, t / DEED_FLY_MS);
+        const [x1, y1] = to();
+        sp.position.set(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f);
+        sp.rotation = Math.atan2(y1 - y0, x1 - x0);
+        sp.scale.set(BRUSH_SCALE * size * tailShare(Math.hypot(x1 - x0, y1 - y0) * f, c.ax * c.w * BRUSH_SCALE * size), BRUSH_SCALE * size);
+        sp.texture = frames[this.reduced ? 0 : Math.floor(t / 60) % frames.length];
+        return f < 1;
+      },
+    });
+  }
+
   /** One of the painted clips, its anchor at (x, y): for the rule's brief flash over a body as it is, then thin over it and whole
    *  behind it (ON-FIGHTER), as the hit sparks are. False until the sheet is in. */
-  private brushPlay(clip: BrushClip, x: number, y: number, o: { size?: number; turn?: number; mirror?: boolean; delay?: number; whole?: boolean } = {}): boolean {
+  private brushPlay(clip: BrushClip, x: number, y: number, o: { size?: number; turn?: number; mirror?: boolean; delay?: number; whole?: boolean; soft?: boolean; ground?: boolean; tint?: number; stretch?: number } = {}): boolean {
     const frames = brushFrames(clip);
     if (!frames.length) return false;
     const { ms, hold } = BRUSH_TIME[clip];
@@ -870,9 +1022,21 @@ export class Fx {
     const scale = BRUSH_SCALE * (o.size ?? 1);
     const per = ms / frames.length;
     const at = { x: x + (0.5 - c.ax) * c.w * scale, y: y + (0.5 - c.ay) * c.h * scale };
-    const pose = { ...at, scale, half: c.h * scale * 0.4, prio: true, ...(o.turn ? { rotation: o.turn } : {}), ...(o.mirror ? { stretchX: -1 } : {}) };
+    const pose = { ...at, scale, half: c.h * scale * 0.4, prio: true, must: true, ...(o.turn ? { rotation: o.turn } : {}), ...(o.mirror || o.stretch ? { stretchX: (o.mirror ? -1 : 1) * (o.stretch ?? 1) } : {}), ...(o.tint !== undefined ? { tint: o.tint } : {}) };
+    if (o.ground) {
+      // (flat on the ground: laid on every row of tiles it covers, under all who stand there, and nowhere else)
+      const [w, h] = [c.w * scale, c.h * scale];
+      const rows = this.rowUnder([at.x - w / 2, at.y - h / 2, at.x + w / 2, at.y + h / 2]);
+      for (const row of rows) row.spawn({ ...pose, frames: this.reduced ? [frames[hold]] : frames, frameMs: this.reduced ? ms : per, life: ms, delay: o.delay, solid: true, bare: true });
+      if (rows.length) return true;
+    }
     if (this.reduced) {
-      this.particles.spawn({ ...pose, frames: [frames[hold]], frameMs: ms, life: ms, delay: o.delay, bare: true });
+      this.particles.spawn({ ...pose, frames: [frames[hold]], frameMs: ms, life: ms, delay: o.delay, bare: !o.soft });
+      return true;
+    }
+    if (o.soft) {
+      // (large, and round or over someone who stands in it: never whole over a body, not for a moment)
+      this.particles.spawn({ ...pose, frames, frameMs: per, life: ms, delay: o.delay, solid: true });
       return true;
     }
     // (a clip whose middle is open, or one where the fighter has fallen, stays whole; the rest thin over a body after the flash)
@@ -894,11 +1058,12 @@ export class Fx {
       if (burstOver(kind)) {
         // (an ultimate has its show: its blows are the weapon's stroke, or its own art)
         if (ultKeyOf(by) === cast) return own && this.slash(b, e.by, e.to, 0.85, e.heavy || share > 0.3);
-        const cuts = own && strokeWith(kind) && this.slash(b, e.by, e.to, 0.85, e.heavy || share > 0.3);
+        const cuts = own && (strokeWith(kind) || deedOf(cast) === 'cut') && this.slash(b, e.by, e.to, 0.85, e.heavy || share > 0.3);
         return this.brushPlay(el, to.x, BURST_STANDS.has(el) ? to.y + 2 : middle, { size: cuts ? 0.62 : 0.8 });
       }
       if (el === 'spark') return this.brushPlay('spark', to.x, middle, { delay: chainStep(jumps.get(e.by) ?? 0, this.reduced).delay });
-      return this.brushPlay(el, to.x, to.y, { size: 0.85 });
+      const cuts = own && deedOf(cast) === 'cut' && this.slash(b, e.by, e.to, 0.85, e.heavy || share > 0.3);
+      return this.brushPlay(el, to.x, to.y, { size: cuts ? 0.6 : 0.85 });
     }
     const shot = defOf(by).shot;
     const land = shot ? brushLanding(missileOf(shot, defOf(by).name)) : undefined;
@@ -3283,7 +3448,7 @@ export class Fx {
       if (e.kind !== 'skill') continue;
       this.setEpic(epicEvent(e, this.epic));
       const look = HEALER_PAINT[e.name];
-      if (!look) continue;
+      if (!look || this.brushCast.has(e.by)) continue;
       const by = this.sprites.get(e.by);
       if (!by) continue;
       if (look.on === 'caster') {
@@ -3327,7 +3492,7 @@ export class Fx {
       }
       if (e.kind !== 'skill') continue;
       // The actual arc and hit events carry the new paint, including jumps after the first.
-      if (e.name === 'Chain Lightning' || this.brushCast.has(e.by)) continue;
+      if (e.name === 'Chain Lightning') continue;
       const m = MOVE_PAINT[e.name];
       const by = this.sprites.get(e.by);
       if (!m || !by) continue;
@@ -3468,13 +3633,55 @@ export class Fx {
     return true;
   }
 
+  /** BATTLE-FX step C: a skill's ball, shell or shower: it comes over (or down) in the painted hand and bursts where it lands. */
+  private brushArea(e: Extract<BattleEvent, { kind: 'area' }>, what: NonNullable<AreaPaint['brush']>, cx: number, cy: number, by: UnitSprite | undefined, scorch: boolean): boolean {
+    const frames = brushFrames(what.fly);
+    if (!frames.length || !brushFrames(what.land).length) return false;
+    const c = BRUSH_CELLS[what.fly];
+    const sp = new Sprite(frames[0]);
+    sp.anchor.set(c.ax, c.ay);
+    this.root.addChild(sp);
+    const sky = what.from === 'sky' || !by;
+    const [x0, y0] = sky ? [cx + 120, cy - 300] : this.emitOf(by, 0.5);
+    const ms = Math.max(200, e.ms);
+    const size = BRUSH_SCALE * what.size;
+    // (a lobbed shell goes up and over; a ball of fire flies nearly flat; from the sky they come straight down their slant)
+    const high = sky ? 0 : Math.min(90, Math.hypot(cx - x0, cy - y0) * what.arc);
+    const at = (f: number): [number, number] => [x0 + (cx - x0) * f, y0 + (cy - 6 - y0) * f - Math.sin(Math.PI * f) * high];
+    let t = 0;
+    this.items.push({
+      view: sp,
+      step: (dt) => {
+        t += dt;
+        const f = Math.min(1, t / ms);
+        const [x, y] = at(f);
+        const [nx, ny] = at(Math.min(1, f + 0.03));
+        const [px, py] = at(Math.max(0, f - 0.03));
+        sp.position.set(x, y);
+        sp.rotation = Math.atan2(ny - py, nx - px);
+        sp.scale.set(size * tailShare(Math.hypot(x - x0, y - y0), c.ax * c.w * size), size);
+        sp.texture = frames[this.reduced ? 0 : Math.floor(t / 70) % frames.length];
+        if (f < 1) return true;
+        this.brushPlay(what.land, cx, cy + (BURST_STANDS.has(what.land) || what.land === 'blast' ? 4 : -14), { size: what.burst });
+        if (!this.calm()) this.stopLeft = Math.max(this.stopLeft, 34);
+        this.microThud(cx, cy, 1.2, 0, 1);
+        if (scorch) this.scorch(cx, cy);
+        return false;
+      },
+    });
+    return true;
+  }
+
   /** A painted throw of the `area` kind (`AREA_PAINT`): the ball flies from the sky (slanting down from the upper right, as the old meteor
    *  fell) or from its caster for the throw's own `ms`, and its burst plays where it lands, with the old landing's thud. */
   private paintArea(b: Battle, e: Extract<BattleEvent, { kind: 'area' }>, p: AreaPaint): boolean {
     const [cx, cy] = this.tilePos(b, e.u, e.v);
     const by = this.sprites.get(e.by);
+    if (p.brush) return this.brushArea(e, p.brush, cx, cy, by, !!p.scorch);
+    const impact = p.impact;
+    if (!impact) return false;
     const land = () => {
-      this.paintOnce(p.impact, cx, cy - 10);
+      this.paintOnce(impact, cx, cy - 10);
       if (!this.calm()) this.stopLeft = Math.max(this.stopLeft, 34);
       this.microThud(cx, cy, 1.2, 0, 1);
       if (p.scorch) this.scorch(cx, cy);
@@ -3615,6 +3822,19 @@ export class Fx {
     const lift = (by?.tall ?? 40) * 0.45;
     const [x0, y0] = this.tilePos(b, e.from.u, e.from.v);
     const [x1, y1] = this.tilePos(b, e.to.u, e.to.v);
+    // (BATTLE-FX step C: a painted streak along a run, smoke where one vanishes and a little where it comes out)
+    if (brushFrames('streak').length && !slash) {
+      if (e.kind === 'dash') {
+        if (by && !this.reduced) this.afterimages(by, x0, y0, x1, y1);
+        const len = Math.hypot(x1 - x0, y1 - y0);
+        this.brushPlay('streak', (x0 + x1) / 2, (y0 + y1) / 2 - lift, { turn: Math.atan2(y1 - y0, x1 - x0), stretch: Math.max(0.35, len / (BRUSH_CELLS.streak.w * BRUSH_SCALE)), soft: true });
+        this.brushPlay('dust', x1, y1 + 2, { size: 0.5, soft: true, delay: 60 });
+      } else {
+        this.brushPlay('smoke', x0, y0 - 4, { size: 0.8, tint: 0xb9a6d6, soft: true });
+        this.brushPlay('smoke', x1, y1 - 4, { size: 0.55, tint: 0xb9a6d6, soft: true, delay: 60 });
+      }
+      return;
+    }
     if (e.kind === 'blink' && spellFrames(PAINT.blinkOut).length) {
       // (painted: vanishing in a swirl, appearing out of a point; a blink that strikes leaves a slash streak and a crossed cut on the
       // foe, each hop of a teleport slash in turn)
@@ -3737,7 +3957,13 @@ export class Fx {
     const tiles: [number, number][] = reach.tiles.map((t) => this.tilePos(b, t.u, t.v));
     const [cx, cy] = this.tilePos(b, e.u, e.v);
     // volley: a dozen arrows, each falling in its own moment; meteor: one fireball from the sky
-    const arrows = meteor
+    // (a slam goes by the same event, and no arrows: the ground breaks where it comes down)
+    const slam = !meteor && e.by !== 0 && deedOf(this.tickCasts.get(e.by) ?? this.casting.get(e.by) ?? '') === 'wave';
+    if (slam) {
+      this.brushPlay('wave', cx, cy + 2, { size: 1.05, tint: deedTint('', 'earth'), ground: true, delay: e.ms });
+      this.brushPlay('earth', cx, cy + 4, { size: 1.15, delay: e.ms });
+    }
+    const arrows = meteor || slam
       ? []
       : Array.from({ length: 12 }, (_, i) => {
           const [tx, ty] = tiles[i % tiles.length];
@@ -3752,8 +3978,10 @@ export class Fx {
         });
     const skyArt = e.by === 0 ? `spell:${royalSky ?? 'meteor'}` : `skill:${this.tickCasts.get(e.by) ?? this.casting.get(e.by) ?? 'Meteor'}`;
     // (RPG-SPELLS sessions D and E: a painted ball and burst for the moves that have them, `AREA_PAINT`)
-    const paint = e.by === 0 ? undefined : AREA_PAINT[this.tickCasts.get(e.by) ?? this.casting.get(e.by) ?? ''];
-    if (paint && spellFrames(paint.travel ?? paint.mark ?? '').length && this.paintArea(b, e, paint)) {
+    const cast = e.by === 0 ? '' : this.tickCasts.get(e.by) ?? this.casting.get(e.by) ?? '';
+    // (every skill's ball of fire that has no throw of its own named comes down out of the sky)
+    const paint = e.by === 0 ? undefined : AREA_PAINT[cast] ?? (meteor && deedOf(cast) ? SKY_FIRE : undefined);
+    if (paint && (paint.brush ? brushFrames(paint.brush.fly) : spellFrames(paint.travel ?? paint.mark ?? '')).length && this.paintArea(b, e, paint)) {
       this.root.removeChild(view);
       view.destroy({ children: true });
       patch.destroy();

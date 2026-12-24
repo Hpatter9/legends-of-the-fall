@@ -8,6 +8,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { MOVE_LOOKS, PAINT, WALL_LOOKS, auraLook } from '../src/render/toolkitLooks';
 import { SPELL_SESSIONS, footed, spellAnchorY, spellKeys, spellPart, spellScale } from '../src/render/spellLooks';
 import { TW } from '../src/render/iso';
+import { BRUSH_CELLS } from '../src/render/brushFxData';
 import { AREA_PAINT, MOVE_PAINT, movePaintParts } from '../src/render/movePaints';
 
 type Row = [string, 'once' | 'loop', number, number, number];
@@ -168,6 +169,11 @@ test('sessions B, D, E, F and G: every part the moves ask for is in the manifest
     if (m.trail) assert.ok(m.trail.endsWith('.trail'), `${name}: its trail is a trail`);
   }
   for (const a of Object.values(AREA_PAINT)) {
+    // (one painted in BATTLE-FX's hand asks for no part of these)
+    if (a.brush) {
+      assert.ok(!a.travel && !a.mark && !a.impact && a.brush.fly in BRUSH_CELLS && a.brush.land in BRUSH_CELLS);
+      continue;
+    }
     if (a.travel) assert.ok(a.travel.endsWith('.travel') && spellPart(a.travel)!.loop, `${a.travel} flies in a loop`);
     else assert.ok(a.mark && !spellPart(a.mark)!.loop, `${a.impact}: a ball or a mark`);
   }
