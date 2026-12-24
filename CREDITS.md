@@ -799,6 +799,12 @@ The Crown Terrace environments, eight seated ruler cutouts, seventy companion cu
 ## Blender-rendered battle effects
 `src/art/fx/blender/*.webp`: original effect sheets rendered for this game with Blender (Cycles, as the `bpy` Python module) from the scene scripts in `tools/blender-fx/`, then cut to pixel art by the same tools (`npm run blender-fx` makes them again from nothing). No pack's or third party's art is in them. So far: the king's thirty-five spells, the ground loops of all ten elements and every hero's ultimate (its wind-up, strike and aftermath) (`docs/notes/blender-fx.md`). The ground loops take the place of the painted living-ground sheets (`src/art/fx/alive/`, removed).
 
+## The painted battle effects (`src/art/fx/brush/`)
+
+`brush.webp`: the everyday battle effects (blows, arrows, fire, frost, lightning, heals, falls, the ground's dangers, a caster's gathering), and
+the pieces of the king's casts (`src/art/fx/king-casts/elements.webp`, `beams.webp`): original art drawn for this game by code
+(`tools/battle-fx/paint.py`; no pack, no paid service; `docs/notes/battle-fx.md`).
+
 ## The Shop's pictures (`src/art/treasury/`)
 
 The stone piles, crown chests, the starter pack's and the bundles' banners, Duchess's three new costumes, the two new rulers (Ember Sovereign,
@@ -885,7 +891,7 @@ sources are under `art-source/`, cut by `tools/art-wire-small/cut.py` (the traps
 - the trait perks' summons: the Machine's sentry turret (`src/art/units/summon_sentry.png`), the Pirate's ghost ship
   (`src/art/ult-show/pirate-ghost-ship*.webp`) and the Royal crown mark (`src/art/fx/marks/crown.png`) (`trait-perks-art-prompts.md`);
   they replace ROUND4-WIRE's turret and ship and the PixelLab crown;
-- the burning ground (`src/art/fx/ground-fire.webp`; `battle-feel-art-prompts.md`) and Ilyra's guardian
+- Ilyra's guardian (the burning ground that came with it is painted with the battle effects now: BATTLE-FX)
   (`src/art/fx/ilyra-guardian.webp`; `ilyra-art-prompts.md`);
 - the eight temperaments (`src/art/nemesis-temper/`; `nemesis-depth-art-prompts.md`), in place of the PixelLab eight;
 - the roster's Sort and Filter medallions and the War Council's pull tab (`src/art/ui/buttons/sort.webp`, `filter.webp`,
@@ -988,7 +994,7 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
 - **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`
   (`docs/notes/thumb-hud.md`).
-- **The king's casts and the rulers' sigils** (KING-CASTS, `src/art/fx/king-casts/`): the beams, the elements and the sigils,
+- **The king's casts and the rulers' sigils** (KING-CASTS, `src/art/fx/king-casts/`): the sigils (the pieces that fly are painted: BATTLE-FX),
   `tools/blender-fx/king-casts/` (`docs/notes/king-casts.md`).
 - **The kept relics' living frames and moments** (RELIC-FX, `src/art/fx/relic/frames.webp`, `moments.webp`):
   `tools/blender-fx/relics/` (`docs/notes/relic-fx.md`). The Relic Altar and the Unique frame's painted base beside them are the

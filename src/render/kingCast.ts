@@ -1,6 +1,6 @@
 // KING-CASTS (docs/notes/king-casts.md): the king's casts on the field, each spell travelling its own way and each ruler's flourish on it
 // (the rules are `kingCastRules.ts`). Looks only: the sim's spell has already landed as it was cast (`fx.ts` draws its own effect where it
-// strikes); this is the king sending it. Drawn from the rendered pieces (`tools/blender-fx/king-casts/`, served as `ui/king-casts/`): a few
+// strikes); this is the king sending it. Drawn from the painted pieces (`tools/battle-fx/paint.py`; the sigils `tools/blender-fx/king-casts/`, served as `ui/king-casts/`): a few
 // sprites a cast, kept in a pool and only moved, framed and faded each frame (COOL-RUN). Reduced motion: no travel, a still glow where it
 // lands and a steady sigil.
 
@@ -23,12 +23,14 @@ let asked = false;
 function load(): void {
   if (asked) return;
   asked = true;
-  const cut = (img: HTMLImageElement | ImageBitmap, w: number, h: number, rows: number, cols: number): Texture[][] => {
+  const cut = (img: HTMLImageElement | ImageBitmap, w: number, h: number, rows: number, cols: number, fine = 1): Texture[][] => {
     const base = Texture.from(img as HTMLImageElement);
+    // (BATTLE-FX: the painted pieces are drawn at twice the board's pixels)
+    base.source.resolution = fine;
     return Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => new Texture({ source: base.source, frame: new Rectangle(c * w, r * h, w, h) })));
   };
-  void loadImage('ui/king-casts/elements.webp').then((img) => void (elements = cut(img, META.cell, META.cell, PIECES.length, FR)), () => {});
-  void loadImage('ui/king-casts/beams.webp').then((img) => void (beams = cut(img, META.beam[0], META.beam[1], 1, META.bolts + 1)[0]), () => {});
+  void loadImage('ui/king-casts/elements.webp').then((img) => void (elements = cut(img, META.cell, META.cell, PIECES.length, FR, 2)), () => {});
+  void loadImage('ui/king-casts/beams.webp').then((img) => void (beams = cut(img, META.beam[0], META.beam[1], 1, META.bolts + 1, 2)[0]), () => {});
   void loadImage('ui/king-casts/sigils.webp').then((img) => void (sigils = cut(img, META.sigil, META.sigil, 1, 10)[0]), () => {});
 }
 
@@ -62,7 +64,7 @@ interface Live {
   tint: { piece: number; impact: number; edge: number };
   touched: Set<number>;
   shed: number;
-  /** KF-SPELLS: its own painting tells of it on the board, so nothing travels or lands after its strike: only the king's sigil and hand. */
+  /** KF-SPELLS, BATTLE-FX: its own painting tells of it on the board, so nothing travels or lands after its strike: only the king's sigil and hand. */
   bare: boolean;
 }
 /** A piece left to play its own life: a trail's puff, a touch's speck, a sweep's mark. */
@@ -137,7 +139,7 @@ export class KingCast {
     for (let i = this.used; i < this.pool.length; i++) this.pool[i].visible = false;
   }
 
-  private sprite(t: Texture | null, x: number, y: number, scale: number, tint: number, alpha: number, add = true, rot = 0, ax = 0.5, ay = 0.5): Sprite | null {
+  private sprite(t: Texture | null, x: number, y: number, scale: number, tint: number, alpha: number, add = false, rot = 0, ax = 0.5, ay = 0.5): Sprite | null {
     if (!t || alpha <= 0.01) return null;
     let s = this.pool[this.used];
     if (!s) {
@@ -163,9 +165,8 @@ export class KingCast {
     const ground = GROUND.has(p);
     const f = still ? 3 : p === 'bolt' ? Math.floor(now / 60) : LOOPS.has(p) ? loopFrame(now) : lifeFrame(k);
     const fade = still ? 0.8 * (1 - k) : p === 'bolt' ? (k < 0.5 ? (Math.floor(now / 50) % 3 === 0 ? 0.4 : 1) : 1 - (k - 0.5) * 2) : p === 'pillar' ? Math.min(1, k * 6) * (1 - easeIn(k)) : LOOPS.has(p) ? 1 - easeIn(k) : 1;
-    const add = p !== 'vine' && p !== 'shard' && p !== 'burst';
     const sc = (p === 'ring' || p === 'vortex' ? 1.3 : p === 'dome' ? 0.9 : p === 'pillar' || p === 'bolt' ? 0.75 : 1) * big * (LAND_GROW[p] ?? 1);
-    this.sprite(tex(p, f), at.x, ground ? at.y + (p === 'pillar' || p === 'bolt' ? 4 : p === 'dome' ? 6 : 0) : at.y - BODY, sc, tint, fade, add, 0, 0.5, p === 'pillar' || p === 'bolt' ? 0.92 : p === 'dome' ? 0.62 : p === 'vine' ? 0.8 : 0.5);
+    this.sprite(tex(p, f), at.x, ground ? at.y + (p === 'pillar' || p === 'bolt' ? 4 : p === 'dome' ? 6 : 0) : at.y - BODY, sc, tint, fade, false, 0, 0.5, p === 'pillar' || p === 'bolt' ? 0.92 : p === 'dome' ? 0.62 : p === 'vine' ? 0.8 : 0.5);
   }
 
   /** A travelling piece with its edge of the ruler's colour under it. */
@@ -174,13 +175,12 @@ export class KingCast {
     // (the pieces fill a third of their cell: drawn at `GROW` so they read on a phone)
     scale *= GROW;
     this.sprite(tex('flare', 1), at.x, at.y, scale * 0.8, c.tint.edge, 0.45 * alpha);
-    const painted = p === 'fireball' || p === 'shard' || p === 'spear' || p === 'vine';
-    this.sprite(tex(p, f), at.x, at.y, scale, c.tint.piece, alpha, !painted, rot);
+    this.sprite(tex(p, f), at.x, at.y, scale, c.tint.piece, alpha, false, rot);
   }
 
   private mote(m: Omit<Mote, 'vx' | 'vy' | 'rot' | 'add' | 'alpha'> & Partial<Mote>): void {
     if (this.motes.length > 60) this.motes.shift();
-    this.motes.push({ vx: 0, vy: 0, rot: 0, add: true, alpha: 1, ...m });
+    this.motes.push({ vx: 0, vy: 0, rot: 0, add: false, alpha: 1, ...m });
   }
 
   /** The ruler's touch thrown off a landing: a few of its specks, out and up. */
@@ -188,7 +188,7 @@ export class KingCast {
     if (!this.touch) return;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + (c.at % 7);
-      this.mote({ piece: 'touch', x: at.x, y: at.y - BODY, vx: Math.cos(a) * 0.05, vy: -0.03 - 0.03 * ((i * 37) % 5) / 5, at: now, life: 700, scale: 2.2, tint: 0xffffff });
+      this.mote({ piece: 'touch', x: at.x, y: at.y - BODY, vx: Math.cos(a) * 0.05, vy: -0.03 - 0.03 * ((i * 37) % 5) / 5, at: now, life: 700, scale: 1.1, tint: 0xffffff, add: false });
     }
   }
 
@@ -245,7 +245,7 @@ export class KingCast {
       c.shed = now;
       const k = Math.min(1, t / go);
       const p = { x: c.from.x + (c.to[0].x - c.from.x) * k, y: c.from.y + (c.to[0].y - BODY - c.from.y) * k };
-      this.mote({ piece: 'touch', x: p.x, y: p.y, vy: 0.01, at: now, life: 600, scale: 2, tint: 0xffffff });
+      this.mote({ piece: 'touch', x: p.x, y: p.y, vy: 0.01, at: now, life: 600, scale: 1, tint: 0xffffff, add: false });
     }
   }
 
@@ -258,7 +258,7 @@ export class KingCast {
       case 'lob': {
         const p = lobAt(from, body, k, 30 + 10 * i);
         this.fly(c, 'fireball', p, p.angle, now, 0.75 * big);
-        if (Math.floor(ti / 45) !== Math.floor((ti - 17) / 45)) this.mote({ piece: 'burst', x: p.x, y: p.y, at: now, life: 320, scale: 0.4 * big, tint: c.tint.piece, add: false, alpha: 0.85 });
+        if (Math.floor(ti / 45) !== Math.floor((ti - 17) / 45)) this.mote({ piece: 'glint', x: p.x, y: p.y, vy: -0.02, at: now, life: 320, scale: 0.4 * big, tint: 0xffa348, rot: p.angle, alpha: 0.85 });
         break;
       }
       case 'drop': {
@@ -404,7 +404,7 @@ export class KingCast {
       const x = m.x + m.vx * age;
       const y = m.y + m.vy * age;
       if (m.piece === 'touch') {
-        if (this.touch) this.sprite(this.touch[Math.min(this.touch.length - 1, Math.floor(k * this.touch.length))], x, y, m.scale, m.tint, 1);
+        if (this.touch) this.sprite(this.touch[Math.min(this.touch.length - 1, Math.floor(k * this.touch.length))], x, y, m.scale, m.tint, 1 - k, m.add);
         continue;
       }
       const ground = GROUND.has(m.piece);

@@ -1,5 +1,7 @@
 # BLENDER-FX: every battle effect as a Blender-rendered pixel sheet
 
+(BATTLE-FX, `docs/notes/battle-fx.md`: the king's spells' rendered sheets are gone (nothing had drawn them since the spells were painted), as are the strokes, falls and orbs that are painted now.)
+
 Branch `claude/blender-fx` (from main 0.492.0). The owner's decision: every battle effect in the game is to be remade as a
 Blender-rendered, pixelated, fully animated frame sheet, so that everything matches. This reverses the smooth "cinematic painted"
 look of `battle-effects-remake.md`. Light effects (heals, holy, lightning) keep a soft glow under their pixels; everything else is

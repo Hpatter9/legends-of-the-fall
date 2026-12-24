@@ -29,13 +29,6 @@ const ORB_HIT: Partial<Record<Element, MagicShape>> = {
   fire: 'flame', ice: 'ice', lightning: 'spark', light: 'sun', dark: 'rift', poison: 'venom',
 };
 
-export function frostWave(distance: number, still: boolean, saver: boolean) {
-  // Smaller peripheral fans leave the figures in front of them legible.
-  const centre = MAGIC_SPELL.frost!;
-  if (distance && (still || (saver && distance > 1))) return;
-  return { ...centre, width: centre.width - 18 * distance, delay: distance * 68 };
-}
-
 export function orbHit(m: Missile, share: number, splash: boolean): MagicHit | undefined {
   const shape = m.look === 'orb' ? ORB_HIT[m.el] : undefined;
   if (!shape) return;

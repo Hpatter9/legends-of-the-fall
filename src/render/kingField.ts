@@ -20,7 +20,7 @@ import { KING_FIELD_H, kingSpot } from '../kingFieldRules';
 import { CAST_HAND } from '../kingHandData';
 import { CAST_MS, KING_CELL, KING_SHEETS, kingFacing, kingPose, RELEASE_AT, REVIVE_HOLD, RISE_MS, reviveBeats, sheetFile, sheetFrame, standIn, swayAt, type KingFacing, type KingPose, type KingSheet } from '../kingRigRules';
 import { rulerOf, type RulerId } from '../rulerRules';
-import { CAST_LOOKS, gestureAt, styleOf, type CastLook, type Pt } from '../kingCastRules';
+import { CAST_LOOKS, STRUCK_AT_ONCE, gestureAt, styleOf, type CastLook, type Pt } from '../kingCastRules';
 import { KingCast } from './kingCast';
 import { isRoyal } from './royalPaintRules';
 import { royalReady } from './royalPaint';
@@ -156,7 +156,7 @@ export class KingField {
         if (look && b) {
           const west = x < this.px;
           const line = (look.way === 'sweep' || look.way === 'wall') ? this.lineOf(b, e.id, e.u, e.v) : [];
-          this.casts.start(look, this.ruler ?? 'iron_stag', this.t, RELEASE_AT * CAST_MS, { x: this.px, y: this.py }, this.targetsOf(look, b, { x, y }), line, west, isRoyal(e.id) && royalReady(e.id));
+          this.casts.start(look, this.ruler ?? 'iron_stag', this.t, RELEASE_AT * CAST_MS, { x: this.px, y: this.py }, this.targetsOf(look, b, { x, y }), line, west, STRUCK_AT_ONCE.has(e.id) || (isRoyal(e.id) && royalReady(e.id)));
         }
       } else if (e.kind === 'life' && b) {
         if (e.why === 'all') this.rise = { at: b.t, ids: [...e.to] };
