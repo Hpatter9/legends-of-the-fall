@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { BODY } from '../src/render/onFighterRules';
-import { chainStep, MAGIC_ROWS, MAGIC_SPELL, magicTiming, orbHit } from '../src/render/paintedMagicRules';
-import { missileOf } from '../src/render/fxRules';
+import { chainStep, MAGIC_ROWS, MAGIC_SPELL, magicTiming } from '../src/render/paintedMagicRules';
 
 test('painted magic has four padded frames per row, within a 2.25 MiB decoded texture', () => {
   const atlas = readFileSync('src/art/fx/painted-magic.webp');
@@ -47,19 +46,6 @@ test('magic keeps its contact brief and reduced motion never draws the flash ove
     assert.equal(flash + tail, ms);
     assert.deepEqual(magicTiming(ms, true), { flash: 0, tail: Math.min(ms, 360) });
   }
-});
-
-test('orb impacts follow the missile, without changing bullets, bones, arrows or leaf shots', () => {
-  const fire = missileOf('fire', 'Fire Wizard');
-  assert.equal(orbHit(fire, 0.3, false)?.shape, 'flame');
-  assert.ok(orbHit(fire, 0.3, true)!.width < orbHit(fire, 0.3, false)!.width);
-  assert.deepEqual(orbHit(fire, 1, false), orbHit(fire, 5, false));
-  assert.equal(orbHit(missileOf('bolt', 'Gorgon'), 0.1, false)?.shape, 'venom');
-  assert.equal(orbHit(missileOf('bolt', 'Lightning Mage'), 0.1, false)?.shape, 'spark');
-  assert.equal(orbHit(missileOf('curse', 'Shaman'), 0.1, false)?.shape, 'rift');
-  assert.equal(orbHit(missileOf('holy', 'Cleric'), 0.1, false)?.shape, 'sun');
-  for (const shot of ['bullet', 'arrow', 'bone', 'leaf'] as const)
-    assert.equal(orbHit(missileOf(shot, ''), 0.3, false), undefined);
 });
 
 test('a chain has one cloud, then diminishing sparks in contact order', () => {

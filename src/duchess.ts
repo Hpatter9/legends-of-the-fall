@@ -42,7 +42,8 @@ import { DUCHESS_CEL } from './duchessArtData';
 import { SEVENTH } from './sim/seventh';
 
 const CSS = `
-.duchess { position: fixed; z-index: 3; width: 48px; height: 48px; touch-action: manipulation; image-rendering: pixelated; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* (no height of her own: she lies where she stands in the page, over the board and the panel and under every card, see PageGoat) */
+.duchess { position: fixed; width: 48px; height: 48px; touch-action: manipulation; image-rendering: pixelated; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .duchess[hidden] { display: none; }
 .duchess canvas { display: block; width: 48px; height: 48px; image-rendering: pixelated; }
 .duchess.painted, .duchess.painted canvas { image-rendering: auto; }
@@ -129,7 +130,11 @@ export class PageGoat {
     this.root.append(this.canvas);
     this.g = newGoat(FRAME / 2);
     this.g.face = 1;
-    document.body.append(this.root);
+    // (she stands in the page straight after the fight's panel, before the first of its cards, and is given no height: so a card, a sheet or its
+    // shade is always over her and has the taps. She had one of 3, over a fight's result card, and lay on its buttons)
+    const card = document.getElementById('result');
+    if (card) card.before(this.root);
+    else document.body.append(this.root);
     this.root.addEventListener('click', (e) => {
       e.stopPropagation();
       this.tap();

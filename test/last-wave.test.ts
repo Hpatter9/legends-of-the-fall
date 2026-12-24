@@ -73,6 +73,16 @@ test('never with fewer lives than one for each hero', () => {
   assert.equal(livesLeft(fightAgain(old)), 5, 'an old run’s burnt hearts');
 });
 
+test('the wave lost counts as a party fall, even with no life left to rise on, and gives no gold for it', () => {
+  const run = lost();
+  run.falls = run.lastWave!.falls;
+  const was = partyFalls(run.lastWave!);
+  const again = fightAgain(run);
+  assert.equal(partyFalls(again), was + 1);
+  assert.equal(again.fallsUnpaid ?? 0, run.lastWave!.fallsUnpaid ?? 0);
+  assert.equal(again.gold, run.lastWave!.gold);
+});
+
 test('once a run', () => {
   const again = fightAgain(lost());
   assert.ok(!keepLastWave(again), 'nothing is kept as the deploy opens again');

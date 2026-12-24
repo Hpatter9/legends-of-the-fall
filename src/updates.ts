@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.819.0',
+    date: '2026-12-23',
+    title: 'Bones, Thorns and Talons',
+    notes: ['Light, dark, earth, wind, forest, poison and blood each have a painted effect of their own.', 'Leaves, curses and poison fly as themselves, and skeletons fall to bones.', 'Duchess stays behind every card, and no longer takes the taps meant for its buttons.', 'The victory card names your chests once.', 'A last wave fought again counts as the party having fallen, for the star that asks it never did.'],
+  },
+  {
     version: '0.818.0',
     date: '2026-12-23',
     title: 'A Quieter First Hour',

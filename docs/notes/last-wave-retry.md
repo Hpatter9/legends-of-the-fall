@@ -62,3 +62,14 @@ The bot is a stand-in: it has no kept relics, Hall, ultimates tapped by hand or 
 `test/last-wave.test.ts`; `node tools/last-wave/page.mjs` in the built page at 393, 360 and 412: the card, nothing paid while it stands, the page killed on it, Continue, Back and Escape, the wave as it opened, one
 stamina, a second loss settled once, the run ended there, another begun in its place.
 Closing the full result card from outside its buttons used to take the report's own elements off the page (nothing reached that road before): mended with it.
+
+## Played by touch
+
+`npm run web && node tools/last-wave/touch.mjs` (360x780; `SIZE=`) plays it with a finger on a set-up save: wave 15 lost, the choice taken, the wave fought again
+(won), then lost on a second run, the page closed on the choice and opened again: Continue reads "wave 15/15 lost · once more?", asks, and
+opens the wave.
+
+- **Duchess lay on the loss card's buttons** and took their taps. She now stands in the page straight after the fight's panel, with no height
+  of her own (`PageGoat` in `src/duchess.ts`), so every card, sheet and shade is over her (`test/duchess-behind-cards.test.ts`).
+A wave lost with no lives left, or by the clock, counts as a party fall when it is fought again (0.819.0), so the star for a clear without one is gone however
+the wave was lost.
