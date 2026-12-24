@@ -1,0 +1,372 @@
+"""BATTLE-FX: the trial's two sets of everyday battle effects, drawn by code (docs/notes/battle-fx-trial.md).
+
+  python3 tools/battle-fx/paint.py [glass|painted] [--sheet <file.jpg>]
+
+`glass`: stained glass, as the Eidolons' landings: panes of rich colour with light in them, held in dark leads, that part and fly.
+`painted`: strokes of a loaded brush: a dark edge, a deep colour, a white-hot heart, and the brush running dry as it goes.
+Both have the same moments in the same cells, so the game lays them the same way. Writes src/art/fx/trial/<style>.webp and
+src/render/trialFxData.ts (where each lies). Cells are drawn at two pixels to one of the board's.
+"""
+import json, math, sys
+import numpy as np, cv2
+from PIL import Image
+
+# name: cell w, h, frames, anchor x, y (shares of the cell)
+CELLS = {
+    'crit': (256, 256, 8, .5, .5), 'fire': (224, 224, 9, .5, .84), 'frost': (224, 224, 9, .5, .84), 'death': (224, 224, 9, .5, .84),
+    'heal': (192, 240, 10, .5, .88), 'slash': (192, 192, 6, .5, .5), 'spark': (176, 176, 5, .5, .5), 'bolt': (384, 128, 5, .0, .5),
+    'bite': (128, 128, 5, .5, .5), 'ball': (160, 96, 4, .74, .5), 'dart': (128, 64, 3, .7, .5), 'arrow': (160, 40, 1, .8, .5),
+}
+W = 2048
+def layout():
+    at, x, y, row = {}, 0, 0, 0
+    for k, (w, h, n, ax, ay) in CELLS.items():
+        if x + w * n > W: x, y, row = 0, y + row, 0
+        at[k] = dict(x=x, y=y, w=w, h=h, n=n, ax=ax, ay=ay); x += w * n; row = max(row, h)
+    return at, y + row
+
+ease = lambda t: 1 - (1 - min(1, max(0, t))) ** 3
+clamp = lambda x, a=0., b=1.: max(a, min(b, x))
+rgb = lambda s: np.array([int(s[i:i + 2], 16) for i in (0, 2, 4)], float) / 255
+def rot(p, a): c, s = math.cos(a), math.sin(a); p = np.asarray(p, float); return np.stack([p[..., 0] * c - p[..., 1] * s, p[..., 0] * s + p[..., 1] * c], -1)
+
+# ------------------------------------------------------------------ the shapes, shared: in cell px, the anchor at (0, 0)
+def crescent(R, wide, a0, a1, bias=.62, n=48):
+    """The sweep of a blade: its edge the outer arc, thickest past its middle, both ends drawn to a point. Struck towards +x."""
+    s = np.linspace(0, 1, n); a = a0 + (a1 - a0) * s
+    w = wide * np.sin(np.pi * s ** (math.log(.5) / math.log(bias))) ** .9
+    return s, a, w
+def arc_pt(R, a, off=0.): return np.stack([(R - off) * np.cos(a) - R * .72, (R - off) * np.sin(a)], -1)
+def jag(p0, p1, n, amp, rng):
+    p0, p1 = np.array(p0, float), np.array(p1, float); d = p1 - p0; nn = np.array([-d[1], d[0]]) / (np.hypot(*d) + 1e-6)
+    out = [p0]
+    for i in range(1, n): out.append(p0 + d * (i / n + rng.uniform(-.42, .42) / n) + nn * amp * (1 if i % 2 else -1) * rng.uniform(.18, 1.25))
+    return np.array(out + [p1])
+def tongue(base, h, w, lean, curl, n=18):
+    """One tongue of flame: a line up from its base that leans and curls, and how wide it is along it."""
+    s = np.linspace(0, 1, n)
+    return np.stack([base[0] + lean * s + curl * np.sin(s * math.pi * 1.35) * s, base[1] - h * s], -1), w * np.sin(np.pi * (s * .86 + .14) ** .62) * (1 - s ** 3 * .6)
+FLAMES = [(-52, 58, 26, -26, 8), (-31, 92, 32, -14, -12), (-8, 128, 38, 4, 14), (17, 104, 33, 14, -12), (38, 76, 28, 22, 9), (57, 48, 20, 28, -5)]
+# (a burst of flame as one mass: its tongues' x, height and width, melted together at the root, bent and torn by a draught that rises)
+TONGUES = [(-58, 50, 17), (-37, 92, 21), (-12, 140, 27), (14, 104, 24), (36, 122, 20), (58, 62, 17)]
+def flame(X, Y, i, n, rough=1.):
+    """How deep in the flame each point lies, in px (under 0: outside it), frame `i` of `n`."""
+    t = i / (n - 1); z = [.5, .95, 1.1, 1.08, 1.04, 1., .98, .96, .94][i]; wide = [.62, .92, 1, 1.05, 1.09, 1.13, 1.16, 1.19, 1.22][i]
+    lift = 100 * clamp((t - .4) / .6) ** 1.5; h = -Y + 7 - 13 * (X / 72) ** 2 + 3 * np.sin(X / 7)
+    N = lambda sx, sy, k, up: noise(k, scale=(sy, sx))[((Y * 1. + 400 + up).astype(int)) % 1024, (X * 1. + 300).astype(int) % 1024] - .5
+    up = np.clip(h / 90, 0, 1.4); xx = X + N(38, 46, 61, i * 17) * 40 * up + N(15, 22, 62, i * 26) * 13 * up * rough + 7 * np.sin(h / 26 - i * .9) * up
+    f = np.full(X.shape, -1e3, np.float32)
+    for j, (x, H, w) in enumerate(TONGUES):
+        H = H * z * (1 + .1 * math.sin(i * 1.7 + j * 2.3)); q = h / H; ww = w * (.75 + .25 * z) * np.clip(1 - q, 0, 1) ** .72 * np.clip((h + 9) / 15, 0, 1) ** .6
+        d = np.where((q < 1) & (h > -9), ww - np.abs(xx - x * wide - x * .12 * q), -40.); f = np.maximum(f, d) + 4. * np.exp(-np.abs(f - d) / 5)
+    gone = clamp((t - .3) / .75)
+    return f - gone ** 1.6 * 13 - (N(20, 30, 63, i * 22) + .2) * 20 * gone - np.clip(lift - h, 0, 60) * .5
+ICE = [(-66, 74, 22), (-40, 104, 26), (-13, 132, 30), (14, 112, 27), (39, 92, 25), (64, 62, 20)]   # lean (degrees), length, width
+LEAVES = [(-54, 0, .0), (55, -14, .12), (-46, -46, .22), (48, -62, .34), (-58, -84, .44), (57, -106, .52)]   # x, y, when
+
+# ------------------------------------------------------------------ A: stained glass
+LEAD = rgb('1d1226')
+SS = 3
+class Glass:
+    def __init__(s, w, h, ax, ay): s.w, s.h = w, h; s.o = np.array([w * ax, h * ay]); s.c = np.zeros((h * SS, w * SS, 3), np.float32); s.a = np.zeros((h * SS, w * SS), np.float32)
+    def pane(s, poly, col, lit=.5, lead=2.6, alpha=1.):
+        """One pane: rich at its edges, light through its middle, a bevel's glint on its upper left, a lead round it."""
+        p = (np.asarray(poly, float) + s.o) * SS
+        if len(p) < 3 or alpha <= 0.02: return
+        ar = abs(cv2.contourArea(p.astype(np.float32)))
+        if ar < 14: return
+        lead = min(lead * SS, max(1. * SS, math.sqrt(ar) * .2))
+        fix = np.round(p * 16).astype(np.int32)[None]
+        m = np.zeros(s.a.shape, np.uint8); cv2.fillPoly(m, fix, 255, cv2.LINE_AA, 4)
+        r = m.copy(); cv2.polylines(r, fix, True, 255, int(round(lead)), cv2.LINE_AA, 4)
+        x0, y0 = np.maximum(p.min(0).astype(int) - 12, 0); x1, y1 = p.max(0).astype(int) + 13
+        sl = (slice(y0, min(y1, s.a.shape[0])), slice(x0, min(x1, s.a.shape[1])))
+        if sl[0].stop <= y0 or sl[1].stop <= x0: return
+        M, RR = m[sl] / 255., r[sl] / 255.
+        d = cv2.distanceTransform((m[sl] > 127).astype(np.uint8), cv2.DIST_L2, 5); dn = d / (d.max() + 1e-6)
+        yy, xx = np.mgrid[sl[0], sl[1]]; g = (xx - x0) * .5 + (yy - y0); g = g / (g.max() + 1e-6)
+        k = np.clip(lit * (.35 + .95 * dn) + .28 * (1 - g) - .05, 0, 1)[..., None]
+        deep = col * .48; hot = np.clip(col * 1.12 + (1 - col) * (.16 + .5 * clamp(lit - .75, 0, .5) * 2) * np.array([1, .93, .72]), 0, 1)
+        c = np.where(k < .5, deep + (col - deep) * k * 2, col + (hot - col) * (k * 2 - 1))
+        inner = np.clip((d - lead * .5) / (1.2 * SS), 0, 1)
+        glint = np.clip(inner * (1 - np.clip((d - lead * .5 - 1.5 * SS) / SS, 0, 1)) * (g < .5), 0, 1)[..., None]
+        c = c + (1 - c) * glint * .5
+        c = LEAD + (c - LEAD) * inner[..., None]
+        A = RR * alpha
+        s.c[sl] = s.c[sl] * (1 - A[..., None]) + c * A[..., None]; s.a[sl] = s.a[sl] * (1 - A) + A
+    def shape(s, m, col, lit=.5, lead=1.9):
+        """A pane of any outline: a mask at the sheet's own fineness."""
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=4)
+        for j in range(1, n):
+            x, y, w, h, ar = st[j]
+            if ar < 40 * SS: continue
+            sl = (slice(max(0, y - 2), y + h + 2), slice(max(0, x - 2), x + w + 2)); q = np.pad((lab[sl] == j).astype(np.uint8), 1)
+            d = cv2.distanceTransform(q, cv2.DIST_L2, 5)[1:-1, 1:-1]; q = q[1:-1, 1:-1].astype(np.float32); dn = d / (d.max() + 1e-6)
+            yy, xx = np.mgrid[0:q.shape[0], 0:q.shape[1]]; g = (xx * .5 + yy) / (q.shape[1] * .5 + q.shape[0])
+            k = np.clip(lit * (.4 + .85 * dn) + .25 * (1 - g) - .05, 0, 1)[..., None]
+            hot = np.clip(col * 1.12 + (1 - col) * (.16 + clamp(lit - .75, 0, .5)) * np.array([1, .93, .72]), 0, 1); c = np.where(k < .5, col * .5 + col * .5 * k * 2, col + (hot - col) * (k * 2 - 1))
+            c = LEAD + (c - LEAD) * np.clip((d - lead * SS * .5) / (1.1 * SS), 0, 1)[..., None]
+            s.c[sl] = s.c[sl] * (1 - q[..., None]) + c * q[..., None]; s.a[sl] = np.maximum(s.a[sl], q)
+    def rim(s, m, lead=1.5):
+        """The outer lead round a whole shape."""
+        q = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.2); big = cv2.dilate(q, np.ones((int(lead * SS) * 2 + 1,) * 2, np.uint8)); o = np.clip(big - s.a, 0, 1)
+        s.c += LEAD * o[..., None]; s.a = np.clip(s.a + o, 0, 1)
+    def done(s, spill=.42):
+        a = cv2.resize(s.a, (s.w, s.h), interpolation=cv2.INTER_AREA); c = cv2.resize(s.c, (s.w, s.h), interpolation=cv2.INTER_AREA)   # (both already times their cover)
+        # (the light through the glass, spilt a little round it: its own colours, soft, so a dark lead still stands off a dark ground)
+        lum = np.clip(c.max(-1) - .3, 0, 1); ga = cv2.GaussianBlur(lum, (0, 0), 7); gc = cv2.GaussianBlur(c * lum[..., None], (0, 0), 7) / np.maximum(ga, 1e-3)[..., None]
+        ga = np.clip(ga * 1.5, 0, 1) * spill; A = a + ga * (1 - a); C = c + np.clip(gc * 1.15, 0, 1) * (ga * (1 - a))[..., None]
+        return np.dstack([C / np.maximum(A, 1e-4)[..., None], A])
+
+def part(poly, k, way=None, seed=0, shrink=.75, fall=0.):
+    """A pane let go: it slides out along `way`, turns a little and shrinks to nothing as `k` goes to 1."""
+    p = np.asarray(poly, float); c = p.mean(0); r = np.random.default_rng(seed)
+    way = c / (np.hypot(*c) + 1e-6) if way is None else np.asarray(way, float)
+    return rot((p - c) * (1 - shrink * k ** 1.4), (r.random() - .5) * 1.8 * k) + c + way * k + np.array([0, fall * k * k])
+def lancet(tip, base, w, belly=.35):
+    t, b = np.array(tip, float), np.array(base, float); d = t - b; n = np.array([-d[1], d[0]]) / (np.hypot(*d) + 1e-6); m = b + d * belly
+    return [b, m + n * w / 2, t, m - n * w / 2]
+
+def glass(k, i, n, cell):
+    w, h, _, ax, ay = cell; g = Glass(w, h, ax, ay); t = i / max(1, n - 1); rng = np.random.default_rng(11)
+    IVORY, RUBY, GOLD, AMBER, SKY, DEEP, ICEW, VIO, LEAF, MOSS = map(rgb, ('fff1cf', 'd3202c', 'ffc93a', 'ff7a16', '4fb4ee', '1f4fb8', 'd9f6ff', '7a3fe0', '37c46a', '0f7d4d'))
+    if k in ('slash', 'crit'):
+        big = k == 'crit'; R, wide = (112, 33) if big else (86, 22)
+        s, a, wd = crescent(R, wide, -1.2, 1.12)
+        grow = [.5, 1, 1, 1, 1, 1, 1, 1][i]; loose = clamp((i - (2 if big else 1)) / (n - (2 if big else 1)))
+        cuts = np.linspace(0, 1, 7 if big else 5)
+        off = 26 if big else 10
+        for j in range(len(cuts) - 1):
+            if cuts[j] >= grow: continue
+            q = np.linspace(cuts[j], min(cuts[j + 1], grow), 9); aa, ww = np.interp(q, s, a), np.interp(q, s, wd)
+            gone = clamp(loose * 1.9 - (.12 if big else .2) * j) if loose else 0
+            mid = np.array([math.cos(aa[4]), math.sin(aa[4])])
+            for band, (o0, o1, col, lit) in enumerate(((0, .5, IVORY, .95), (.5, 1., RUBY if j % 2 else AMBER * .5 + RUBY * .5, .5))):
+                P = np.concatenate([arc_pt(R, aa, ww * o0), arc_pt(R, aa, ww * o1)[::-1]]) + [off, 0]
+                g.pane(part(P, gone, mid * (30 - 14 * band), j * 2 + band), col, lit)
+        if big and i < 7:
+            z = [.55, 1.05, 1, .92, .7, .45, .25][i]; c = np.array([22, 0])
+            for j in range(8):
+                L = (104 if j % 4 == 0 else 74 if j % 2 == 0 else 42) * z; u = rot([1, 0], j * math.pi / 4 + .32)
+                hole = 7 + 30 * clamp((i - 2) / 4)
+                g.pane(np.array(lancet(u * (L + hole * .5), u * hole, 17 * z + 3, .22)) + c, GOLD if j % 2 == 0 else RUBY, .85)
+            if i < 3: g.pane([rot([15 * z, 0], j * math.pi / 3) + c for j in range(6)], IVORY, 1.2)
+    elif k == 'bite':
+        z = [.75, 1, 1, .8, .5][i]; out = 15 * ease(t)
+        for j, (an, L) in enumerate(((math.pi + .05, 54), (math.pi - .42, 27), (math.pi + .62, 20))):
+            u = rot([1, 0], an); g.pane(lancet(u * (L * z + out + 6), u * (5 + out), 13 * z, .3), IVORY if j < 1 else AMBER, .95)
+        if i < 2: g.pane([[14, 0], [0, 10], [-9, 0], [0, -10]], IVORY, 1.2)
+    elif k == 'arrow':
+        g.pane([[-118, 0], [-20, -4.5], [-20, 4.5]], IVORY, .8, 2.4, .85)
+        g.pane([[-40, -2.2], [6, -2.2], [6, 2.2], [-40, 2.2]], rgb('8a5a2c'), .5, 2.2)
+        for sg in (-1, 1): g.pane([[-46, sg * 1], [-58, sg * 11], [-38, sg * 11], [-26, sg * 1]], RUBY, .6, 2.4)
+        g.pane([[28, 0], [2, -10], [9, 0], [2, 10]], IVORY, 1.1, 2.6)
+    elif k == 'ball':
+        for j, (y, L, col) in enumerate(((-13, 78, RUBY), (13, 70, RUBY), (0, 104, AMBER))):
+            wob = math.sin(i * math.pi / 2 + j * 2) * 8
+            g.pane([[8, y * .9], [-16, y * 1.6 - 8], [-46, y * 1.2 + wob * .5 - 6], [-L, y * .8 + wob], [-44, y * 1.1 + wob * .4 + 7], [-14, y * 1.2 + 10]], col, .55)
+        g.pane([[34, 0], [22, -21], [-2, -25], [-20, -12], [-26, 2], [-18, 15], [0, 25], [23, 20]], AMBER, .7)
+        g.pane([[26, 0], [14, -14], [-6, -13], [-14, 1], [-5, 14], [15, 13]], rgb('ffe488'), 1.15)
+    elif k == 'fire':
+        Y, X = np.mgrid[0:h * SS, 0:w * SS].astype(np.float32); X = X / SS - w * ax; Y = Y / SS - h * ay
+        f = cv2.GaussianBlur(flame(X, Y, i, n, .3), (0, 0), 2.2 * SS)
+        cool = clamp((i - 3) / 5); cut = np.floor((X + 13 * np.sin(Y / 24 + 1) + 200) / 31).astype(int); rise = np.floor((Y + X * .25 + 9 * np.sin(X / 13) + 400) / 46).astype(int)
+        # (three depths of glass, red to gold, each parted by leads that wander up it as the flame does)
+        for lo, hi, col, lit, way in ((0, 7.5, rgb('c4161c'), .55, rise + cut // 2 * 50), (7.5, 17 + 6 * cool, AMBER, .85, cut), (17 + 6 * cool, 99, rgb('ffcf3a'), 1.15 - .2 * cool, cut // 2)):
+            m = (f > lo) & (f <= hi)
+            for v in np.unique(way[m]): g.shape(((way == v) & m), col, lit)
+        g.rim(f > 0)
+    elif k == 'frost':
+        z = [.35, 1.08, 1, 1, 1, .98, .98, .98, .98][i]; loose = clamp((i - 4) / 4.2)
+        for j in (0, 5, 1, 4, 3, 2):
+            deg, L, wd = ICE[j]; an = math.radians(deg); L *= z; b = np.array([deg * .62, 3 - abs(deg) * .06])
+            at = lambda x, y: rot([[x, -y]], an)[0] + b
+            hw = wd * .5
+            tip, sl, sr, bl, br, ml, mm = at(1, L), at(-hw, L * .72), at(hw, L * .8), at(-hw * .7, 0), at(hw * .7, 0), at(-hw * .1, L * .74), at(-hw * .1, 0)
+            u = rot([0, -1], an) * 16
+            for m, (P, col, lit) in enumerate((([sl, tip, ml], ICEW, 1.), ([tip, sr, ml], SKY, .8), ([sl, ml, mm, bl], ICEW * .6 + SKY * .4, .85), ([ml, sr, br, mm], DEEP if j % 2 else SKY * .45 + DEEP * .55, .5))):
+                g.pane(part(P, loose, u, j * 7 + m, .85, 46), col, lit, 3)
+        if 0 < i < 5:
+            for j in range(7): x = (j - 3) * 24; g.pane(lancet([x * 1.25, 14 - abs(j - 3) * 3 + 8], [x * .5, 3], 11), ICEW if j % 2 else SKY, .8, 2.6)
+    elif k == 'bolt':
+        r = np.random.default_rng(5 + i // 2 * 3); wd = [21, 19, 16, 11, 7][i]
+        P = jag([0, 0], [w, 0], 9, 25, r); nn = np.gradient(P, axis=0); nn = np.stack([-nn[:, 1], nn[:, 0]], -1) / np.hypot(*nn.T)[:, None]
+        for f in (2, 5):
+            q = jag(P[f], P[f] + [66, (1 if f % 2 else -1) * 44], 3, 9, r); g.pane(np.concatenate([q[:-1] + [0, wd * .3], q[-1:], q[:-1][::-1] - [0, wd * .3]]), VIO, .7, 2.8)
+        for j in range(9):
+            e0, e1 = (.35 if j == 0 else 1), (.35 if j == 8 else 1)
+            g.pane([P[j] + nn[j] * wd * .5 * e0, P[j + 1] + nn[j + 1] * wd * .5 * e1, P[j + 1] - nn[j + 1] * wd * .5 * e1, P[j] - nn[j] * wd * .5 * e0], rgb('ffe36a') if j % 3 else rgb('9a5cff'), 1.1 if i < 3 else .7, 2.6)
+    elif k in ('spark', 'dart'):
+        r = np.random.default_rng(3 + i)
+        if k == 'dart': arms = [(0, 78, -56), ]
+        else: arms = [(a + .2 * (i // 2), L, 0) for a, L in ((-.35, 74), (.75, 50), (1.9, 68), (3.0, 52), (4.2, 72), (5.2, 46))]
+        z = [.8, 1, .95, .8, .55][i]; wd = [25, 25, 20, 14, 9][i]; hole = 0 if k == 'dart' else [0, 4, 16, 26, 34][i]
+        for m, (an, L, x0) in enumerate(arms):
+            q = jag([x0 + hole, 0], [x0 + hole + L * z if k == 'spark' else 34, 0], 4 if k == 'dart' else 3, 13 if k == 'dart' else 10, r); q = rot(q, an); wv = rot([0, 1], an) * wd * .5
+            c0 = np.linspace(1 if k == 'spark' else .25, .1, len(q)) if k == 'spark' else np.array([.1, .8, 1, .9, .1])[:len(q)]
+            for j in range(len(q) - 1): g.pane([q[j] + wv * c0[j], q[j + 1] + wv * c0[j + 1], q[j + 1] - wv * c0[j + 1], q[j] - wv * c0[j]], rgb('ffe36a') if j == 0 else rgb('9a5cff'), 1.15 if i < 3 else .75, 2.8)
+    elif k == 'heal':
+        for j, (x, y, at) in enumerate(LEAVES):
+            q = (t * 1.25 - at) / .72
+            if q <= 0 or q >= 1: continue
+            z = math.sin(math.pi * min(1, q * 1.25 if q < .4 else .5 + (q - .4) * .83)) ** .7; c = np.array([x * (1 + .1 * math.sin(q * 5)), y * .8 - 26 - 60 * ease(q)])
+            an = (-.5 if x < 0 else .5) * (1 - q * .6); L = 30 * z
+            tip, base = np.array([0, -L]), np.array([0, L * .8]); l, rr = np.array([-14 * z, 2]), np.array([14 * z, 2])
+            for P, col, lit in (([base, l, l * .8 + [0, -L * .5], tip], LEAF, .85), ([base, tip, rr * .8 + [0, -L * .5], rr], GOLD * .6 + LEAF * .4 if j % 2 else MOSS, .6)): g.pane(rot(np.array(P), an) + c, col, lit, 3)
+        if i < 7:
+            z = ease(i / 3); fade = clamp((i - 3) / 4)
+            for j in range(10):
+                a = j / 10 * 2 * math.pi + .3; u = np.array([math.cos(a), math.sin(a) * .42]); g.pane(lancet(u * (62 * z + 8 * fade), u * (62 * z - 20 * (1 - fade)), 14 * (1 - fade * .8), .5), GOLD if j % 2 else LEAF, .8, 2.6)
+    elif k == 'death':
+        q = ease(t * 1.1); r = np.random.default_rng(21)
+        for j in range(9):
+            a = -math.pi * (.02 + .96 * (j + .5) / 9) + r.uniform(-.1, .1); far = r.uniform(34, 88) * (.35 + .85 * q); S = r.uniform(17, 27) * (1 - .8 * clamp((t - .3) / .7)) * (.7 + .3 * min(1, i))
+            c = np.array([math.cos(a) * far, math.sin(a) * far * .8 - 26 + 74 * t * t]); sp = r.uniform(-2, 2) * t
+            P = rot([[S * 1.9, 0], [S * r.uniform(-.2, .3), S * .42], [-S * r.uniform(.6, 1.1), S * .1], [S * r.uniform(-.1, .2), -S * .38]], a + sp * .7) + c
+            g.pane(P, (rgb('b01838'), rgb('5a2c8c'), rgb('d8342c'))[j % 3], .7 if i > 1 else 1.1)
+        if 1 <= i < 9:
+            z = math.sin(math.pi * clamp((i - .3) / 8.4)) ** .6; y = -20 - 74 * ease(t)
+            P, ww = tongue((0, y + 34 * z), 82 * z, 26 * z, 6 * math.sin(i), 12 * math.cos(i * .9)); off = np.stack([ww * .6, ww * 0], -1)
+            g.pane(np.concatenate([P + off, (P - off)[::-1]]), rgb('9fd8ff'), .75); q2 = slice(1, 11)
+            g.pane(np.concatenate([P[q2] + off[q2] * .5, (P[q2] - off[q2] * .5)[::-1]]), ICEW, 1.2, 2.6)
+    return g.done()
+
+# ------------------------------------------------------------------ B: painted
+NOISE = {}
+def noise(seed, shape=(1024, 1024), scale=(1, 1)):
+    key = (seed, scale)
+    if key not in NOISE:
+        r = np.random.default_rng(seed); a = r.random((int(shape[0] / scale[0]) + 2, int(shape[1] / scale[1]) + 2)).astype(np.float32)
+        NOISE[key] = cv2.resize(a, shape[::-1], interpolation=cv2.INTER_CUBIC)
+    return NOISE[key]
+RAMPS = {k: [rgb(c) for c in v] for k, v in {
+    'steel': ('2a0d18', 'a3202a', 'ff6a3c', 'ffe2b0', 'ffffff'), 'gold': ('3a1408', 'b8420e', 'ffa51e', 'ffe98a', 'ffffff'), 'fire': ('2b0a10', 'a01912', 'f4570f', 'ffb928', 'fffbe0'),
+    'ice': ('0b1c44', '1c5cb4', '54b9ee', 'c0efff', 'ffffff'), 'volt': ('1c0d45', '6a2be0', 'a070ff', 'fff08a', 'ffffff'), 'leaf': ('06301f', '12804a', '4fcf62', 'e2f78c', 'ffffff'),
+    'ink': ('1c0a18', '5a1430', 'a8202e', 'e8553a', 'ffd0a0'), 'soul': ('14254a', '3c78b8', '8fd4f2', 'dcf8ff', 'ffffff'), 'arrow': ('24140c', '6b4424', 'c9a06a', 'fff0cc', 'ffffff')}.items()}
+class Paint:
+    def __init__(s, w, h, ax, ay):
+        s.w, s.h = w, h; yy, xx = np.mgrid[0:h * 2, 0:w * 2].astype(np.float32); s.x, s.y = (xx + .5) / 2 - w * ax, (yy + .5) / 2 - h * ay
+        s.c = np.zeros((h * 2, w * 2, 3), np.float32); s.a = np.zeros((h * 2, w * 2), np.float32)
+    def stroke(s, P, width, ramp, heat=.8, dry=0., seed=0, tail=0., edge=0.):
+        """One stroke of the brush along P (its width a number or one a point). `heat`: how hot its heart; `dry`: how far the paint has run
+        out (the bristles show, then break up), more towards its start by `tail`; `edge`: its hot side (-1 left of the way, 1 right)."""
+        P = np.asarray(P, float); ww = np.broadcast_to(np.asarray(width, float), len(P)); L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); tot = L[-1] + 1e-6
+        if dry >= 1 or tot < 2 or ww.max() < .8: return
+        pad = ww.max() + 6; x0, y0 = P.min(0) - pad; x1, y1 = P.max(0) + pad
+        ix = np.where((s.x[0] > x0) & (s.x[0] < x1))[0]; iy = np.where((s.y[:, 0] > y0) & (s.y[:, 0] < y1))[0]
+        if not len(ix) or not len(iy): return
+        sl = (slice(iy[0], iy[-1] + 1), slice(ix[0], ix[-1] + 1)); X, Y = s.x[sl], s.y[sl]
+        # (the hand's own waver)
+        X = X + (noise(77, scale=(24, 24))[iy[:, None] % 1024, ix[None] % 1024] - .5) * 3; Y = Y + (noise(78, scale=(24, 24))[iy[:, None] % 1024, ix[None] % 1024] - .5) * 3
+        best = np.full(X.shape, 1e9, np.float32); S = np.zeros_like(best); O = np.zeros_like(best); WW = np.ones_like(best)
+        for j in range(len(P) - 1):
+            d = P[j + 1] - P[j]; l2 = d @ d + 1e-9; u = np.clip(((X - P[j][0]) * d[0] + (Y - P[j][1]) * d[1]) / l2, 0, 1)
+            dx, dy = X - P[j][0] - d[0] * u, Y - P[j][1] - d[1] * u; dist = np.hypot(dx, dy); wv = ww[j] + (ww[j + 1] - ww[j]) * u + .01; q = dist / wv
+            m = q < best; best[m] = q[m]; S[m] = ((L[j] + (L[j + 1] - L[j]) * u) / tot)[m]; WW[m] = wv[m]; O[m] = (np.sign(d[0] * dy - d[1] * dx) * dist / wv)[m]
+        br = noise(100 + seed % 7, scale=(3, 60)); bri = br[np.clip(((O * .5 + .5) * 120 + seed * 31).astype(int) % 1024, 0, 1023), (S * tot * .9 + seed * 17).astype(int) % 1024]
+        depth = 1 - best
+        gone = dry + tail * np.clip(1 - S * 1.4, 0, 1)
+        lay = depth * (1 - gone * .35) + (bri - .5) * .3 - np.clip((gone * 1.25 - bri) * 2.4, 0, 2)   # (the paint goes streak by streak, not from the edge in)
+        al = np.clip(lay * np.clip(WW, 3, 40) * 1.1, 0, 1) * (best < 1.25)
+        hot = np.clip((depth + edge * O * .55) * (1.15) * heat + (bri - .5) * .30 - gone * .5, 0, 1)
+        rim = np.clip(lay * WW / 3.1, 0, 1)       # (the dark edge, a brush's width of it, whatever the stroke's)
+        c = s.ramp(ramp, hot * .86 + .14); c = RAMPS[ramp][0] + (c - RAMPS[ramp][0]) * np.maximum(np.clip(rim * 1.5 - .5, 0, 1), np.clip(gone * 1.2, 0, .75))[..., None]
+        s.c[sl] = s.c[sl] * (1 - al[..., None]) + c * al[..., None]; s.a[sl] = s.a[sl] * (1 - al) + al
+    def field(s, f, streak, ramp, deep, gone=0.):
+        """A mass of paint from how deep each point lies in it (px): dark at the edge, hot at the heart, dragged by the brush."""
+        v = f + streak * (7 + 9 * gone); al = np.clip(v * 1.1, 0, 1); hot = np.clip(v / deep + streak * .16, 0, 1)
+        c = s.ramp(ramp, hot * .84 + .13); c = RAMPS[ramp][0] + (c - RAMPS[ramp][0]) * np.clip((v - 1.2) / 1.6, 0, 1)[..., None]
+        s.c = s.c * (1 - al[..., None]) + c * al[..., None]; s.a = s.a * (1 - al) + al
+    def ramp(s, name, v):
+        R = np.array(RAMPS[name]); v = np.clip(v, 0, .9999) * 4; i = v.astype(int); f = v - i; f = np.clip((f - .28) / .44, 0, 1); f = f * f * (3 - 2 * f)   # (steps with a soft turn: laid paint, not a gradient)
+        return R[i] + (R[np.minimum(i + 1, 4)] - R[i]) * f[..., None]
+    def done(s): a = cv2.resize(s.a, (s.w, s.h), interpolation=cv2.INTER_AREA); c = cv2.resize(s.c * s.a[..., None], (s.w, s.h), interpolation=cv2.INTER_AREA); return np.dstack([c / np.maximum(a, 1e-4)[..., None], a])
+
+def taper(n, w, head=.3): s = np.linspace(0, 1, n); return w * np.where(s < head, (s / head) ** .6, ((1 - s) / (1 - head)) ** .8)
+def painted(k, i, n, cell):
+    w, h, _, ax, ay = cell; g = Paint(w, h, ax, ay); t = i / max(1, n - 1)
+    if k in ('slash', 'crit'):
+        big = k == 'crit'; R, wide = (112, 20) if big else (86, 13.5); off = 26 if big else 10
+        s, a, wd = crescent(R, wide, -1.2, 1.12); reach = [.55, 1, 1, 1, 1, 1, 1, 1][i]; dry = ([0, 0, .06, .22, .42, .64, .82, .95] if big else [0, 0, .16, .42, .68, .9])[i]
+        m = (s <= reach) & (s >= ([0, 0, .05, .16, .3, .45, .6, .75] if big else [0, 0, .14, .34, .55, .74])[i])
+        if big:
+            for j, (an, L, ww) in enumerate(((.42, 116, 11), (.42 + math.pi, 84, 9), (-1.05, 92, 9), (-1.05 + math.pi, 74, 8))):
+                z = [.6, 1, 1, 1, 1, 1, 1, 1][i]; u = rot([1, 0], an); st = 4 + 46 * clamp((i - 1) / 6)
+                g.stroke([u * st * z + [20, 0], u * (st + L * .3) * z + [20, 0], u * (L + st * .4) * z + [20, 0]], [ww * .5, ww * (1 - t * .5), .5], 'gold', 1.15, dry * .9, j + 3)
+        g.stroke(arc_pt(R, a[m], wd[m]) + [off, 0], wd[m] + .3, 'steel', 1.0 if i < 3 else .85, dry, 1, .35 if i > 1 else 0, -.6)
+        for j in range(5 if big else 3):
+            an = (-.9 + j * (.45 if big else .8)); u = np.array([math.cos(an), math.sin(an)]); f = 12 + (52 if big else 34) * ease(t * 1.2); b = u * f + [off + 14, 0]
+            if i: g.stroke([b, b + u * 9, b + u * (24 if big else 17) * (1 - t * .5)], [1, 3.8 * (1 - t * .6), .4], 'gold', 1.1, max(0, t - .55), j)
+        if i < 2: g.stroke([[off - 14, 0], [off + 6, 0], [off + 24, 0]], [6, 13 if big else 8, 5], 'gold', 1.7, 0, 5)
+    elif k == 'bite':
+        for j, (an, L) in enumerate(((math.pi + .05, 58), (math.pi - .42, 29), (math.pi + .62, 22))):
+            u = rot([1, 0], an); st = 3 + 20 * ease(t); g.stroke([u * st, u * (st + L * .4), u * (st + L * (1 - t * .3))], [4, 7.5 * (1 - t * .6), .4], 'steel', 1.25, max(0, t * 1.1 - .35), j)
+        if i < 2: g.stroke([[-10, 0], [2, 0], [15, 0]], [4, 9, 3], 'gold', 1.7, 0, 2)
+    elif k == 'arrow':
+        g.stroke([[-120, 0], [-70, 0], [-10, 0]], [.6, 4.4, 6], 'steel', .9, .05, 2, .5); g.stroke([[-44, 0], [8, 0]], [3, 3], 'arrow', .7, 0, 1)
+        for sg in (-1, 1): g.stroke([[-28, sg], [-54, sg * 10]], [5, 3.6], 'steel', .55, 0, 3)
+        g.stroke([[2, 0], [10, 0], [30, 0]], [6, 10, .5], 'arrow', 1.3, 0, 4)
+    elif k == 'ball':
+        for j, (y, L, wd) in enumerate(((-14, 80, 8), (13, 70, 8), (-3, 108, 12), (6, 92, 10))):
+            wob = math.sin(i * math.pi / 2 + j * 1.7) * 9; g.stroke([[-L, y + wob], [-L * .55, y * .9 - wob * .5], [4, y * .5]], [.5, wd, wd * 1.4], 'fire', .85, 0, j + i, .3)
+        g.stroke([[-22, 0], [2, -2], [18, 0], [30, 0]], [10, 22, 18, 5], 'fire', 1.12, 0, 6 + i, 0, .1)
+    elif k == 'fire':
+        f = flame(g.x, g.y, i, n); streak = noise(64, scale=(34, 4))[((g.y * 2 + 400 + i * 40).astype(int)) % 1024, ((g.x + 8 * np.sin(g.y / 18)) * 2 + 500).astype(int) % 1024] - .5
+        g.field(f, streak, 'fire', [27, 25, 27, 31, 37, 44, 50, 56, 60][i], clamp((t - .3) / .7))
+        for j in range(8):
+            if i < 1: break
+            x = (((j * 29) % 8) - 3.5) * 16 + (j * 13 % 9); q = ease(t * 1.1); b = np.array([x * (1 + q * .8) + 6 * math.sin(i + j), -40 - 84 * q - ((j * 53 + 11) % 47)]); g.stroke([b + [0, 6 * (1 - t)], b, b - [-3, 8 * (1 - t) + 1]], [1, 2.9 * (1 - t * .7), .4], 'fire', .9, max(0, t - .7), j)
+    elif k == 'frost':
+        z = [.35, 1.08, 1, 1, 1, 1, 1, 1, 1][i]; dry = [0, 0, 0, .03, .1, .24, .42, .64, .86][i]
+        for j in (0, 5, 1, 4, 3, 2):
+            deg, L, wd = ICE[j]; an = math.radians(deg); b = np.array([deg * .62, 3 - abs(deg) * .06]); u = rot([0, -1], an); L *= z; nn = np.array([-u[1], u[0]]); dn = np.array([0, 20 * dry * dry])
+            g.stroke([b + dn, b + u * L * .66 + dn, b + u * L + dn], [wd * .42, wd * .5, .4], 'ice', .85, dry, j, 0, .8)
+            g.stroke([b + nn * wd * .12 + dn, b + u * L * .6 + nn * wd * .12 + dn, b + u * L * .92 + dn], [.6, wd * .16, .3], 'ice', 2.2, dry * 1.1, j + 2)
+        for j in range(8):
+            if i < 1: break
+            an = math.radians(-78 + j * 22); u = rot([0, -1], an); f = 60 + 48 * ease(t); b = u * f * [1, .92] + [0, 60 * t * t]; g.stroke([b, b + u * 5, b + u * 14 * (1 - t * .5)], [.8, 3.6 * (1 - t * .5), .3], 'ice', 1.6, max(0, t - .6), j)
+    elif k == 'bolt':
+        r = np.random.default_rng(5 + i // 2 * 3); wd = [9.5, 9, 7.5, 5.5, 3.4][i]; dry = [0, 0, .08, .3, .55][i]; P = jag([0, 0], [w, 0], 14, 21, r)
+        for f in (3, 6, 9): g.stroke(jag(P[f], P[f] + [70, (1 if f % 2 else -1) * 46], 3, 9, r), [wd * .6, wd * .5, wd * .35, .3], 'volt', .9, dry, f)
+        ww = np.full(len(P), wd); ww[0] = ww[-1] = wd * .5; g.stroke(P, ww, 'volt', .86, dry, i)
+    elif k in ('spark', 'dart'):
+        r = np.random.default_rng(3 + i); wd = [9.5, 9.5, 8, 6, 3.8][i]
+        if k == 'dart': g.stroke(jag([-78, 0], [34, 0], 4, 11, r), [.5, wd * .7, wd, wd, .5], 'volt', 1.15, 0, i)
+        else:
+            hole = [0, 3, 13, 24, 32][i]
+            for m, (an, L) in enumerate(((-.35, 78), (.75, 54), (1.9, 72), (3.0, 56), (4.2, 76), (5.2, 50))): g.stroke(rot(jag([hole, 0], [hole + L * [.8, 1, .95, .8, .6][i], 0], 3, 10, r), an + .2 * (i // 2)), [wd, wd * .8, wd * .5, .3], 'volt', .88, [0, 0, .06, .28, .5][i], m)
+    elif k == 'heal':
+        for j, (x, y, at) in enumerate(LEAVES):
+            q = (t * 1.25 - at) / .72
+            if q <= 0 or q >= 1: continue
+            z = min(1, q * 4) ** .6; c = np.array([x * (1 + .1 * math.sin(q * 5)), y * .8 - 26 - 60 * ease(q)]); an = (-.55 if x < 0 else .55) * (1 - q * .6); L = 34 * z; bow = -7 if x < 0 else 7
+            P = rot(np.array([[0, L * .8], [bow, L * .2], [bow * .8, -L * .4], [0, -L]]), an) + c; g.stroke(P, [.8, 11 * z, 9.5 * z, .4], 'leaf', 1.02, clamp((q - .55) / .5), j, 0, .35 if x < 0 else -.35)
+            g.stroke(P[:3] * .96 + c * .04, [.4, 1.5, .4], 'leaf', 2.4, clamp((q - .4) / .4), j)
+        dry = clamp(t * 1.5 - .1); a = np.linspace(.2, 2 * math.pi - .5, 40); z = ease(i / 3); r0 = 62 * (.35 + .65 * z)
+        if i < 7: g.stroke(np.stack([np.cos(a) * r0, np.sin(a) * r0 * .42], -1), 5.5 * np.sin(np.pi * np.linspace(.04, .96, 40)) ** .5, 'leaf', 1.5, dry, 4)
+    elif k == 'death':
+        r = np.random.default_rng(21); q = ease(t * 1.15); dry = clamp(t * 1.15 - .2)
+        for j in range(11):
+            a = -math.pi * (.02 + .96 * (j + .5) / 11) + r.uniform(-.1, .1); far = r.uniform(60, 104); u = np.array([math.cos(a), math.sin(a) * .85]); b = np.array([0, -24]) + u * far * .62 * q * [1, 1] + [0, 40 * t * t]
+            g.stroke([b, b + u * 10, b + u * far * .42 * (1 - t * .5)], [2, r.uniform(8, 13) * (1 - .55 * t), .5], 'ink', .95 if i < 2 else .7, dry, j)
+        z = math.sin(math.pi * clamp((i + .2) / 8.6)) ** .6; y = -14 - 70 * ease(t)
+        if i: P, ww = tongue((0, y + 30 * z), 84 * z, 15 * z, 7 * math.sin(i), 13 * math.cos(i * .9)); g.stroke(P, ww * .85, 'soul', .92, clamp(t * 1.3 - .75), 2 + i // 2)
+    return g.done()
+
+def sheet(style):
+    at, H = layout(); out = np.zeros((H, W, 4))
+    for k, c in CELLS.items():
+        for i in range(c[2]): f = (glass if style == 'glass' else painted)(k, i, c[2], c); p = at[k]; out[p['y']:p['y'] + c[1], p['x'] + i * c[0]:p['x'] + (i + 1) * c[0]] = f
+    return Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype(np.uint8)), at
+if __name__ == '__main__':
+    import os
+    args = sys.argv[1:]; os.makedirs('src/art/fx/trial', exist_ok=True)
+    for style in [a for a in args if a in ('glass', 'painted')] or ['glass', 'painted']:
+        im, at = sheet(style); im.save(f'src/art/fx/trial/{style}.webp', quality=88, alpha_quality=92, method=6); print(style, im.size, os.path.getsize(f'src/art/fx/trial/{style}.webp') // 1024, 'KB')
+        if '--sheet' in args:
+            bg = Image.new('RGB', im.size, (86, 98, 62)); bg.paste(im, (0, 0), im); bg.save(args[args.index('--sheet') + 1].replace('.jpg', f'-{style}.jpg'), quality=90)
+    with open('src/render/trialFxData.ts', 'w') as f:
+        f.write('// Where each of the battle-effects trial\'s clips lies on its sheet (written by tools/battle-fx/paint.py; do not edit).\n\n')
+        f.write('export interface TrialCell {\n  x: number;\n  y: number;\n  w: number;\n  h: number;\n  n: number;\n  ax: number;\n  ay: number;\n}\n\nexport const TRIAL_CELLS = {\n')
+        for k, p in at.items(): f.write(f"  {k}: {{ " + ', '.join(f'{a}: {v:g}' for a, v in p.items()) + ' },\n')
+        f.write('} satisfies Record<string, TrialCell>;\n')

@@ -111,6 +111,9 @@ import { spellAnchorY, spellPart, spellScale } from './spellLooks';
 import { lazyStrips, loadPaintedArt, paintedStrip, paintSprite, paintHeld } from './cinematicArt';
 import { flicker } from './cinematicRules';
 import { coverAlpha, overFighter } from './overFighter';
+import { TrialFx } from './trialFx';
+import { TRIAL_CELLS } from './trialFxData';
+import { boltCut, TRIAL_BURN, TRIAL_SCALE, TRIAL_TIME, trialBlow, trialBurst, trialFall, trialFrame, trialIce, trialLanding, trialMissile, type TrialClip } from './trialFxRules';
 import { BODY_COVER } from './bodyCover';
 import { overAlpha, PAINT_OVER, UNDER, rowsUnder, behindRow, rowCut, ROW_PAINT, ROW_CLIP, amongPicture, throughAlpha } from './onFighterRules';
 import { BossFx } from './bossFx';
@@ -231,6 +234,10 @@ interface Item {
 
 export class Fx {
   readonly root = new Container();
+  /** BATTLE-FX: the trial's looks for the everyday effects, off (`now`) unless a tool turns them on (docs/notes/battle-fx-trial.md). */
+  readonly trial = new TrialFx();
+  /** BATTLE-FX: the casters whose skill the trial draws by what it does (its hits, bolts and heals), not by its old cast. */
+  private trialCast = new Set<number>();
   /** ARMY-WEAKNESS: when each foe last showed "Weak!" or "Resisted" (the battle's clock). */
   private matchShown = new Map<number, number>();
   /** FIXES-4: a tile's ground layer (over its top, under its props and every fighter: `BoardView.groundAt`), where the tile marks are laid
@@ -479,7 +486,8 @@ export class Fx {
 
   /** A white flash that fades over `ms` (not when screen shake is off in the settings). */
   private flash(peak: number, ms: number): void {
-    if (this.calm()) return;
+    // (BATTLE-FX: in the trial's looks a blow is told where it lands, and the whole screen is never washed white for it)
+    if (this.calm() || this.trial.on) return;
     // (a flash is a blink: never more than a third of the screen's brightness, never longer than a tenth of a second)
     peak = Math.min(FLASH_MAX, peak);
     ms = Math.min(FLASH_MS, ms);
@@ -545,6 +553,7 @@ export class Fx {
     let lastRoyalTarget: number | undefined;
     const jumps = new Map<number, number>();
     for (const [by, name] of this.tickCasts) if (name === 'Chain Lightning') jumps.set(by, 0);
+    if (this.trial.on) this.trialMarks(b, events);
     this.movePaint(b, events);
     for (let i = 0; i < events.length; i++) {
       const e = events[i];
@@ -615,16 +624,16 @@ export class Fx {
           // Drain's blossom opens as the thread reaches the recipient. Other dedicated touches stand alone.
           if (victim || !events.some(t => t.kind === 'spellfx' && t.to === e.to &&
             (t.id === 'cleanse' || (e.by === undefined && (t.id === 'heal' || t.id === 'resurrect' || (isRoyal(t.id) && ROYAL_LOOKS[t.id].lay === 'guard'))))))
-            magicHit(this.particles, to.x, to.y, { shape: 'leaves', width: Math.min(78, to.tall * 1.25), ms: 610 },
+            if (!this.trialPlay('heal', to.x, to.y, { size: Math.min(1, to.tall / 46), delay: victim && !this.reduced ? 410 : 0 })) magicHit(this.particles, to.x, to.y, { shape: 'leaves', width: Math.min(78, to.tall * 1.25), ms: 610 },
               this.reduced, victim && !this.reduced ? 410 : 0);
           const healer = e.by !== undefined && e.by !== e.to ? this.sprites.get(e.by) : undefined;
-          if (healer) this.thread(...this.emitOf(healer, 0.5), to.x, to.y - to.tall * 0.5, 'light-sparkle');
+          if (healer && !this.trial.on) this.thread(...this.emitOf(healer, 0.5), to.x, to.y - to.tall * 0.5, 'light-sparkle');
         }
       } else if (e.kind === 'arc') {
         const royal = e.from === lastRoyalTarget && !e.ail;
         const mage = this.sprites.get(e.from), target = this.sprites.get(e.to);
         if (!royal && !e.ail && mage?.unit.kx?.storm && target && !jumps.has(e.from)) {
-          magicArc(this.particles, mage.x, mage.y - STORM_LIFT + 19, target.x, target.y - target.tall * 0.5, this.reduced);
+          if (!this.trialBolt(mage.x, mage.y - STORM_LIFT + 19, target.x, target.y - target.tall * 0.5)) magicArc(this.particles, mage.x, mage.y - STORM_LIFT + 19, target.x, target.y - target.tall * 0.5, this.reduced);
         } else this.arc(e.from, e.to, royal || e.ail === 'shock', royal ? chainStep(royalJump, this.reduced).arcDelay : 0);
         if (royal) lastRoyalTarget = undefined;
       }
@@ -720,7 +729,7 @@ export class Fx {
         // (EMIT-POINTS: the weapon's stroke, as the blow lands: with the spark, on the strike frame, where the weapon is)
         const melee = strokeLands(e, !!defOf(by).shot);
         const cut = melee && !!e.crit && this.sprites.has(e.by);
-        if (melee && !cut) this.slash(b, e.by, e.to, false);
+        if (melee && !cut && !this.trialSlash(e.by, e.to, trialBlow(e.dmg / target.maxHp, e.heavy), false)) this.slash(b, e.by, e.to, false);
         // (a skill's blow has its own sheet; a crit or a big kill adds a burst, a white flash and a harder shake)
         // (a cast's own hits come before its `skill` event in the tick: this tick's cast first, so a hero's second skill or ultimate is not
         // drawn as the skill it cast before)
@@ -736,7 +745,11 @@ export class Fx {
         const hx = to.x;
         const hy = to.y - to.tall * 0.45;
         // The cut carries its own contact spark. Keep the normal hit and heavy cross off it.
-        if (cut) {
+        // (BATTLE-FX: the trial's landing in place of the old one)
+        const told = this.trial.on && this.trialHit(e, by, to, target, castName, cut, melee, jumps);
+        if (told) {
+          // (nothing of the old landing with it)
+        } else if (cut) {
           this.slash(b, e.by, e.to, true);
         } else if (e.src === 'skill' && (jumps.has(e.by) || (by.kx?.storm && events.some(a => a.kind === 'arc' && a.from === e.by && a.to === e.to)))) {
           const index = jumps.get(e.by);
@@ -764,8 +777,8 @@ export class Fx {
             if (m.look !== 'orb') this.anim(impact, hx, hy, 0.9 * spark, 45);
           }
         } else if (!this.bfxHit('blow', 'light', hx, hy, e.dmg / target.maxHp)) this.anim(impact, hx, hy, 0.9 * spark, 45);
-        if (this.particles.rate(0.7)) this.puffAt(to.x, to.y - to.tall * 0.3, target.side === 'hero' ? 'white' : 'blood', 0.8 + spark * 0.2);
-        this.flesh(target, hx, hy, e.dmg / target.maxHp);
+        if (!told && this.particles.rate(0.7)) this.puffAt(to.x, to.y - to.tall * 0.3, target.side === 'hero' ? 'white' : 'blood', 0.8 + spark * 0.2);
+        if (!told) this.flesh(target, hx, hy, e.dmg / target.maxHp);
         // (a glancing blow, STATS batch 4: the word, and a smaller grey number)
         if (e.glance && settings().numbers) this.label('Glance', to.x, to.y - to.tall - 22, 0xb4b4b4, 10, 600);
         // (ARMY-WEAKNESS: a blow on the army's weakness says "Weak!", on its resistance "Resisted": once in a while for each foe struck, so a
@@ -787,7 +800,7 @@ export class Fx {
           const way = Math.atan2((to.y - to.tall * 0.45) - (byS.y - byS.tall * 0.45), to.x - byS.x);
           wayAngle = way;
           // A brief fan carries the blow's direction without covering the target.
-          if (melee && !cut) {
+          if (melee && !cut && !told) {
             const count = bits(e.heavy ? 7 : 3, this.particles.density);
             for (let i = 0; i < count; i++) {
               const a = way + (i / Math.max(1, count - 1) - 0.5) * 1.7;
@@ -810,7 +823,7 @@ export class Fx {
         if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
         if (e.heavy && e.src === 'blow') {
           // (a crit, or a blow from height: a gold burst; a big one, a third of the target's health or more, also blinks the screen)
-          if (!cut) {
+          if (!cut && !told) {
             if (!this.bfxHit('crit', 'light', to.x, to.y - to.tall * 0.45, share)) {
               this.anim(magic.goldBurst, to.x, to.y - to.tall * 0.45, 1.3, 60);
               play(this.particles, 'light-cross', to.x, to.y - to.tall * 0.45, { scale: 1.6, frameMs: 50 });
@@ -820,10 +833,10 @@ export class Fx {
           this.trauma = Math.min(1, this.trauma + 0.25);
         }
         if (e.killed && target.side === 'foe' && target.maxHp >= BIG_FOE_HP) {
-          this.anim(magic.bloodExplosion, to.x, to.y - to.tall * 0.45, 2.2, 60);
+          if (!this.trial.on) this.anim(magic.bloodExplosion, to.x, to.y - to.tall * 0.45, 2.2, 60);
           // (a big foe's own beat: a fire burst on it, smoke; and for a boss a slow moment for the fall)
-          this.anim(magic.fireExplosion, to.x, to.y - to.tall * 0.45, 3.2, 70);
-          for (let i = 0; i < 3; i++) this.particles.spawn({ frames: VFX.smokeDark, x: to.x + jitter(18), y: to.y - to.tall * 0.4 + jitter(10), scale: 1.6, life: 900, vy: -0.03, grow: 0.0006, alpha: 0.8 });
+          if (!this.trial.on) this.anim(magic.fireExplosion, to.x, to.y - to.tall * 0.45, 3.2, 70);
+          if (!this.trial.on) for (let i = 0; i < 3; i++) this.particles.spawn({ frames: VFX.smokeDark, x: to.x + jitter(18), y: to.y - to.tall * 0.4 + jitter(10), scale: 1.6, life: 900, vy: -0.03, grow: 0.0006, alpha: 0.8 });
           // (WAVE-DELAY: the slow moment is a boss's alone; any other big foe keeps its burst, its flash and its shake)
           this.slowLeft = Math.max(this.slowLeft, fallSlowMs(isBoss(target.def), this.calm()));
           this.flash(0.35, 120);
@@ -893,6 +906,208 @@ export class Fx {
     if (this.bfxUlt(by.unit.def, 'windup', by.x, by.y, ms, 1, 0, by.unit, !again)) return;
     this.paintMoment(KIT.gather, by.x, by.y, 2.5, { frameMs: ms / 8, foot: true, alpha: 0.9 });
     windUp(this.moment, el, by.x, by.y, ms, by.tall, true);
+  }
+
+  /* ------------------------------------------------------------------ BATTLE-FX: the trial's looks (docs/notes/battle-fx-trial.md) */
+
+  /** Which of this tick's casts the trial draws by what they do: those of fire, ice and lightning, a blade's, and a healer's. */
+  private trialMarks(b: Battle, events: readonly BattleEvent[]): void {
+    this.trialCast.clear();
+    for (const [id, name] of this.tickCasts) {
+      const by = b.units.find((u) => u.id === id);
+      const mends = events.some((e) => e.kind === 'heal' && e.by === id && e.amount > 0);
+      const strikes = events.some((e) => e.kind === 'hit' && e.by === id && e.src === 'skill');
+      if (by && (trialBurst(skillElement(name)) || mends || (strikes && !defOf(by).shot))) this.trialCast.add(id);
+    }
+  }
+
+  /** One of the trial's clips, its anchor at (x, y): for the rule's brief flash over a body as it is, then thin over it and whole
+   *  behind it (ON-FIGHTER), as the hit sparks are. False while the trial is off. */
+  private trialPlay(clip: TrialClip, x: number, y: number, o: { size?: number; turn?: number; mirror?: boolean; delay?: number; whole?: boolean } = {}): boolean {
+    const frames = this.trial.frames(clip);
+    if (!this.trial.on || !frames.length) return false;
+    const { ms, hold } = TRIAL_TIME[clip];
+    const c = TRIAL_CELLS[clip];
+    const scale = TRIAL_SCALE * (o.size ?? 1);
+    const per = ms / frames.length;
+    const at = { x: x + (0.5 - c.ax) * c.w * scale, y: y + (0.5 - c.ay) * c.h * scale };
+    const pose = { ...at, scale, half: c.h * scale * 0.4, prio: true, ...(o.turn ? { rotation: o.turn } : {}), ...(o.mirror ? { stretchX: -1 } : {}) };
+    if (this.reduced) {
+      this.particles.spawn({ ...pose, frames: [frames[hold]], frameMs: ms, life: ms, delay: o.delay, bare: true });
+      return true;
+    }
+    // (a clip whose middle is open, or one where the fighter has fallen, stays whole; the rest thin over a body after the flash)
+    const first = o.whole || clip === 'heal' ? frames.length : Math.max(2, Math.min(frames.length - 1, Math.round(UNDER.FLASH_MS / per)));
+    this.particles.spawn({ ...pose, frames: frames.slice(0, first), frameMs: per, life: first * per, delay: o.delay, solid: true, bare: true });
+    if (first < frames.length) this.particles.spawn({ ...pose, frames: frames.slice(first), frameMs: per, life: (frames.length - first) * per, delay: (o.delay ?? 0) + first * per, solid: true });
+    return true;
+  }
+
+  /** A blade's stroke across the one struck, turned along the blow. */
+  private trialSlash(byId: number, toId: number, size: number, crit: boolean): boolean {
+    const by = this.sprites.get(byId);
+    const to = this.sprites.get(toId);
+    if (!this.trial.on || !to) return false;
+    const [sx, sy] = [to.x, to.y - to.tall * 0.5];
+    const dx = by ? to.x - by.x : 1;
+    const dy = by ? sy - (by.y - by.tall * 0.5) : 0;
+    const left = dx < 0;
+    return this.trialPlay(crit ? 'crit' : 'slash', sx, sy, { size, turn: left ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx), mirror: left });
+  }
+
+  /** What a hit looks like where it lands. False: it keeps its old look (an element the trial has not drawn). */
+  private trialHit(e: Extract<BattleEvent, { kind: 'hit' }>, by: Unit, to: UnitSprite, target: Unit, cast: string, cut: boolean, melee: boolean, jumps: ReadonlyMap<number, number>): boolean {
+    const share = e.dmg / target.maxHp;
+    const middle = to.y - to.tall * 0.45;
+    if (cut) return this.trialSlash(e.by, e.to, 0.82, true);
+    if (melee) return true;
+    if (e.src === 'skill') {
+      const el = trialBurst(skillElement(cast));
+      if (el === 'spark') return this.trialPlay('spark', to.x, middle, { delay: chainStep(jumps.get(e.by) ?? 0, this.reduced).delay });
+      if (el) return this.trialPlay(el, to.x, to.y, { size: 0.85 });
+      return !defOf(by).shot && this.trialSlash(e.by, e.to, 0.85, e.heavy || share > 0.3);
+    }
+    const shot = defOf(by).shot;
+    const land = shot ? trialLanding(missileOf(shot, defOf(by).name)) : undefined;
+    if (!land) return false;
+    const from = this.sprites.get(e.by);
+    const size = land.size * (e.crit ? 1.3 : 1);
+    if (land.clip === 'bite') return this.trialPlay('bite', to.x, middle, { size, turn: from ? Math.atan2(middle - (from.y - from.tall * 0.5), to.x - from.x) : 0 });
+    return this.trialPlay(land.clip, to.x, land.clip === 'fire' ? to.y - 4 : middle, { size });
+  }
+
+  /** The trial's lightning from one point to another: a strip cut to about its length, turned along it. */
+  private trialBolt(x0: number, y0: number, x1: number, y1: number, delay = 0): boolean {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    const cut = boltCut(len);
+    const frames = this.trial.bolt(cut);
+    if (!this.trial.on || !frames.length) return false;
+    const sp = new Sprite(frames[0]);
+    sp.anchor.set(0, 0.5);
+    sp.position.set(x0, y0);
+    sp.rotation = Math.atan2(y1 - y0, x1 - x0);
+    sp.scale.set(len / cut, TRIAL_SCALE);
+    sp.visible = false;
+    this.root.addChild(sp);
+    let t = -delay;
+    this.items.push({
+      view: sp,
+      step: (dt) => {
+        t += dt;
+        const f = t < 0 ? null : trialFrame('bolt', t, this.reduced);
+        sp.visible = f !== null;
+        if (f !== null) sp.texture = frames[f];
+        return t < 0 || f !== null;
+      },
+    });
+    return true;
+  }
+
+  /** A missile of the trial's: along its arc, its tail no longer than the way it has come. */
+  private trialShot(clip: TrialClip, frames: Texture[], to: UnitSprite, x0: number, y0: number, m: Missile, ms: number): void {
+    const c = TRIAL_CELLS[clip];
+    const sp = new Sprite(frames[0]);
+    sp.anchor.set(c.ax, c.ay);
+    this.root.addChild(sp);
+    const scale = TRIAL_SCALE * (clip === 'arrow' ? 0.8 : 0.72);
+    const place = (f: number): [number, number] => {
+      const [x1, y1] = [to.x, to.y - to.tall * 0.45];
+      return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f - Math.sin(Math.PI * f) * (m.arc.min + Math.hypot(x1 - x0, y1 - y0) * m.arc.share)];
+    };
+    let t = 0;
+    this.items.push({
+      view: sp,
+      step: (dt) => {
+        t += dt;
+        const f = Math.min(1, t / ms);
+        const [x, y] = place(f);
+        const [px, py] = place(Math.max(0, f - 0.05));
+        const [nx, ny] = place(Math.min(1, f + 0.05));
+        sp.position.set(x, y);
+        sp.rotation = Math.atan2(ny - py, nx - px);
+        sp.scale.set(scale * tailShare(Math.hypot(x - x0, y - y0), c.ax * c.w * scale), scale);
+        sp.texture = frames[this.reduced ? 0 : Math.floor((t / TRIAL_TIME[clip].ms) * frames.length) % frames.length];
+        return f < 1;
+      },
+    });
+  }
+
+  /** The trial's fire from the sky: its ball down on to the middle of the marked tiles as the count runs out, a great burst there and a
+   *  smaller one on each corner's ground, under whoever stands nearer. */
+  private trialMeteor(b: Battle, e: Extract<BattleEvent, { kind: 'area' }>, tiles: readonly { u: number; v: number }[], color: number, shower: boolean): void {
+    const [cx, cy] = this.tilePos(b, e.u, e.v);
+    const patch = this.alivePatch(b, tiles, color, 'fire');
+    const frames = this.trial.frames('ball');
+    const c = TRIAL_CELLS.ball;
+    const sp = new Sprite(frames[0]);
+    sp.anchor.set(c.ax, c.ay);
+    this.root.addChild(sp);
+    const fly = Math.min(e.ms, 520);
+    const size = shower ? 0.8 : 1.35;
+    sp.rotation = Math.atan2(230, -120);
+    let t = 0;
+    this.items.push({
+      view: sp,
+      step: (dt) => {
+        t += dt;
+        patch.strength = this.calm() ? 0.8 : 0.55 + 0.45 * Math.min(1, t / e.ms);
+        const f = Math.max(0, 1 - (e.ms - t) / fly);
+        sp.visible = f > 0 && f < 1 && !this.reduced;
+        sp.position.set(cx + 120 * (1 - f), cy - 8 - 230 * (1 - f));
+        sp.scale.set(TRIAL_SCALE * size);
+        sp.texture = frames[Math.floor(t / 70) % frames.length];
+        if (t < e.ms) return true;
+        patch.destroy();
+        const wide = shower ? 1 : 1.55;
+        this.trialPlay('fire', cx, cy + 6, { size: wide, whole: true });
+        // (whole, with whoever stands in it drawn again over it once the flash is past: SHOW-THROUGH)
+        this.showThrough([cx - 50 * wide, cy - 84 * wide, cx + 50 * wide, cy + 12], TRIAL_TIME.fire.ms, 0, true);
+        for (const q of tiles) if (Math.abs(q.u - e.u) === 1 && Math.abs(q.v - e.v) === 1) this.trialStand(b, 'fire', q.u, q.v, { size: 0.6, delay: this.reduced ? 0 : 60 });
+        if (!this.calm()) this.stopLeft = Math.max(this.stopLeft, 34);
+        this.trauma = Math.min(1, this.trauma + (shower ? 0.35 : 0.6));
+        return false;
+      },
+    });
+  }
+
+  /** One of the trial's clips standing on a tile's own ground, under whoever stands there and nearer: ice breaking out of it, or
+   *  (`live`) fire that burns on. */
+  private trialStand(b: Battle, clip: 'frost' | 'fire', u: number, v: number, o: { size: number; delay: number; live?: () => boolean }): void {
+    const frames = this.trial.frames(clip);
+    if (!tileAt(b.board, u, v) || !frames.length) return;
+    const c = TRIAL_CELLS[clip];
+    const [x, y] = this.tilePos(b, u, v);
+    const sp = new Sprite(frames[0]);
+    sp.anchor.set(c.ax, c.ay);
+    // (turned about on every other tile, so a patch is not one picture stamped nine times)
+    sp.scale.set(TRIAL_SCALE * o.size * ((u + v) % 2 ? -1 : 1) * (1 + ((u * 7 + v * 3) % 5) * 0.04), TRIAL_SCALE * o.size * (1 + ((u * 5 + v * 11) % 5) * 0.05));
+    sp.position.set(x, y + 3);
+    sp.visible = false;
+    this.groundOf(u, v).addChild(sp);
+    let t = -o.delay;
+    let out = 0;
+    this.items.push({
+      view: sp,
+      step: (dt) => {
+        t += dt;
+        if (t < 0) return true;
+        if (!o.live) {
+          const f = trialFrame(clip, t, this.reduced);
+          if (f === null) return false;
+          sp.visible = true;
+          sp.texture = frames[f];
+          return true;
+        }
+        if (out || !o.live()) out += dt;
+        const { frames: round, ms } = TRIAL_BURN;
+        const step = Math.floor(t / ms) + u * 3 + v;
+        sp.visible = true;
+        sp.texture = frames[this.reduced ? round[1] : t < ms ? 0 : out ? Math.min(8, 5 + Math.floor(out / 90)) : round[step % round.length]];
+        // (lower under a fighter standing in it)
+        sp.alpha = b.units.some((f) => f.alive && f.u === u && f.v === v) ? 0.6 : 0.95;
+        return out < 330;
+      },
+    });
   }
 
   /** HIT-SPARKS: the rendered spark of a landing at (x, y) on a fighter (`hitSpark`): for the rule's brief flash it is over the body
@@ -1839,6 +2054,10 @@ export class Fx {
   /** A fighter falls, by its kind (`deathKind`): bones, a burning away, a thud of dust, stone chips, blood or motes of light. */
   private death(target: Unit, x: number, y: number, feet: number): void {
     const kind = deathKind(defOf(target).name, target.side);
+    if (trialFall(kind) && this.trialPlay('death', x, feet, { size: Math.min(1.5, target.size ?? 1) * 0.95, whole: true })) {
+      if (kind === 'thud') this.trauma = Math.min(1, this.trauma + 0.2);
+      return;
+    }
     // (the rendered fall of its kind, standing on the ground at its feet; a skeleton's bones stay painted sprites over its dust. The
     // painted burst where the clip is not held)
     const key = deathClip(kind);
@@ -2210,10 +2429,10 @@ export class Fx {
     if (short) {
       by.underLayer().addChild(short.view);
       this.items.push(short);
-    } else if (signature) playSteps(signature.wind, this.sceneOf(by, ms, size));
+    } else if (signature && !this.trialCast.has(byId)) playSteps(signature.wind, this.sceneOf(by, ms, size));
     else windUp(this.particles, el, by.x, by.y, ms, by.tall, ultimate || boss);
     // Each rock or bolt now lands on its own cue. Generic rain would cover their real targets.
-    if (signature && name !== 'Armageddon' && name !== 'Thunderstorm' && name !== 'Chain Lightning') this.later(ms, () => playSteps(signature.cast, this.sceneOf(this.sprites.get(byId) ?? by, ms, size)));
+    if (signature && !this.trialCast.has(byId) && name !== 'Armageddon' && name !== 'Thunderstorm' && name !== 'Chain Lightning') this.later(ms, () => playSteps(signature.cast, this.sceneOf(this.sprites.get(byId) ?? by, ms, size)));
     if (ultimate) {
       this.trauma = Math.max(this.trauma, 0.5);
       this.flash(0.3, 100);
@@ -2687,6 +2906,10 @@ export class Fx {
       // The wave travels from the chosen tile over the legal footprint, even at a board edge.
       // All other new spells follow their actual recipients in spellFx.
       if (e.id === 'frost') {
+        if (this.trial.on) {
+          for (const t of spellTiles(b.board, e.id, e.u, e.v, rankOf(b, e.id))) this.trialStand(b, 'frost', t.u, t.v, trialIce(Math.abs(t.u - e.u) + Math.abs(t.v - e.v), this.reduced));
+          return true;
+        }
         for (const t of spellTiles(b.board, e.id, e.u, e.v, rankOf(b, e.id))) {
           const wave = frostWave(Math.abs(t.u - e.u) + Math.abs(t.v - e.v), this.reduced, saverOn());
           if (wave) magicHit(this.particles, ...this.tilePos(b, t.u, t.v), wave, this.reduced, wave.delay);
@@ -3120,6 +3343,7 @@ export class Fx {
     const [x, y] = this.tilePos(b, u, v);
     const i = v * b.board.w + u;
     const live = () => !!b.walls?.some((w) => w.i === i && w.kind === kind && w.until > b.t);
+    if (kind === 'fire' && this.trial.on) return this.trialStand(b, 'fire', u, v, { size: TRIAL_BURN.size * 1.25, delay: 0, live });
     // (BATTLE-FEEL round 2: a wall's loop thins while a fighter stands in it, so it does not hide them, `WALL_DIM`)
     const dim = () => (b.units.some((x) => x.alive && x.u === u && x.v === v) ? WALL_DIM : 1);
     // (KING-SPELLS batch 5: a wall the king raised, `by` 0, stands as its spell's own painted loop)
@@ -3388,7 +3612,7 @@ export class Fx {
       }
       if (e.kind !== 'skill') continue;
       // The actual arc and hit events carry the new paint, including jumps after the first.
-      if (e.name === 'Chain Lightning') continue;
+      if (e.name === 'Chain Lightning' || this.trialCast.has(e.by)) continue;
       const m = MOVE_PAINT[e.name];
       const by = this.sprites.get(e.by);
       if (!m || !by) continue;
@@ -3789,6 +4013,7 @@ export class Fx {
       this.items.push(rock);
       return;
     }
+    if (meteor && this.trial.on) return this.trialMeteor(b, e, reach.tiles, color, royalSky === 'starfall');
     const view = new Container();
     const g = new Graphics();
     view.addChild(g);
@@ -3802,9 +4027,10 @@ export class Fx {
       ? []
       : Array.from({ length: 12 }, (_, i) => {
           const [tx, ty] = tiles[i % tiles.length];
-          const sp = new Sprite(arrow);
+          const drawn = this.trial.on ? this.trial.frames('arrow')[0] : undefined;
+          const sp = new Sprite(drawn ?? arrow);
           sp.anchor.set(0.5);
-          sp.scale.set(0.55);
+          sp.scale.set(drawn ? TRIAL_SCALE * 0.8 : 0.55);
           sp.rotation = Math.PI / 2;
           sp.visible = false;
           view.addChild(sp);
@@ -3864,6 +4090,7 @@ export class Fx {
           // (each arrow lands in a little burst of dust and a spark)
           if (f >= 1 && !a.landed) {
             a.landed = true;
+              if (this.trialPlay('bite', a.x, a.y - 4, { size: 0.7, turn: Math.PI / 2 })) continue;
             play(this.particles, 'wind-hit', a.x, a.y - 4, { scale: 0.9, frameMs: 45 });
             this.puffAt(a.x, a.y, 'white', 0.5);
           }
@@ -3984,6 +4211,7 @@ export class Fx {
   private boom(b: Battle, u: number, v: number): void {
     const p = this.particles;
     const [cx, cy] = this.tilePos(b, u, v);
+    if (this.trialPlay('fire', cx, cy, { size: 1.2 })) return void (this.trauma = Math.min(1, this.trauma + 0.35));
     this.anim(magic.fireExplosion, cx, cy - 10, 2, 60).alpha = 0.85;
     play(p, 'fire-wave', cx, cy, { scale: 2.6, frameMs: 70, add: false, alpha: 0.6 });
     for (let i = 0; i < bits(3, p.density); i++) p.spawn({ frames: PACK['fire-smoke'], x: cx + jitter(14), y: cy - 8 + jitter(6), scale: 1.2, life: 900, delay: i * 60, vy: -0.03, grow: 0.0006, alpha: 0.6 });
@@ -4325,7 +4553,8 @@ export class Fx {
       if (e.id !== 'frost' && this.bfxTouches++ < bfxBudget(saverOn()).hits) {
         const step = e.id === 'chain' ? chainStep(jump, this.reduced) : undefined;
         const hit = step?.hit ?? hitArt;
-        magicHit(this.particles, s.x, hit.shape === 'spark' ? s.y - s.tall * 0.45 : s.y, hit, this.reduced, step?.delay);
+        const drawn = e.id === 'heal' ? this.trialPlay('heal', s.x, s.y, { size: Math.min(1, s.tall / 46) }) : e.id === 'chain' && this.trialPlay('spark', s.x, s.y - s.tall * 0.45, { delay: step?.delay });
+        if (!drawn) magicHit(this.particles, s.x, hit.shape === 'spark' ? s.y - s.tall * 0.45 : s.y, hit, this.reduced, step?.delay);
       }
     } else if (this.bfxSpellReady(e.id)) {
       // (BLENDER-FX: the spell's rendered touch, standing on the fighter's own tile; the battery saver draws the first few of a crowd)
@@ -4357,6 +4586,11 @@ export class Fx {
   }
 
   private zone(b: Battle, u: number, v: number, ms: number): void {
+    if (this.trial.on) {
+      const until = b.t + ms;
+      for (const t of tilesWithin(b.board, u, v, 1, 'square')) this.trialStand(b, 'fire', t.u, t.v, { size: TRIAL_BURN.size, delay: this.reduced ? 0 : (Math.abs(t.u - u) + Math.abs(t.v - v)) * 45, live: () => b.t < until });
+      return;
+    }
     // (BLENDER-FX: the rendered tile of tall flames on each tile's own ground, each a few frames from its neighbours, lower under a fighter so
     // the one standing in the fire still shows; it carries its own sparks)
     if (bfxFrames(ZONE_BFX).length) {
@@ -4793,7 +5027,7 @@ export class Fx {
     const [x0, y0] = shock ? [a.x, a.y - a.tall * 0.5] : this.emitOf(a, 0.5);
     const [x1, y1] = [c.x, c.y - c.tall * 0.5];
     if (style === 'lightning') {
-      if (x0 !== x1 || y0 !== y1) magicArc(this.particles, x0, y0, x1, y1, this.reduced, delay);
+      if (x0 !== x1 || y0 !== y1) if (!this.trialBolt(x0, y0, x1, y1, delay)) magicArc(this.particles, x0, y0, x1, y1, this.reduced, delay);
       return;
     }
     const len = Math.hypot(x1 - x0, y1 - y0) || 1;
@@ -4918,6 +5152,10 @@ export class Fx {
     const rkey = shotClip(m.look, m.el);
     const rc = rkey ? bfxClip(rkey) : undefined;
     const rf = rkey ? bfxFrames(rkey) : [];
+    // (BATTLE-FX: the trial's arrow, ball of fire or dart of lightning, its tail in the clip)
+    const own = this.trial.on ? trialMissile(m) : undefined;
+    const tf = own ? this.trial.frames(own) : [];
+    if (own && tf.length) return this.trialShot(own, tf, to, x0, y0, m, ms);
     const made = rc && rf.length ? rc : undefined;
     const orb = m.look === 'orb' && !made ? PACK[packKey(m.el, 'orb')] : undefined;
     const sp = new Sprite(made ? rf[0] : m.look === 'arrow' ? arrow : m.look === 'bone' ? bone : orb?.[0]);

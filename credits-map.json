@@ -73,6 +73,7 @@
     { "files": "src/art/fx/painted-command.webp", "record": "## Royal spells, Spirit Guardians and Call Lightning", "page": "original-art" },
     { "files": "src/art/fx/abilities/*", "record": "## Individual skill and spell artwork", "page": "original-art" },
     { "files": "src/art/fx/aura/*", "record": "## Class auras", "page": "blender" },
+    { "files": "src/art/fx/trial/*", "record": "## The battle effects' trial", "page": "blender", "unshipped": true },
     { "files": "src/art/fx/blender/*", "record": "## Blender-rendered battle effects", "page": "blender" },
     { "files": "src/art/fx/cinematic/*", "record": "## Painted battle effects", "page": "original-art" },
     { "files": "src/art/fx/magic/*", "record": "## Magic effects (the spells, the skills and the crits)", "page": "blueberry" },
