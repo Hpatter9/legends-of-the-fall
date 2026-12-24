@@ -123,11 +123,14 @@ export function followView(spots: readonly HotSpot[], w: number, h: number, base
  *  `TILE` of the room's width on any phone (the room is the safe rectangle, a little narrower than the screen: 0.154 of it is 58 px at 393), rather than fitting the fighters (which went from a tenth of the width before the lines met
  *  to a fifth once they had). It still looks at the heat-weighted middle and is set down on the board as before. */
 export const COMBAT = { TILE: 0.154 };
+/** THE FALL: a new player's first sight of the game is nearer: the heroes large, the fight in the middle of the room (not set down on the board: a
+ *  keep has walls over its far edge, where another field has only sky). */
+export const NEAR_TILE = 0.215;
 
 /** The fight's zoom (a multiple of `base`) for a room `w` wide, a tile `tw` world px across: `COMBAT.TILE` of the room a tile, kept
  *  between the follow's limits `lo` and `hi`. */
-export function combatZoom(w: number, tw: number, base: number, lo: number, hi: number): number {
-  return Math.min(hi, Math.max(lo, (COMBAT.TILE * w) / (tw * base)));
+export function combatZoom(w: number, tw: number, base: number, lo: number, hi: number, tile = COMBAT.TILE): number {
+  return Math.min(hi, Math.max(lo, (tile * w) / (tw * base)));
 }
 
 /** COMBAT-ZOOM: the zooms the follow may take, `[lo, hi]`, around the combat zoom `z`. Until the lines meet (no fighter in a fight, or

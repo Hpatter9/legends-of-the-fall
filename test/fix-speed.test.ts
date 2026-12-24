@@ -44,7 +44,7 @@ test('a player with no save reads the title while the pictures load', () => {
   assert.equal(filmWait(1_850_000, 150), FILM_WAITS.fast, 'a fast line: it waits for the work on them');
   assert.equal(filmWait(1_850_000, 3), FILM_WAITS.fast, 'from the phone itself, offline');
   assert.equal(filmWait(0, 0), FILM_WAITS.fast, 'nothing known: as it always did');
-  assert.match(main, /if \(!title\) await titleBeat\(\);/);
+  assert.match(main, /if \(!shown\) await titleBeat\(\);/);
 });
 
 test('a picture landing draws its map once a frame, not once a picture', () => {

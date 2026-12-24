@@ -18,7 +18,7 @@ test('the page asks for the whole call, its landing included, wherever a card or
   for (const line of main.split('\n').filter((l) => l.includes('eid.long'))) assert.match(line, /showing|momentSpeed/, line.trim());
   for (const [what, ask] of [
     ['a tutorial', /bindTutorials\(.*this\.eid\.playing\);/],
-    ['a bubble', /muteQuips\(\(\) => this\.eid\.playing\)/],
+    ['a bubble', /muteQuips\(\(\) => this\.eid\.playing \|\| !!this\.fall\)/],
     ['a coach mark', /const held = this\.sceneHold.*this\.eid\.playing;/],
     ['what waits', /if \(this\.eid\.playing\) this\.afterCall\.push\(\.\.\.events\.filter\(waitsForCall\)\)/],
   ] as const) assert.match(main, ask, what);

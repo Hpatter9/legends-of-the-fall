@@ -47,6 +47,9 @@ export const VISTA: Record<Area, VistaLook> = {
   shrine: { top: '#5a4878', mid: '#2c2040', deep: '#0c0814', mist: 'rgba(220,200,255,0.22)', mote: 'petals', moteColour: '#ffc8e0', rise: false },
   warcamp: { top: '#7a4a2e', mid: '#3e2214', deep: '#140a04', mist: 'rgba(150,100,70,0.28)', mote: 'ash', moteColour: '#d8c0a8', rise: false },
   oasis: { top: '#e2c08a', mid: '#a0743e', deep: '#3a2410', mist: 'rgba(255,240,210,0.2)', mote: 'dust', moteColour: '#fff0cc', rise: false },
+  // (THE FALL: the keep stands over its own dark country, and then over the same country burning)
+  keep: { top: '#1c2a3a', mid: '#101a26', deep: '#04070c', mist: 'rgba(150,180,210,0.24)', mote: 'motes', moteColour: '#b8d0e8', rise: false },
+  keepAfire: { top: '#5a1c12', mid: '#31100a', deep: '#120403', mist: 'rgba(80,40,34,0.34)', mote: 'embers', moteColour: '#ffa040', rise: true },
 };
 
 /** The painting's canvas (portrait, the size the prompts ask for: `docs/notes/battle-vista-art-prompts.md`). */
@@ -143,6 +146,8 @@ export const VISTA_LIFE: Record<Area, LifeSpot[]> = {
   shrine: [birds(0.08), { kind: 'glow', x: 0.6, y: 0.18, w: 0.1, h: 0.06, colour: '#ffb060' }, mist(0.84)],
   warcamp: [birds(0.08), { kind: 'glow', x: 0.58, y: 0.12, w: 0.16, h: 0.08, colour: '#ff8a30' }, { kind: 'glow', x: 0.3, y: 0.2, w: 0.14, h: 0.06, colour: '#ff8a30' }],
   oasis: [birds(0.08), { kind: 'shimmer', x: 0.76, y: 0.17, w: 0.26, h: 0.06, colour: '#c8fff4' }],
+  keep: [mist(0.25, 1, 0.12), mist(0.84)],
+  keepAfire: [{ kind: 'glow', x: 0.5, y: 0.1, w: 0.5, h: 0.1, colour: '#ff6a1a' }, { kind: 'glow', x: 0.3, y: 0.22, w: 0.5, h: 0.12, colour: '#ff4a10' }],
 };
 
 /** The plateau each painting has (the owner's paintings, PR #798): its four corners in the painting's px, measured from the paintings
@@ -172,6 +177,8 @@ export const PLATEAUS: Record<Area, Plateau> = {
   shrine: { left: [62, 666], top: [522, 480], right: [989, 698], bottom: [538, 962] },
   warcamp: { left: [100, 699], top: [550, 513], right: [994, 712], bottom: [482, 1008] },
   oasis: { left: [37, 683], top: [500, 449], right: [957, 652], bottom: [484, 984] },
+  keep: { left: [77, 734], top: [461, 494], right: [957, 736], bottom: [501, 1030] },
+  keepAfire: { left: [98, 702], top: [474, 469], right: [972, 700], bottom: [498, 975] },
 };
 /** How much wider than the board's tiles a plateau is laid: a narrow edge of clifftop round the board, not a field. */
 export const PLATEAU_FIT = 1.04;
@@ -283,7 +290,9 @@ export function matrixBox(m: Affine): { x0: number; y0: number; x1: number; y1: 
 }
 
 /** A land's painting, as the build serves it (`build.mjs` copies `src/art/vista/` and the service worker keeps it). */
-export const vistaUrl = (area: Area): string => `vista/${area}.webp`;
+export const vistaUrl = (area: Area): string => `vista/${paintingOf(area)}.webp`;
+/** THE FALL: whose painting a place shows: the keep has none of its own. */
+export const paintingOf = (area: Area): string => (area === 'keep' ? 'graveyard' : area === 'keepAfire' ? 'volcano' : area);
 
 function clamp(v: number, lo: number, hi: number): number {
   return lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));

@@ -3,7 +3,7 @@
 // each stretch's band (its army and land), each waystone's state (lit once claimed), the bosses, the player's place and best stage, the
 // camera's limits (pan and pinch, as the war table's) and what a tap finds. The view is `roadMapView.ts`.
 
-import type { Area } from './sim/board';
+import { type Area, landOf, type Land } from './sim/board';
 import { LAND_WORD } from './sim/nemesisMoments';
 import { lapOf, legArmy, legOf, roadLand, STRETCH, waystoneReward, waystoneStage } from './sim/road';
 import { rewardWords } from './roadRules';
@@ -76,7 +76,7 @@ export function legBand(leg: number, legs: number): LegBand {
   const a = legArmy(leg);
   const land = roadLand(leg);
   const piece = pieceSpot(leg, legs);
-  return { leg, y0, y1, army: a.id, armyName: a.name, land, landWord: LAND_WORD[land], lap: lapOf(leg), piece, side: piece[0] < ROAD_MAP.w / 2 ? 'left' : 'right' };
+  return { leg, y0, y1, army: a.id, armyName: a.name, land, landWord: LAND_WORD[landOf(land)], lap: lapOf(leg), piece, side: piece[0] < ROAD_MAP.w / 2 ? 'left' : 'right' };
 }
 
 /** Where a stretch's army piece stands: the spot in its band furthest from the road (its foot and its height above it, and the lettering
@@ -189,7 +189,7 @@ export const stoneGlow = (ms: number, state: StoneState, reduced: boolean): numb
   state === 'unlit' ? 0 : reduced ? (state === 'lit' ? 1 : 0.6) : state === 'lit' ? 1 + 0.15 * Math.sin(ms / 600) : 0.6 + 0.25 * Math.sin(ms / 900);
 
 /** The ink of each land's wash on the parchment (looks only): a faint colour laid under its stretch. */
-export const LAND_INK: Readonly<Record<Area, string>> = {
+export const LAND_INK: Readonly<Record<Land, string>> = {
   highlands: '#7d8a5a', forest: '#3f6b3a', snow: '#9fb6c8', desert: '#c89b55', volcano: '#a3452a', dungeon: '#5a5266', plains: '#8fa250',
   autumn: '#b0662c', swamp: '#4f6146', graveyard: '#5e6470', ruins: '#8a7d68', temple: '#b69a4a', crystal: '#7a8fc4', forge: '#8a4f2e',
   shrine: '#a8584f', warcamp: '#7a3b2e', oasis: '#4f9a8a',

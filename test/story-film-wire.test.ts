@@ -197,7 +197,10 @@ test('the page\u2019s hooks: each marks its film before it plays, holds in Auto 
   assert.ok(src.indexOf("endingFilm(rulerOf(settings().ruler).id);\n        markFilm(this.meta, 'the-ending')") < src.indexOf("void this.queueScene({ kind: 'armyClear', army: army.id })"));
   assert.match(src, /if \(storyFilmsOn\(!!this\.auto\) && endingDue\(clearedCount\(this\.meta\), this\.meta\)\) \{\s*markFilm\(this\.meta, 'the-ending'\);\s*saveMeta\(this\.meta\);\s*this\.notices\.owe\(oweEnding\)/);
   // (the intro: after Begin, before the king's pick)
-  assert.match(src, /await titleBeat\(\);[\s\S]{0,200}introFilm\(this\.meta\)[\s\S]{0,200}markFilm\(this\.meta, film\.name\);\s*saveMeta\(this\.meta\);\s*if \(!title\) await playStory\(film\);\s*\}\s*await pickKing/);
+  assert.match(src, /await titleBeat\(\);[\s\S]{0,200}introFilm\(this\.meta\)[\s\S]{0,200}markFilm\(this\.meta, film\.name\);\s*saveMeta\(this\.meta\);\s*if \(!shown\) await playStory\(film\);\s*\}/);
+  assert.match(src, /if \(!fell\) await this\.opening\(titled\);\s*const picked = pickKing/);
+  // (THE FALL: the first fight between the two)
+  assert.match(src, /if \(falls\) \{\s*await this\.opening\(!!title\);\s*saveMeta\(this\.meta\);\s*this\.wearFall\(true\);/);
   assert.match(src, /army && this\.pay\?\.firstClear && storyFilmsOn\(!!this\.auto\) && endingDue\(/);
   assert.match(src, /const film = storyFilmsOn\(false\) \? introFilm\(this\.meta\)/);
   // (no hook asks the Cinematics setting: it governs the painted scenes alone)

@@ -1,4 +1,5 @@
 import type { Reach } from './spellShapes';
+import { fallEnd, fallHurt, tickFall, type FallState } from './theFall';
 import { LAND_TERRAIN, layLandTerrain } from './landTerrain';
 import { LAND_SENSE, senseLand } from './landSense';
 import { passiveHooks, type UnitPv } from './passiveHooks';
@@ -566,6 +567,8 @@ export interface Battle {
   autoCasts?: number;
   /** The player's orders waiting for the next tick (`orders.ts`), and every order applied so far, with the king's spells: with the seed and the placing, a fight replays from it. */
   orders?: Order[];
+/** THE FALL (`theFall.ts`): the script of a new save's first fight; unset in every other. */
+  fall?: FallState;
   log?: LogEntry[];
   /** The party's tactic picked before the fight (`setTactic`), and the fight's own once it begins (`tactics.ts`). */
   tacticPick?: Tactic;
@@ -1131,6 +1134,8 @@ function stepOnce(b: Battle): BattleEvent[] {
   tickMythics(b, out);
   // (TEN-LIVES: a fallen hero whose five seconds are up rises, a life spent)
   if (b.lives) tickLives(b, out);
+  // (THE FALL: a new save's first fight, held to its script: `theFall.ts`)
+  if (b.fall) tickFall(b, out);
   if (b.kr) keptTick(b, out);
   if (b.bonds) tickBonds(b);
   if (b.warnings) tickWeakness(b, out);
@@ -1151,6 +1156,16 @@ function stepOnce(b: Battle): BattleEvent[] {
   // (the Nemesis War, phase 4: a duel ends with the champion's fall, the nemesis's, or its sixty seconds, `duelRing.ts`)
   if (b.duel) {
     if (duelEnd(b)) out.push({ kind: 'end', won: (b.phase as Phase) === 'won' });
+    return out;
+  }
+  // (THE FALL: its own end: won, won, lost)
+  if (b.fall) {
+    const end = fallEnd(b);
+    if (end) {
+      b.phase = end;
+      b.pending = [];
+      out.push({ kind: 'end', won: end === 'won' });
+    }
     return out;
   }
   let heroes = b.units.some((x) => x.alive && realHero(x));
@@ -1357,6 +1372,7 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (b.bonds && to.side === 'hero' && dmg >= to.hp) dmg = bondCover(b, to, dmg);
   // (KING-FIRST: Unbroken holds a hero at 1 health)
   if (to.undyingUntil !== undefined && to.undyingUntil > b.t && dmg >= to.hp) dmg = Math.max(0, to.hp - 1);
+  if (b.fall) dmg = fallHurt(b, by, to, dmg);
   mythicWound(to, Math.min(to.hp, dmg));
   to.hp = Math.max(0, to.hp - dmg);
   to.hurtAt = b.t;

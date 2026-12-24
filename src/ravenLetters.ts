@@ -4,7 +4,7 @@
 // flavour only, never a change to the odds (the owner's call). Each hero has a home land, where its raven flies. Words only, for stage 2's
 // Rookery and stage 3's letters; nothing in the sim reads this. Pure: no Pixi, no DOM.
 
-import type { Area } from './sim/board';
+import { type Area, landOf, type Land } from './sim/board';
 
 /** The four stages of a hero's reply, in order. */
 export const LETTER_STAGES = ['ignored', 'read', 'considering', 'coming'] as const;
@@ -442,14 +442,14 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
 };
 
 /** The lands a raven may be lost over, in words (`menuArt.ts`' `AREA_NAMES`, kept here so this file needs nothing else). */
-export const LOST_OVER: Readonly<Record<Area, string>> = {
+export const LOST_OVER: Readonly<Record<Land, string>> = {
   highlands: 'the Highlands', forest: 'the Greenwood', snow: 'the Snowfields', desert: 'the Dunes', volcano: 'the Ashlands', dungeon: 'the Dungeon',
   plains: 'the Meadows', autumn: 'the Autumn Wood', swamp: 'the Mire', graveyard: 'the Graveyard', ruins: 'the City Ruins', temple: 'the Ancient Temple',
   crystal: 'the Crystal Caves', forge: 'the Forge', shrine: 'the Moonlit Shrine', warcamp: 'the War Camp', oasis: 'the Oasis',
 };
 
 /** The flavour line of a raven lost on the way (never a change to the odds: the owner's call). */
-export const lostRavenLine = (land: Area): string => `One raven was lost over ${LOST_OVER[land]}`;
+export const lostRavenLine = (land: Area): string => `One raven was lost over ${LOST_OVER[landOf(land)]}`;
 
 /** A hero's reply at a stage, by its pleas received against those needed: none yet is ignored, under half read, half or more considering,
  *  all of them coming. */

@@ -16,7 +16,7 @@
 
 import { stunFor, chillFor, poisonFor, AILMENT_SWITCH } from './ailments';
 import { defOf, hurt, noteTerrain, tileOf, unitAt, type Battle, type BattleEvent, type Unit } from './battle';
-import { AREAS, boardOk, DEPLOY_ROWS, DIRS, standable, tileAt, type Area, type Board, type Hazard, type HazardKind, type Tile, type Trap } from './board';
+import { AREAS, boardOk, DEPLOY_ROWS, DIRS, standable, tileAt, type Area, type Board, type Hazard, type HazardKind, type Tile, type Trap, type Land } from './board';
 import { mixSeed, Rng } from './rng';
 import { weatherOf } from './weather';
 
@@ -48,6 +48,8 @@ export const LAND_HAZARDS: Record<Area, readonly Piece[]> = {
   shrine: ['ward', 'totem'],
   warcamp: ['spikes', 'brazier', 'totem'],
   oasis: ['mud', 'brambles'],
+  keep: [],
+  keepAfire: [],
 };
 
 /** How many pieces a board of the usual size is given at each level (min, max): sparse at first, more on later waves and harder tiers. */
@@ -100,7 +102,7 @@ export const fieldOk = (b: Board): boolean => b.w * b.d <= 400;
  *  copy); `Board.hazards` is made anew, so a board shared with the long map is never touched. */
 export function layFieldHazards(b: Board, seed: number, level: number): void {
   if (!FIELD_HAZARDS.on || level <= 0 || !fieldOk(b)) return;
-  const rng = new Rng(mixSeed(seed, FIELD_SALT, AREAS.indexOf(b.area)));
+  const rng = new Rng(mixSeed(seed, FIELD_SALT, AREAS.indexOf(b.area as Land)));
   const { w, d } = b;
   const rain = weatherOf(b) === 'rain';
   const kinds = LAND_HAZARDS[b.area].filter((k) => k !== 'lightning' || rain);

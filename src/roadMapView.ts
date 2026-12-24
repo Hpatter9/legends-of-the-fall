@@ -1,3 +1,4 @@
+import { landOf } from './sim/board';
 // LONG-ROAD 2 (docs/notes/long-road-2.md): the Long Road's map on the road page. One canvas: a long parchment scroll with the road inked
 // up it from the foot, each stretch a band of its land's wash with its army's war-table piece beside the road and its name lettered by it,
 // a pin at every stage (the road walked inked dark, the road ahead dashed), a dagger at each mid-boss, a waystone at each stretch's end
@@ -328,7 +329,7 @@ export class RoadMapView {
   /** A stretch's band: its land's wash laid soft at its edges, a dotted border at its top, its name lettered beside its army. */
   private drawBand(b: ReturnType<typeof legBand>): void {
     const g = this.g;
-    const ink = LAND_INK[b.land];
+    const ink = LAND_INK[landOf(b.land)];
     const gr = g.createLinearGradient(0, b.y0, 0, b.y1);
     gr.addColorStop(0, `${ink}00`);
     gr.addColorStop(0.18, `${ink}5c`);

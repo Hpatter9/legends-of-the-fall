@@ -529,6 +529,7 @@ const writeIndexHtml = () => {
             readFileSync('src/pixel.css', 'utf8') +
             readFileSync('src/equip.css', 'utf8') +
             readFileSync('src/twists.css', 'utf8') +
+            readFileSync('src/theFall.css', 'utf8') +
             readFileSync('src/talents.css', 'utf8') +
             readFileSync('src/codex.css', 'utf8') +
             readFileSync('src/awaken.css', 'utf8') +
