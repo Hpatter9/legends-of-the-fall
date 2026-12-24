@@ -8,6 +8,7 @@
 import { settleWave } from './armies';
 import type { Battle } from './battle';
 import { fallenHeroes } from './lives';
+import { mayFightAgain } from './lastWave';
 import type { Meta } from './meta';
 import { settleDaily } from './modes';
 import { settleFinds } from './runGear';
@@ -91,13 +92,14 @@ export const keepFall = (run: Run, store: Store): boolean => run.mode?.kind !== 
 /**
  * As the game starts: a run whose fight was lost as its page closed is ended as its result would have ended it, once: its record (an army's
  * best wave, the daily's day), its trophies' shards home, then over. The lost wave's own small XP, worked out from the fight, is not paid: the
- * fight is gone. Returns the runs ended, for the camp to name.
+ * fight is gone. Returns the runs ended, for the camp to name. LAST-WAVE RETRY: a run that may still fight its last wave again is left as it is,
+ * unless the choice is being let go (`letGo`: the run ended by the player, or another begun in its place).
  */
-export function settleFallen(m: Meta, store: Store): Run[] {
+export function settleFallen(m: Meta, store: Store, letGo = false): Run[] {
   const out: Run[] = [];
   for (const key of [RUN_KEY, ...Object.values(SLOT_KEYS)]) {
     const r = saved(key, store);
-    if (!r?.fell || r.over) continue;
+    if (!r?.fell || r.over || (!letGo && mayFightAgain(r))) continue;
     const stage = r.stage;
     finish(r, false);
     r.over = true;
