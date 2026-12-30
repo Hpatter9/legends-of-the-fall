@@ -182,7 +182,7 @@ for (const [w, h] of SIZES) {
   check(Math.abs((await boardTop(page)) - top0) <= 2, `${w}: the board above does not move (panel top ${top0.toFixed(0)} → ${(await boardTop(page)).toFixed(0)})`);
   check(p.picked.length === 1 && String(p.picked[0]) === p.chosen, `${w}: the knight wears the picked ring and chevron`);
   await shot(page, 'runes', w);
-  // (a tap on one of the stones circling the knight: its stats, not the sockets card; the Runes heading's Sockets opens the card)
+  // (a tap on one of the stones circling the knight: its stats, not the sockets card (ONE-RUNE took the panel's own button to it away))
   await tap(page, await heroStill(page, 'samurai'));
   const stone = await page.evaluate(() => {
     const g = window.__game;
@@ -200,12 +200,6 @@ for (const [w, h] of SIZES) {
   check(!!stone && p.vis && p.runes.length === 2 && !(await sockOpen()), `${w}: a tap on a stone circling the knight opens its stats, not the sockets card`);
   await page.evaluate(() => { const el = document.getElementById('deployLive'); el.scrollTop = el.scrollHeight; });
   await wait(page, 150);
-  const sk = await page.evaluate(() => { const b = document.querySelector('#deployLive .fhlSockets')?.getBoundingClientRect(); return b && { x: b.left + b.width / 2, y: b.top + b.height / 2, h: b.height }; });
-  if (sk) await page.mouse.click(sk.x, sk.y);
-  await wait(page, 400);
-  check(!!sk && (await sockOpen()), `${w}: the Runes heading's Sockets opens the knight's Rune sockets card`);
-  await shot(page, 'sockets', w);
-  await page.evaluate(() => { const m = [...document.querySelectorAll('.om')].find((e) => e.closest('#runeSockets')); m?.querySelector('.omBack')?.click(); });
   await wait(page, 400);
   await page.evaluate(() => { document.getElementById('deployLive').scrollTop = 0; });
   // (the panel scrolled to its runes, for the record)

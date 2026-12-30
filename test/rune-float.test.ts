@@ -29,7 +29,8 @@ const stars = (m: Meta, n: number): void => {
 
 /** A run's runes: the bag, and what the knight wears. */
 const runes = (bag: [Rune['kind'], number][], worn: Record<string, [Rune['kind'], number][]> = {}): RuneState => {
-  const s = newRunes();
+  // (a run begun before ONE-RUNE, three runes a hero: `one-rune.test.ts` holds the new limit)
+  const s: RuneState = { ...newRunes(), slots: SOCKETS };
   for (const [kind, lv] of bag) s.bag.push({ id: s.next++, kind, lv: lv as Rune['lv'] });
   for (const [hero, list] of Object.entries(worn)) s.worn[hero] = list.map(([kind, lv]) => ({ id: s.next++, kind, lv: lv as Rune['lv'] }));
   return s;

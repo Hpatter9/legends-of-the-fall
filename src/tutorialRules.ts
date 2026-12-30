@@ -196,9 +196,9 @@ export const TUTORIALS: readonly Tutorial[] = [
     raised: true,
     title: 'A rune',
     lines: [
-      'A rune floats over the bar: a foe dropped it. Drag it onto a hero to set it.',
+      'A rune floats over the bar: a foe dropped it. Tap it, then tap a hero to give it.',
       'Each colour gives that hero a power: ember burns, gale hastens, wellspring mends.',
-      'Drag two runes of a level together to make a stronger one.',
+      'A hero carries one rune. Two of one colour and level merge into a stronger one: tap one, then the other.',
     ],
     art: 'ui/rune-bench/rune-auto.webp',
     at: 'deploy',
@@ -210,7 +210,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'autoRunes',
     title: 'Rune Auto unlocked',
-    lines: ['Auto now sets the runes floating above the panel into your heroes as it places them, the best for each.', 'Drag a rune by hand whenever you would rather choose.'],
+    lines: ['Auto now sets the runes floating above the panel into your heroes as it places them, the best for each.', 'Tap a rune, then a hero, whenever you would rather choose.'],
     art: 'ui/rune-bench/rune-auto.webp',
     at: 'deploy',
     point: '#auto',
