@@ -28,7 +28,7 @@ for (const way of ways.length ? ways : ['guided', 'still', 'lone', 'deaf', 'wild
     await page.locator('#titleBeat button').last().click({ timeout: 240000 });
     for (;;) {
       if (await page.evaluate(() => !!document.querySelector('.fallRoot'))) break;
-      // (the intro film: skipped with a tap or its button)
+      // (the talk in the hall: skipped with its button)
       await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^Skip/.test(b.textContent ?? '') && !b.classList.contains('fallSkip'))?.click());
       await page.waitForTimeout(400);
     }
@@ -40,7 +40,7 @@ for (const way of ways.length ? ways : ['guided', 'still', 'lone', 'deaf', 'wild
     return {
       fall: !!g.fall, over: !!g.fall?.over, stage: g.run.stage, phase: b.phase, t: b.t, s: b.fall ? { ...b.fall, graves: undefined } : null, lives: b.lives?.left, up: b.units.filter((u) => u.alive && u.side === 'hero' && u.owner === undefined).length, foes: b.units.filter((u) => u.alive && u.side === 'foe').length,
       say: marked ? document.querySelector('.fallSay').textContent : '', at: marked ? r(document.querySelector('.fallRing')) : null, line: document.querySelector('.fallLine.on')?.textContent ?? '', dark: document.querySelector('.fallWords.on')?.textContent ?? (document.querySelector('.fallName.on') ? '(the name)' : ''),
-      king: !!document.querySelector('#kingPick'), spots: [...document.querySelectorAll('#bench .card')].map((c) => ({ id: +c.dataset.id, placed: c.classList.contains('placed') })), playing: g.eid.playing, shown: g.ultm.queue.current?.name ?? '', result: !document.getElementById('result').hidden, veil: [...document.querySelectorAll('.omVeil, #tip:not([hidden])')].map((e) => e.id).join(),
+      king: !!document.querySelector('#kingPick'), film: !!document.getElementById('filmHost'), spots: [...document.querySelectorAll('#bench .card')].map((c) => ({ id: +c.dataset.id, placed: c.classList.contains('placed') })), playing: g.eid.playing, shown: g.ultm.queue.current?.name ?? '', result: !document.getElementById('result').hidden, veil: [...document.querySelectorAll('.omVeil, #tip:not([hidden])')].map((e) => e.id).join(),
     };
   });
   let nap = 0;
@@ -58,11 +58,13 @@ for (const way of ways.length ? ways : ['guided', 'still', 'lone', 'deaf', 'wild
   let last = '', closed = new Set(), z = 7, wound = null, lastDid = 0;
   const rnd = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   const log = [];
-  let won = false;
+  let won = false, filmed = false;
   for (;;) {
     const v = await look();
     if ((v.result || (v.veil && !v.king)) && !log.at(-1)?.startsWith('A CARD')) { log.push(`A CARD over it: ${v.veil || 'result'}`); bad++; }
-    if (v.king && !v.fall) break;
+    if (v.king && v.over) break;
+    // (the intro film follows it: watched a while, as a card must not come up under it, then skipped)
+    if (v.film) { if (!filmed) { filmed = true; log.push(`${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s  the intro film`); await page.waitForTimeout(12000); await shot('the-intro-film'); } await page.evaluate(() => document.querySelector('#filmHost .efSkip')?.click()); await page.waitForTimeout(100); continue; }
     if (Date.now() - t0 > 600e3) { log.push('STUCK: ten minutes'); bad++; break; }
     const key = v.dark ? `dark:${v.dark}` : `${v.stage}:${v.phase}:${v.say || v.line || v.s?.ask || ''}`;
     if (key !== last) {
@@ -107,8 +109,13 @@ for (const way of ways.length ? ways : ['guided', 'still', 'lone', 'deaf', 'wild
     }
     await page.waitForTimeout(150);
   }
+  if (!filmed) { log.push('THE INTRO FILM NEVER CAME'); bad++; }
   if (won) { log.push('IT WAS WON'); bad++; }
-  await page.waitForTimeout(700);
+  // (a player reads the three: the lost board must not be settled under them)
+  const still = await look();
+  await page.waitForTimeout(6000);
+  if ((await look()).t !== still.t) { log.push('THE FIGHT WENT ON under the king\'s pick'); bad++; }
+  if ((await look()).result) { log.push('A RESULT CARD under the king\'s pick'); bad++; }
   await shot('the-king-pick');
   const save = await page.evaluate(() => JSON.parse(localStorage.getItem('legends.meta')));
   const clean = save.fall?.done === true && save.king?.owned?.length === 0 && !Object.keys(save.xp ?? {}).length && !save.eidolons && !localStorageRun(save) && save.crowns === (await page.evaluate(() => window.__game.meta.crowns));

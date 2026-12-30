@@ -140,7 +140,7 @@ import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweFou
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, armyFilmShort, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, shortMark, storyFilmsOn, warlordFilm } from './storyFilmRules';
 import { armyFilmsOn, offerFilm, playStory, warmIntro } from './storyFilm';
-import { playFilm } from './eidolonFilm';
+import { filmPlaying, playFilm } from './eidolonFilm';
 import { castleRank, castleTopRank, sitesToPlace } from './sim/keepMap';
 import { showSpellTier } from './spellTierCard';
 import { showThemeBanner } from './themeView';
@@ -294,7 +294,8 @@ import { CHAINS } from './sim/eidolonChainData';
 import { readMs } from './popupGuardRules';
 import { markReady, playMergeThread } from './mergeMark';
 import { tapMerge } from './mergeMarkRules';
-import { GATE_U, FALL_EIDOLON, FALL_KING, FALL_SPELL, FALL_TWIN, FALL_WAVES, isFall } from './sim/theFall';
+import { GATE_U, FALL_EIDOLON, FALL_KING, FALL_PARTY, FALL_SPELL, FALL_TWIN, FALL_WAVES, isFall } from './sim/theFall';
+import { FALL_EVE } from './sim/fallScene';
 import { FALL_OPENS, fallDid, fallDue, fallOver, fallHorn, fallMeta, fallRun, fallTwin, fallWave } from './sim/theFallRun';
 import { FALL_BEAT, FALL_WORDS, fallEnding, FallView } from './theFallView';
 import { onDevEidolons, onDevGrant, onSettings, onStoryAgain, openSettings, refreshUpdatesDot, SAVE_KEYS, setSetting, settings, saverOn } from './settings';
@@ -626,20 +627,24 @@ class Game {
     //  or cannot be had, at Begin whatever the film does, or after eight seconds)
     let begun: () => void = () => undefined;
     const begin = new Promise<void>((ok) => (begun = ok));
-    const filmIn = fresh ? Promise.race([warmIntro(), begin, new Promise((ok) => setTimeout(ok, 8000))]) : Promise.resolve();
+    // (INTRO-AFTER: where the Fall opens the game the intro follows it, and is fetched while it is fought: `showFall`)
+    const fallFirst = fresh && (toolsOn() ? new URLSearchParams(location.search).has('fall') : FALL_OPENS.on);
+    const filmIn = fresh && !fallFirst ? Promise.race([warmIntro(), begin, new Promise((ok) => setTimeout(ok, 8000))]) : Promise.resolve();
     // (FIX-SPEED 2, docs/notes/fix-speed.md: the fighters' sheets are no longer all waited for here: the worn ruler's alone, and below,
     //  once the save and its run are read, the sheets the first screens draw (`firstSheets`); the rest come behind)
     const art = filmIn.then(() => Promise.all([loadRuler(rulerOf(settings().ruler).id).catch(() => undefined), loadBoardArt(), loadFx()]));
     // (FILM-WIRE-2: the intro follows Begin (a tap, so it plays with sound); once a save, never again: marked below, once there is one.
     //  It waits for the pictures to be done where the line is fast, two seconds at the most where it is slow: `openingRules.ts`)
-    const intro = fresh && storyFilmsOn(false) ? introFilm({}) : undefined;
+    // (INTRO-AFTER: with the Fall first, the talk in the hall has this place, and hides the loading as the film did)
+    const intro = fresh && !fallFirst && storyFilmsOn(false) ? introFilm({}) : undefined;
     const film = async (): Promise<void> => {
       begun();
-      if (!intro) return;
+      if (!intro && !fallFirst) return;
       const code = performance.getEntriesByType('resource').find((r) => /\/game\.js(\?|$)/.test(r.name)) as PerformanceResourceTiming | undefined;
       const wait = filmWait(code?.encodedBodySize ?? 0, code ? code.responseEnd - code.requestStart : 0);
       await Promise.race([art, new Promise((ok) => setTimeout(ok, wait))]);
-      await playStory(intro);
+      if (fallFirst) await this.fallEve();
+      else await playStory(intro);
     };
     const title = fresh ? fontsIn.then(() => titleBeat()).then(film) : null;
     await Promise.all([art, fontsIn]);
@@ -707,9 +712,12 @@ class Game {
     const falls = !seed && fallDue(this.meta) && (toolsOn() ? query.has('fall') : FALL_OPENS.on);
     let firstSession = false;
     if (falls) {
-      await this.opening(!!title);
+      // (INTRO-AFTER: the intro film is not here but at its end, `endFall`)
+      if (!title) await titleBeat();
       saveMeta(this.meta);
       this.wearFall(true);
+      // (FALL-EVE: the talk in the hall before it: a new player has just had it, as the page loaded; none for one who closed the game in a later wave)
+      if (!title && fallWave(this.fall!.kept) === 1) await this.fallEve();
     } else firstSession = await this.choose(seed, !!title);
     // (KING-FIRST: the Spell Lectern's refund, told once)
     if (this.meta.lecternPaid) {
@@ -1060,7 +1068,8 @@ class Game {
     this.app.ticker.add(
       () => {
         try {
-          this.app.render();
+          // (INTRO-AFTER: not under a film, which covers it: half a minute of pictures nobody saw were kept for its end, and held the page there)
+          if (!filmPlaying()) this.app.render();
           if (this.frameOk) this.loopWell();
         } catch (err) {
           // (a frame at fault whose drawing faults too is one fault, not two)
@@ -1352,10 +1361,22 @@ class Game {
     Object.assign(this.meta, m);
   }
 
+  /** FALL-EVE: the king and his four in the hall, before the first wave: who they are and what is at the gate (`sim/fallScene.ts`). It is the
+   *  fight's sense, so it plays whatever the Cinematics setting says (and, on a new player's first load, before there is a save to read); a scene that fails never keeps the fight from starting. */
+  private async fallEve(): Promise<void> {
+    await this.scenes.play(FALL_EVE, { party: FALL_PARTY }).catch(() => undefined);
+  }
+
+  /** INTRO-AFTER: the intro film, if a save has yet to see it: it follows the Fall. */
+  private introAfter(m: Meta): ReturnType<typeof introFilm> {
+    return storyFilmsOn(false) ? introFilm(m) : undefined;
+  }
+
   /** Its marks and lines, once the board is up. */
   private showFall(): void {
     if (!this.fall) return;
     this.setSpeed(1);
+    if (this.fall.first && this.introAfter(this.fall.kept)) void warmIntro();
     if (this.run.stage === FALL_WAVES) fallHorn(this.meta);
     document.body.dataset.fall = String(this.run.stage);
     this.fall.view = new FallView({
@@ -1456,18 +1477,26 @@ class Game {
     if (!f || f.over) return;
     f.over = true;
     if (full) await new Promise((ok) => setTimeout(ok, 900));
-    const end = await fallEnding(full);
+    const film = f.first ? this.introAfter(f.kept) : undefined;
+    const end = await fallEnding(full, !!film);
+    // (a fight skipped in its middle stands still under what follows, till its board is gone)
+    this.sceneHold++;
     f.view?.close();
     delete document.body.dataset.fall;
     this.eid.fightOver();
     this.ultm.clear();
     endFight();
+    if (f.first) {
+      // (seen through, on the player's own save: it is still put by while the film plays, so the lost board under it is never settled as theirs)
+      fallOver(f.kept);
+      // (INTRO-AFTER, the owner: "the intro scene should come after this losing battle so it feels like moving on from this lost keep into the one we control")
+      if (film) markFilm(f.kept, film.name);
+      saveMeta(f.kept);
+      if (film) await playStory(film, true);
+    }
     this.dress(f.kept);
     holdSavesTo(null);
-    this.fall = null;
     if (f.first) {
-      fallOver(this.meta);
-      saveMeta(this.meta);
       await this.choose(0, true, end.clear);
       this.run = armyRun((Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
       if (easyStartFor(this.meta)) this.run.easyStart = true;
@@ -1477,6 +1506,9 @@ class Game {
     if (f.first) saveRun(this.run);
     this.setSpeed(settings().speed as 1 | 2 | 3);
     this.setsOut = f.first;
+    // (the Fall is on until its lost board is gone: put off sooner, that board was settled under the king's pick as the player's own loss, with pay)
+    this.fall = null;
+    this.sceneHold--;
     this.newBattle();
     if (!f.first) {
       this.home.open();
@@ -1491,10 +1523,10 @@ class Game {
     this.run = fallRun(1);
     this.syncPool();
     this.placed.clear();
-    this.home.leave(() => {
+    void this.fallEve().then(() => this.home.leave(() => {
       this.newBattle();
       this.showFall();
-    });
+    }));
   }
 
   /* -------------------------------------------------------------- the fight */

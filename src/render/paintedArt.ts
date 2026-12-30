@@ -191,7 +191,7 @@ export function figArt(key: FigKey): { url: string; fit: FigFit } | null {
     case 'foe':
       return FOES[id] ? { url: FOES[id], fit: 'cutout' } : null;
     case 'king': {
-      const url = RULERS[settings().ruler];
+      const url = RULERS[(id || settings().ruler) as keyof typeof RULERS];
       return url ? { url, fit: 'cutout' } : null;
     }
     default:

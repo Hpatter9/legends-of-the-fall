@@ -14,8 +14,8 @@ export const FALL_WORDS = {
   fight: 'Now fight.',
   merge: 'Two alike. Drag one on to the other.',
   ult: 'The storm is hers. Tap to loose it.',
-  book: 'The king has fire. Tap his book.',
-  spell: 'Tap the meteor.',
+  book: 'The king has a spell ready. Tap his book.',
+  spell: 'Tap the bone spear.',
   aim: 'Now tap the dead.',
   horn: 'Blow the War Horn.',
   call: 'Call the light.',
@@ -238,8 +238,9 @@ export class FallView {
   }
 }
 
-/** The end: the king taken, the dark, "One keep still stands", and the game's name. Settles as the name is up; `clear` lifts it off what comes next. */
-export async function fallEnding(full: boolean): Promise<{ clear: () => void }> {
+/** The end: the king taken, the dark, "One keep still stands", and the game's name. Settles as the name is up; `clear` lifts it off what comes next.
+ *  `film`: the intro follows, which tells of the one keep left and ends on the game's name itself, so neither is said here; the dark stays behind it. */
+export async function fallEnding(full: boolean, film = false): Promise<{ clear: () => void }> {
   const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
   const dark = el('fallDark');
   const words = el('fallWords');
@@ -255,7 +256,7 @@ export async function fallEnding(full: boolean): Promise<{ clear: () => void }> 
   dark.classList.add('on');
   await wait(full ? 1100 : 500);
   if (full) {
-    for (const [i, t] of FALL_WORDS.end.entries()) {
+    for (const [i, t] of FALL_WORDS.end.slice(0, film ? 1 : undefined).entries()) {
       words.textContent = t;
       words.classList.add('on');
       await beat(i ? 2600 : 3000);
@@ -263,8 +264,11 @@ export async function fallEnding(full: boolean): Promise<{ clear: () => void }> 
       await wait(500);
     }
   }
-  name.classList.add('on');
-  await beat(full ? 2800 : 1400);
+  if (film) dark.classList.add('under');
+  else {
+    name.classList.add('on');
+    await beat(full ? 2800 : 1400);
+  }
   return {
     clear: () => {
       dark.classList.add('off');

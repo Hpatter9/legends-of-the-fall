@@ -11,7 +11,7 @@ lit from behind by a light that moves, every scene turning into the next inside 
 ## In the game
 
 **Where it plays:** as the old one did (FILM-WIRE-2, [film-wire-2.md](film-wire-2.md)): on a brand-new save, after the title card's Begin
-(a tap, so it plays with sound), before the king's pick, once (`introFilm`, `Meta.films`). With reduced motion the card "The story so far"
+(a tap, so it plays with sound), before the king's pick, once; since the Fall opens the game, after that battle (INTRO-AFTER, [the-fall.md](the-fall.md)), out of the dark and not off the title's painting (`introFilm`, `Meta.films`). With reduced motion the card "The story so far"
 offers it with Watch. Nothing else in the game shows the intro, so there is no other place to watch it again. It keeps the old film's name
 in the save, so a save that saw that one is not shown this one, and a save that has its king never comes to it.
 
