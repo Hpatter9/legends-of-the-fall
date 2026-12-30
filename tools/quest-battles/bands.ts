@@ -18,7 +18,7 @@ import { NEW_BATTLES, castOf, forgetQuestArmies, type QuestBattle } from '../../
 import { QUESTS } from '../../src/sim/questData';
 import { openLevel, starsOf } from '../../src/sim/questStars';
 import { startQuestBattle } from '../../src/sim/questRun';
-import { boostOf, finish, startStage, summon, type Owned } from '../../src/sim/run';
+import { boostOf, finish, SQUAD, startStage, summon, type Owned } from '../../src/sim/run';
 import { heroStats, learn, tierNodes } from '../../src/sim/talents';
 import { ARMIES } from '../../src/sim/armies';
 import { savedAt, maybeSpells } from '../autoplay';
@@ -54,7 +54,7 @@ function castleAt(L: number): Castle {
 /** Win rate of a battle for a save-like party at `level`. */
 function rate(qb: QuestBattle, level: number): number {
   const cast = qb.cast.map((s) => s.heroes[0]);
-  const party = [...new Set([...cast, ...FILL])].slice(0, 5);
+  const party = [...new Set([...cast, ...FILL])].slice(0, SQUAD);
   let wins = 0;
   for (let i = 1; i <= tries; i++) {
     const m: Meta = savedAt(level, party, 2000 + i);
@@ -71,7 +71,7 @@ function rate(qb: QuestBattle, level: number): number {
       autoEvent(run);
       autoMerge(run);
       while (summon(run)) autoMerge(run);
-      run.squad = pickSquad(run, m, castIds).slice(0, qb.most ?? 5).map((h) => h.id);
+      run.squad = pickSquad(run, m, castIds).slice(0, qb.most ?? SQUAD).map((h) => h.id);
       const b = startStage(run);
       autoDeploy(b, run, m, bf);
       fight(b);

@@ -3,8 +3,8 @@
 // (`COMBOS`) read by one engine: `startCombo` when the fight begins, `tickCombo` every tick (feeds the bar and fires the move) and
 // `landCombo` when the move lands (its `beats`). No randomness: nothing here draws from any stream, so a fight plays out the same.
 //
-// The rules: the five must all be on the board (not summons) when the fight starts. The bar fills from what they do: each second, each blow
-// they deal, each blow they take and each skill they cast. A fallen member takes its fifth of the feeding with it, and with fewer than three standing the bar stops (the page dims it). When full, the survivors
+// The rules: four of the five must be on the board (not summons) when the fight starts (PARTY-FOUR: all five, while a party was five). The bar fills from what they do: each second, each blow
+// they deal, each blow they take and each skill they cast. A fallen member takes its share of the feeding with it, and with fewer than three standing the bar stops (the page dims it). When full, the survivors
 // stop for a moment (`CAST_MS`), the move lands (`LAND_MS` later), the bar empties and fills again.
 
 import { atkOf, defOf, hurt, type Battle, type BattleEvent, type Unit } from './battle';
@@ -26,7 +26,9 @@ const FEED_CAST = 8;
 /** How long the five are busy casting, and when the move lands after it starts (ms). */
 export const CAST_MS = 1600;
 export const LAND_MS = 1100;
-/** The fewest of the five that must still stand for the bar to fill and the move to go off. */
+/** PARTY-FOUR: how many of a set's five must take the field together to swear its Last Oath. */
+export const COMBO_FIELD = 4;
+/** The fewest of them that must still stand for the bar to fill and the move to go off. */
 export const MIN_ALIVE = 3;
 
 /** What a combo's move does when it lands: each beat is one effect, in order. */
@@ -81,7 +83,7 @@ export const COMBOS: readonly Combo[] = [
   },
   {
     id: 'shadowClan', heroes: ['samurai', 'kunoichi', 'ninjaMonk', 'karasu', 'mercenary'], name: 'The Shadow Clan', move: 'Thousand Cuts', tone: 'shadow',
-    text: 'The five flash through the field: every foe takes a storm of cuts and bleeds for 4s, and every ally is hastened for 5s',
+    text: 'They flash through the field: every foe takes a storm of cuts and bleeds for 4s, and every ally is hastened for 5s',
     beats: [{ k: 'hurt', mult: 0.77 }, { k: 'burn', mult: 0.055, ms: 4000, kind: 'bleed' }, { k: 'haste', ms: 5000 }],
   },
   {
@@ -111,7 +113,7 @@ export const COMBOS: readonly Combo[] = [
   },
   {
     id: 'bloodCourt', heroes: ['vampireLord', 'hemomancer', 'nightstalker', 'bloodGargoyle', 'dhampir'], name: 'The Night Kin', move: 'Blood Moon', tone: 'blood',
-    text: 'A blood moon rises over the field: every foe is struck and bleeds for 4s, while the five drink back a tenth of their health and every ally is hastened for 4s',
+    text: 'A blood moon rises over the field: every foe is struck and bleeds for 4s, while they drink back a tenth of their health and every ally is hastened for 4s',
     beats: [{ k: 'hurt', mult: 0.65 }, { k: 'burn', mult: 0.055, ms: 4000, kind: 'bleed' }, { k: 'mendFive', share: 0.1 }, { k: 'haste', ms: 4000 }],
   },
 ];
@@ -134,21 +136,21 @@ export interface ComboState {
   broken: boolean;
   /** How many of the five have fallen (the bar fills slower, and shows it). */
   fallen: number;
-  /** The ids of the five fighters. */
+  /** The ids of its fighters: four of the five, or all of them. */
   ids: number[];
   /** When the move lands, while it is under way (ms into the fight); the bar holds until then. */
   landAt?: number;
 }
 
-/** The combo whose five heroes are all among these kinds (the first one, if two are). */
-export const comboOf = (kinds: readonly string[]): Combo | undefined => ANY_COMBO.find((c) => c.heroes.every((k) => kinds.includes(k)));
+/** The combo at least `COMBO_FIELD` of whose five heroes are among these kinds (the first one, if two are). */
+export const comboOf = (kinds: readonly string[]): Combo | undefined => ANY_COMBO.find((c) => c.heroes.filter((k) => kinds.includes(k)).length >= COMBO_FIELD);
 
 /** Look for a combo among the placed heroes as the fight starts. */
 export function startCombo(b: Battle): void {
   const placed = b.units.filter((x) => x.side === 'hero' && x.alive && !defOf(x).summon);
   const c = comboOf(placed.map((x) => x.def));
   if (!c) return;
-  b.combo = { id: c.id, charge: 0, fired: 0, broken: false, fallen: 0, ids: c.heroes.map((k) => placed.find((x) => x.def === k)!.id) };
+  b.combo = { id: c.id, charge: 0, fired: 0, broken: false, fallen: 0, ids: c.heroes.flatMap((k) => placed.find((x) => x.def === k)?.id ?? []) };
 }
 
 const membersOf = (b: Battle, s: ComboState): Unit[] => s.ids.map((id) => b.units.find((x) => x.id === id)!).filter((x) => x && x.alive);
@@ -170,7 +172,8 @@ export function tickCombo(b: Battle, out: BattleEvent[]): void {
     } else if (e.kind === 'skill' && mine.has(e.by)) feed += FEED_CAST;
   }
   // (a fallen member takes its share of the feeding with it)
-  s.charge = Math.min(COMBO_NEED, s.charge + (feed * members.length) / s.ids.length);
+  // (PARTY-FOUR: four feed it as fast as the five did)
+  s.charge = Math.min(COMBO_NEED, s.charge + (feed * (5 / s.ids.length) * members.length) / s.ids.length);
   if (s.charge < COMBO_NEED || !foesOf(b, members[0]).length) return;
   // (the five stop and cast together; the move lands a moment later)
   const c = comboById(s.id)!;

@@ -36,6 +36,11 @@ import type { DevGift } from './sim/devGrant';
 import { ENTRANCE_SETTINGS, type EntranceSetting } from './bossEntranceRules';
 import { stopSaves } from './sim/saveGuard';
 import { answersSure, tapAt } from './sureRules';
+import { buzz, canBuzz } from './buzz';
+import { REMINDER_WORDS } from './reminderRules';
+import { canRemind, setReminders } from './reminders';
+import { REPORT_WORDS } from './reportRules';
+import { showReport } from './reportView';
 
 const KEY = 'legends.settings';
 
@@ -67,6 +72,10 @@ export interface Settings {
   numbers: boolean;
   /** Battery saver: 30 frames a second (60 without it), the canvases at 1.5 device pixels to a CSS pixel, fewer effects (COOL-RUN). The player's own choice: `saverOn()` adds the automatic cool mode. */
   saver: boolean;
+  /** BUZZ (`buzzRules.ts`): the phone vibrates on a merge, a hero's ultimate and a boss's fall. */
+  buzz: boolean;
+  /** REMINDERS (`reminderRules.ts`): the phone tells a player who is away that the builders are done or the stamina full. Off until turned on. */
+  reminders: boolean;
   /** Keep the screen on during a fight. */
   awake: boolean;
   /** Whether heroes pipe up in small speech bubbles (hired, placed, a win or a loss, a bit of banter). */
@@ -105,7 +114,7 @@ export interface Settings {
 /** Whether the phone asks for reduced motion ("Pause while aiming" is on by default for it). */
 const calmByDefault = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const DEFAULTS: Settings = { ruler: DEFAULT_RULER, music: 100, effects: 100, volCurve: true, speed: 1, shake: true, numbers: true, saver: false, awake: true, quips: true, cinematics: false, cineOff: true, ultFull: true, ultShort: false, eidolonFull: true, aimPause: calmByDefault(), kingField: true, duchessHat: 'none', nemesisCut: 'full', bossEntrance: 'full' };
+export const DEFAULTS: Settings = { ruler: DEFAULT_RULER, music: 100, effects: 100, volCurve: true, speed: 1, shake: true, numbers: true, saver: false, buzz: true, reminders: false, awake: true, quips: true, cinematics: false, cineOff: true, ultFull: true, ultShort: false, eidolonFull: true, aimPause: calmByDefault(), kingField: true, duchessHat: 'none', nemesisCut: 'full', bossEntrance: 'full' };
 
 /** The settings from what was saved (`raw`, the stored text or null): anything missing or wrong falls back to the default. */
 export function parseSettings(raw: string | null): Settings {
@@ -139,6 +148,8 @@ export function parseSettings(raw: string | null): Settings {
     shake: flag(saved.shake, DEFAULTS.shake),
     numbers: flag(saved.numbers, DEFAULTS.numbers),
     saver: flag(saved.saver, DEFAULTS.saver),
+    buzz: flag(saved.buzz, DEFAULTS.buzz),
+    reminders: flag(saved.reminders, DEFAULTS.reminders),
     awake: flag(saved.awake, DEFAULTS.awake),
     quips: flag(saved.quips, DEFAULTS.quips),
     // (CINE-OFF: a save from before the switch was turned off for everyone is turned off once, whatever it held; after that it is kept)
@@ -206,7 +217,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 let wired = false;
 
 /** The submenus of the page (the owner's ask: the options condensed into a short list of menus that open on a tap). */
-export type Page = 'sound' | 'display' | 'gameplay' | 'ruler' | 'data' | 'dev' | 'diag' | 'updates' | 'about' | 'credits' | 'tutorials';
+export type Page = 'sound' | 'display' | 'gameplay' | 'ruler' | 'data' | 'dev' | 'diag' | 'updates' | 'about' | 'credits' | 'tutorials' | 'report';
 
 /** Each submenu's name and its one-line hint on the top list, in the order shown. */
 const PAGES: readonly { id: Page; title: string; hint: string }[] = [
@@ -218,6 +229,8 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
   { id: 'data', title: 'Save and data', hint: 'A save code to move your keep to another browser or phone; start over' },
   { id: 'dev', title: 'Developer', hint: 'Crowns, pleas and ravens for testing; unlock all the Eidolons' },
+  // (REPORT: a card of its own over the list, `reportView.ts`)
+  { id: 'report', ...REPORT_WORDS.row },
   { id: 'diag', title: 'Diagnostics', hint: 'The stops of half a second or more the game has seen on this device, and how fast it draws the scenes' },
   { id: 'updates', title: 'Updates and notes', hint: 'What changed in each version' },
   { id: 'about', title: 'About', hint: 'Version and credits' },
@@ -309,12 +322,16 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
           ? toggleRow('Screen shake', 'Shakes, and flashes white on a crit or a big kill', 'shake', s.shake)
           : toggleRow('Impact flashes', 'A white flash and a held beat on a crit or a big kill', 'shake', s.shake),
         toggleRow('Damage numbers', 'The numbers that pop up when a fighter is hit', 'numbers', s.numbers),
+        // (BUZZ: only on a phone that can)
+        ...(canBuzz() ? [toggleRow('Vibration', 'The phone buzzes when heroes merge, an ultimate fires or a boss falls', 'buzz', s.buzz)] : []),
         toggleRow('Battery saver', '30 frames a second and a lighter picture. Comes on by itself on a hot phone or a low battery', 'saver', s.saver),
         toggleRow('Keep screen awake', 'The screen stays on while the game is open', 'awake', s.awake),
       ];
     case 'gameplay':
       return [
         speedRow(s.speed),
+        // (REMINDERS: the Android app alone can)
+        ...(canRemind() ? [remindersRow(s.reminders)] : []),
         toggleRow('Hero voices', 'Heroes speak now and then in a small speech bubble, and Duchess bleats', 'quips', s.quips),
         toggleRow('Cinematics', 'The story scenes at big moments (the films play either way). Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
         toggleRow('Painted story scenes', 'The story scenes as painted panels. Off, they play as shadow plays before stained glass', 'paintedScenes', s.paintedScenes === true),
@@ -343,6 +360,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       return aboutRows();
     case 'credits':
     case 'tutorials':
+    case 'report':
       return [];
   }
 }
@@ -378,7 +396,7 @@ function menuRow(p: (typeof PAGES)[number]): HTMLElement {
   chevron.setAttribute('aria-hidden', 'true');
   chevron.textContent = '›';
   b.append(text, chevron);
-  b.addEventListener('click', () => (p.id === 'credits' ? showCredits(b) : p.id === 'tutorials' ? showTutorials(b) : go(p.id)));
+  b.addEventListener('click', () => (p.id === 'credits' ? showCredits(b) : p.id === 'tutorials' ? showTutorials(b) : p.id === 'report' ? showReport(b) : go(p.id)));
   return b;
 }
 
@@ -788,7 +806,7 @@ function entranceRow(value: EntranceSetting): HTMLElement {
   return r;
 }
 
-function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField' | 'paintedScenes', value: boolean): HTMLElement {
+function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'buzz' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField' | 'paintedScenes', value: boolean): HTMLElement {
   const [r] = row(title, hint);
   const b = document.createElement('button');
   b.className = value ? 'toggle on' : 'toggle';
@@ -796,7 +814,28 @@ function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'save
   b.setAttribute('aria-pressed', String(value));
   b.addEventListener('click', () => {
     setSetting(key, !value);
+    // (turned on, it says so in its own way)
+    if (key === 'buzz' && !value) buzz('merge');
     draw();
+  });
+  r.append(b);
+  return r;
+}
+
+/** REMINDERS: on, the phone asks the player first; refused, the switch stays off and the row says where to allow it. */
+function remindersRow(value: boolean): HTMLElement {
+  const [r, text] = row(REMINDER_WORDS.row, REMINDER_WORDS.hint);
+  const b = document.createElement('button');
+  b.className = value ? 'toggle on' : 'toggle';
+  b.textContent = value ? 'On' : 'Off';
+  b.setAttribute('aria-pressed', String(value));
+  b.addEventListener('click', () => {
+    b.disabled = true;
+    void setReminders(!value).then((on) => {
+      if (on !== value) return draw();
+      b.disabled = false;
+      text.querySelector('em')!.textContent = REMINDER_WORDS.refused;
+    });
   });
   r.append(b);
   return r;

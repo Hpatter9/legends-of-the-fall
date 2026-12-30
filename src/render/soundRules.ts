@@ -8,6 +8,7 @@ import { defOf } from '../sim/battle';
 import { keyOfKit, kitOf, ultKeyOf } from '../sim/abilities';
 import type { Shot } from '../sim/units';
 import { BIG_FOE_HP } from './skillFx';
+import { heavyShot } from './heavyShotRules';
 import { SPELL_ELEMENT, deathKind, impactElement, isBackstab, missileOf, skillElement, type Element } from './fxRules';
 import { soundOf } from '../sim/spellSounds';
 
@@ -256,6 +257,8 @@ const DEATH = { bones: 'deathBones', burn: 'deathBurn', thud: 'deathThud', stone
 /** The sound a shot makes as it leaves, from its kind and shooter. The kind is the event's own: a melee hero's ultimate can
  *  throw one too (the Queen Dragoon's), and a hero with no shot of its own broke the sound and froze the fight. */
 function leaving(unit: Unit, shot: Shot): Cued[] {
+  const great = heavyShot(unit.def, shot);
+  if (great?.leaves) return [...great.leaves];
   const m = missileOf(shot, defOf(unit).name);
   if (m.look === 'arrow') return [{ cue: 'bow' }, { cue: 'arrowFly', delay: 40 }];
   if (m.look === 'bone') return [{ cue: 'throwBone' }];
@@ -351,7 +354,9 @@ export function cuesFor(b: Battle, e: BattleEvent, casts?: ReadonlyMap<number, s
       } else if (defOf(by).shot) {
         const m = missileOf(defOf(by).shot!, defOf(by).name);
         const el = impactElement(m);
-        if (m.look === 'arrow') out.push({ cue: 'arrowHit' });
+        const great = heavyShot(by.def, defOf(by).shot);
+        if (great?.lands) out.push(...great.lands);
+        else if (m.look === 'arrow') out.push({ cue: 'arrowHit' });
         else if (m.look === 'bone') out.push({ cue: 'boneClatter', gain: 0.6 });
         else if (m.look === 'tracer') out.push({ cue: 'bulletHit' });
         else out.push({ cue: el === 'fire' ? 'fireBoom' : el === 'ice' ? 'frostShatter' : elementCue(el), gain: el === 'fire' ? 0.5 : 0.8 });

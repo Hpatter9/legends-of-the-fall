@@ -56,7 +56,7 @@ for (let d = 0; d < dates; d++) {
       // (the heroes rise between the waves, as on the page: a new save's most of all)
       gainXp(meta, fightXp(b, xpRate(meta.castle)));
     }
-    const five = dailyTheme(date)!.five;
+    const five = dailyTheme(date)!.four;
     out.push({ x, date, theme: dailyTheme(date)!.id, scale, level: five.reduce((n, h) => n + levelOfKind(saved, h), 0) / 5, cleared: !!run.cleared, at: run.stage, lives: (run as { lives?: number }).lives ?? 0 });
   }
 }

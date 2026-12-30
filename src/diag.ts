@@ -2,7 +2,7 @@
 // a frame by the page's own loop and costs two comparisons when nothing is wrong; `diagMark` is called where the page begins something
 // heavy; the log is written to storage only when a stop is added.
 import { inApp } from './appUpdate';
-import { diagHead, diagText, doingIn, isStop, parseDiag, stepsText, withStop, type DiagEnv, type DiagMark, type DiagStep, type DiagStop } from './diagRules';
+import { diagHead, diagText, doingIn, isStop, parseDiag, stepsText, stopLine, withStop, type DiagEnv, type DiagMark, type DiagStep, type DiagStop } from './diagRules';
 
 import { filmLines, paceNow, parseFilms, withFilm, type FilmLog, type FilmSeen, type PhonePace } from './render/shadowPaceRules';
 
@@ -125,6 +125,10 @@ export function diagFilm(f: FilmSeen): void {
 
 /** The log as text: where the game is running, then the stops, newest first. */
 export const diagShown = (): string => [diagHead(env()), filmLines(filmLog()), diagText(load())].filter(Boolean).join('\n\n');
+
+/** REPORT: the heading alone, and the last `n` stops, newest first, for a problem report (`report.ts`). */
+export const diagWhere = (): string => diagHead(env());
+export const diagStops = (n: number): string[] => load().slice(-n).reverse().map(stopLine);
 
 /** Put the log on the clipboard: the browser's own way, or, where that is not there or is refused (an app's WebView), a text box
  *  selected and copied the old way. Says whether it went. */

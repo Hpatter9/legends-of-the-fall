@@ -802,6 +802,8 @@ The Crown Terrace environments, eight seated ruler cutouts, seventy companion cu
 
 ## The painted battle effects (`src/art/fx/brush/`)
 
+`heavy.webp` (and `heavy-half.webp`): the great shots of the heroes with guns and spells, painted by code (`tools/battle-fx/heavy.py`).
+
 `brush.webp`: the everyday battle effects (blows, arrows, fire, frost, lightning, heals, falls, the ground's dangers, a caster's gathering), and
 the pieces of the king's casts (`src/art/fx/king-casts/elements.webp`, `beams.webp`): original art drawn for this game by code
 (`tools/battle-fx/paint.py`; no pack, no paid service; `docs/notes/battle-fx.md`).

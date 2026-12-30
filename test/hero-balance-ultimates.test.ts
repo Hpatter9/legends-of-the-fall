@@ -4,6 +4,11 @@ import assert from 'node:assert/strict';
 import { heroLiftsSplit, playedAsPart } from './splitSweep';
 import { ALL_HEROES } from '../src/sim/units';
 import { ULT_LEVEL } from '../src/sim/abilities';
+import { FOUR } from '../src/sim/levels';
+
+// (PARTY-FOUR, docs/notes/party-four.md: every hero is lifted alike by its level, which moves no hero against another; the lift is out here, so the
+// table is the one the heroes were tuned on)
+FOUR.lift = () => 1;
 
 // The same table as `hero-balance.test.ts`, with every hero at level 30 (both skills and its ultimate open) and the fights at stage 92, where a team of
 // level 30 heroes wins about 60%. (It was stage 39 until ULT-CHARGE, docs/notes/ult-charge.md: the ultimates used to fire about once in ten fights, and

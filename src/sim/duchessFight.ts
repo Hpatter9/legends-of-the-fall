@@ -15,13 +15,13 @@ import { addUnit, isDeployTile, unitAt, type Battle, type BattleEvent, type Unit
 import { standable, tileAt, type At } from './board';
 import { CHARGE_MAX, kitOf, mendUnit, type Kit } from './abilities';
 import { foesNear, ms, shove, strike, strongest, stun } from './kits/common';
-import { lastingBoost } from './levels';
+import { plainBoost } from './levels';
 import { mixSeed } from './rng';
 import type { RunMode } from './run';
 
 /** One fight in this many brings her (the owner's ask: 1 in 1000). */
 export const DUCHESS_ODDS = 1000;
-/** The level she fights at: her stats are a level-100 hero's lasting gains on her own base (`lastingBoost`). */
+/** The level she fights at: her stats are a level-100 hero's lasting gains on her own base (`plainBoost`). */
 export const DUCHESS_LEVEL = 100;
 /** The salt of her roll on the fight's seed (her own, so no other roll moves). */
 export const DUCHESS_SALT = 0xd0c6e5;
@@ -93,7 +93,7 @@ export function joinDuchess(b: Battle): Unit | null {
   if (b.units.some((x) => x.def === 'duchess')) return null;
   const at = duchessSpot(b);
   if (!at) return null;
-  const lv = lastingBoost(DUCHESS_LEVEL);
+  const lv = plainBoost(DUCHESS_LEVEL);
   const me = addUnit(b, 'duchess', at.u, at.v, { hp: lv.hp, atk: lv.atk, level: DUCHESS_LEVEL });
   me.kit = DUCHESS_KIT;
   b.spells.events.push({ kind: 'duchess', by: me.id });

@@ -47,7 +47,7 @@ export function partyScore(kinds: readonly string[], army?: string): number {
  * The best party of up to `size` heroes from `owned` (ties are broken by `power` of a kind, when
  * given, in favour of the stronger, then by name). Fewer owned than `size`: all of them.
  */
-export function suggestParty(owned: readonly string[], size = 5, power: (kind: string) => number = () => 0, army?: string): string[] {
+export function suggestParty(owned: readonly string[], size = 4, power: (kind: string) => number = () => 0, army?: string): string[] {
   const pool = [...new Set(owned)].filter((k) => UNITS[k]).sort();
   if (pool.length <= size) return oneMythic(pool, k => k);
   let best: string[] = [];

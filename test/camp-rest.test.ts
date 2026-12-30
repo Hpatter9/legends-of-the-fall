@@ -29,6 +29,8 @@ const MB = new Map<string, number>([
   ...Object.keys(ROYAL_ROWS).map((s) => [`royal-${s}`, (sizeOf(`src/art/fx/royal/${s}.webp`) * 4) / 1048576] as const),
   // (BATTLE-FX: the everyday effects' painted sheet)
   ['brush-fx', (sizeOf('src/art/fx/brush/brush.webp') * 4) / 1048576],
+  // (HEAVY-SHOTS: the great shots' sheet)
+  ['heavy-fx', (sizeOf('src/art/fx/brush/heavy.webp') * 4) / 1048576],
   ...BFX_SOFT.map((_, i) => [`bfx-soft-${i}`, (sizeOf(`src/art/fx/blender/soft-${i}.webp`) * 4) / 1048576] as const),
 ]);
 const IDS = [...MB.keys()];

@@ -86,8 +86,8 @@ export function campWarning(m: Meta, a: Army, tier = 0): string | null {
 export function firstWinLine(m: Meta, date: number, called: boolean): string | null {
   const step = firstWinStep(m, date);
   if (!step) return null;
-  // (the Daily is fought by the day's own five, who take its XP: it pays crowns and a chest, and the player's own heroes grow elsewhere)
-  if (step === 'daily') return `Next: the Daily, against the ${dailyBossName(date)}: you can win it with the day's five. Your own heroes grow on ${midArmy(ARMIES[0].name)}.`;
+  // (the Daily is fought by the day's own four, who take its XP: it pays crowns and a chest, and the player's own heroes grow elsewhere)
+  if (step === 'daily') return `Next: the Daily, against the ${dailyBossName(date)}: you can win it with the day's four. Your own heroes grow on ${midArmy(ARMIES[0].name)}.`;
   const next = `Next: ${midArmy(ARMIES[0].name)} again: you can win it, and your heroes grow.`;
   const grow = (m.stones ?? 0) > 0 && featureOpen(m, 'summoning') ? ' First, send your ravens.' : called ? '' : ` The ${ARMIES[1].name.replace(/^The /, '')} ${recordOf(m, ARMIES[0].id).clears < READY_WINS || armyEstimate(m, ARMIES[1], 0).label !== 'Overmatched' ? 'comes after' : `waits ${featureOpen(m, 'spells') ? 'until' : 'for the Mage Tower and'} about level ${GROWN_TOWER}`}.`;
   return next + grow;

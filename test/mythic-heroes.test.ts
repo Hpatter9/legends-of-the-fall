@@ -63,8 +63,8 @@ test('five Mythics are secret, fully equipped recruits outside random acquisitio
 
 test('manual parties, squad changes, Auto suggestions and guests keep one Mythic', () => {
   const m = proven(); m.unlocked.push(...MYTHIC_KINDS);
-  assert.ok(!setParty(m, ['vael','astrax','knight','archer','wizard']));
-  assert.ok(setParty(m, ['vael','samurai','knight','archer','wizard']));
+  assert.ok(!setParty(m, ['vael','astrax','knight','archer']));
+  assert.ok(setParty(m, ['vael','samurai','knight','archer']));
   const r = newRun(7); r.roster = ['vael','astrax','knight','archer','wizard','cleric'].map((kind,i) => ({id:i+1,kind,grade:1})); r.squad=[];
   assert.ok(setSquad(r,1,true)); assert.ok(!canJoin(r,2)); assert.ok(!setSquad(r,2,true));
   r.roster[1].guest = true; assert.ok(!canJoin(r,2));

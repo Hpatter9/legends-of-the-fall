@@ -7,7 +7,11 @@ import { ARCH, HOLE, cropOf, fillOrder, panesOf, rankLook, rgbOf } from './heroW
 import { WINDOW_DATA } from './heroWindowsData';
 import { GlassGl } from './render/glassGl';
 import { loadImage } from './render/loadImage';
+<<<<<<< HEAD
 import { glowOf, holePath, layWindow } from './windowPaint';
+=======
+import { glowOf, holePath, layBody, layWindow } from './windowPaint';
+>>>>>>> origin/main
 
 /** Points across a window's filling (its height follows the opening's shape). */
 const FILL_W = 45;
@@ -53,7 +57,12 @@ export async function drawWindows(kinds: readonly string[], s: number, kx: numbe
         g.drawImage(art, (-crop[0] / crop[2]) * w, (-crop[1] / crop[3]) * h, w / crop[2], h / crop[3]);
       }
       const whole = canvasOf(ARCH.w * s * kx, ARCH.h * s);
+<<<<<<< HEAD
       layWindow(whole.getContext('2d')!, 0, 0, s, kx, glass, arch, look, dark, glowOf(glass));
+=======
+      const glow = glowOf(glass);
+      layWindow(whole.getContext('2d')!, 0, 0, s, kx, layBody(s, kx, glass, arch, look, dark, glow), look.light, dark ? null : glow);
+>>>>>>> origin/main
       return whole;
     };
     ready(kind, { dark: picture(true), lit: picture(false), order: fillOrder(panes, kind, FILL_W, Math.round((FILL_W * HOLE.h) / HOLE.w)) });

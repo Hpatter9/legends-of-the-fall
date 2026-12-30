@@ -1,10 +1,15 @@
 // BATTLE-FX (docs/notes/battle-fx.md): the everyday battle effects, painted in one hand (`tools/battle-fx/paint.py`): what each is, how long
 // it runs, how large, and which blow, shot, skill, fall, hazard or trap shows it. Pure rules: no Pixi, no DOM.
 
-import { BRUSH_CELLS } from './brushFxData';
+import { BRUSH_CELLS, type BrushCell } from './brushFxData';
+import { HEAVY_CELLS } from './heavyFxData';
 import type { DeathKind, Element, Missile } from './fxRules';
 
-export type BrushClip = keyof typeof BRUSH_CELLS;
+/** The clips of the great shots' own sheet (HEAVY-SHOTS: `heavyShotRules.ts`). */
+export type HeavyClip = keyof typeof HEAVY_CELLS;
+export type BrushClip = keyof typeof BRUSH_CELLS | HeavyClip;
+/** Where a clip's frames lie, whichever of the two sheets it is on. */
+export const CLIP_CELLS: Readonly<Record<BrushClip, BrushCell>> = { ...BRUSH_CELLS, ...HEAVY_CELLS };
 
 /** Board px to a pixel of the sheet (it is drawn at twice the board's). */
 export const BRUSH_SCALE = 0.5;
@@ -79,6 +84,28 @@ export const BRUSH_TIME: Record<BrushClip, { ms: number; hold: number }> = {
   auraHaste: { ms: 440, hold: 2 },
   auraShield: { ms: 1200, hold: 2 },
   auraTrail: { ms: 480, hold: 2 },
+  // (HEAVY-SHOTS)
+  cannonFlash: { ms: 460, hold: 1 },
+  cannonball: { ms: 150, hold: 0 },
+  cannonHit: { ms: 680, hold: 2 },
+  longFlash: { ms: 300, hold: 1 },
+  longBall: { ms: 90, hold: 0 },
+  longLine: { ms: 420, hold: 1 },
+  longHit: { ms: 420, hold: 2 },
+  warArrow: { ms: 120, hold: 0 },
+  thornArrow: { ms: 160, hold: 0 },
+  hawkArrow: { ms: 220, hold: 0 },
+  silverBolt: { ms: 100, hold: 0 },
+  harpoon: { ms: 100, hold: 0 },
+  boneShot: { ms: 100, hold: 0 },
+  turretShot: { ms: 90, hold: 0 },
+  bowCast: { ms: 220, hold: 1 },
+  arrowHit: { ms: 340, hold: 1 },
+  silverHit: { ms: 360, hold: 1 },
+  boneHit: { ms: 460, hold: 2 },
+  comet: { ms: 240, hold: 0 },
+  cometCast: { ms: 340, hold: 1 },
+  cometHit: { ms: 720, hold: 3 },
 };
 
 /** The clips that go round for as long as a state lasts (`STATUS_AURAS` sets their pace), where every other plays once. */
@@ -88,7 +115,7 @@ export const brushLoops = (clip: BrushClip): boolean => clip.startsWith('aura');
 export function brushFrame(clip: BrushClip, t: number, still: boolean): number | null {
   const { ms, hold } = BRUSH_TIME[clip];
   if (t >= ms) return null;
-  return still ? hold : Math.min(BRUSH_CELLS[clip].n - 1, Math.floor((t / ms) * BRUSH_CELLS[clip].n));
+  return still ? hold : Math.min(CLIP_CELLS[clip].n - 1, Math.floor((t / ms) * CLIP_CELLS[clip].n));
 }
 
 /** What each element is thrown as. Nobody throws ice, earth or blood: those are only burst (a new shot of theirs keeps the older orb). */

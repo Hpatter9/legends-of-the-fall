@@ -2,7 +2,7 @@
 // Three waves under another king, before the player has one: a handsome win, a close one, and the Lich King, who cannot be beaten. The fight is
 // the game's own (the same heroes, blows, spells and Eidolon); this holds it to its script, so it ends the same way whatever the player does or
 // does not do, and can never stop:
-//   1  the five are too strong to fall, and what is left of the dead goes down faster the longer it takes;
+//   1  the four are too strong to fall, and what is left of the dead goes down faster the longer it takes;
 //   2  no hero falls, though all come near it; an ultimate fills, then the king's mana comes, each used for the player if left; then it is won;
 //   3  the War Horn, blown for the player if left: the field is cleared; the dead rise again and do not stop, and the heroes fall one after
 //      another on a clock of their own, lives and all, within `LAST_STAND_MS`.
@@ -23,8 +23,8 @@ export type FallMode = { kind: 'fall' };
 export const FALL_WAVES = 3;
 export const isFall = (run: { mode?: { kind: string } } | undefined): boolean => run?.mode?.kind === 'fall';
 
-/** The five who hold the wall: the one with a second copy to merge in the second wave, and the one whose ultimate is taught. */
-export const FALL_FIVE = ['paladin', 'samurai', 'lancer', 'lightningMage', 'seraph'] as const;
+/** The four who hold the wall (five before PARTY-FOUR): the one with a second copy to merge in the second wave, and the one whose ultimate is taught. */
+export const FALL_PARTY = ['paladin', 'samurai', 'lightningMage', 'seraph'] as const;
 export const FALL_TWIN = 'samurai';
 export const FALL_ULT = 'lightningMage';
 /** The one who stands alone at the end. */
@@ -94,9 +94,9 @@ export interface FallState {
   graves?: { u: number; v: number; def: string }[];
 }
 
-/** A hero of the five (not what one calls up). */
+/** A hero of the four (not what one calls up). */
 const own = (u: Unit): boolean => u.side === 'hero' && u.owner === undefined && u.id !== 0 && !UNITS[u.def]?.summon;
-const five = (b: Battle): Unit[] => b.units.filter((u) => u.alive && own(u));
+const party = (b: Battle): Unit[] => b.units.filter((u) => u.alive && own(u));
 const foes = (b: Battle): Unit[] => b.units.filter((u) => u.alive && u.side === 'foe');
 const king = (u: Unit): boolean => u.def === 'lichKing';
 
@@ -167,7 +167,7 @@ export function tickFall(b: Battle, out: BattleEvent[]): void {
 function craft(b: Battle, s: FallState, out: BattleEvent[]): void {
   const waited = b.t - (s.asked ?? 0);
   if (!s.ult) {
-    const who = five(b).find((u) => u.def === FALL_ULT);
+    const who = party(b).find((u) => u.def === FALL_ULT);
     if (b.t < FALL_MS.ULT_AT) return;
     if (s.ask !== 'ult') {
       s.ask = 'ult';
@@ -236,7 +236,7 @@ function last(b: Battle, s: FallState, out: BattleEvent[]): void {
     for (let n = b.t === s.risen ? 5 : 1; n > 0; n--) riseOne(b, s);
     s.nextRise = b.t + FALL_MS.RISE_EVERY;
   }
-  const up = five(b);
+  const up = party(b);
   if (!up.length) {
     if (b.lives && b.lives.left > 0 && b.t - s.risen < LAST_STAND_MS) return;
     // (nobody is left: the dead come for the king)
@@ -283,7 +283,7 @@ function riseOne(b: Battle, s: FallState): void {
 /** One ultimate ready at a time, so there is one thing to see to: none before it is taught, none while another deed is asked, and in the last
  *  stand each in turn, the next a moment after the last was used. */
 function oneReady(b: Battle, s: FallState): void {
-  const up = five(b);
+  const up = party(b);
   if (s.risen !== undefined) {
     const now = up.find((u) => u.id === s.turn);
     if (s.turn !== undefined && (!now || !ultFull(now))) {

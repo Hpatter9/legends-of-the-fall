@@ -30,7 +30,7 @@ heroes where they stand on the next deploy's board (going home lets them go).
 
 | Rise | By | The plate stands over |
 | --- | --- | --- |
-| A merge in a deploy | Auto merge (`#mergeAll`), or by hand (a drag or tap onto its match) | the hero on the board, or its card on the bench |
+| A merge in a deploy | Auto merge (`#mergeAll`), or by hand (a drag or tap onto its match) | the hero on the board, or its card on the bench (one or two at once: the large merge card, `merge-card.md`) |
 | A wave won: levels, and skills levelled by use | the fight's XP and use points | each hero on the board, once the wave's card has closed |
 | Ranks and awakenings | the tavern's Upgrades list: "Upgrade all" and each row's button | the hero's row |
 | Talents | the Upgrades list's "Auto all talents" | the hero's talent row |

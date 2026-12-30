@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.826.0',
+    date: '2026-12-30',
+    title: 'Four Against the Dark',
+    notes: ['You lead four heroes instead of five, against as many foes, and every hero grows stronger for it. A run already begun keeps its five.', 'A new game lights three stained-glass windows to call its first heroes: one who holds the line, one who strikes, one who stands behind.', 'Guns, spells and bows hit harder: a real cannon for the Siege Bot, a burning comet for the Fire Wizard, an arrow of their own for each bow hero.', 'Merging shows one clear card, and the phone buzzes on merges, ultimates and boss falls (not on iPhones). Hero windows swipe more smoothly.', 'Settings has Report a problem. On Android it can also remind you when a building is finished or your stamina is full.'],
+  },
+  {
     version: '0.825.0',
     date: '2026-12-30',
     title: 'The Chapel of Windows',

@@ -192,12 +192,12 @@ test('auto place ranks a hero on the army’s weakness higher, and one it resist
   const run = armyRun(5, 'golems', kinds, undefined, 0);
   run.roster = kinds.map((kind, i) => ({ id: i + 1, kind, grade: 1 }));
   const squad = pickSquad(run, meta).map((h) => h.kind);
-  assert.equal(squad.length, 5);
+  assert.equal(squad.length, 4);
   assert.ok(squad.includes('wizard'), `the wizard is in: ${squad.join()}`);
   ARMY_WEAKNESS.on = false;
   try {
     const before = pickSquad(run, meta).map((h) => h.kind);
-    assert.equal(before.length, 5);
+    assert.equal(before.length, 4);
     // (the order is the pick's: the Wizard, on the weakness, climbs; the Samurai, resisted, falls)
     assert.ok(squad.indexOf('wizard') < before.indexOf('wizard'), `${squad.join()} against ${before.join()}`);
     assert.ok(squad.indexOf('samurai') > before.indexOf('samurai'));

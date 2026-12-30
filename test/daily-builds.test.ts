@@ -79,20 +79,20 @@ test('every theme is sound: its heroes are real, its goal can be met from its po
     const featured = themePool(t).filter((k) => membersOf(t.trait).includes(k));
     assert.ok(featured.length >= t.need, `${t.id} can reach ${t.need}`);
     // (the goal is met by the five alone: a Hire draws at random, so no goal leans on one; docs/notes/goals-audit.md)
-    assert.ok(t.five.filter((k) => membersOf(t.trait).includes(k)).length >= t.need, t.id);
+    assert.ok(t.four.filter((k) => membersOf(t.trait).includes(k)).length >= t.need, t.id);
     assert.ok(DAILY_ARMIES.includes(t.host), t.host);
     if (t.twist) assert.ok(TWISTS[t.twist], t.twist);
   }
 });
 
-test('a themed day brings its five, its pool, its host, its land and its twist', () => {
+test('a themed day brings its four, its pool, its host, its land and its twist', () => {
   DAILY_THEMES.forEach((t) => {
     const date = dateOf(t.id);
     assert.equal(dailyTheme(date)!.id, t.id);
     const run = dailyRun(date);
     assert.equal(run.mode?.kind === 'daily' && run.mode.theme, t.id);
-    assert.deepEqual(run.roster.map((h) => h.kind), [...t.five]);
-    assert.equal(run.squad.length, 5);
+    assert.deepEqual(run.roster.map((h) => h.kind), [...t.four]);
+    assert.equal(run.squad.length, 4);
     assert.deepEqual(run.pool, themePool(t));
     assert.equal(dailyHost(date).id, t.host);
     assert.equal(dailyArea(date), t.area);

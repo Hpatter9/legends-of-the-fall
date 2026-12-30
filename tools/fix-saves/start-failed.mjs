@@ -52,7 +52,8 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   // (Start over: one tap asks, the second wipes)
   const over = page.locator('#startFailed .omChoice', { hasText: 'Start over' });
   await over.click();
-  await page.waitForTimeout(300);
+  // (FIX-FINGERS: a second tap within half a second is a bounce, and no answer)
+  await page.waitForTimeout(700);
   if ((await page.evaluate(() => localStorage.getItem('legends.meta'))) === null) fails.push(`${w}: one tap wiped the keep`);
   await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.locator('#startFailed .omChoice', { hasText: 'Sure' }).click()]);
   await page.waitForTimeout(1500);
