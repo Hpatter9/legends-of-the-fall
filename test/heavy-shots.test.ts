@@ -7,9 +7,9 @@ import { BRUSH_TIME, BURST_STANDS, brushMissile, CLIP_CELLS, MISSILE_SIZE } from
 import { missileOf } from '../src/render/fxRules';
 import { HEAVY_SHOOTERS, heavyShot } from '../src/render/heavyShotRules';
 
-const shooters = Object.values(UNITS).filter((d) => d.side === 'hero' && d.shot && d.shot !== 'arrow' && d.shot !== 'bone' && d.id !== 'sentry');
+const shooters = Object.values(UNITS).filter((d) => d.side === 'hero' && d.shot);
 
-test('every hero with a gun or a spell to throw has a great shot, and no one else', () => {
+test('every hero who shoots or throws has a great shot, and no one else', () => {
   assert.deepEqual([...HEAVY_SHOOTERS].sort(), shooters.map((d) => d.id).sort());
   for (const d of shooters) {
     const h = heavyShot(d.id, d.shot)!;
@@ -22,7 +22,7 @@ test('every hero with a gun or a spell to throw has a great shot, and no one els
 test('a shot that is not the hero’s own keeps its look', () => {
   assert.equal(heavyShot('siegeBot', 'fire'), undefined);
   assert.equal(heavyShot('knight', undefined), undefined);
-  assert.equal(heavyShot('archer', 'arrow'), undefined);
+  assert.equal(heavyShot('boneArcher', 'bone'), undefined);
 });
 
 test('the cannon, the long shot and the comet are three different things, seen and heard', () => {

@@ -1,4 +1,4 @@
-// HEAVY-SHOTS (docs/notes/heavy-shots.md): the heroes whose shots have a weight of their own: what leaves the muzzle or the staff, what
+// HEAVY-SHOTS (docs/notes/heavy-shots.md): the heroes' shots, each with a weight of its own: what leaves the muzzle or the staff, what
 // flies, what it breaks into, how far the shooter is driven back and the struck thrown. Looks only: the fight's own times and blows are not
 // touched. The pictures are the battle effects' own hand (`tools/battle-fx/heavy.py`, `paint.py`). Pure rules: no Pixi, no DOM.
 
@@ -22,8 +22,10 @@ export interface HeavyShot {
   arc: number;
   /** What it leaves behind it as it flies, one every so many ms. */
   shed?: Piece & { every: number };
-  /** It draws a line through the air from the muzzle, which hangs there a moment after. */
-  line?: boolean;
+  /** It draws a line through the air from the muzzle, which hangs there a moment after; or it runs out on a rope. */
+  line?: 'longLine' | 'rope';
+  /** It turns end over end as it flies (turns a second). */
+  spin?: number;
   /** What it breaks into: on the ground at the struck's feet, round its middle, or through it along the shot's way. */
   land: Piece & { at: At };
   also?: Piece & { at: At };
@@ -41,6 +43,11 @@ const magic = (fly: BrushClip, size: number, land: BrushClip, big: number, at: A
   fly: { clip: fly, size }, arc: 0.05, land: { clip: land, size: big, at }, also: { clip: 'wave', size: 0.42, at: 'feet', tint: GATHER_TINT[ring] }, kick: 3, knock: 5, stop: 0,
 });
 
+/** An arrow or a bolt: the string's clap of air, the missile nearly flat over its way, driven home and on. */
+const bow = (fly: BrushClip, size: number, land: BrushClip, big: number): HeavyShot => ({
+  cast: { clip: 'bowCast', size: 0.5 }, fly: { clip: fly, size }, arc: 0.07, land: { clip: land, size: big, at: 'through' }, kick: 3, knock: 5, stop: 0,
+});
+
 const HEAVY: Readonly<Record<string, HeavyShot>> = {
   // a real cannon: fire and powder smoke at the barrel, an iron ball as large as a head, the ground thrown up where it lands
   siegeBot: {
@@ -49,7 +56,7 @@ const HEAVY: Readonly<Record<string, HeavyShot>> = {
   },
   // one great rifle shot: a needle of light at the muzzle, a line drawn straight through the air, in one side and out of the other
   gunslinger: {
-    cast: { clip: 'longFlash', size: 0.85 }, fly: { clip: 'longBall', size: 0.9 }, arc: 0, line: true, land: { clip: 'longHit', size: 0.8, at: 'through' },
+    cast: { clip: 'longFlash', size: 0.85 }, fly: { clip: 'longBall', size: 0.9 }, arc: 0, line: 'longLine', land: { clip: 'longHit', size: 0.8, at: 'through' },
     kick: 6, knock: 8, stop: 34, leaves: [{ cue: 'gun', gain: 1.25 }, { cue: 'shell', delay: 260 }], lands: [{ cue: 'bulletHit', gain: 1.2 }, { cue: 'hitHeavy', gain: 0.5 }],
   },
   // a comet: a wheel of fire thrown open at the staff, a head of white fire as large as the wizard's own, a crown of flame where it lands
@@ -61,6 +68,15 @@ const HEAVY: Readonly<Record<string, HeavyShot>> = {
   bombardier: { cast: { clip: 'cannonFlash', size: 0.55 }, fly: { clip: 'shell', size: 1.2 }, arc: 0.42, land: { clip: 'blast', size: 0.72, at: 'feet' }, kick: 5, knock: 7, stop: 0, leaves: [{ cue: 'gun' }], lands: [{ cue: 'boom', gain: 0.5 }] },
   corsairSurgeon: { cast: { clip: 'cannonFlash', size: 0.4 }, fly: { clip: 'longBall', size: 0.6 }, arc: 0, land: { clip: 'longHit', size: 0.5, at: 'through' }, kick: 4, knock: 5, stop: 0 },
   rifleBot: { cast: { clip: 'longFlash', size: 0.45 }, fly: { clip: 'longBall', size: 0.65 }, arc: 0, land: { clip: 'longHit', size: 0.45, at: 'through' }, kick: 2, knock: 3, stop: 0 },
+  // (the Machines' turret: small and quick, and blue, so its fire is told from the heroes')
+  sentry: { cast: { clip: 'longFlash', size: 0.3 }, fly: { clip: 'turretShot', size: 0.6 }, arc: 0, land: { clip: 'spark', size: 0.6, at: 'middle' }, kick: 2, knock: 2, stop: 0 },
+  // ---- the bows, each its own arrow; the crossbow's silver; the harpoon on its rope; the risen's bone
+  archer: bow('warArrow', 0.68, 'arrowHit', 0.62),
+  ranger: { ...bow('thornArrow', 0.7, 'arrowHit', 0.58), also: { clip: 'forest', size: 0.42, at: 'feet' } },
+  falconer: bow('hawkArrow', 0.74, 'arrowHit', 0.66),
+  dhampir: { ...bow('silverBolt', 0.72, 'silverHit', 0.62), arc: 0.02 },
+  harpooner: { fly: { clip: 'harpoon', size: 0.8 }, arc: 0.05, line: 'rope', land: { clip: 'silverHit', size: 0.7, at: 'through' }, kick: 5, knock: 7, stop: 0 },
+  graveArcher: { fly: { clip: 'boneShot', size: 0.55 }, arc: 0.14, spin: 2.6, land: { clip: 'boneHit', size: 0.55, at: 'middle' }, kick: 2, knock: 4, stop: 0 },
   // ---- the other casters
   astrax: { ...magic('comet', 0.62, 'cometHit', 0.55, 'feet', 'fire'), shed: { clip: 'tickBurn', size: 0.7, every: 90 } },
   sage: magic('comet', 0.55, 'cometHit', 0.48, 'feet', 'fire'),

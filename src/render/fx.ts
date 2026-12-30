@@ -1145,11 +1145,11 @@ export class Fx {
     };
     const [fx, fy] = place(0.08);
     const aim = Math.atan2(fy - y0, fx - x0);
-    if (!h.cast) play(this.particles, packKey(missileOf(kind, defOf(by.unit).name).el, 'hit'), x0 + Math.cos(aim) * 8, y0 + Math.sin(aim) * 4, { scale: 1.1, frameMs: 40 });
+    if (!h.cast) void (missileOf(kind, defOf(by.unit).name).muzzle && play(this.particles, packKey(missileOf(kind, defOf(by.unit).name).el, 'hit'), x0 + Math.cos(aim) * 8, y0 + Math.sin(aim) * 4, { scale: 1.1, frameMs: 40 }));
     else this.brushPlay(h.cast.clip, x0, y0, { size: h.cast.size, turn: aim, whole: true });
     if (!this.calm()) by.nudge(-Math.cos(aim) * h.kick, -Math.sin(aim) * h.kick * 0.5);
     const view = new Container();
-    const lines = h.line ? brushFrames('longLine') : [];
+    const lines = h.line ? brushFrames(h.line) : [];
     const line = lines.length ? new Sprite(lines[0]) : undefined;
     if (line) {
       line.anchor.set(0, 0.5);
@@ -1161,7 +1161,7 @@ export class Fx {
     view.addChild(sp);
     this.root.addChild(view);
     const scale = BRUSH_SCALE * h.fly.size;
-    const over = line ? BRUSH_TIME.longLine.ms : 0;
+    const over = !line ? 0 : h.line === 'rope' ? 160 : BRUSH_TIME.longLine.ms;
     let t = 0;
     let shedAt = 0;
     this.items.push({
@@ -1174,15 +1174,16 @@ export class Fx {
         const [nx, ny] = place(Math.min(1, f + 0.05));
         sp.visible = f < 1;
         sp.position.set(x, y);
-        sp.rotation = Math.atan2(ny - py, nx - px);
-        sp.scale.set(scale * tailShare(Math.hypot(x - x0, y - y0), c.ax * c.w * scale), scale);
+        sp.rotation = Math.atan2(ny - py, nx - px) + (h.spin && !this.reduced ? (t / 1000) * h.spin * Math.PI * 2 : 0);
+        sp.scale.set(h.spin ? scale : scale * tailShare(Math.hypot(x - x0, y - y0), c.ax * c.w * scale), scale);
         sp.texture = frames[this.reduced ? 0 : Math.floor((t / BRUSH_TIME[clip].ms) * frames.length) % frames.length];
         if (line && f < 1) {
           // (the line runs from the muzzle to the ball: white at first, and once the ball is in, it frays away)
-          line.texture = lines[1];
+          line.texture = lines[Math.min(1, lines.length - 1)];
           line.rotation = Math.atan2(y - y0, x - x0);
-          line.scale.set(Math.hypot(x - x0, y - y0) / CLIP_CELLS.longLine.w, scale);
-        } else if (line) line.texture = lines[this.reduced ? 1 : Math.min(lines.length - 1, 1 + Math.floor(((t - ms) / over) * (lines.length - 1)))];
+          line.scale.set(Math.hypot(x - x0, y - y0) / CLIP_CELLS[h.line!].w, h.line === 'rope' ? BRUSH_SCALE * 0.6 : scale);
+        } else if (h.line === 'rope') view.alpha = 1 - (t - ms) / over;
+        else if (line) line.texture = lines[this.reduced ? 1 : Math.min(lines.length - 1, 1 + Math.floor(((t - ms) / over) * (lines.length - 1)))];
         if (h.shed && f < 0.94 && t - shedAt >= h.shed.every && !this.reduced && this.particles.rate(1)) {
           shedAt = t;
           this.brushPlay(h.shed.clip, px + jitter(3), py + jitter(3), { size: h.shed.size, soft: true });
