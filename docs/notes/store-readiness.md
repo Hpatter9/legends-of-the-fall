@@ -5,6 +5,10 @@ The owner's ask: release the game to the app store soon, without running into ma
 0.590.0 (branch `claude/store-ready`), 14 November 2026. Each item is **pass**, **fail** or **owner action**. "Fixed" marks what this
 branch changed.
 
+**Brought up to date for 0.823 by PLAY-LISTING ([play-listing.md](play-listing.md)):** the listing's words are files to copy from,
+`docs/store/listing/`; the pictures are taken in one go by `node tools/store-ready/shots.mjs --write`; the Play build has no Developer
+page; and what to answer in Play Console while the Shop is off is in that note. Where this note's older parts differ, that one is right.
+
 ## The short version
 
 *(Brought up to date on 17 December 2026, STORE-READY 2, against main 0.771.0: section 8 is the re-check, row by row. The audit
@@ -44,8 +48,8 @@ release):
    stay opted in for **14 days in a row**. Uploading newer builds to the track during the test does not restart it.
 5. **Today: App content.** Privacy policy (the address above); Ads: No; Data safety (section 7's answers); Content rating (section 3
    and section 7: in-app purchases yes, random items purchasable yes); Target audience 13 and over.
-6. **Today: the store listing's words.** Title, short and full description (section 5), category Game, Strategy, contact email,
-   "Contains in-app purchases". Use today's eight screenshots and the icon from `docs/store/` for now; Play needs a full listing
+6. **Today: the store listing's words.** Title, short and full description (`docs/store/listing/`), category Game, Strategy, contact
+   email. Use the eight screenshots, the feature graphic and the icon from `docs/store/`; Play needs a full listing
    before the closed test can go out.
 7. **When RAVENS has landed: create the products.** Monetise, Products, In-app products: the seventeen IDs in section 7, item 1, with
    the names in section 8's table. Activate each one.
@@ -62,8 +66,8 @@ release):
     for launch, then widened once the closed test's vitals are clean (section 8).
 13. **During the 14 days: on a phone from the test track.** The checks in section 6 (cold start, airplane mode, home and back, swipe
     away mid-fight, Back on each screen, backup and restore), and watch Android vitals.
-14. **When RAVENS stage 2 is in: new screenshots.** Section 8 names the eight scenes; replace the listing's pictures, and the feature
-    graphic once it is painted (`docs/notes/store-art-prompt.md`).
+14. **Once the closer camera, the stained-glass Heroes screen and the party of four are in: new screenshots**
+    (`node tools/store-ready/shots.mjs --write`); replace the listing's pictures.
 15. **After the 14 days: apply for production** (Publishing overview); answer Play's questions about the test, then release to
     production.
 
@@ -169,59 +173,16 @@ link, the fonts' OFL among them; `test/store-credits.test.ts` holds it to CREDIT
 
 ## 5. Store listing
 
-The pictures, taken from the built game by `node tools/store-ready/shots.mjs` (after `npm run web`; STORE-KIT retook them on 0.633, 26
-November 2026), in `docs/store/`:
+**The pictures** are in `docs/store/`, taken from the built game by `npm run web && node tools/store-ready/shots.mjs --write`
+([play-listing.md](play-listing.md) names the eight and how to choose others): `phone-1-` to `phone-8-<scene>.jpg` at 1080 x 1920,
+`feature-graphic.png` at 1024 x 500 and `icon-512.png` at 512 x 512, fully opaque.
 
-- `icon-512.png`: 512 x 512, 32-bit PNG, fully opaque (the tool checks it). **pass**
-- **Phone screenshots, 1080 x 1920** (9:16; Play takes 320 to 3840 px with sides at most 2:1, and wants 1080 px or more on a game's
-  screenshots to show them large), taken at 360 x 640 x3 with the version line hidden, from a level-70 collector's save with the Nemesis
-  War's Council (`tools/store-ready/saves.ts`). The eight for the listing, in order (the first two are what a store page shows before a swipe):
-  1. `phone-1-combat.png` (STORE-SHOT-1, 17 December 2026, on 0.773): a real fight mid-wave on the Ogre Clans' snowy highlands
-     (Elite, wave 12): five level-70 heroes in their class auras meet a full band of foes in the middle of the board, the king's
-     Chain Lightning arcing through them, the damage numbers, health bars, hero rows and spell button showing. It replaced
-     `phone-1-eidolon.png` (Askel's wall of fire over a "Victory" banner), which did not show what a fight looks like. The scene is
-     `combat` in the tool (`node tools/store-ready/shots.mjs combat`), six candidates (lands, moments, with and without the spell)
-     in `docs/samples/store-shot-1/combat-<a..f>.png`; the pick is `c`. Retake it with the rest after RAVENS.
-  2. `phone-2-summon.png`: a ten-summon's reveal: Cyra, Keeper of the Astrolabe, joins.
-  3. `phone-3-ultimate.png`: Kenji's ultimate, Issen, its cut-in over the fight.
-  4. `phone-4-warroom.png`: the War Room, the Golem Forge's card with its weaknesses and resistances.
-  5. `phone-5-hero.png`: a hero's page: Kwame, Shield of the Dawn.
-  6. `phone-6-camp.png`: the camp, the Battle tab's war camp round its fire (TRIAL-GONE: it was the Weekly Trial's card).
-     (ART-TIDY: `tools/store-ready/shots.mjs` runs again: the collector's save had no king chosen, so the page waited on the king's
-     pick behind the loading card; the tool now lays `tools/lib/settledSave.mjs` over it and clears every first-time notice.)
-  7. `phone-7-hall.png`: the Hall of Heroes: what every ranked hero lends the roster.
-  8. `phone-8-council.png`: the Nemesis War's Dark Council, its captains.
+**The words** are in `docs/store/listing/`, each a file to copy whole into its box in Play Console: `title.txt` (30 characters at most),
+`short.txt` (80) and `full.txt` (4000). `test/store-listing.test.ts` holds them to those lengths and to the game (its Eidolons, its
+lands, nothing of the Nemesis War while it is off). On the day the Shop opens, the full description's last line gives way to
+`with-shop.txt`. No other game is named: see section 3.
 
-  The other frames each scene was caught in (`store-*.png`, smaller files) are kept beside them to choose from.
-- `feature-graphic.png`: 1024 x 500, a stand-in (the war camp's painting with the title). A painted one: the prompt and its references are in
-  `docs/notes/store-art-prompt.md`.
-
-**Title (30):** Legends of the Last Keep
-
-**Short description (80):** Five heroes hold the last keep. Command them, and walk the endless Long Road.
-
-**Full description (STORE-READY 2, for 0.771 and RAVENS):**
-
-> Autumn is ending. The armies are marching on the last keep, and a handful of people hold the wall.
->
-> Legends of the Last Keep is a tactical auto-battler set in a dark gothic legend. Place five heroes on a battlefield of hills,
-> rivers and ruins, where high ground hits harder and a blow from behind hits hardest, then watch them fight on their own in real time.
->
-> - Send ravens across the land with the keep's plea for aid, and call dozens of heroes to your side, each with their own skills,
->   talents and an ultimate to unlock.
-> - Cast the king's spells in hand-painted magic: lightning that leaps from foe to foe, frost that bursts from the ground, meteors that
->   fall from the sky.
-> - Walk the Long Road, an endless march through every army's land. Claim its waystones and see how far your warband can go.
-> - March on armies across seventeen lands, from frozen snowfields to burning ashlands, each with its own ground and hazards.
-> - Call on six Eidolons, ancient spirits of fire, ice, stone, storm, light and shadow.
-> - Face foes who remember you: a nemesis who beat you once comes back stronger, with a name it earned on your heroes.
-> - Build up your keep stone by stone, and take on a new battle every day.
-> - Plays fully offline. No ads. Optional purchases; everything can be earned by playing.
-
-(The Weekly Trial is gone, and the list does not name it. No other game is named: see section 3. Until RAVENS lands, the first bullet's
-ravens are the summoning stones; the words can go up now, since RAVENS is on its way, or after it lands.)
-
-**Contains in-app purchases:** yes (Play adds the label once in-app products are set up; declare it in the listing).
+**Contains in-app purchases:** not until the Shop opens (Play adds the label once in-app products are set up).
 
 **Category:** Game, Strategy. **Tags:** Strategy, Auto battler, Tactics, Fantasy, Pixel art, Offline, Single player.
 Contact email and website: the owner's.
@@ -396,7 +357,7 @@ Australia now rates games with paid random items M or higher (from September 202
 | Target API | **pass**: `targetSdkVersion = 36`, `compileSdkVersion = 36`, `minSdkVersion = 23` (`android/variables.gradle`). |
 | Permissions | **pass**: `INTERNET` in the manifest; Play Billing comes with the RevenueCat plugin (`@revenuecat/purchases-capacitor` 11.3.3). Nothing else. |
 | Backup rules | **pass**: `allowBackup="true"`, `data_extraction_rules.xml` and `backup_rules.xml`, limited to the page's own storage. |
-| The Developer page | **pass**: no build has one since RELEASE-TRIM (`test/store-dev.test.ts`, `test/release-trim.test.ts`). |
+| The Developer page | **pass**: never in a store's build (`devPageOn`, `test/store-dev.test.ts`); the web and the GitHub app keep it (PLAY-LISTING; between DEV-PAGE and 0.823 the Play build had it too). |
 | The update check | **pass**: off in the Play build (`node build.mjs --store play`; `test/app-update.test.ts`). The release run built the Play bundle with `npm run web:play`. |
 | Release signing | **pass**: the run logged "Signing with the release key." |
 | The Shop's key | **owner action**: the run's `REVENUECAT_ANDROID_KEY` was empty, so the 0.771 Play bundle has **no Shop** (by design, rather than a broken one). Checklist step 9. |
@@ -432,23 +393,6 @@ The descriptions are the game's own words for each (`contentsOf` in `src/iapRule
 
 RAVENS also edits this note's listing bullet and the privacy policy. Whichever of the two branches merges second will meet a small
 conflict in section 5; the text above already says ravens.
-
-### The screenshots: after RAVENS stage 2, not now
-
-Retake them with `node tools/store-ready/shots.mjs` once RAVENS stage 2 is in (its Rookery is one of the eight). The eight, in order,
-the first two being what the store shows before a swipe:
-
-1. **A big fight with painted magic**: the king's Chain Lightning leaping through a wave, an Eidolon's strike behind it.
-2. **The Rookery**: the ravens coming home, a new hero's reveal.
-3. **A hero's ultimate**: its cut-in over the fight.
-4. **The Long Road**: the road's map, a stretch's army and a lit waystone.
-5. **The War Room**: the war table, an army's card with its weaknesses.
-6. **The Overlook**: the party round the campfire.
-7. **The keep**: the Castle map, the keep and its buildings.
-8. **The Nemesis War**: the Dark Council's captains.
-
-(Dropped from the 0.633 set: the hero's page and the Hall of Heroes; the camp's shot becomes the Overlook's fire, and the War Room's
-stays.)
 
 ### What ran (STORE-READY 2)
 
