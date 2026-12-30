@@ -7,7 +7,7 @@ import { STATUES, UNSHIPPED, ships } from '../tools/unshipped.mjs';
 
 const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? (d.name === 'art' ? [] : walk(`${dir}/${d.name}`)) : /\.(ts|css|html)$/.test(d.name) && d.name !== 'updates.ts' ? [`${dir}/${d.name}`] : []));
 const code = walk('src').map((f) => readFileSync(f, 'utf8')).join('\n');
-const art = ['crown-terrace', 'ui', 'eidolons', 'shop'].flatMap((d) => readdirSync(`src/art/${d}`).map((f) => `${d}/${f}`));
+const art = ['crown-terrace', 'ui', 'eidolons', 'shop', 'ravens'].flatMap((d) => readdirSync(`src/art/${d}`).map((f) => `${d}/${f}`));
 const out = art.filter((f) => !ships(f));
 
 test('nothing left out of the build is named in the code', () => {

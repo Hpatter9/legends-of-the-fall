@@ -1,5 +1,5 @@
 // HERO-WINDOWS (docs/notes/hero-windows.md): pages swiped sideways that follow the finger. Only the page in view and its two neighbours are
-// made; the rest are nothing until they are near. The page's own loop moves it (`step`), so it costs nothing at rest.
+// made (a neighbour only once the pages are at rest, so making one never holds up a swipe); the rest are nothing until they are near. The page's own loop moves it (`step`), so it costs nothing at rest.
 import { dragSettle } from './partyLineRules';
 
 export interface PagerHooks {
@@ -17,6 +17,8 @@ export interface PagerHooks {
 const GIVE = 0.3;
 /** How quickly a page let go comes to rest (ms, the time to come two thirds of the way). */
 const EASE_MS = 85;
+/** How long after the pages come to rest a neighbour is made (ms). */
+const NEXT_MS = 60;
 
 export class SwipePager {
   readonly root = document.createElement('div');
@@ -28,6 +30,7 @@ export class SwipePager {
   private live = new Map<number, HTMLElement>();
   private drag: { id: number; x0: number; y0: number; base: number; t0: number; on: boolean } | null = null;
   private swiped = false;
+  private later = 0;
 
   constructor(cls: string, private hooks: PagerHooks, private reduced: boolean) {
     this.root.className = `hwPager ${cls}`;
@@ -65,6 +68,8 @@ export class SwipePager {
     this.lay();
   }
   clear(): void {
+    clearTimeout(this.later);
+    this.later = 0;
     for (const [i, e] of this.live) {
       e.remove();
       this.hooks.drop(i);
@@ -101,13 +106,29 @@ export class SwipePager {
         this.live.delete(i);
         this.hooks.drop(i);
       }
-    for (const i of [this.at, this.at + 1, this.at - 1]) {
-      if (i < 0 || i >= this.count || this.live.has(i)) continue;
-      const e = this.hooks.build(i);
-      this.live.set(i, e);
-      this.root.append(e);
-    }
+    this.make(this.at);
     this.place();
+    this.soon();
+  }
+  private make(i: number): boolean {
+    if (i < 0 || i >= this.count || this.live.has(i)) return false;
+    const e = this.hooks.build(i);
+    this.live.set(i, e);
+    this.root.append(e);
+    return true;
+  }
+  /** The neighbours, one at a time, once nothing moves. */
+  private soon(): void {
+    if (this.later) return;
+    this.later = window.setTimeout(() => {
+      this.later = 0;
+      if (!this.live.size) return;
+      if (this.moving) return this.soon();
+      if (!this.make(this.at + 1) && !this.make(this.at - 1)) return;
+      this.place();
+      this.hooks.kick();
+      this.soon();
+    }, NEXT_MS);
   }
   private place(): void {
     for (const [i, e] of this.live) {
@@ -129,6 +150,8 @@ export class SwipePager {
     if (!d.on) {
       if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - d.y0)) return;
       d.on = true;
+      // (swiped before the next page was made: made now)
+      if (this.make(this.at + (dx < 0 ? 1 : -1))) this.place();
       d.x0 = e.clientX;
       d.base = this.x;
       this.root.setPointerCapture?.(e.pointerId);

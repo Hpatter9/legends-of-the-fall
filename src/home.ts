@@ -572,7 +572,7 @@ export class Home {
     else if (tab === 'battle' && !sanctumFirst(this.meta) && !gateHeld(this.meta)) offerPageTutorials('camp');
   }
 
-  /** A quest giver's card (Gwen's from the Hero Field; any giver's from a quest's note on the war table, on that note's own quest). */
+  /** A quest giver's card (Any giver's from a quest's note on the war table, on that note's own quest). */
   openGiver(key: string, quest?: string): void {
     openGiverCard(this.meta, key, { changed: () => this.questsChanged(), closed: () => this.revealJoined(), openBoard: () => this.openQuests('board'), openLog: () => this.openQuests('board'), openPaper: (id) => this.openQuests('board', id), fight: (id) => this.questBattle(id) }, quest);
   }

@@ -52,7 +52,7 @@ for (const d of kingArtDirs)
 // (FIX-FIRST-HOUR: RAVENS stage 4's paintings, src/art/ravens/<name>.webp, cut by tools/ravens/cut.py once they are painted; each found is
 //  served as ravens/<name>.webp and cached, and the page is told which are in (`__RAVEN_ART__`), so it asks for none that is not: until
 //  then the Heroes page's stand-ins show and no start asks the server, or a plane's dead connection, for four files that are not there)
-const RAVEN_ART = existsSync('src/art/ravens') ? readdirSync('src/art/ravens').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort() : [];
+const RAVEN_ART = existsSync('src/art/ravens') ? readdirSync('src/art/ravens').filter((f) => f.endsWith('.webp') && ships(`ravens/${f}`)).map((f) => f.slice(0, -5)).sort() : [];
 const ROAD_ART = existsSync('src/art/long-road') ? readdirSync('src/art/long-road').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
 // (EIDOLON-FILM-WIRE: the Eidolon chains' films, `src/films/<chain>-<prologue|part|trial|binding>.mp4`, rendered by tools/eidolon-film/; the
 // page is told which are in (`__FILMS__`, `eidolonFilmRules.ts`), so a chain's films are added by adding its files)

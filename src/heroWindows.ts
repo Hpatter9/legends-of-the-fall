@@ -30,7 +30,7 @@ import {
 import { candleFlame, glowOf, holePath, layWindow, type Pic } from './windowPaint';
 import { GlassGl } from './render/glassGl';
 import { SwipePager } from './swipePager';
-import { ARRIVALS_KEY, circling, horizonOrder, horizonWords, revealsDue, secretKind, type HorizonWords } from './heroHorizonRules';
+import { ARRIVALS_KEY, circling, horizonOrder, horizonWords, ravenArtToLoad, revealsDue, secretKind, type HorizonWords } from './heroHorizonRules';
 import { lettersBlock } from './heroLettersView';
 import { secretFigure } from './secretView';
 import { classSigil } from './classSigil';
@@ -107,7 +107,7 @@ const KEEP = { small: 36, tall: 4 } as const;
 const ASK = 3;
 /** The page left this long lets its pictures go; the glass's own canvas goes sooner, with nothing left to draw. */
 const REST_MS = 12000;
-const GL_REST_MS = 2500;
+const GL_REST_MS = 8000;
 const MOTES = 22;
 
 function readShown(): string[] | null {
@@ -164,6 +164,8 @@ export class HeroWindows {
   private pips = el('nav', 'hwPips');
   private body = el('div', 'hwBody');
   private life = el('canvas', 'hwLife');
+  /** The shafts of light across the chapel: pieces of the page, only moved (drawn on the canvas they cost it most of its frame). */
+  private shafts = [0, 1, 2].map(() => el('i', 'hwShaft'));
   private lg = this.life.getContext('2d')!;
   private tallBox = el('section', 'hwTall');
   private pages: SwipePager;
@@ -215,6 +217,7 @@ export class HeroWindows {
     this.pages = new SwipePager('hwPages', { build: (i) => this.buildPage(i), drop: (i) => this.dropCells(false, i), turned: () => this.drawPips(), kick }, this.reduced);
     this.tall = new SwipePager('hwOnes', { build: (i) => this.buildOne(i), drop: (i) => this.dropCells(true, i), turned: () => mapTick(), kick }, this.reduced);
     this.life.setAttribute('aria-hidden', 'true');
+    this.shafts.forEach((e) => e.setAttribute('aria-hidden', 'true'));
     const back = button('hwBack', '‹ Back', () => this.closeOne());
     this.tallBox.hidden = true;
     this.tallBox.append(this.tall.root, back);
@@ -224,7 +227,7 @@ export class HeroWindows {
     });
     this.pips.setAttribute('aria-label', 'Pages of windows');
     this.body.append(this.pages.root);
-    this.root.append(head, this.body, this.pips, this.tallBox, this.life);
+    this.root.append(head, this.body, this.pips, this.tallBox, ...this.shafts, this.life);
     // (a finger down while a window is being lit: it is lit at once)
     this.root.addEventListener('pointerdown', () => this.play?.what === 'light' && this.endPlay(true), true);
     this.root.addEventListener('keydown', (e) => {
@@ -239,9 +242,10 @@ export class HeroWindows {
     };
     void loadImage('ui/hero-windows/arch.webp').then(got((im) => (this.arch = im)), () => {});
     void loadImage('ui/hero-windows/wall.webp').then(got((im) => (this.wall = im)), () => {});
-    void loadImage('ui/war-table/candle.webp').then((im) => (this.candle = im), () => {});
-    void loadImage('ravens/raven-perch.webp').then((im) => ((this.raven = im), this.kick()), () => {});
-    void loadImage('ravens/raven-fly.webp').then((im) => (this.ravenFly = im), () => {});
+    void decoded('ui/war-table/candle.webp').then((im) => (this.candle = im), () => {});
+    const art = ravenArtToLoad(typeof __RAVEN_ART__ !== 'undefined' ? __RAVEN_ART__ : []);
+    if (art.perch) void decoded(art.perch).then((im) => ((this.raven = im), this.kick()), () => {});
+    if (art.fly) void decoded(art.fly).then((im) => (this.ravenFly = im), () => {});
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.fit()).observe(this.root);
   }
 
@@ -646,11 +650,13 @@ export class HeroWindows {
 
   private drawOne(): void {
     this.drawRaf = 0;
-    // (never under a moving finger: the pages follow it first)
-    const busy = this.pages.moving || this.tall.moving;
-    const next = this.ready[0];
-    if (next && !(busy && this.drawn % 2)) {
-      this.ready.shift();
+    // (while the pages move only a window in sight and still bare is drawn: the pages follow the finger first. At rest, one every other frame)
+    const moving = this.pages.moving || this.tall.moving;
+    const p = this.tallOn ? this.tall : this.pages;
+    const at = moving ? this.ready.findIndex((r) => this.cells.some((c) => c.want === r.sig && !c.shows && c.tall === this.tallOn && c.page === p.at)) : 0;
+    const next = this.ready[at];
+    if (next && this.drawn % 2) {
+      this.ready.splice(at, 1);
       const near = this.cells.some((c) => c.want === next.sig);
       if (near) this.makeGlass(next);
       this.gl?.forget(next.art);
@@ -1010,15 +1016,13 @@ export class HeroWindows {
       const own = this.lit(c.kind) && !playing;
       if (!own && playing?.what !== 'rise') this.drawRaven(g, c, x, y, s, w, foot, t, playing);
     }
-    // the shafts across the chapel, and the motes in them
+    // the shafts across the chapel (pieces of the page, only moved), and the motes in them
+    this.shafts.forEach((e, i) => {
+      e.style.opacity = this.reduced ? '0' : (0.075 + 0.025 * Math.sin(t / 2900 + i * 2.1)).toFixed(3);
+      if (!this.reduced) e.style.transform = `translateX(${(Math.sin(t / 7000 + i) * 18).toFixed(1)}px) skewX(-22.8deg)`;
+    });
     if (!this.reduced) {
       g.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 3; i++) {
-        g.setTransform(R, 0, -0.42 * R, R, 0, 0);
-        g.globalAlpha = 0.055 + 0.02 * Math.sin(t / 2900 + i * 2.1);
-        g.drawImage(beam, this.vw * (0.3 + i * 0.42) + Math.sin(t / 7000 + i) * 18, top - 30, this.vw * 0.3, this.vh - top);
-      }
-      g.setTransform(R, 0, 0, R, 0, 0);
       for (let i = 0; i < MOTES; i++) {
         const h = (n: number) => hash('mote', i * 7 + n);
         const y = top + ((h(1) * this.vh + (t / 1000) * (3 + h(2) * 5)) % (this.vh - top));
