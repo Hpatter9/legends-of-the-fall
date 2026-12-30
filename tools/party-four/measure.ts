@@ -4,7 +4,7 @@
 import { ARMIES, armyById } from '../../src/sim/armies';
 import { BUILDINGS, maxLevel, newCastle, type BuildingId, type Castle } from '../../src/sim/castle';
 import { FOUR, levelOfKind } from '../../src/sim/levels';
-import { botKitStats } from '../../src/sim/runGear';
+import { runKitStats } from '../../src/sim/runGear';
 import { heroRank } from '../../src/sim/meta';
 import { mixSeed, Rng } from '../../src/sim/rng';
 import { boostOf, DAILY_FOUR, PARTY, type Owned, type Run } from '../../src/sim/run';
@@ -79,8 +79,8 @@ if (process.argv.includes('--daily')) {
       const owned = ownedBy(i + 1);
       const party = suggestParty(owned, PARTY.size, () => 0, army);
       const meta = dressed(party, level, i + 1);
-      // (the hero's talents, and the rune it carries, as the page adds them)
-      const boostFor = (h: Owned, run: Run) => boostOf(h, heroRank(meta, h.kind), levelOfKind(meta, h.kind), botKitStats(run, h.kind, heroStats(meta, h.kind)));
+      // (the hero's talents and the rune it carries, by the page's own `runKitStats`)
+      const boostFor = (h: Owned, run: Run) => boostOf(h, heroRank(meta, h.kind), levelOfKind(meta, h.kind), runKitStats(meta, run, h.kind, heroStats));
       const r = playArmy(meta, army, mixSeed(i + 1, 0x4f0b, ARMIES.findIndex((a) => a.id === army) * 10 + Number(tier)), party, castleAt(level), true, Number(tier), boostFor);
       note(`${army} tier ${tier} @${level}`, r.cleared, r.won / armyById(army)!.waves.length);
     }

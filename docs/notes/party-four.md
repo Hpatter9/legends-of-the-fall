@@ -33,3 +33,22 @@ kinds merge sooner than five did, and that alone makes up most of the lost hero.
 
 TABLES
 
+## Choices made, for the owner to look over
+
+1. Heroes gain strength with their level (nothing at level 1, 5% by 10, 10% by 80), not a flat lift: a new game is no easier for it.
+2. The Daily has its own lift, 14% until the ultimates open and 4% after, as its four mostly start at level 1.
+3. Last Oaths need any four of the five who swear them, rather than one hero cut from each set.
+4. Each Daily's fifth hero can still be hired on the day, rather than dropped.
+5. A saved party of five keeps its first four.
+6. The Lancer leaves the losing first fight.
+7. "Four heroes or fewer" quests ask for three or fewer, so they still ask something.
+8. Trait bonuses are not made cheaper: four of a trait is the whole party.
+9. Heroes level at the pace they did, not a quarter faster.
+
+## Checks
+
+- `test/party-four.test.ts`: the new rules. `spells-identity`, `ailments-identical` and `nemesis-regression` play with the size and the lift put
+  back, and every fight but the Daily's is as recorded: a run of five plays as it did.
+- `node tools/party-four/shots.mjs`: the camp, the War Council, the Daily's card, a run of four and an old run of five, at the three phones.
+- The hero balance table (`hero-balance-ultimates`) is measured with the lift out: every hero has it alike, so none moves against another. Teams of
+  four were not tuned hero by hero.
