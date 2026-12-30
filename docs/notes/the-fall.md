@@ -31,6 +31,19 @@ leads into the first lesson, placing them.
 - A game closed in the second or third wave opens at that wave, without the talk.
 - A scene's cast may name a king of its own: `CastMember.ruler`, read by `sceneRuler` (`rulerRules.ts`), so its king stays himself whoever the player rules as.
 
+## One piece of music (ONE-SCORE)
+
+The owner, of the opening: "I dont like the music changing in the opening like that". It changed some ten times: the camp's on the title, the talk's, the
+deployment's, the battle's, a film's own under Aurelan's call, the boss's, the defeat's sting, then four pieces inside the intro film and the deployment's again at the king's pick.
+
+Now the Lament the talk always had (`OPENING_TRACK`, `src/render/battleMusic.ts`; it loops after more than two minutes) plays from the first tap on the title through
+the talk, all three waves, the intro film, the king's pick and the dark chapel, and gives way over 3 s when the player's own first board is up. `steadyMusic` (`src/render/sound.ts`)
+holds it: while anyone does, no place's track, battle's, boss's, scene's or film's score plays, no sting rings, and the music is never silenced or
+muffled, only dipped a little under a card, the talk or a show. The effects are as they were. Played again from Settings it is the same, and the camp's music comes back after it.
+
+- The intro film's file holds its sounds alone, and the page's piece plays on under it, wherever the film is played (`FILMS_OVER_MUSIC`, `src/filmGainRules.ts`).
+- `test/one-score.test.ts`; `play.mjs` also lists every track heard, and fails on any but the one.
+
 ## The three waves
 
 | Wave | What it teaches | How it goes |

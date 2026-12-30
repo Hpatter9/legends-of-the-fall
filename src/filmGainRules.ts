@@ -14,3 +14,7 @@ const USUAL_LUFS = -20;
 
 /** The gain (0 to 1) for a film by its name. */
 export const filmGain = (name: string): number => Math.min(1, 10 ** ((FILM_TARGET_LUFS - (FILM_LUFS[name] ?? USUAL_LUFS)) / 20));
+
+/** ONE-SCORE: the films whose file holds their sounds alone: the page's own music plays on under them (`filmOverMusic`), so the opening has one piece from
+ *  end to end. Every other film carries its own, and the page's is held. */
+export const FILMS_OVER_MUSIC: readonly string[] = ['intro'];

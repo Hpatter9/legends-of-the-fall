@@ -1,6 +1,5 @@
-"""INTRO-SHADOW: the film's sound, by its time in seconds, and the mix. One arc from the game's own music and cues: quiet
-(`solemn`), dread (`villain`), one held breath at the letter (the theme as a music box, `camp`, nearly nothing), then the rise
-(`victory`, the theme's hook, laid so its beats fall on the lands' panes and its last chord on the title).
+"""INTRO-SHADOW: the film's sounds, by its time in seconds, and the mix. Sounds alone, no music: the page plays the opening's one piece on under the film
+(ONE-SCORE, `FILMS_OVER_MUSIC` in src/filmGainRules.ts; docs/notes/the-fall.md, "One piece of music").
 
     python3 tools/intro-shadow/sound.py video.mp4 out.mp4 [from to]     # muxes the mix under the picture (a window of it, for a test)
 """
@@ -11,13 +10,6 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 # (the scenes' starts, as film.js has them)
 T = {'flame': 0, 'armies': 4.6, 'lords': 10.4, 'king': 16.4, 'lands': 22.5, 'ridge': 29.17, 'title': 32.5, 'end': 36.5}
 BEAT = 60 / 108
-# (file, from in the file, at in the film, length, volume, fade in, fade out)
-MUSIC = [
-    ('solemn.opus', 0.0, 0.0, 5.4, 0.5, 1.0, 1.4),
-    ('villain.opus', 0.0, 4.3, 12.3, 0.72, 1.2, 0.5),
-    ('camp.opus', 0.0, 16.7, 5.2, 0.42, 0.6, 0.7),
-    ('victory.opus', 0.0, T['lands'], 14.0, 0.95, 0.02, 0.6),
-]
 L, K, N = T['lords'], T['king'], T['lands']
 SOUNDS = [
     # (a flame is lit)
@@ -53,21 +45,14 @@ def mix(video, out, start=0.0, end=None):
     total = end - start
     cmd = ['ffmpeg', '-v', 'error', '-y', '-i', video]
     filters, labels, n = [], [], 1
-    for f, src, at, length, vol, fin, fout in MUSIC:
-        if at >= end or at + length <= start: continue
-        cmd += ['-i', os.path.join(ROOT, 'src/audio', f)]
-        ms = max(0, round(at * 1000))
-        filters.append(f'[{n}:a]atrim={src}:{src + length},asetpts=PTS-STARTPTS,volume={vol},afade=t=in:d={fin},afade=t=out:st={length - fout}:d={fout},adelay={ms}|{ms}[a{n}]')
-        labels.append(f'[a{n}]'); n += 1
     for at, f, vol in SOUNDS:
         if at >= end or at < start - 3: continue
         cmd += ['-i', os.path.join(ROOT, 'src/sfx/cues', f)]
         ms = max(0, round(at * 1000))
         filters.append(f'[{n}:a]aformat=channel_layouts=stereo,volume={vol},adelay={ms}|{ms}[a{n}]')
         labels.append(f'[a{n}]'); n += 1
-    # (levelled at -23 LUFS, near the camp's music that follows it (about -25), a limiter under the peaks; in the file and not by the
-    #  player's volume, which Safari on an iPhone ignores)
-    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad=whole_dur={end},atrim={start}:{end},asetpts=PTS-STARTPTS,volume=0.547,"
+    # (at the level they had under the film's own music, once the player had turned it down to the game's; a limiter under the peaks)
+    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad=whole_dur={end},atrim={start}:{end},asetpts=PTS-STARTPTS,volume=0.476,"
                    f"afade=t=in:d={0.05 if start == 0 else 0.4},afade=t=out:st={total - (1.6 if end >= T['end'] else 0.5)}:d={1.6 if end >= T['end'] else 0.5},alimiter=limit=0.89[a]")
     cmd += ['-filter_complex', ';'.join(filters), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000',
             '-movflags', '+faststart', '-shortest', out]

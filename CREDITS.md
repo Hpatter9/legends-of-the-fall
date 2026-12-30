@@ -971,8 +971,8 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
 - **The intro, a shadow play** (INTRO-SHADOW, `src/films/intro.mp4`): not Blender's but drawn and lit by the game's own code
   (`tools/intro-shadow/`): black paper cut from the outlines of the game's own paintings and sheets (the cutscene paintings, the hero
   portraits, the war table's keep, the foe sheets painted again, the Dread Pirate's ship) before a wall of stained glass whose colours are taken from the cutscene
-  lands. Its music is the game's own `camp` and `victory` (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz and *Battle March*
-  (OpenGameArt.org), as credited under the music above; its effects are CC0-SOUNDS' recordings; its words are set in IM Fell English and
+  lands. It has no music of its own (the page's *Lament for a Warrior's Soul* by RandomMind plays under it, credited with the music above);
+  its effects are CC0-SOUNDS' recordings; its words are set in IM Fell English and
   Cinzel Decorative. See `docs/notes/intro-shadow.md`.
 - **The story films, shadow plays** (SHADOW-PLAY, `src/films/<army>-warlord.mp4` and `army-broken-<army>.mp4` for the nine armies,
   `keep-grows-1.mp4` to `5.mp4`, `the-long-road.mp4`, `the-ending.mp4` and its cuts in `src/films/ending/`, `king-<ruler>.mp4` for the kings' quests): made as the intro is, by the

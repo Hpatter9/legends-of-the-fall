@@ -9,8 +9,8 @@
 // and the Music slider say (`filmLevel`); a phone that refuses its sound before a tap plays it without, and the next tap brings the sound;
 // put away, the film waits, and goes on from there when the game is back; the intro's last picture fades off the page under it (`clear`).
 
-import { filmLevel, holdSound } from './render/sound';
-import { filmGain } from './filmGainRules';
+import { filmLevel, filmOverMusic, holdSound } from './render/sound';
+import { FILMS_OVER_MUSIC, filmGain } from './filmGainRules';
 import { FILM_CLEAR_MS, FILM_CUT_WAIT_MS, FILM_HUSH_MS, filmDeadline, type Film, type FilmEnd } from './eidolonFilmRules';
 
 const CSS = `
@@ -148,7 +148,10 @@ async function run(film: Film, { still, clear }: FilmEdges): Promise<FilmEnd> {
   }
   document.body.append(host);
   document.body.classList.add('filmUp');
-  holdSound(true);
+  // (ONE-SCORE: a film with no music of its own has the page's piece on under it, unbroken from what was before it to what follows)
+  const bare = FILMS_OVER_MUSIC.includes(film.name);
+  if (bare) filmOverMusic(true);
+  else holdSound(true);
 
   let blobUrl = '';
   let timer = 0;
@@ -277,7 +280,8 @@ async function run(film: Film, { still, clear }: FilmEdges): Promise<FilmEnd> {
       setTimeout(empty, hush + 40);
     } else empty();
     document.body.classList.remove('filmUp');
-    holdSound(false);
+    if (bare) filmOverMusic(false);
+    else holdSound(false);
   }
 }
 

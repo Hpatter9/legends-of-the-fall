@@ -30,7 +30,7 @@ in the save, so a save that saw that one is not shown this one, and a save that 
   let the loading screen show through), and the picture fades off it in a third of a second, taps going to the pick at once.
 - **Skip**, Back and Escape end it at once, the sound fading over 0.2 s (not on an iPhone, where it stops, the page's volume being ignored).
 - As before: a film that is missing or broken goes on at once; the game's
-  own sound is stopped under it; the service worker keeps it for offline play.
+  own ambience is stopped under it, and its music plays on; the service worker keeps it for offline play.
 
 **On the phone:** a phone crops up to 72 px a side of the 720 (at 412 x 915). Every caption, eye, face and the title is inside x 85 to 635
 and clear of Skip.
@@ -85,13 +85,11 @@ keep the dark gradients from banding after encoding.
 
 ## The sound
 
-The game's own music and cues as one arc (`tools/intro-shadow/sound.py`): `solemn` under the realm; `villain` from the first fire to the
-cloak; one held breath at the letter (`camp`, the theme as a music box, very low, with a candle, a quill and the seal's press); then
-`victory`, the theme's hook, from the first land, laid so three of its beats fall on each land's pane and its last chord on the title.
-Cues: a blow and a rumble for each warlord, wings and a great horn for the ravens, a wing between the lands. Measured: -23 LUFS
-integrated, near the camp's music after it (about -25; the game's other films are at -18 to -21).
+Sounds alone (`tools/intro-shadow/sound.py`): a blow and a rumble for each warlord, a candle, a quill and the seal's press, wings and a great horn for the
+ravens, a wing between the lands. It had four pieces of music, one after another; the owner did not like the music changing in the opening, so the page's one piece
+now plays on under it (ONE-SCORE, [the-fall.md](the-fall.md), "One piece of music"; `FILMS_OVER_MUSIC`), and the sounds sit as loud as they did.
 
-I cannot hear sound: the mix was placed by the tracks' written tempos and measured levels, not by ear. It needs a listen.
+I cannot hear sound: the mix was placed by time and measured levels, not by ear. It needs a listen.
 
 ## Rendering it again
 
@@ -110,8 +108,7 @@ sh tools/intro-shadow/make.sh     # about ten minutes: prep, two renders side by
 
 ## What is still weak, honestly
 
-- **The sound is unheard.** I cannot hear; the mix is placed by tempo and measured for level. The joins between the four pieces of music
-  (5 s, 16.5 s, 22.5 s) and the weight of each cue need a listen.
+- **The sound is unheard.** I cannot hear; the weight of each cue over the page's music needs a listen.
 - **The king is a head and shoulders.** His head is a profile now, but his cloak, cut from a painting of him facing us, still fills the
   window's lower left as one black mass.
 - **The Lich King is dark, not black.** His head and staff stand dark against the fire; his robe pales towards the ground (`uFarDark`),

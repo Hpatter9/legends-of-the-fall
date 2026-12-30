@@ -43,6 +43,18 @@ for (const way of ways.length ? ways : ['guided', 'still', 'lone', 'deaf', 'wild
       king: !!document.querySelector('#kingPick'), film: !!document.getElementById('filmHost'), spots: [...document.querySelectorAll('#bench .card')].map((c) => ({ id: +c.dataset.id, placed: c.classList.contains('placed') })), playing: g.eid.playing, shown: g.ultm.queue.current?.name ?? '', result: !document.getElementById('result').hidden, veil: [...document.querySelectorAll('.omVeil, #tip:not([hidden])')].map((e) => e.id).join(),
     };
   });
+  // (ONE-SCORE: every track, sting and film's score heard, from the first tap on: the opening's one piece and nothing else)
+  const heard = new Set();
+  const listen = async () => {
+    const a = await page.evaluate(() => ({ ...window.__audioDebug?.(), film: !!document.getElementById('filmHost') })).catch(() => null);
+    if (!a?.started) return;
+    for (const t of a.sounding) heard.add(t);
+    if (a.sting) heard.add(`sting:${a.sting}`);
+    if (a.score) heard.add(`score:${JSON.stringify(a.score)}`);
+    if (a.fallback.length) heard.add(`stand-in:${a.fallback}`);
+    if (a.film && a.state !== 'running') heard.add('SILENT under the film');
+  };
+  const ear = setInterval(() => void listen(), 500);
   let nap = 0;
   const shot = async (name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${way}-${String(++nap).padStart(2, '0')}-${name}.png` }); };
   const drag = async (a, b) => {
@@ -121,8 +133,10 @@ for (const way of ways.length ? ways : ['guided', 'still', 'lone', 'deaf', 'wild
   const clean = save.fall?.done === true && save.king?.owned?.length === 0 && !Object.keys(save.xp ?? {}).length && !save.eidolons && !localStorageRun(save) && save.crowns === (await page.evaluate(() => window.__game.meta.crowns));
   function localStorageRun() { return false; }
   if (!clean) bad++;
+  clearInterval(ear);
+  if ([...heard].join() !== 'solemn') { log.push('THE MUSIC CHANGED'); bad++; }
   if (errors.length) bad++;
-  console.log(`\n== ${way}: waves ${JSON.stringify(at)}, ${((Date.now() - t0) / 1000).toFixed(0)} s in all${wound ? `, last stand ${((wound.to - wound.from) / 1000).toFixed(0)} s of the fight` : ''}; the save ${clean ? 'clean' : `NOT CLEAN ${JSON.stringify(save).slice(0, 300)}`}; ${errors.length} errors`);
+  console.log(`\n== ${way}: waves ${JSON.stringify(at)}, ${((Date.now() - t0) / 1000).toFixed(0)} s in all${wound ? `, last stand ${((wound.to - wound.from) / 1000).toFixed(0)} s of the fight` : ''}; the save ${clean ? 'clean' : `NOT CLEAN ${JSON.stringify(save).slice(0, 300)}`}; heard ${[...heard].join(', ') || 'nothing'}; ${errors.length} errors`);
   console.log(log.join('\n'));
   for (const e of errors.slice(0, 5)) console.log('  ERROR', e);
   await context.close();
