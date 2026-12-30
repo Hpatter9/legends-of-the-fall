@@ -58,6 +58,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # (the one-figure test runs tools/one-figure/mend.py, which needs these two; the versions the sheets were checked with)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python3 -m pip install pillow==13.0.0 numpy==2.5.3
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
