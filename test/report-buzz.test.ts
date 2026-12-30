@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BUZZ, BUZZ_GAP_MS, buzzDue, fightBuzz, mergeBuzz } from '../src/buzzRules';
-import { FAULTS, faultOf, mailLink, parseFaults, REPORT_WORDS, reportText, whereFrom, withFault, type Fault } from '../src/reportRules';
+import { FAULTS, faultOf, mailLink, parseFaults, REPORT_TO, REPORT_WORDS, reportText, whereFrom, withFault, type Fault } from '../src/reportRules';
 import { DEFAULTS, parseSettings, settingsPages } from '../src/settings';
 import { BOSS_IDS } from '../src/sim/foes';
 import { keyOf, ultimateOf } from '../src/sim/abilities';
@@ -50,15 +50,20 @@ test('the report holds the player’s words, where they were, the version, the e
 
 test('a mail holds the whole report, or says it was cut, and names nobody', () => {
   const body = (l: string): string => new URL(l).searchParams.get('body')!;
-  assert.equal(body(mailLink('short & plain?')), 'short & plain?');
-  const long = mailLink('⚔️🐐é '.repeat(900));
+  assert.equal(body(mailLink('short & plain?', '')), 'short & plain?');
+  const long = mailLink('⚔️🐐é '.repeat(900), '');
   assert.ok(long.length <= 1800 && long.length > 1700, String(long.length));
   assert.ok(body(long).endsWith(REPORT_WORDS.cut));
   assert.ok(long.startsWith('mailto:?subject='));
+  // (and to the support address, once there is one)
+  assert.ok(mailLink('x', 'help@example.test').startsWith('mailto:help@example.test?subject='));
 });
 
-test('the game sends nothing by itself: no address and no server in the report’s files', () => {
-  for (const f of ['report', 'reportRules', 'reportView']) assert.doesNotMatch(readFileSync(`src/${f}.ts`, 'utf8'), /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|https?:\/\/[a-z]|[\w.]+@[\w-]+\.\w+/i, f);
+test('the game sends nothing by itself: no server, and no stray address, in the report’s files', () => {
+  for (const f of ['report', 'reportRules', 'reportView']) assert.doesNotMatch(readFileSync(`src/${f}.ts`, 'utf8'), /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|https?:\/\/[a-z]/i, f);
+  // (an address, if any, is the one line `REPORT_TO`)
+  for (const f of ['report', 'reportView']) assert.doesNotMatch(readFileSync(`src/${f}.ts`, 'utf8'), /[\w.]+@[\w-]+\.\w+/, f);
+  assert.match(REPORT_TO, /^$|^[\w.+-]+@[\w.-]+\.\w+$/);
   for (const store of ['', 'play']) assert.ok(settingsPages(store).some((p) => p.id === 'report'), store || 'web');
 });
 

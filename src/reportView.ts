@@ -3,7 +3,7 @@
 
 import { menuChoice, menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
 import { makeReport, readPhone, sendReport } from './report';
-import { FAULTS, REPORT_WORDS as W } from './reportRules';
+import { FAULTS, REPORT_TO, REPORT_WORDS as W } from './reportRules';
 import { copyText } from './storageNotice';
 
 export function showReport(opener?: HTMLElement): void {
@@ -20,7 +20,7 @@ export function showReport(opener?: HTMLElement): void {
   said.maxLength = FAULTS.SAID;
   said.placeholder = W.hint;
   menu.body.append(label, said);
-  menuNote(menu.body, W.shown);
+  menuNote(menu.body, REPORT_TO ? `${W.shown} ${W.goesTo(REPORT_TO)}` : W.shown);
   const text = document.createElement('pre');
   text.className = 'reportText';
   text.tabIndex = 0;
