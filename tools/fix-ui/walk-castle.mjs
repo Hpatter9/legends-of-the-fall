@@ -464,7 +464,7 @@ const scenes = {
     }
   },
 
-  // The Heroes tab: the field at rest and panned, a far campfire, its card with Letters, a secret hero's fire and card.
+  // The Heroes tab: the windows' first page, the heroes still to answer, one of them opened and its Letters, and a secret hero's window.
   async field() {
     for (const [name, kind, extra] of [['mid', 'mid', { unlock: { lightningMage: 9, gorgon: 4, mercenary: 4, beastmaster: 1 } }], ['late', 'late', {}], ['rich', 'late', richHeroes()]]) {
       const { ctx, page } = await open(W, H, kind, { extra });
@@ -472,30 +472,20 @@ const scenes = {
         await ev(page, () => { const g = window.__game; g.home.open(); g.home.show('heroes'); });
         await wait(page, 2500);
         await clear(page);
-        await ev(page, () => window.__game.home.tavern.view('home'));
-        await wait(page, 700);
-        await shot(page, `field-${name}`);
-        const n = await ev(page, () => window.__game.home.tavern.statues.length);
-        console.log(`  ${name}: ${n} far fires`);
-        // (panned to the field's two ends, and pinched in)
-        for (const [tag, fx] of [['left', 0.02], ['right', 0.98]]) {
-          await ev(page, (fx) => { const f = window.__game.home.tavern; const xs = f.heroes.map((h) => h.spot.x); const x = Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) * fx; const h = f.heroes[0].spot; f.view({ x, y: h.y - h.fig, s: 1.6 }); }, fx);
-          await wait(page, 800);
-          await shot(page, `field-${name}-${tag}`);
+        await shot(page, `windows-${name}`);
+        const waits = await ev(page, () => window.__game.home.tavern.waiting);
+        console.log(`  ${name}: ${waits.length} dark windows`);
+        if (!waits.length || name === 'late') continue;
+        await ev(page, () => window.__game.home.tavern.filter('wait'));
+        await wait(page, 1500);
+        await shot(page, `windows-${name}-waiting`);
+        for (const [i, tag] of [[0, ''], [waits.length - 1, '-secret']]) {
+          await ev(page, (k) => window.__game.home.tavern.openOne(k), waits[i]);
+          await wait(page, 1500);
+          await shotBoth(page, `windows-${name}-one${tag}`, '.hwCard');
+          await page.locator('.hwBack').click();
+          await wait(page, 500);
         }
-        if (!n || name === 'late') continue;
-        const tapFar = async (i, s) => {
-          await ev(page, ([i, s]) => { const f = window.__game.home.tavern; const st = f.statues[i].spot; f.view({ x: st.x, y: st.y - st.fig, s }); }, [i, s]);
-          await wait(page, 900);
-          await shot(page, `field-${name}-far${i === 0 ? '' : '-secret'}`);
-          const at = await ev(page, (i) => { const f = window.__game.home.tavern; const c = f.camNow(); const st = f.statues[i]; const b = f.canvas.getBoundingClientRect(); return [b.x + (st.spot.x - c.x) * c.s + f.vw / 2, b.y + (st.spot.y - st.spot.fig * 0.8 - c.y) * c.s + f.vh / 2]; }, i);
-          await page.mouse.click(at[0], at[1]);
-          await wait(page, 800);
-          await shotBoth(page, `field-${name}-card${i === 0 ? '' : '-secret'}`, '#hfStatue .omBody');
-          await shut(page);
-        };
-        await tapFar(0, 1.8);
-        await tapFar(n - 1, 2.2);
       } finally { await ctx.close(); }
     }
   },
@@ -547,12 +537,13 @@ const scenes = {
       const retire = page.locator('#hmSheet .dossierLegacy button').first();
       if (await retire.count()) { await retire.scrollIntoViewIfNeeded(); await shot(page, 'hero-legacy'); if (await retire.isEnabled()) { await retire.click(); await wait(page, 500); await retire.scrollIntoViewIfNeeded().catch(() => {}); await shot(page, 'hero-retire-confirm'); } } else console.log('  (no legacy block)');
       // A hero not owned, and a secret one
-      const others = await ev(page, () => { const g = window.__game; const f = g.home.tavern; g.home.show('heroes'); return (f.statues ?? []).map((s) => [s.kind, s.words?.name]); });
+      const others = await ev(page, () => { const g = window.__game; const f = g.home.tavern; g.home.show('heroes'); return f.waiting; });
       console.log('  far heroes:', others.length, JSON.stringify(others.slice(0, 3)), JSON.stringify(others.slice(-2)));
-      const named = others.find((o) => o[1] !== '???'), secret = others.find((o) => o[1] === '???') ?? others[others.length - 1];
+      // (the secret heroes come last)
+      const named = others[0], secret = others[others.length - 1];
       console.log('  secret:', JSON.stringify(secret));
-      if (named) { await sheet(named[0]); await scrollShots(page, 'hero-locked', '#hmSheetBox', 2); }
-      if (secret) { await sheet(secret[0]); await shot(page, 'hero-secret'); }
+      if (named) { await sheet(named); await scrollShots(page, 'hero-locked', '#hmSheetBox', 2); }
+      if (secret) { await sheet(secret); await shot(page, 'hero-secret'); }
     } finally { await ctx.close(); }
   },
   // The unit info card (a long press on a hero or a foe on the board, a tap on the bench): a hero at the top of everything, a level 1,

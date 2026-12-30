@@ -3,7 +3,7 @@
 // explanation, shown once a save the first time it matters: at the first wave after it opens, on that wave's deploy screen for what is
 // done there (Auto merge, Auto place, the trait perks, Rune Auto: the button lit while the card is up) and as its fight begins for the
 // rest (the fight held until the card is closed); `WAVE_CAP` a moment and the rest the wave after. A few wait for their page instead (the
-// Hero Field, the Recruit tab, the Dark Council, the War Room, the Castle, the quest board).
+// Heroes tab, the Recruit tab, the Dark Council, the War Room, the Castle, the quest board).
 // FIRST-HOUR-4 (docs/notes/first-hour-4.md, the owner: "our popups feel like distractions more than useful"): only a card marked `raised`
 // comes up by itself, one between two waves at the most and none over a fight. Every other is quiet: it waits on the Tutorials page under
 // Settings, marked until it is read (`unreadTutorials`). What has been seen is kept in `Meta.tutorials`. Pure: no Pixi, no DOM; the cards are `tutorialView.ts`.
@@ -241,9 +241,9 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'talents',
     title: 'Talent points',
-    lines: ['A hero earns a talent point every few levels.', 'Tap a hero here on the Hero Field and spend its points on its Progression page, to change how it fights.'],
+    lines: ['A hero earns a talent point every few levels.', 'Tap a hero\'s window: Talents glows while there are points to spend. They change how the hero fights.'],
     art: 'ui/buttons/upgrades.webp',
-    // (FIRST-HOUR-2: told on the Hero Field, where the points are spent, not over a fight)
+    // (FIRST-HOUR-2: told on the Heroes tab, where the points are spent, not over a fight)
     at: 'tavern',
     open: (m) => owned(m).some((k) => pointsEarned(m, k) > 0),
     when: 'A hero at level 3',
@@ -320,12 +320,12 @@ export const TUTORIALS: readonly Tutorial[] = [
   // (the pages' own: the first time each is opened)
   {
     id: 'tavern',
-    title: 'The Hero Field',
+    title: 'The Windows',
     // (the id is the old tavern's, kept: saves record it)
     lines: [
-      'Your heroes stand on this plain in rows: drag to look along them, pinch to look closer.',
-      'Tap a hero for its sheet, to upgrade it and spend its talents; a gold chevron means an upgrade is ready.',
-      'The shadows by the far campfires are heroes still to unlock: tap one to read its letters and learn how.',
+      'Every hero has a window in the chapel. Swipe to turn the pages.',
+      'Tap a window to see the hero, raise its rank and spend its talents. A gold chevron means a step is ready.',
+      'A dark window is a hero still to answer. Tap one to read its letters. When the hero answers, the window is lit.',
     ],
     art: 'ui/buttons/tab-heroes.webp',
     at: 'tavern',

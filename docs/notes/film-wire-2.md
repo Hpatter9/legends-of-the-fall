@@ -18,6 +18,8 @@ reduced motion, offers it on a card of the standard ornate menu with a "Watch" r
 
 ## Every film, its hook, its flag
 
+(Since then the warlords' films play as an army's page is first opened, with a short version at its first run: [retry-sizes-films.md](retry-sizes-films.md).)
+
 The story films play by default, as the Eidolon films do (the director's call): no hook reads the Cinematics setting, which governs only
 the old painted scenes (Settings' line now says so: "The painted scenes at big moments (the films play either way)"). None plays in an
 auto-replay (`storyFilmsOn(auto)`): a run in Auto is never held by a film, and the ending's card at the camp covers a last clear made in Auto.

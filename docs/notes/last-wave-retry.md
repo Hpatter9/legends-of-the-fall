@@ -7,7 +7,7 @@ measures (`LAST_WAVE.on` in `src/sim/lastWave.ts`): it makes two late armies muc
 
 - **What comes back:** the run as the last wave's deploy opened: warband, merges, runes, Boons and gold. Hires and merges made in that deploy are undone and their gold returned. The heroes may be placed again.
 - **Lives:** those the wave opened with, never fewer than one for each hero (`FLOOR`, 5).
-- **Cost:** 1 stamina, taken as the fight begins. A run that costs nothing stays free, and with none left it still begins.
+- **Cost:** 3 ravens, and no stamina ([retry-sizes-films.md](retry-sizes-films.md); it was 1 stamina).
 - **Where:** an army's own run alone: not the Daily, the Long Road, a quest battle or the Muster, nor a wave a nemesis has called out as a duel.
 - **The same foes on the same ground, but its own luck** (`startStage`), so the same placing does not play out the same loss.
 - **An auto-replay** ends at a loss, so it is never asked.

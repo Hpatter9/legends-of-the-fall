@@ -1,6 +1,6 @@
 // LAST-WAVE RETRY in the built page (docs/notes/last-wave-retry.md):   npm run web && node tools/last-wave/page.mjs [--sizes 393x852,360x780,412x915] [--shots docs/samples/last-wave]
 // An army run is lost on its last wave: the loss card's choice, nothing paid or recorded while it stands; the page killed on it and opened again; the
-// camp's Continue asking it; the wave fought again as it opened, for one stamina; lost again, the ordinary card, settled once. Then the choice
+// camp's Continue asking it; the wave fought again as it opened, for three ravens; lost again, the ordinary card, settled once. Then the choice
 // declined, and a run left waiting on it written over by another.
 import { mkdirSync } from 'node:fs';
 import { serve, launch, open, richSave, facts } from '../fix-runs/lib.mjs';
@@ -54,7 +54,7 @@ const read = (p) => p.page.evaluate(() => {
   const r = JSON.parse(localStorage.getItem('legends.run') ?? 'null');
   const vis = (e) => e && e.getClientRects().length > 0;
   return {
-    crowns: g.meta.crowns, xp: Object.values(g.meta.xp).reduce((a, b) => a + b, 0), king: g.meta.king?.xp ?? 0, best: g.meta.armies.orcs?.best ?? 0, stamina: g.meta.stamina?.n,
+    crowns: g.meta.crowns, xp: Object.values(g.meta.xp).reduce((a, b) => a + b, 0), king: g.meta.king?.xp ?? 0, best: g.meta.armies.orcs?.best ?? 0, stamina: g.meta.stamina?.n, ravens: g.meta.stones,
     run: { stage: g.run.stage, gold: g.run.gold, over: !!g.run.over, again: !!g.run.again, roster: g.run.roster.length, left: 10 - (g.run.lives ?? 0) }, saved: r && { fell: !!r.fell, over: !!r.over, again: !!r.again, last: !!r.lastWave },
     phase: g.b.phase, buttons: [...document.querySelectorAll('.omFoot button')].filter(vis).map((b) => b.textContent.trim()), cards: [...document.querySelectorAll('.omVeil')].filter(vis).map((v) => v.id),
     words: document.getElementById('summary').textContent, cont: document.querySelector('.hmCont')?.innerText.replace(/\s+/g, ' ') ?? '',
@@ -109,7 +109,7 @@ for (const [width, height] of SIZES) {
   await wait(700);
   const e = await read(p);
   check(!e.buttons.some((x) => /last wave/.test(x)) && e.run.over && e.saved.over && e.best === 15, `${at} lost again: the ordinary card (${e.buttons.join(' / ')}), the run over`);
-  check(e.stamina === opened.stamina - 2, `${at} two waves' stamina, the try's one (${opened.stamina} to ${e.stamina})`);
+  check(e.stamina === opened.stamina - 1 && e.ravens === opened.ravens - 3, `${at} the try costs three ravens and no stamina (${opened.ravens} to ${e.ravens} ravens, ${opened.stamina} to ${e.stamina} stamina)`);
   await shot('lost-again');
   await p.context.close();
   // (declined on the card: settled once, as a loss without the choice is)
@@ -121,6 +121,20 @@ for (const [width, height] of SIZES) {
   const f = await read(p);
   check(f.run.over && f.saved.over && f.best === 15 && spread(f, opened) === spread(e, opened), `${at} ended there: settled once, the pay of one loss (${spread(f, opened)} and ${spread(e, opened)})`);
   await shot('ended-recap');
+  await p.context.close();
+  // (too few ravens: the button says how many more, and a tap leaves the run waiting at the camp, nothing taken)
+  p = await start(size);
+  await toLast(p);
+  await p.page.evaluate(() => { window.__game.meta.stones = 1; });
+  await lose(p);
+  await wait(700);
+  await shot('too-few');
+  const s1 = await read(p);
+  check(s1.buttons[0]?.startsWith('2 more ravens needed'), `${at} too few ravens (${s1.buttons.join(' / ')})`);
+  await p.page.evaluate(() => document.getElementById('lastWave').click());
+  await wait(700);
+  const s2 = await read(p);
+  check(s2.saved.fell && !s2.saved.over && s2.ravens === 1 && !s2.cards.length, `${at} the run waits at the camp, nothing taken`);
   await p.context.close();
   // (closed with Escape: it waits at the camp; another run begun in its place lets it go)
   p = await start(size);
