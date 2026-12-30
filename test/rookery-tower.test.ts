@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { BACK_MS, CALM_AT, flightPlan, OUT_MS, SEAL_MS } from '../src/rookeryRules';
 import {
-  AT_HOME, BEAT_FRAME_MS, CAGE_TALL, FLOCK_BOX, frameOf, LIFT_FRAME_MS, NOTES, notesAt, SKY_FLOCK_BOX, cageAt, DESK_LETTER, DESK_TOP, facesLeft, FLAMES, SCONCES, SEAL_FRAMES, sealFrame, homeOf, homeSpot, HORIZON, horizonOf, landOf, landsOf, letterGoneAt, onScreen, OUT_PARTS, PERCHES, restOf, roomFit, ROOM_TALL, SIDE_CROP, SILL, SKY_BOX,
+  AT_HOME, BEAT_FRAME_MS, CAGE_TALL, FLOCK_BOX, frameOf, LIFT_FRAME_MS, NOTES, notesAt, SKY_FLOCK_BOX, cageAt, DESK_LETTER, DESK_TOP, facesLeft, FLAMES, SCONCES, SEAL_FRAMES, sealFrame, homeOf, homeSpot, HORIZON, horizonOf, landOf, landsOf, letterGoneAt, onScreen, OUT_PARTS, PERCHES, restOf, roomFit, ROOM_TALL, SIDE_CROP, SILL, SKY_BOX, SUMMONER_BOX,
   TOWER_LOST_AT, towerRavenAt, UPPER, upperFit, WINDOW, WINDOW_MID, type TowerBird,
 } from '../src/rookeryTowerRules';
 import { REGION_ON_MAP } from '../src/ravenShared';
@@ -317,4 +317,24 @@ test('the paintings are in the tree and to the plan: the ravens’ feet on paint
   const build = readFileSync('build.mjs', 'utf8');
   assert.match(build, /UI_FILES\.push\(`ui\/rookery-tower\/\$\{f\}`\);/);
   assert.match(build, /UI_FILES\.push\(`ravens\/\$\{f\}\.webp`\);/);
+});
+
+test('ROOKERY-SUMMONER: the Summoner stands at the window, clear of the moon and the sill’s raven, the robe’s foot behind the desk', async () => {
+  const { x, y, w, h } = SUMMONER_BOX;
+  const { data, info } = await sharp('src/art/rookery-tower/summoner.webp').ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.ok(Math.abs((h * ROOM_TALL) / w - info.height / info.width) < 0.01, 'its own shape');
+  const solid = (px: number, py: number): boolean => data[(Math.floor(py * (info.height - 1)) * info.width + Math.floor(px * (info.width - 1))) * 4 + 3] > 128;
+  // (cut straight across at its foot, so the foot must be under the desk)
+  assert.ok(solid(0.5, 1) && y + h > DESK_TOP + 0.01, 'the foot is hidden by the desk');
+  // (the hood stands in the window, right of its middle)
+  let hood = 0;
+  while (!solid(0.6, hood)) hood += 0.005;
+  assert.ok(x + 0.6 * w > WINDOW_MID[0] && y + hood * h < SILL[1] - 0.1, 'the hood is against the sky');
+  // (nothing of it over the moon, or behind the head of the raven on the sill)
+  for (const [mx, my] of [[0.41, 0.25], [SILL[0] - 0.03, SILL[1] - 0.05]]) {
+    const at = [(mx - x) / w, (my - y) / h];
+    assert.ok(at.some((v) => v < 0 || v > 1) || !solid(at[0], at[1]), `clear at ${mx},${my}`);
+  }
+  assert.match(readFileSync('src/rookeryTower.css', 'utf8'), /\.summonerActor, \.summonerActor > i \{ animation: none !important; \}/, 'still with reduced motion');
+  assert.match(readFileSync('src/summoner.ts', 'utf8'), /ui\/rookery-tower\/summoner\.webp/);
 });
