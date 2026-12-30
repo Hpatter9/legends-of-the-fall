@@ -208,7 +208,7 @@ function openHero(m: Meta, kind: string): void {
     stat(box, [['HP', String(def.hp)], ['Attack', String(def.atk)], ['Defence', String(def.def)], ['Range', String(def.range)], ['Walk', paceOf(def.moveMs)], ['Jump', def.flies ? 'Flies' : String(def.jump)], ['Blows', paceOf(def.atkMs * 0.8)]]);
     kitLines(box, KITS[kind], kind, known ? levelOfKind(m, kind) : 0);
     const mine = COMBOS.filter((c) => c.heroes.includes(kind));
-    if (mine.length) section(box, `${COMBO_NAME} (five heroes together)`, mine.map((c) => (comboSeen(m, c.id) ? `${c.name}: ${c.heroes.map((k) => UNITS[k].name).join(', ')}` : `${c.name}: not yet seen`)));
+    if (mine.length) section(box, `${COMBO_NAME} (any four together)`, mine.map((c) => (comboSeen(m, c.id) ? `${c.name}: ${c.heroes.map((k) => UNITS[k].name).join(', ')}` : `${c.name}: not yet seen`)));
   }
 }
 

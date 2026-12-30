@@ -48,7 +48,7 @@ import { grantBook } from './books';
 import { isSecret } from './secretHeroes';
 import { gotOf, totalOf } from './codex';
 import { boundOf } from './warHorn';
-import { COMBOS } from './combos';
+import { COMBO_FIELD, COMBOS } from './combos';
 import { chestHoldsStones, rewardOf } from './questPay';
 import { lengthOf } from './questStars';
 import { castOwned, questBattleById } from './questBattles';
@@ -234,7 +234,7 @@ export function heroesOwnedFor(m: Meta, q: QuestDef): boolean {
     if (g.only && !some(g.only)) return false;
     if (g.by && !some(g.by)) return false;
     if (g.all && !g.all.every(own)) return false;
-    if (g.kind === 'teamCombo' && g.combo && !(COMBOS.find((c) => c.id === g.combo)?.heroes ?? []).every(own)) return false;
+    if (g.kind === 'teamCombo' && g.combo && (COMBOS.find((c) => c.id === g.combo)?.heroes ?? []).filter(own).length < COMBO_FIELD) return false;
     // (QUESTS-3: a quest that asks for exactly n heroes, or for the best to sit out, needs enough heroes to do it)
     if (g.exactly !== undefined && m.unlocked.length < g.exactly) return false;
     if (g.benchBest && m.unlocked.length < 2) return false;

@@ -5,14 +5,14 @@
 // Pure: no DOM; the storage's part is `livesKept.ts`'s.
 
 import { duelOffer } from './duel';
-import { armyOfRun, hasLives, livesLeft, livesMax, livesSpent, ownHeroes, type Run } from './run';
+import { armyOfRun, hasLives, livesLeft, livesMax, livesSpent, ownHeroes, squadLimit, type Run } from './run';
 
 export const LAST_WAVE = {
   /** The one switch (on, the owner's yes to what it measures: docs/notes/last-wave-retry.md). */
   on: true,
-  /** The fewest lives the try is given, though never more than one for each hero: the owner's "never fewer than one for each hero" (a full party's five; `run.ts` and this
+  /** The fewest lives the try is given, though never more than one for each hero: the owner's "never fewer than one for each hero" (a full party's four; `run.ts` and this
    *  file load each other, so the number is written here and a test holds it to `SQUAD`). */
-  FLOOR: 5,
+  FLOOR: 4,
 };
 
 /** An army's own run (not the Daily, the Long Road, a quest's or the Muster's) standing on its last wave. */
@@ -34,7 +34,7 @@ export const mayFightAgain = (run: Run): boolean => LAST_WAVE.on && !!run.lastWa
 export function livesAgain(run: Run): number {
   const was = run.lastWave;
   if (!was || !hasLives(run)) return 0;
-  return Math.max(livesLeft(was), Math.min(LAST_WAVE.FLOOR, ownHeroes(was).length, livesMax(was)));
+  return Math.max(livesLeft(was), Math.min(Math.max(LAST_WAVE.FLOOR, squadLimit(was)), ownHeroes(was).length, livesMax(was)));
 }
 
 /** The run as its last wave opened, for the one more try. The wave lost counts as a party fall, whichever way it was lost (the star for a clear without one is

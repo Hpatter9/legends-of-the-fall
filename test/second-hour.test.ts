@@ -64,21 +64,21 @@ describe('SECOND-HOUR: the camp\'s one call', () => {
 });
 
 describe('SECOND-HOUR: the Daily\'s card says whose heroes fight', () => {
-  it('while one of the five is not the player\'s own; and what it wins is kept for the day it joins', () => {
+  it('while one of the four is not the player\'s own; and what it wins is kept for the day it joins', () => {
     const date = 20261225;
     const m = newMeta(3);
     m.unlocked = ['paladin', 'cleric', 'inquisitor'];
     assert.match(lentLine(m, date)!, /^Lent for the day\..*starts at level 1/);
-    m.unlocked.push(...dailyTheme(date)!.five);
+    m.unlocked.push(...dailyTheme(date)!.four);
     assert.equal(lentLine(m, date), null);
     // (the XP of a hero not owned stays its own as it joins)
     const j = newMeta(3);
     j.unlocked = ['paladin', 'cleric', 'inquisitor'];
     j.firstSteps = { done: [], ran: true };
-    for (const k of dailyTheme(date)!.five) j.xp[k] = 500;
-    j.stones = 60;
-    for (let i = 0; i < 60 && !dailyTheme(date)!.five.some((k) => j.unlocked.includes(k)); i++) pullOnce(j);
-    const joined = dailyTheme(date)!.five.find((k) => j.unlocked.includes(k));
+    for (const k of dailyTheme(date)!.four) j.xp[k] = 500;
+    j.stones = 200;
+    for (let i = 0; i < 200 && !dailyTheme(date)!.four.some((k) => j.unlocked.includes(k)); i++) pullOnce(j);
+    const joined = dailyTheme(date)!.four.find((k) => j.unlocked.includes(k));
     assert.ok(joined, 'one of them joined');
     assert.equal(j.xp[joined!], 500);
   });

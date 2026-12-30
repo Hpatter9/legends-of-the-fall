@@ -46,7 +46,7 @@ test('every day has a daily: a theme, its five heroes, ten waves and a boss with
   for (const date of SPAN) {
     const t = dailyTheme(date);
     assert.ok(t, `${date} has no theme`);
-    for (const k of [...t.five, ...t.more]) assert.ok(UNITS[k], `${date}: ${k} is no hero`);
+    for (const k of [...t.four, ...t.more]) assert.ok(UNITS[k], `${date}: ${k} is no hero`);
     const army = dailyArmy(date);
     assert.equal(army.waves.length, DAILY_WAVES);
     assert.ok(dailyBossName(date).length > 0);

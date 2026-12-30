@@ -53,7 +53,7 @@ export interface ComebackContext {
    *  Rookery does): no pointer sends the player to a place not built yet. The first loss told a new player to spend a talent point and
    *  to train "at Heroes", and both buttons led to "Not yet built". */
   shut?: readonly string[];
-  /** The run was a Daily: fought by the day's five, so nothing done to the player's own heroes answers it. Its date, the runes left lying
+  /** The run was a Daily: fought by the day's four, so nothing done to the player's own heroes answers it. Its date, the runes left lying
    *  in its bag, and the army the camp points the player's own heroes to. */
   daily?: { date: number; runes: number; grow: string };
   /** The camp's own next fight (`nextFight`, `pointedArmy`): where the loss sends the player, so it and the camp never name two. */
@@ -76,17 +76,17 @@ export function kinderDay(date: number): { name: string; when: string } | null {
   return null;
 }
 
-/** The pointers after a lost Daily: how the day's five are fought better, the day that suits, and where the player's own heroes grow. */
+/** The pointers after a lost Daily: how the day's four are fought better, the day that suits, and where the player's own heroes grow. */
 function dailyTips(d: NonNullable<ComebackContext['daily']>, spells: boolean): ComebackTip[] {
   const out: ComebackTip[] = [];
-  if (d.runes > 0) out.push({ id: 'runes', text: `${count(d.runes, 'rune')} lay unused. Before a wave, drag one onto a hero: the day's five start small and need them.` });
+  if (d.runes > 0) out.push({ id: 'runes', text: `${count(d.runes, 'rune')} lay unused. Before a wave, drag one onto a hero: the day's four start small and need them.` });
   out.push({ id: 'merge', text: 'Hire the day\'s heroes and merge two of a kind. Sturdy ones in front, shooters behind them on high ground.' });
   // (CASTLE-GATES: only a king with spells to cast: none before the Mage Tower stands)
   if (!d.runes && spells) out.push({ id: 'king', text: 'The king fights in the Daily too: cast his spells as the mana comes back.' });
   const next = kinderDay(d.date);
   out.push({ id: 'day', text: next ? `Today's was a hard one. A kinder Daily, ${next.name}, comes ${next.when}. Another try today is practice, with no reward.` : 'Another try today is practice, with no reward. A new Daily comes tomorrow.' });
   const army = armyById(d.grow);
-  if (army) out.push({ id: 'own', text: `The Daily trains the day's five. To raise your own band, fight ${the(army)}.`, button: 'Armies', go: { to: 'armies', army: army.id } });
+  if (army) out.push({ id: 'own', text: `The Daily trains the day's four. To raise your own band, fight ${the(army)}.`, button: 'Armies', go: { to: 'armies', army: army.id } });
   return out;
 }
 

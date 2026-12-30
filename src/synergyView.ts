@@ -92,7 +92,7 @@ function made(): void {
   bar = el('button');
   bar.id = 'comboBar';
   bar.hidden = true;
-  bar.title = `${COMBO_NAME}: five heroes fighting together`;
+  bar.title = `${COMBO_NAME}: four of a set fighting together`;
   const track = el('div', 'cbTrack');
   fill = el('i', 'cbFill');
   track.append(fill);
@@ -168,8 +168,9 @@ function startComboBar(state?: ComboState): void {
     el('b', '', `${COMBO_NAME}: ${c.name}`),
     el('div', '', c.heroes.map((k) => UNITS[k].name).join(', ')),
     el('div', '', `${c.move}: ${c.text}.`),
-    el('small', '', 'The bar fills as the five fight. It stops if too many fall. Tap to close.'),
+    el('small', '', 'Any four of the set swear it together. The bar fills as they fight. It stops if too many fall. Tap to close.'),
   );
+  pips.forEach((p, i) => (p.hidden = i >= state!.ids.length));
   updateCombo(state);
 }
 

@@ -1,5 +1,5 @@
 // Bundles tools/party-four/measure.ts and plays it on every core, each its own share of the saves, then adds the shares up.
-//   node tools/party-four/run.mjs [--size 4|5] [--lift 1.2] [--games 60] [--cells orcs:0:1,...] [--lives] [--starter] [--daily]
+//   node tools/party-four/run.mjs [--size 4|5] [--lift 1.2] [--games 60] [--cells orcs:0:1,...] [--lives] [--starter] [--daily [--day 1.1] [--levels 1,30]]
 import * as esbuild from 'esbuild';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';

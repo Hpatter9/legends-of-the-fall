@@ -14,7 +14,7 @@ import { armyRun, finish, livesLeft, livesMax, loadRun, partyFalls, RUN_KEY, sav
 import { beginStamina, chargeWave, forgiveFirstLoss, oweAgain, settleStamina, staminaOf } from '../src/sim/stamina';
 import { againLine } from '../src/lastWaveRules';
 
-const PARTY = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
+const PARTY = ['knight', 'paladin', 'archer', 'cleric'];
 const T = 1_800_000_000_000;
 const disk = (): Storage => {
   const m = new Map<string, string>();
@@ -61,7 +61,7 @@ test('the run is put back as the last wave’s deploy opened: warband, gold and 
 
 test('never with fewer lives than one for each hero', () => {
   assert.equal(LAST_WAVE.FLOOR, SQUAD);
-  for (const [spent, left] of [[0, 10], [5, 5], [8, 5], [10, 5]]) {
+  for (const [spent, left] of [[0, 10], [5, 5], [6, 4], [8, 4], [10, 4]]) {
     const run = lost(spent);
     assert.equal(livesAgain(run), left);
     assert.equal(livesLeft(fightAgain(run)), left);
@@ -70,7 +70,12 @@ test('never with fewer lives than one for each hero', () => {
   const old = lost(0);
   old.lastWave!.retries = 2;
   old.lastWave!.lives = 0;
-  assert.equal(livesLeft(fightAgain(old)), 5, 'an old run’s burnt hearts');
+  assert.equal(livesLeft(fightAgain(old)), 4, 'an old run’s burnt hearts');
+  // (PARTY-FOUR: a run begun with five keeps a life for each of its five)
+  const five = lost(10);
+  delete five.field;
+  delete five.lastWave!.field;
+  assert.equal(livesAgain(five), 5);
 });
 
 test('the wave lost counts as a party fall, even with no life left to rise on, and gives no gold for it', () => {

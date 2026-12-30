@@ -6,7 +6,7 @@ import { BUILDINGS, maxLevel, newCastle, type BuildingId, type Castle } from '..
 import { FOUR, levelOfKind } from '../../src/sim/levels';
 import { heroRank } from '../../src/sim/meta';
 import { mixSeed, Rng } from '../../src/sim/rng';
-import { boostOf, PARTY, type Owned } from '../../src/sim/run';
+import { boostOf, DAILY_FOUR, PARTY, type Owned } from '../../src/sim/run';
 import { suggestParty } from '../../src/sim/suggest';
 import { heroStats, learn, tierNodes } from '../../src/sim/talents';
 import { DAILY_WAVES } from '../../src/sim/daily';
@@ -20,6 +20,7 @@ const arg = (n: string): string | undefined => (process.argv.includes(n) ? proce
 const GAMES = Number(arg('--games') ?? 60);
 const [part, parts] = (arg('--part') ?? '0/1').split('/').map(Number);
 if (arg('--size')) PARTY.size = Number(arg('--size'));
+if (arg('--day')) DAILY_FOUR.lift = Number(arg('--day'));
 if (arg('--lift')) FOUR.lift = () => Number(arg('--lift'));
 
 function castleAt(level: number): Castle {
@@ -63,7 +64,7 @@ if (process.argv.includes('--daily')) {
     for (let i = part; i < GAMES; i += parts) {
       const d = new Date(Date.UTC(2027, 0, 1 + i));
       const date = d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
-      const meta = dressed(dailyTheme(date)!.five, level, i + 1);
+      const meta = dressed(dailyTheme(date)!.four, level, i + 1);
       const r = playDaily(meta, date, true, true, dailyScale(meta, date));
       note(`daily @${level}`, r.cleared, r.won / DAILY_WAVES);
     }

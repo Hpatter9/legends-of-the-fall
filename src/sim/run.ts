@@ -1,7 +1,7 @@
 import { mythicFits } from './mythicRules';
 // A run, King God Castle style: gold, a stage number and a roster of owned heroes. Gold buys a random hero (grade 1, now and then grade 2)
 // (`summon`); two of a kind and grade merge into one of the next grade when the player merges them (`merge.ts`: by hand, or the Auto
-// merge button), never on their own; grade 4 is the top. At most five fight, the rest wait on the bench. Stage n meets a band of foes made tougher by n, and every fifth stage a boss (its own band, led by the boss). A win pays gold; a lost
+// merge button), never on their own; grade 4 is the top. At most four fight, the rest wait on the bench. Stage n meets a band of foes made tougher by n, and every fifth stage a boss (its own band, led by the boss). A win pays gold; a lost
 // fight ends the run. Pure rules: no Pixi, no DOM; the summon draws from a side stream of the run's seed.
 
 import { FALL_LIVES, FALL_WAVES, fallStage, isFall, type FallMode } from './theFall';
@@ -59,6 +59,9 @@ export const SQUAD = 4;
 export const PARTY = { size: SQUAD };
 /** How many a run begun before PARTY-FOUR fields, to its end (`Run.field` unset). */
 export const OLD_SQUAD = 5;
+/** The Daily's own share of PARTY-FOUR: its four fight this much stronger, since most saves bring them at level 1, where `FOUR` gives nothing, and
+ *  the day's foes were set against five (`docs/notes/party-four.md`). */
+export const DAILY_FOUR = { lift: 1.1 };
 export const START_GOLD = 70;
 export const SUMMON_BASE = 30;
 export const SUMMON_STEP = 5;
@@ -115,7 +118,7 @@ export interface Owned {
   /** A mirror's clone that stands in for its original on the field (ONE-OF-EACH, the owner's call): the original's roster id. The original
    *  sits out on the bench for the clone's floors and takes its place again when the clone goes (`sitsOut`). Absent in an older save. */
   standsFor?: number;
-  /** A guest hero (GUEST-HERO, `guest.ts`): hired at the passing cart for this run only, it fights as a sixth beside the five, never
+  /** A guest hero (GUEST-HERO, `guest.ts`): hired at the passing cart for this run only, it fights beside the four, in a place of its own, never
    *  merges or is recycled, earns no lasting XP and leaves when the run ends. Absent in an older save. */
   guest?: boolean;
   /** SUMMON-TIMERS (`carry.ts`): the summons this hero kept standing at the end of the last wave won (each with its share of health and the
@@ -617,6 +620,8 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
   const foes = run.buff?.foes ?? 1;
   // (the daily's foes answer the squad's lasting power, `dailyScale`)
   const ans = run.mode?.kind === 'daily' && run.mode.scale ? { hp: run.mode.scale, atk: run.mode.scale } : undefined;
+  // (PARTY-FOUR: and its four are stronger for the fifth that is gone; a Daily begun with five fights as it did)
+  const day = run.mode?.kind === 'daily' && run.field !== undefined ? DAILY_FOUR.lift : 1;
   const { atk, hp, mana, relics } = fightRelics(rl);
   const section = chainOf(run)?.[run.stage - 1];
   // (a themed daily: its twist on every wave, its featured trait, and a swarm's thin foes)
@@ -650,7 +655,7 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
     // (LONG-ROAD: a stretch's traps by its stage and its lap, the first lap as Normal's, then Hard's...)
     hazards: isBossRun(run) ? 0 : hazardLevel(run.stage, run.mode?.kind === 'road' ? roadTrapTier(run.mode.leg) : tierOfRun(run)),
     foes: { hp: base.foes!.hp! * foes * (ans?.hp ?? 1) * thin * march.foeHp, atk: base.foes!.atk! * foes * (ans?.atk ?? 1), speed: base.foes!.speed, prof: foeProfOf(run) },
-    heroes: { hp: castle.hp! * (hp ?? 1) * (run.buff?.hp ?? 1), atk: castle.atk! * (atk ?? 1) * (run.buff?.atk ?? 1) },
+    heroes: { hp: castle.hp! * (hp ?? 1) * (run.buff?.hp ?? 1) * day, atk: castle.atk! * (atk ?? 1) * (run.buff?.atk ?? 1) * day },
     mana: manaRate(run.castle) * (mana ?? 1),
     // (KING-FIRST 1: the Mage Tower's top levels start the fight with more mana; unset below level 5, so those fights play as before)
     ...(towerMana(run.castle) ? { manaStart: towerMana(run.castle) } : {}),
@@ -761,11 +766,11 @@ export const isDown = (run: Pick<Run, 'down'>, id: number): boolean => !!run.dow
 /** Whether hero `id` sits out: a mirror's clone stands in for it on the field for the clone's floors (ONE-OF-EACH), or it is down (LIVES-KEPT). */
 export const sitsOut = (run: Run, id: number): boolean => isDown(run, id) || run.roster.some((x) => x.standsFor === id && x.cloneFloors !== undefined);
 
-/** How many of the squad's places are taken: the guest has a sixth place of its own and is not counted (GUEST-HERO). */
+/** How many of the squad's places are taken: the guest has a place of its own and is not counted (GUEST-HERO). */
 export const squadUsed = (run: Run): number => run.squad.filter((id) => !heroOf(run, id)?.guest).length;
 
 /** Whether hero `id` may join the squad now: there is room, no other hero of its kind is in it, and no mirror's clone stands in for it
- *  (ONE-OF-EACH). A guest always has room: its place is an extra one beyond the five (GUEST-HERO). */
+ *  (ONE-OF-EACH). A guest always has room: its place is an extra one beyond the four (GUEST-HERO). */
 export function canJoin(run: Run, id: number): boolean {
   const h = heroOf(run, id);
   return !!h && mythicFits(run.squad.map(id => heroOf(run, id)?.kind ?? ''), h.kind) && !run.squad.includes(id) && (h.guest || squadUsed(run) < squadLimit(run)) && !squadTwin(run, h.kind, id) && !sitsOut(run, id);

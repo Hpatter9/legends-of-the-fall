@@ -93,10 +93,10 @@ describe('FIRST-WIN: the fight after the first win', () => {
     assert.equal(armyChallenge(m, ARMIES[1], 0).label, 'Overmatched');
     m.armies[ARMIES[0].id].clears = READY_WINS;
     m.armies[ARMIES[0].id].met = { 0: 7 };
-    const five = [...new Set([...m.party, 'knight', 'ranger', 'wizard'])].slice(0, 5);
-    m.unlocked = [...new Set([...m.unlocked, ...five])];
-    m.party = five;
-    const at = (level: number) => { for (const k of five) m.xp[k] = xpFor(level); };
+    const four = [...new Set([...m.party, 'knight', 'ranger', 'wizard'])].slice(0, 4);
+    m.unlocked = [...new Set([...m.unlocked, ...four])];
+    m.party = four;
+    const at = (level: number) => { for (const k of four) m.xp[k] = xpFor(level); };
     at(8);
     assert.equal(armyEstimate(m, ARMIES[1], 0).label, 'Stretch');
     assert.equal(newcomer(m), true, 'a Stretch after two: once more first');

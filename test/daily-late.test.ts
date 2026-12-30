@@ -17,10 +17,10 @@ const at = (level: number, awake = 0): Meta => {
   }
   return m;
 };
-const five = dailyTheme(DATE)!.five;
+const four = dailyTheme(DATE)!.four;
 
 test('no hero past level 60: nothing is asked, awakened or not, and the run is the one it was', () => {
-  for (const level of [1, 30, 59, 60]) for (const awake of [0, 2]) assert.equal(lateAnswer(at(level, awake), five), 1);
+  for (const level of [1, 30, 59, 60]) for (const awake of [0, 2]) assert.equal(lateAnswer(at(level, awake), four), 1);
   const was = { ...DAILY_LATE };
   const run = JSON.stringify(startDaily(at(60), DATE));
   try {
@@ -34,19 +34,19 @@ test('no hero past level 60: nothing is asked, awakened or not, and the run is t
 });
 
 test('past it the foes grow with each hero’s level to 100 and with awakening, never past the most', () => {
-  const xs = [60, 61, 70, 80, 90, 100].map((l) => lateAnswer(at(l), five));
+  const xs = [60, 61, 70, 80, 90, 100].map((l) => lateAnswer(at(l), four));
   for (let i = 1; i < xs.length; i++) assert.ok(xs[i] > xs[i - 1], `${xs}`);
   assert.ok(Math.abs(xs[5] - (1 + DAILY_LATE.LEVEL)) < 1e-9);
-  assert.ok(Math.abs(lateAnswer(at(100, 2), five) - (1 + DAILY_LATE.LEVEL) * (1 + DAILY_LATE.WAKE)) < 1e-9);
-  assert.ok(lateAnswer(at(100, 1), five) > xs[5]);
-  // (one hero of the five past it moves it a fifth as far: a save is not punished for its best)
+  assert.ok(Math.abs(lateAnswer(at(100, 2), four) - (1 + DAILY_LATE.LEVEL) * (1 + DAILY_LATE.WAKE)) < 1e-9);
+  assert.ok(lateAnswer(at(100, 1), four) > xs[5]);
+  // (one hero of the four past it moves it a quarter as far: a save is not punished for its best)
   const one = at(60);
-  one.xp[five[0]] = xpFor(100);
-  assert.ok(Math.abs(lateAnswer(one, five) - (1 + DAILY_LATE.LEVEL / 5)) < 1e-9);
+  one.xp[four[0]] = xpFor(100);
+  assert.ok(Math.abs(lateAnswer(one, four) - (1 + DAILY_LATE.LEVEL / 4)) < 1e-9);
 });
 
-test('only the day’s own five are read', () => {
+test('only the day’s own four are read', () => {
   const m = at(60);
-  for (const k of HERO_LIST) if (!five.includes(k)) m.xp[k] = xpFor(100);
-  assert.equal(lateAnswer(m, five), 1);
+  for (const k of HERO_LIST) if (!four.includes(k)) m.xp[k] = xpFor(100);
+  assert.equal(lateAnswer(m, four), 1);
 });

@@ -146,7 +146,7 @@ if (want('daily')) {
     for (let d = 0; d < days; d++) {
       const meta = startedMeta(d + 1);
       const date = 20260101 + d * 7;
-      for (const k of new Set([...meta.unlocked, ...HEROES, ...(dailyTheme(date)?.five ?? [])])) meta.xp[k] = xpFor(level);
+      for (const k of new Set([...meta.unlocked, ...HEROES, ...(dailyTheme(date)?.four ?? [])])) meta.xp[k] = xpFor(level);
       const run = dailyRun(date, false, dailyScale(meta, date));
       while (!run.over) {
         autoRound(run, meta, true);

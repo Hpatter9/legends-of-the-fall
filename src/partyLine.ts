@@ -38,7 +38,7 @@ export class PartyLine {
   private readonly g = this.canvas.getContext('2d')!;
   private actors: Actor[] = [];
   private picked: string[] = [];
-  private slots = 5;
+  private slots = 4;
   private army: string | undefined;
   private sheetOf: (kind: string) => string = (k) => k;
   private host: HTMLCanvasElement | null = null;
