@@ -22,7 +22,7 @@ the Hero Field (`hero-field.md`, `hero-field-2.md`, `ravens-3.md`'s horizon), wh
 
 - `src/heroWindows.ts` the page; `src/swipePager.ts` its pages under the finger; `src/heroWindowRules.ts` the rules (pure: order, layout,
   crops, light); `src/windowPaint.ts` a window's lay and small paints; `src/render/glassGl.ts` the glass (one WebGL 2 canvas, each window drawn
-  once and copied on to its page; without WebGL the painting with its leading laid over it).
+  once, by `src/glassWorker.ts` apart from the page's thread, and copied on to its page; without WebGL the painting with its leading laid over it).
 - **The leading is made, not drawn**: `tools/hero-windows/leads.py` cuts each painting into panes along its own edges and keeps the face one
   whole pane (tested). It writes `src/art/hero-windows/<hero>[-awakened].webp` and `src/heroWindowsData.ts`. A repainted hero needs it run
   again for that hero; `--marks` writes only the colours and places again.
@@ -39,16 +39,28 @@ Measured by `tools/hero-windows/perf.mjs` (393x852, a four times throttled proce
 | The longest wait as the tab opens | 617 to 667 ms | 130 to 200 ms |
 | Everything in view drawn | 693 to 764 ms | 260 to 310 ms |
 | Frames at rest, median | 33 ms | 17 to 33 ms |
-| Frames while swiping, median and 95 in 100 | 33 and 33 ms | 17 to 33 and 100 ms |
-| The longest stall in a run of swipes | 50 ms | 350 to 383 ms |
+| Frames while swiping, median and 95 in 100 | 33 and 33 ms | 17 and 33 ms |
+| The longest stall in a run of swipes | 50 ms | 33 to 150 ms |
 | The page's canvases | 19 MB | 20 to 27 MB |
 
-Swiping is the one thing slower than before: each new window is a glass drawing, about 50 ms here where the processor stands in for the
-graphics card. It has not been measured on a real phone.
+It has not been measured on a real phone.
 
-The rules that keep it so: the page in view first, its neighbours one at a time at rest (`SwipePager.make`); only bare windows in view drawn
+The rules that keep it so: the page in view first, its neighbours one at a time at rest (`SwipePager.make`); only bare windows in view laid
 while the pages move; the shafts of light are pieces of the page that are only moved, not redrawn; the raven and candle decoded apart from
 the page's thread; the glass canvas let go after 8 s; nothing moving with motion reduced or the page hidden.
+
+### Off the page's thread (the swipe)
+
+At first a swipe stalled for up to 380 ms. What held it, and what was done:
+
+- **Each window's glass was drawn on the page's thread** (and waited for the graphics card). `src/glassWorker.ts` now does it apart: it
+  fetches the two pictures, draws the glass, lays it in its arch, and hands back a picture the page copies. It is a file of its own,
+  `glass.js` (`build.mjs`, in the service worker's `FILES`). Where it cannot run, says it cannot, or never answers in 15 s, the page draws
+  its windows itself as before (`apart`, `noFar`, `drawHere`).
+- **A page's arches were painted nine at a time.** A window is one finished picture now (`layBody`), and a bare one is made once (`bareOf`).
+- **Putting anything into the page or taking it out has every style worked out afresh** (the `:has()` rules on the body and `#home`), about
+  60 ms here. So the page left and the page to come wait until the pages are within 10 px of rest (`SwipePager.swift`), the dots only change
+  their marks, and `inert` is said only when it changes.
 
 ## Checked by
 

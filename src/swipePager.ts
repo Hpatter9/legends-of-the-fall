@@ -18,7 +18,9 @@ const GIVE = 0.3;
 /** How quickly a page let go comes to rest (ms, the time to come two thirds of the way). */
 const EASE_MS = 85;
 /** How long after the pages come to rest a neighbour is made (ms). */
-const NEXT_MS = 60;
+const NEXT_MS = 40;
+/** A page this near its place (px) is as good as at rest. */
+const SLOW_PX = 10;
 
 export class SwipePager {
   readonly root = document.createElement('div');
@@ -52,6 +54,10 @@ export class SwipePager {
   }
   get moving(): boolean {
     return this.dragging || this.x !== 0;
+  }
+  /** Whether they move enough for a pause to be seen (the last few px of a page coming to rest are not). */
+  get swift(): boolean {
+    return this.dragging || Math.abs(this.x) > SLOW_PX;
   }
   /** The pages made now, by number. */
   pages(): ReadonlyMap<number, HTMLElement> {
@@ -100,12 +106,6 @@ export class SwipePager {
   }
 
   private lay(): void {
-    for (const [i, e] of this.live)
-      if (Math.abs(i - this.at) > 1) {
-        e.remove();
-        this.live.delete(i);
-        this.hooks.drop(i);
-      }
     this.make(this.at);
     this.place();
     this.soon();
@@ -117,13 +117,21 @@ export class SwipePager {
     this.root.append(e);
     return true;
   }
-  /** The neighbours, one at a time, once nothing moves. */
+  /** The pages no longer near let go, then the neighbours made, one at a time, once the pages are as good as at rest: anything put into the page
+   *  or taken out has all its styles worked out afresh. */
   private soon(): void {
     if (this.later) return;
     this.later = window.setTimeout(() => {
       this.later = 0;
       if (!this.live.size) return;
-      if (this.moving) return this.soon();
+      if (this.swift) return this.soon();
+      const far = [...this.live.keys()].filter((i) => Math.abs(i - this.at) > 1);
+      for (const i of far) {
+        this.live.get(i)!.remove();
+        this.live.delete(i);
+        this.hooks.drop(i);
+      }
+      if (far.length) return this.soon();
       if (!this.make(this.at + 1) && !this.make(this.at - 1)) return;
       this.place();
       this.hooks.kick();
@@ -134,7 +142,9 @@ export class SwipePager {
     for (const [i, e] of this.live) {
       e.style.transform = `translate3d(${(i - this.at) * this.width + this.x}px,0,0)`;
       // (only the page in view is read out and reached by a key)
-      e.inert = i !== this.at;
+      //  (said only when it changes, as it has every style in the page worked out afresh; the page left, once the pages are slow again)
+      const out = i !== this.at;
+      if (e.inert !== out && !(out && this.swift)) e.inert = out;
     }
   }
 
