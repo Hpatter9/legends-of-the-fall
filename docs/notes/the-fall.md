@@ -5,19 +5,38 @@ The owner's ask: a new save opens on a short battle that shows how the game work
 ## Where it stands in the story
 
 The intro film says: "Then the nine armies came. One keep still stood." The opening scene, after the king is chosen, says every kingdom has fallen
-and only the Last Keep remains. So the Fall is the night the last keep **but one** went down. Its king is not one the player can choose, serve or win
-by name: he has the Ember Sovereign's look, who has no story of his own, and nobody names him. The player then rules the one keep left. No line already
+and only the Last Keep remains. So the Fall is the night the last keep **but one** went down. Its king is the
+Gilded Necromancer, keeper of the graves, whom the lines call only "the king" (`FALL_KING`; he was the Ember Sovereign, a king only sold, until the owner asked:
+"this king should be one we can unlock later, not one of the first three"). The dead take him here; the player who breaks the Undead Legion meets him again, and
+his quest, "The Gilded Debt", now opens on that night and wins him. The player then rules the one keep left. No line already
 in the game had to change. The five heroes are down, not dead: "legends answered" the Last Keep's plea, and any of the five may be among them later.
 
-The order: the title, the intro film, **the Fall**, "It fell before morning." "One keep still stands.", the game's name, the king's pick, the opening
-scene, the starter pick.
+The order: the title, **the talk in the hall**, **the Fall**, "It fell before morning.", the intro film, the king's pick, the opening scene, the starter pick.
+
+**The film comes after the battle (INTRO-AFTER).** The owner: "the intro scene should come after this losing battle so it feels like moving on from this lost keep into the
+one we control with the story of how and why". It rises out of the ending's dark, tells how the armies came and the last keep called for help, and ends on the game's name over
+the king's pick. So the ending leaves "One keep still stands." and the name to it; a save that has seen the film already, and the battle played again from Settings, still have both. It is
+marked as it begins, plays after a skipped battle too, and is fetched while the battle is fought (`introAfter`, `endFall`). The talk has the film's old place in the first load, hiding
+the loading behind it. The board is not drawn under any film now: half a minute of unseen pictures held the page for 26 s at this film's end on the test machine.
+
+## The night before it (FALL-EVE)
+
+The owner: "i dont want it to jump right into the first army battle ... short dialogue between the king and his elite troop". `FALL_EVE` (`src/sim/fallScene.ts`), about 45 s,
+ten lines, a tap moves on, Skip at the top: two keeps were left and the dead reached this one first; the king has sent everyone away but Karim, Kenji, Malia and
+Gabriela; he buried those men himself and something has called them up (the Lich King, in the third wave); they hold so that the other keep has time. "Take your places."
+leads into the first lesson, placing them.
+
+- It is a live shadow play like every scripted scene, with no art, sound or film of its own. It plays whatever the Cinematics setting says, as a quest battle's
+  story does: it is the fight's sense. It is not in the Scenes list; Settings, Gameplay, "The last keep but one" plays it with the battle.
+- A game closed in the second or third wave opens at that wave, without the talk.
+- A scene's cast may name a king of its own: `CastMember.ruler`, read by `sceneRuler` (`rulerRules.ts`), so its king stays himself whoever the player rules as.
 
 ## The three waves
 
 | Wave | What it teaches | How it goes |
 |---|---|---|
 | 1, "The last keep but one" | Put them on the field; Fight | Five heroes at level 60. An easy win, about 13 s |
-| 2, "They have found the gate" | Merge two alike; tap a full ultimate; cast a spell (book, meteor, foe) | All five come close to falling, none does. About 40 s |
+| 2, "They have found the gate" | Merge two alike; tap a full ultimate; cast a spell (book, bone spear, foe: of the king's own school) | All five come close to falling, none does. About 40 s |
 | 3, "The one who raised them" | Blow the War Horn and call Aurelan | The field is cleared, the dead get up, the five fall one by one, lives and all, within 38 s of the fight; the king is taken |
 
 One mark at a time, on the thing itself, with one line of words. One ultimate is ready at a time too (`oneReady`): none before hers is taught, and in
@@ -67,6 +86,7 @@ Settings, Gameplay: "The intro" (Watch) and "The last keep but one" (Play), from
 
 ## Tools
 
+- `node tools/the-fall/eve.mjs <out dir> [sizes]` walks a new game through the talk to the board, a still of each line; `node tools/shadow-scenes/clip.mjs --only=fallEve` films it.
 - `node tools/the-fall/play.mjs [guided still lone deaf wild closer skip midskip]` plays the built page those ways and says how each ended.
 - `node tools/the-fall/film.mjs --out <mp4> --stills <dir>` films the whole of it, picture and sound, and keeps its moments as stills.
 - `node tools/the-fall/again.mjs` plays it again from Settings; `offline.mjs` plays it, and the intro from its row, with the server stopped; `look.mjs` pictures the waves.

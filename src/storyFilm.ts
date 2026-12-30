@@ -16,11 +16,11 @@ import { TITLE_PICTURE } from './titleBeat';
 /** Whether the phone asks for reduced motion. */
 const reducedMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** INTRO-SHADOW: the intro stands between two cards on one painting, so that painting is up until its first frame, and its last picture
- *  fades off the king's pick. */
-const edgesOf = (film: Film): FilmEdges => (film.name === 'intro' ? { still: TITLE_PICTURE, clear: true } : {});
+/** INTRO-SHADOW: after the title card the intro has its painting up until its first frame; after the Fall (`dark`) it comes out of the dark. Its last
+ *  picture fades off the king's pick. */
+const edgesOf = (film: Film, dark: boolean): FilmEdges => (film.name === 'intro' ? { ...(dark ? {} : { still: TITLE_PICTURE }), clear: true } : {});
 
-/** The intro's file fetched while a new player reads the title, so that it is in by Begin (not where the phone asks for less motion). */
+/** The intro's file fetched before its moment: while a new player reads the title, or fights the Fall (not where the phone asks for less motion). */
 export function warmIntro(): Promise<unknown> {
   const film = introFilm({});
   return film && !reducedMotion() ? warmFilm(film) : Promise.resolve();
@@ -43,11 +43,11 @@ export function playArmyFilm(army: string, m: Meta): void {
 export type StoryFilmHow = 'played' | 'offered' | 'none';
 
 /** Play a story film (or, with reduced motion, offer it on its card); resolves once it, or its card, is over. */
-export async function playStory(film: Film | undefined): Promise<StoryFilmHow> {
+export async function playStory(film: Film | undefined, dark = false): Promise<StoryFilmHow> {
   const plan = filmPlan(film, reducedMotion());
   if (plan === 'card' || !film) return 'none';
   if (plan === 'play') {
-    await playFilm(film, edgesOf(film));
+    await playFilm(film, edgesOf(film, dark));
     return 'played';
   }
   await offerFilm(film);

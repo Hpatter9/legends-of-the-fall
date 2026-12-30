@@ -208,11 +208,6 @@ export class TowerRoom {
     this.notes.style.cssText = at ? `left:${(at.x * 100).toFixed(2)}%;top:${(at.y * 100).toFixed(2)}%;width:${(at.w * 100).toFixed(2)}%` : 'display:none';
   }
 
-  /** Someone standing behind the desk (the Summoner, on the Rookery's tab): over the wall and its ravens' beam, under the desk. */
-  behindDesk(who: HTMLElement): void {
-    this.fore.before(who);
-  }
-
   /** A draw's raven brings a hero's answer: it is gold, with the hero's token (its place in the tokens' strip). */
   answers(home: number, token: number): void {
     this.birds[home].token = token;

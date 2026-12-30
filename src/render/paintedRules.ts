@@ -16,7 +16,7 @@ export const PAINTED_SCENES = true;
 
 /** Who a painting is of: `hero:<kind>` (its portrait), `awake:<kind>` (its awakened picture), `foe:<unit>`, `giver:<id>` (a quest
  *  giver's painted face), `eidolon:<id>`, `king` (the player's ruler) or `duchess`. */
-export type FigKey = `hero:${string}` | `awake:${string}` | `foe:${string}` | `giver:${string}` | `eidolon:${string}` | 'king' | 'duchess';
+export type FigKey = `hero:${string}` | `awake:${string}` | `foe:${string}` | `giver:${string}` | `eidolon:${string}` | 'king' | `king:${string}` | 'duchess';
 
 /** How a panel is laid out: `vista` (the land alone, the narrator's), `solo` (one figure, from the waist up, the land behind out of
  *  focus), `two` (two figures facing each other across the panel), `arrival` (a figure seen from below, rising into the panel: a boss
@@ -53,7 +53,7 @@ export function figKeyOf(m: CastMember, c: Cast | undefined, look: number = m.lo
   if (m.role.startsWith('face:')) return `giver:${m.role.slice(5)}`;
   const kind = c?.kind;
   if (!kind) return null;
-  if (kind === 'standKing') return 'king';
+  if (kind === 'standKing') return m.ruler ? `king:${m.ruler}` : 'king';
   if (ALL_HEROES.includes(kind)) return look > 0 ? `awake:${kind}` : `hero:${kind}`;
   if (EIDOLON_FOES[kind]) return `eidolon:${EIDOLON_FOES[kind]}`;
   return `foe:${kind}`;

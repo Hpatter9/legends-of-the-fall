@@ -7,11 +7,12 @@ import { SEVENTH } from '../sim/seventh';
 import { ALL_HEROES, UNITS } from '../sim/units';
 import type { Scene, Weather } from '../sim/sceneScripts';
 import type { Cast } from '../sim/sceneRules';
+import { sceneRuler, type RulerId } from '../rulerRules';
 import { settings } from '../settings';
 import { actorsAt, beats, lineStart, shotLength, type ActorNow, type Cursor } from './sceneClock';
 import { battleSheet } from './awakenLook';
 import { facesRightOf, figureOf, framesOf, loadAwakenedSheets, loadSomeSheets } from './sheets';
-import { loadRulers, rulerTextures } from './rulerArt';
+import { loadRuler, rulerTextures } from './rulerArt';
 import { figArt } from './paintedArt';
 import { LAND_TINTS } from './shadowTints';
 import { figKeyOf, landAt, lookOf } from './paintedRules';
@@ -341,7 +342,7 @@ export class ShadowStage {
       // (the sheets are loaded with the game already, but for an awakened look seen for the first time)
       const awake = Object.entries(this.cast).filter(([id, c]) => c.kind && this.scene.shots.some((_, i) => this.home(i)[id].look > 0)).map(([, c]) => c.kind!);
       const sheets = awake.length ? loadAwakenedSheets(awake) : undefined;
-      if (Object.values(this.cast).some((c) => c.kind === 'standKing')) await loadRulers();
+      if (Object.values(this.cast).some((c) => c.kind === 'standKing')) await loadRuler(this.ruler);
       while (!this.lost && !this.gl.can('paper')) await nextFrame();
       await sheets;
       for (const [, job] of jobs) {
@@ -366,6 +367,11 @@ export class ShadowStage {
     return ALL_HEROES.includes(kind) ? battleSheet(kind, look, 1) : UNITS[kind].sheet;
   }
 
+  /** The king of this film: the scene's own, or the player's. */
+  private get ruler(): RulerId {
+    return sceneRuler(this.scene.cast, settings().ruler);
+  }
+
   private paperKey(id: string, look: number): string | null {
     return this.cast[id]?.kind === 'standKing' ? 'king' : this.sheetOf(id, look);
   }
@@ -386,7 +392,7 @@ export class ShadowStage {
         if ('pose' in a) wants.add(a.pose === 'strike' ? 'attack' : a.pose === 'cast' ? 'attack2' : a.pose === 'hurt' ? 'hurt' : a.pose === 'down' ? 'dead' : 'idle');
       }
     const list = (r: Row): readonly Tex[] => {
-      if (king) return rulerTextures(settings().ruler, r === 'attack' ? 'strike' : r === 'attack2' ? 'cast' : r) ?? [];
+      if (king) return rulerTextures(this.ruler, r === 'attack' ? 'strike' : r === 'attack2' ? 'cast' : r) ?? [];
       const f = framesOf(key, r as never) as readonly Tex[] | undefined;
       return f && (r === 'idle' || f !== framesOf(key, 'idle')) ? f : [];
     };

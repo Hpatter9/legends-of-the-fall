@@ -5,7 +5,7 @@ The owner's ask: release the game to the app store soon, without running into ma
 0.590.0 (branch `claude/store-ready`), 14 November 2026. Each item is **pass**, **fail** or **owner action**. "Fixed" marks what this
 branch changed.
 
-**Brought up to date for 0.826 by PLAY-LISTING ([play-listing.md](play-listing.md)):** the listing's words are files to copy from,
+**Brought up to date for 0.827 by PLAY-LISTING ([play-listing.md](play-listing.md)):** the listing's words are files to copy from,
 `docs/store/listing/`; the pictures are taken in one go by `node tools/store-ready/shots.mjs --write`; the Play build has no Developer
 page; and what to answer in Play Console while the Shop is off is in that note. Where this note's older parts differ, that one is right.
 The owner uploads the first build once everything planned is in, so no 0.771 or 0.822 bundle goes up: read "today's AAB" below as that release's.
@@ -67,8 +67,7 @@ release):
     for launch, then widened once the closed test's vitals are clean (section 8).
 13. **During the 14 days: on a phone from the test track.** The checks in section 6 (cold start, airplane mode, home and back, swipe
     away mid-fight, Back on each screen, backup and restore), and watch Android vitals.
-14. **Once the new battle effects are in: the fight pictures again**
-    (`node tools/store-ready/shots.mjs --write combat eidolon ultimate`).
+14. **When the game's look changes again: new screenshots** (`docs/notes/play-listing.md`). The set in `docs/store/` is of 0.827.
 15. **After the 14 days: apply for production** (Publishing overview); answer Play's questions about the test, then release to
     production.
 
@@ -125,7 +124,7 @@ both are signed by the same key and carry the same files); (3) the data URLs to 
 | versionCode | **pass**: `major*1000000 + minor*1000 + patch` (0.590.0 → 590000), always rising, far below Play's 2,100,000,000 cap. Each upload needs a new one; a daily build fits. |
 | Release signing | **pass**: the workflow's latest build (run 232, 0.579.0) logged "Signing with the release key": the four secrets are set. Since AAB-FIX the workflow names any of the three that is empty and stops, rather than failing in the bundle's signing (`docs/notes/aab-fix.md`). |
 | Play App Signing | **owner action**: new apps must use it. When enrolling, **choose to upload the existing release key** (Play Console offers a tool for exporting it) rather than letting Google make a new one: then the Play build and the GitHub APK carry the same signature, and the owner's installed app can be updated from Play without uninstalling (which would lose the save). Keep the keystore backed up. |
-| Permissions | **pass, to be confirmed on the built app**: `INTERNET`; since 0.826 `VIBRATE` (vibration, with an off switch) and, for the reminders, `POST_NOTIFICATIONS` (asked only when the player turns them on), `RECEIVE_BOOT_COMPLETED` and `WAKE_LOCK`; no exact alarms (`test/store-ready.test.ts`). Read from the app's and the plugins' own manifests; the merged one is still to be read from a release run. Since IAP `com.android.vending.BILLING` (Play Billing, brought in by the RevenueCat plugin; `docs/notes/iap.md`). The Play build talks only to Google Play and RevenueCat, for the Shop. |
+| Permissions | **pass**: `INTERNET`; since 0.826 `VIBRATE` (vibration, with an off switch) and, for the reminders, `POST_NOTIFICATIONS` (asked only when the player turns them on), `RECEIVE_BOOT_COMPLETED` and `WAKE_LOCK`; no exact alarms (`test/store-ready.test.ts`). Read from the merged manifest of the 0.827.0 release's APK, which also has `ACCESS_NETWORK_STATE` (from a library; it asks the player nothing) and Android's own guard, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. The bundle's own manifest was not read; it is built from the same project. Since IAP `com.android.vending.BILLING` (Play Billing, brought in by the RevenueCat plugin; `docs/notes/iap.md`). The Play build talks only to Google Play and RevenueCat, for the Shop. |
 | Cleartext traffic | **pass**: not allowed (the default at target 28+; `allowMixedContent: false`). |
 | Backups | **pass (fixed)**: `allowBackup` was false, so a new phone or a reinstall lost the save. Now on, limited to the page's own storage (`app_webview/.../Local Storage/` and `IndexedDB/`) by `res/xml/data_extraction_rules.xml` (Android 12+) and `backup_rules.xml` (older). **To check on the phone**: `adb shell bmgr backupnow com.hpatter9.lastkeep`, uninstall, reinstall, and see the save come back. |
 | Exported components | **pass**: the launcher activity (must be), the FileProvider (not exported), androidx's profile installer receiver (guarded by the DUMP permission). |

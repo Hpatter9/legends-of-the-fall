@@ -29,10 +29,11 @@ export const FALL_TWIN = 'samurai';
 export const FALL_ULT = 'lightningMage';
 /** The one who stands alone at the end. */
 export const FALL_LAST = 'paladin';
-export const FALL_SPELL = 'meteor';
+export const FALL_SPELL = 'boneSpear';
 export const FALL_EIDOLON = 'aurelan';
-/** The king who falls: a look of his own, no one the player may later serve or win by play. */
-export const FALL_KING = 'ember_sovereign';
+/** The king who falls: the Gilded Necromancer, keeper of the graves (the owner: "this king should be one we can unlock later, not one of the first
+ *  three"). The dead take him here; the Undead Legion's first clear frees him, and his quest wins him (`kingsOwned.ts`). */
+export const FALL_KING = 'gilded_necromancer';
 export const FALL_LEVEL = 60;
 export const FALL_GRADE = 3;
 export const FALL_LIVES = 3;
@@ -203,10 +204,10 @@ function craft(b: Battle, s: FallState, out: BattleEvent[]): void {
   }
   if (b.t - s.close! > FALL_MS.CLOSE_MOST) fellAll(b, out, foes(b));
 }
-/** The foe with the most foes about it. */
+/** The foe with the most foes in its column (the spear goes down the whole of it). */
 function thick(b: Battle): Unit | undefined {
   const fs = foes(b);
-  const near = (x: Unit) => fs.filter((y) => Math.abs(y.u - x.u) <= 1 && Math.abs(y.v - x.v) <= 1).length;
+  const near = (x: Unit) => fs.filter((y) => y.u === x.u).length;
   return fs.sort((x, y) => near(y) - near(x) || x.id - y.id)[0];
 }
 

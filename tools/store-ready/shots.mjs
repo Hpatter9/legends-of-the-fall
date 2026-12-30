@@ -8,8 +8,9 @@
 // scene that fails, and then writes nothing to docs/store/.
 //
 //   npm run web && node tools/store-ready/shots.mjs [--write] [--all] [scene ...]
+//   node tools/store-ready/shots.mjs --write --last    (nothing taken again: the frames in hand, as a fight is not the same twice)
 import * as esbuild from 'esbuild';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { serve } from '../audit/lib.mjs';
 import { settled } from '../lib/settledSave.mjs';
@@ -34,7 +35,7 @@ const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const SCENES = {};
 /** The listing's eight, in order (the first two are what a store page shows before a swipe): the scene, and the frame of it chosen by eye. */
 const PICKS = [
-  ['combat', 'combat-f'],
+  ['combat', 'combat-f-08'],
   ['eidolon', 'eidolon-film-75'],
   ['heroes', 'heroes'],
   ['rookery', 'rookery-out'],
@@ -240,6 +241,11 @@ for (const [name, army, stage, tier, party, chain, after, cast] of COMBAT) {
     console.log(`combat-${name}: ${army} ${stage}, met at ${met} ms, chain ${chain ? cast_ : 'none'}, ${JSON.stringify(state)}`);
     await page.waitForTimeout(250);
     await shot(page, `combat-${name}`);
+    // (and on through the fight, a third of a second at a time: the blows, the spells and the falls, to choose from)
+    for (let i = 1; i <= 12; i++) {
+      if (await page.evaluate(() => (window.__step(320), window.__game.b.phase !== 'fight'))) break;
+      await shot(page, `combat-${name}-${String(i).padStart(2, '0')}`);
+    }
     await ctx.close();
   };
 }
@@ -387,8 +393,8 @@ const names = Object.keys(SCENES).filter((n) =>
   only.length ? only.some((o) => n === o || n.startsWith(`${o}-`)) : all || n === 'feature' || PICKS.some(([, from]) => from === n || from.startsWith(`${n}-`)),
 );
 if (!names.length) throw new Error(`No such scene. The scenes: ${Object.keys(SCENES).join(', ')}`);
-if (!only.length) for (const f of readdirSync(dir)) rmSync(`${dir}/${f}`);
-const queue = [...names];
+if (!only.length && !process.argv.includes('--last')) for (const f of readdirSync(dir)) rmSync(`${dir}/${f}`);
+const queue = process.argv.includes('--last') ? [] : [...names];
 await Promise.all(Array.from({ length: Number(process.env.JOBS ?? 3) }, async () => {
   for (let n; (n = queue.shift()); ) await SCENES[n]().catch((e) => errors.push(`${n}: ${e.message}`));
 }));
@@ -396,7 +402,8 @@ await Promise.all(Array.from({ length: Number(process.env.JOBS ?? 3) }, async ()
 // All the frames on one sheet, named, to choose from
 const frames = readdirSync(dir).filter((f) => f.endsWith('.png')).sort();
 const sheet = await browser.newPage({ viewport: { width: 1500, height: 800 } });
-await sheet.setContent(`<body style="margin:12px;background:#15110d;color:#eee;font:14px sans-serif;display:flex;flex-wrap:wrap;gap:12px">${frames.map((f) => `<div><img width="234" src="data:image/png;base64,${readFileSync(`${dir}/${f}`).toString('base64')}"><br>${f.slice(0, -4)}${PICKS.some(([, p]) => `${p}.png` === f) ? ' (picked)' : ''}</div>`).join('')}</body>`);
+writeFileSync(`${dir}/contact.html`, `<body style="margin:12px;background:#15110d;color:#eee;font:14px sans-serif;display:flex;flex-wrap:wrap;gap:12px">${frames.map((f) => `<div><img width="234" src="${f}"><br>${f.slice(0, -4)}${PICKS.some(([, p]) => `${p}.png` === f) ? ' (picked)' : ''}</div>`).join('')}</body>`);
+await sheet.goto(new URL(`../../${dir}/contact.html`, import.meta.url).href);
 await sheet.screenshot({ path: `${dir}/contact.jpg`, quality: 80, fullPage: true });
 
 // The icon: the 512x512 the listing takes, checked (its size, and that it is square and opaque, as Play asks: a 32-bit PNG, no alpha)

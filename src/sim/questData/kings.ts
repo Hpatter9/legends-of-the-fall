@@ -49,7 +49,7 @@ export const KING_QUEST_DEFS: readonly QuestDef[] = [
     battles: ['kbNecroCollectors', 'kbNecroAudit', 'kbNecroPaid'],
     names: ['The Promise in the Graveyard', 'The Counter of Bones', 'Paid in Full'],
     offers: [
-      ['You broke the Undead Legion, and so I may speak to you. Six hundred men died to raise your walls. They were promised rest in blessed ground. They were put in a ditch.', 'They have got up to ask for what they were promised. I gave my own word for it, long ago, and I have worn this gold ever since as a reminder. Meet them at the old graveyard.'],
+      ['The dead took me on the night my own keep fell. You broke the Undead Legion, and so I may speak to you. Six hundred men died to raise your walls. They were promised rest in blessed ground. They were put in a ditch.', 'They have got up to ask for what they were promised. I gave my own word for it, long ago, and I have worn this gold ever since as a reminder. Meet them at the old graveyard.'],
       ['There is one in your vaults who counts the bones of the six hundred, over and over. He keeps them from lying down until his count is right. It will never be right. I took one of them out myself, for burial.', 'Break him. It is dark down there. I will hold the lamp.'],
       ['One is left: the captain who gave the order for the ditch. He has made himself lord of the men he cheated, and he will not let them go, because then he would have to follow them.', 'Come at midnight. After two hundred years, I should like to be able to look at them.'],
     ],

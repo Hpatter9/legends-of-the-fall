@@ -39,7 +39,7 @@ test('a player with no save reads the title while the pictures load', () => {
   assert.match(main, /const art = filmIn\.then\(\(\) => Promise\.all\(\[loadRuler\([^\n]*, loadBoardArt\(\), loadFx\(\)\]\)\);/);
   assert.match(main, /await Promise\.all\(\[art, fontsIn\]\);\n\s*if \(title\) await title;/);
   // (and on a fast line their work is done before the film starts, never on top of its first moments)
-  assert.match(main, /await Promise\.race\(\[art, new Promise\(\(ok\) => setTimeout\(ok, wait\)\)\]\);\n\s*await playStory\(intro\);/);
+  assert.match(main, /await Promise\.race\(\[art, new Promise\(\(ok\) => setTimeout\(ok, wait\)\)\]\);\n\s*if \(fallFirst\) await this\.fallEve\(\);\n\s*else await playStory\(intro\);/);
   assert.equal(filmWait(1_850_000, 1500), FILM_WAITS.slow, 'a 20 Mbps line, shared with the icons: the film does not wait for the pictures to come');
   assert.equal(filmWait(1_850_000, 150), FILM_WAITS.fast, 'a fast line: it waits for the work on them');
   assert.equal(filmWait(1_850_000, 3), FILM_WAITS.fast, 'from the phone itself, offline');

@@ -318,3 +318,8 @@ test('the paintings are in the tree and to the plan: the ravens’ feet on paint
   assert.match(build, /UI_FILES\.push\(`ui\/rookery-tower\/\$\{f\}`\);/);
   assert.match(build, /UI_FILES\.push\(`ravens\/\$\{f\}\.webp`\);/);
 });
+
+test('ROOKERY-SUMMONER: no figure stands in the room, and the old sheet is not shipped', () => {
+  assert.ok(!existsSync('src/summoner.ts') && !existsSync('src/art/hall/summoner-active.png') && !existsSync('src/art/rookery-tower/summoner.webp'));
+  assert.ok(existsSync('art-source/rookery-tower/summoner.png'), 'kept for the Eidolon film tools');
+});

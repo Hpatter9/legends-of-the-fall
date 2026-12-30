@@ -9,7 +9,6 @@ import { TowerRoom } from './rookeryTowerView';
 import { ALL_HEROES } from './sim/units';
 import { stoneCost, stonesOf, type Meta } from './sim/meta';
 import { ICONS, icon } from './menuArt';
-import { summoner } from './summoner';
 import { chainsShown, hallPlaque } from './sim/eidolonChains';
 import { toolHook } from './toolHooks';
 import { sweepImg } from './sweepIcons';
@@ -21,8 +20,6 @@ const CSS = `
 .hlRoom { position: absolute; inset: 0; }
 /* (the room's life rests while another tab is showing) */
 .hlWrap.resting .hlRoom * { animation-play-state: paused !important; }
-/* (the Summoner stands behind the desk's left end, clear of the perches) */
-.hlRoom .summonerActor { left: 3%; top: 49.5%; width: 23%; height: 25%; }
 .hlHead { position: absolute; top: 10px; left: 14px; right: 14px; text-align: center; }
 .hlTitle { position: relative; margin: 0 8px; padding: 9px 3px; font: 900 clamp(16px, 4.5vw, 21px) var(--display); letter-spacing: 1px; color: #ffdf95; text-shadow: 0 2px #080e0d; background: linear-gradient(110deg, #10251e, #204b36 50%, #10251e); border: 2px solid #d3a34d; outline: 2px solid #21190e; box-shadow: inset 0 0 0 2px #614721, 0 4px 12px #000b; }
 .hlTitle::before, .hlTitle::after { content: '◆'; position: absolute; top: 50%; transform: translateY(-50%); color: #ffdb86; font-size: 18px; text-shadow: 0 0 8px #d9a745; }
@@ -106,7 +103,6 @@ export class SummoningHall {
   private title = el('h2', 'hlTitle', 'The Rookery');
   private ledger = el('div', 'hlLedger');
   private low = el('div', 'hlLow');
-  private actor = summoner();
   private count = el('div', 'hlCount');
   private shop = el('button', 'hlShop');
   /** EIDOLON-CHAINS: the Summoner's plaque over the shards' scroll, and the Pact Gallery beside the chest shop. */
@@ -152,7 +148,6 @@ export class SummoningHall {
     this.gallery.replaceChildren(el('i'), el('span', '', 'Pacts'));
     low.append(this.chain, bar);
     this.room.root.classList.add('hlRoom');
-    this.room.behindDesk(this.actor);
     this.root.append(this.room.root, head, low);
     this.root.classList.add('resting');
     this.pull1.addEventListener('click', () => this.hooks.onSummon(1));
