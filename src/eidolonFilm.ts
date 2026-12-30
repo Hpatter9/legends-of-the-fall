@@ -91,6 +91,17 @@ async function fetchWithFallback(film: Film, signal: AbortSignal): Promise<Blob 
   return fetchFilm(film.fallback.url, signal);
 }
 
+/** Stand a film at `s` seconds, before it plays. */
+const seekTo = (video: HTMLVideoElement, s: number): Promise<void> =>
+  new Promise((ok) => {
+    const go = (): void => {
+      video.addEventListener('seeked', () => ok(), { once: true });
+      video.currentTime = s;
+    };
+    if (video.readyState >= 1) go();
+    else video.addEventListener('loadedmetadata', go, { once: true });
+  });
+
 /** The film playing now, if one is (one at a time). */
 let current: Promise<FilmEnd> | null = null;
 
@@ -219,6 +230,11 @@ async function run(film: Film, { still, clear }: FilmEdges): Promise<FilmEnd> {
       // (each film turned down to about the music's loudness, by its own measure: the one that plays, which may be the fallback)
       video.volume = level * filmGain(host.dataset.film ?? film.name);
       video.src = blobUrl;
+      // (ARMY-FILMS: a short version: black until the film stands at its place, then its picture and sound come up from there)
+      if (film.from) {
+        host.classList.add('efStill');
+        await Promise.race([seekTo(video, film.from), ended]);
+      }
       start();
     }
     return await ended;

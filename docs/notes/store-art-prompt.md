@@ -1,8 +1,10 @@
 # Store art: the Google Play feature graphic (prompt)
 
 Play shows a 1024 x 500 feature graphic at the top of the listing (and behind the promo video, if there is one). Play lays no words over
-it, so the painting itself carries the game's look; a title can be added later by the owner if wanted. The one in `docs/store/feature-graphic.png`
-is a stand-in (the camp painting cropped, with the name in its title font, made by an older `tools/store-ready/shots.mjs`).
+it, so the painting itself carries the game's look; a title can be added later by the owner if wanted. **Not needed
+since PLAY-LISTING ([play-listing.md](play-listing.md)):** `docs/store/feature-graphic.png` is now the intro film's rose window with the legends
+before it and the game's name, in the look the owner settled on (stained glass and shadow play). The prompt below, in the older painted look,
+is kept as the record.
 
 For `hpatter9/legends-of-the-fall`, branch `art/store`, file `art-source/store/feature-graphic.png`.
 

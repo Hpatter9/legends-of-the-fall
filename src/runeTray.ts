@@ -111,7 +111,7 @@ export function drawRuneTray(card: HTMLElement, state: RuneState, heroes: readon
     const twins = twinIds(state);
     const lit = sel !== undefined ? runeTargets(state, sel, kinds) : undefined;
     const merges = mergesReady(state);
-    box.append(el('p', 'note', canEdit ? (sel === undefined ? 'Tap a rune, then where it goes: a hero’s socket, the bag, or its twin to merge.' : 'Now tap where it goes (lit), or the rune again to put it down.') : 'Runes change between waves.'));
+    box.append(el('p', 'note', canEdit ? (sel === undefined ? 'Tap a rune, then where it goes: a hero, the bag, or its twin to merge.' : 'Now tap where it goes (lit), or the rune again to put it down.') : 'Runes change between waves.'));
     for (const h of heroes) {
       const row = el('div', `rnHero${lit?.heroes.includes(h.kind) ? ' can' : ''}`);
       const words = el('div', 'rnWords');

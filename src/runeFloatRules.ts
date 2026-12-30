@@ -3,7 +3,7 @@
 // together), where each rune sits over the bar, how the runes a hero wears circle it, which colour lights its feet, what a drop of a held
 // rune does, and the words of its preview. No DOM, no Pixi. The rules of runes themselves are `sim/runes.ts`, untouched.
 
-import { SOCKETS, canMerge, runeTargets, whereRune, RUNE_NAMES, type Rune, type RuneKind, type RuneState } from './sim/runes';
+import { SOCKETS, areTwins, canMerge, runeTargets, runeText, slotsOf, whereRune, RUNE_NAMES, type Rune, type RuneKind, type RuneState } from './sim/runes';
 import { heroName } from './sim/heroNames';
 
 /** Each kind's ghost-flame colour (the Blender strips are rendered in these: `tools/blender-fx/runes/runes.py` `KINDS`): six hues round the
@@ -257,7 +257,8 @@ export function socketBlock(state: RuneState, id: number, kind: string, kinds: r
   if (!at) return 'That rune is gone';
   if (!kinds.includes(kind)) return `${heroName(kind)} is not on the field`;
   if (at.kind === kind) return `${heroName(kind)} wears it already`;
-  if ((state.worn[kind]?.length ?? 0) >= SOCKETS) return `${heroName(kind)}'s three sockets are full: drag one of its runes off first`;
+  // (ONE-RUNE: a hero that carries one always takes another: the old one comes back)
+  if (slotsOf(state) > 1 && (state.worn[kind]?.length ?? 0) >= SOCKETS) return `${heroName(kind)}'s three sockets are full: drag one of its runes off first`;
   return null;
 }
 
@@ -293,6 +294,92 @@ export function dropOf(state: RuneState, id: number, to: DropAt, kinds: readonly
   }
   if (to.band && at.kind) return { do: 'off' };
   return { do: 'home' };
+}
+
+// ---- ONE-RUNE: tap a rune, then tap a hero (docs/notes/one-rune.md) ----
+
+/** What a tap on rune `id` over the bar does, rune `held` chosen or none: choose it, put it back down (the chosen one again), or merge the
+ *  chosen one into its twin. */
+export function tapOf(state: RuneState, held: number | null, id: number): 'choose' | 'down' | 'merge' {
+  if (held === id) return 'down';
+  const a = held === null ? undefined : whereRune(state, held)?.rune;
+  const b = whereRune(state, id)?.rune;
+  return a && b && areTwins(a, b) ? 'merge' : 'choose';
+}
+
+/** The words shown while a rune is chosen: what it gives, and what to tap. */
+export function chosenWords(state: RuneState, id: number): { head: string; line: string } | null {
+  const r = whereRune(state, id)?.rune;
+  if (!r) return null;
+  const twin = state.bag.some((o) => areTwins(r, o));
+  const some = Object.values(state.worn).some((l) => l.length > 0);
+  return {
+    head: `${shortRune(r)}: ${runeText(r)}`,
+    line: twin ? 'Tap a hero to give it, or its match to merge' : some && slotsOf(state) === 1 ? 'Tap a hero. Its old rune comes back to you' : 'Tap a hero to give it',
+  };
+}
+
+/** The mark over a hero while rune `id` is chosen: the rune it would give up (`old`), the level the two would make (`merge`), or free. */
+export function giveMark(state: RuneState, id: number, kind: string): { old?: Rune; merge?: number } {
+  const r = whereRune(state, id)?.rune;
+  const worn = state.worn[kind] ?? [];
+  if (slotsOf(state) > 1 || !worn[0]) return {};
+  return r && areTwins(r, worn[0]) ? { old: worn[0], merge: worn[0].lv + 1 } : { old: worn[0] };
+}
+
+/** The hero a tap at (`x`, `y`) means while a rune is chosen: of those whose body is under the finger, the one whose middle is nearest (heroes
+ *  set side by side stand over one another, and the one in front would take every tap). None there: null. */
+export function heroTapped(x: number, y: number, heroes: readonly { kind: string; x: number; top: number; foot: number }[]): string | null {
+  let best: { kind: string; d: number } | null = null;
+  for (const h of heroes) {
+    if (Math.abs(x - h.x) > TAP_HALF || y < h.top - 6 || y > h.foot + 12) continue;
+    const d = Math.hypot(x - h.x, y - (h.top + h.foot) / 2);
+    if (!best || d < best.d) best = { kind: h.kind, d };
+  }
+  return best?.kind ?? null;
+}
+/** Half the width a hero's body is given for that tap (px): a finger's 48. */
+export const TAP_HALF = 24;
+
+/** Where each hero's mark goes (its left and top): over its head, or at its feet or its side, wherever it covers least of the other heroes
+ *  and no other mark, inside `lo` to `hi` down the screen and `w` across it. */
+export function layMarks(heroes: readonly { x: number; top: number; foot: number; w: number; h: number }[], w: number, lo: number, hi: number): { left: number; top: number }[] {
+  const GAP = 3;
+  const BODY = 13;
+  const over = (a: { l: number; t: number; r: number; b: number }, l: number, t: number, r: number, b: number) => Math.max(0, Math.min(a.r, r) - Math.max(a.l, l)) * Math.max(0, Math.min(a.b, b) - Math.max(a.t, t));
+  const laid: { l: number; t: number; r: number; b: number }[] = [];
+  return heroes.map((h, i) => {
+    const mid = (h.top + h.foot) / 2 - h.h / 2;
+    const over2 = h.top - 2 * (h.h + GAP);
+    const side = BODY + GAP;
+    const tries: [number, number][] = [
+      [h.x - h.w / 2, h.top - h.h - GAP], [h.x - h.w / 2, h.foot + GAP], [h.x + side, mid], [h.x - side - h.w, mid],
+      [h.x - h.w - GAP, h.top - h.h - GAP], [h.x + GAP, h.top - h.h - GAP], [h.x - h.w / 2, over2], [h.x - h.w / 2, h.foot + h.h + 2 * GAP],
+    ];
+    let best = { left: 0, top: 0, cost: Infinity };
+    tries.forEach(([l0, t0], k) => {
+      const l = Math.round(Math.max(4, Math.min(w - h.w - 4, l0)));
+      const t = Math.round(Math.max(lo, Math.min(hi - h.h, t0)));
+      const a = { l, t, r: l + h.w, b: t + h.h };
+      let cost = k * 12;
+      for (const m of laid) cost += 100 * over(a, m.l - GAP, m.t - GAP, m.r + GAP, m.b + GAP);
+      heroes.forEach((o, j) => (cost += (j === i ? 1 : 3) * over(a, o.x - BODY, o.top, o.x + BODY, o.foot)));
+      if (cost < best.cost) best = { left: l, top: t, cost };
+    });
+    laid.push({ l: best.left, t: best.top, r: best.left + h.w, b: best.top + h.h });
+    return { left: best.left, top: best.top };
+  });
+}
+
+/** What a rune given has done, in words, read from the runes as they were (`was`). */
+export function gaveWords(was: RuneState, id: number, kind: string): string {
+  const at = whereRune(was, id);
+  if (!at) return '';
+  const { old, merge } = giveMark(was, id, kind);
+  if (merge) return `${heroName(kind)} now carries ${shortRune({ kind: at.rune.kind, lv: merge as Rune['lv'] })}`;
+  const now = `${heroName(kind)} carries ${shortRune(at.rune)}`;
+  if (!old) return now;
+  return at.kind ? `${now}, and ${heroName(at.kind)} ${shortRune(old)}` : `${now}. ${shortRune(old)} is back with your runes`;
 }
 
 /** The words of a merge's preview while a held rune is snapped to another: what the two make (the kind of the one it lands on). */

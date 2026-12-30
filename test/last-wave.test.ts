@@ -4,15 +4,15 @@ import assert from 'node:assert/strict';
 import { ARMIES } from '../src/sim/armies';
 import { autoRound } from '../src/sim/autoplay';
 import { newCastle } from '../src/sim/castle';
-import { fightAgain, keepLastWave, LAST_WAVE, livesAgain, mayFightAgain } from '../src/sim/lastWave';
+import { againShort, fightAgain, keepLastWave, LAST_WAVE, livesAgain, mayFightAgain, payAgain } from '../src/sim/lastWave';
 import { keepFall, settleFallen } from '../src/sim/livesKept';
 import { startedMeta } from '../src/sim/meta';
 import { startDaily } from '../src/sim/modes';
 import { startRoad } from '../src/sim/road';
 import { startQuestBattle } from '../src/sim/questRun';
 import { armyRun, finish, livesLeft, livesMax, loadRun, partyFalls, RUN_KEY, saveSlot, SQUAD, startStage, type Run } from '../src/sim/run';
-import { beginStamina, chargeWave, forgiveFirstLoss, oweAgain, settleStamina, staminaOf } from '../src/sim/stamina';
-import { againLine } from '../src/lastWaveRules';
+import { beginStamina, chargeWave, forgiveFirstLoss, settleStamina, staminaOf } from '../src/sim/stamina';
+import { againLine, againPrice, againShortWord } from '../src/lastWaveRules';
 
 const PARTY = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
 const T = 1_800_000_000_000;
@@ -151,17 +151,22 @@ test('a run settled, won or lost, keeps no copy of itself', () => {
   }
 });
 
-test('the try costs a wave’s stamina, once; and the save’s first loss, given back, gives back both', () => {
+test('the try costs ravens, taken once, and no stamina; with too few nothing is taken and the run waits', () => {
   const m = startedMeta(1);
+  m.stones = LAST_WAVE.RAVENS + 1;
+  assert.equal(againShort(m), 0);
+  assert.ok(payAgain(m));
+  assert.equal(m.stones, 1);
+  assert.equal(againShort(m), LAST_WAVE.RAVENS - 1);
+  assert.ok(!payAgain(m));
+  assert.equal(m.stones, 1, 'nothing taken');
+  assert.equal(againPrice(3, 12), '3 ravens · you have 12');
+  assert.equal(againShortWord(1), '1 more raven needed');
   settleStamina(m, T);
-  const full = staminaOf(m, T);
   beginStamina(m, 'army', 9, 1, 15, T);
   for (let w = 1; w <= 15; w++) chargeWave(m, 'army', 9, w, T);
-  assert.equal(staminaOf(m, T), full - 15);
-  oweAgain(m, 'army', 9, 15);
-  assert.equal(chargeWave(m, 'army', 9, 15, T), 1);
-  assert.equal(chargeWave(m, 'army', 9, 15, T), 0, 'opened again, it is paid');
-  assert.equal(forgiveFirstLoss(m, 9, T), 16);
-  oweAgain(m, 'army', 9, 15);
-  assert.equal(chargeWave(m, 'army', 9, 15, T), 0, 'a free run stays free');
+  const left = staminaOf(m, T);
+  assert.equal(chargeWave(m, 'army', 9, 15, T), 0, 'the wave is paid for already');
+  assert.equal(staminaOf(m, T), left);
+  assert.equal(forgiveFirstLoss(m, 9, T), 15, 'the save’s first loss still gives its stamina back');
 });

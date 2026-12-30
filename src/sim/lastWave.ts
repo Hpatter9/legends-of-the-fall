@@ -5,6 +5,7 @@
 // Pure: no DOM; the storage's part is `livesKept.ts`'s.
 
 import { duelOffer } from './duel';
+import type { Meta } from './meta';
 import { armyOfRun, hasLives, livesLeft, livesMax, livesSpent, ownHeroes, type Run } from './run';
 
 export const LAST_WAVE = {
@@ -13,6 +14,9 @@ export const LAST_WAVE = {
   /** The fewest lives the try is given, though never more than one for each hero: the owner's "never fewer than one for each hero" (a full party's five; `run.ts` and this
    *  file load each other, so the number is written here and a test holds it to `SQUAD`). */
   FLOOR: 5,
+  /** What the try costs, in ravens (the owner: "Retrying a lost last wave costs ravens"): a raven is one draw at the Rookery; it stands in place of the wave's stamina,
+   *  so the button has one price. */
+  RAVENS: 3,
 };
 
 /** An army's own run (not the Daily, the Long Road, a quest's or the Muster's) standing on its last wave. */
@@ -29,6 +33,16 @@ export function keepLastWave(run: Run): boolean {
 
 /** Whether a run whose last wave is lost may fight it again. */
 export const mayFightAgain = (run: Run): boolean => LAST_WAVE.on && !!run.lastWave && !run.again && onLastWave(run) && !(run.duel?.wave === run.stage);
+
+/** The ravens still wanting for the try (0: it can be paid). */
+export const againShort = (m: Meta): number => Math.max(0, LAST_WAVE.RAVENS - (m.stones ?? 0));
+
+/** Pay for the try; false, with nothing taken, when there are too few ravens. */
+export function payAgain(m: Meta): boolean {
+  if (againShort(m) > 0) return false;
+  m.stones = (m.stones ?? 0) - LAST_WAVE.RAVENS;
+  return true;
+}
 
 /** How many lives the wave is fought again with: those it opened with, never fewer than `FLOOR`. */
 export function livesAgain(run: Run): number {

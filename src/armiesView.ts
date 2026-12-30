@@ -26,6 +26,7 @@ import { KEPT_RELICS } from './sim/keptRelics';
 import { LEGEND_TIER } from './sim/armyStars';
 import { UNITS } from './sim/units';
 import type { Meta } from './sim/meta';
+import { playArmyFilm } from './storyFilm';
 import { AREA_NAMES, ICONS, icon } from './menuArt';
 import { CHEST_NAME, chestPicture } from './chestStash';
 import { clearHeroWaits } from './sim/clearHero';
@@ -152,6 +153,8 @@ export function openArmyPage(id: string, m: Meta, hooks: ArmiesHooks): void {
     menuNote(menu.body, progressLine(m, armyNeed(a.id)));
   }
   menuFoot(menu, { back: { word: 'back' } });
+  // (ARMY-FILMS: the first time an army is opened, its film plays over its page)
+  if (open) playArmyFilm(a.id, m);
 }
 
 const crowns = (n: number): HTMLElement => {

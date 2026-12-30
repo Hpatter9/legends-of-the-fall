@@ -128,7 +128,7 @@ export const SPOTS: Record<string, Spot> = {
   // at the bar
   archer: S(180, 220, 1, 'stool'),
   knight: S(220, 220, 1, 'stool'),
-  kunoichi: S(254, 220, -1, 'stool'),
+  kunoichi: S(256, 220, -1, 'stool'),
   samurai: S(292, 220, -1, 'stool'),
   wizard: S(334, 220, 1, 'stool'),
   peasant: S(130, 196, 1),
@@ -136,7 +136,7 @@ export const SPOTS: Record<string, Spot> = {
   ninjaMonk: S(30, 190, 1, 'chair'),
   yamabushi: S(74, 190, -1, 'stool'),
   // the round table on the left
-  wanderer: S(48, 258, 1, 'chair'),
+  wanderer: S(48, 261, 1, 'chair'),
   lightningMage: S(104, 258, -1, 'chair'),
   gorgon: S(76, 296, 1, 'stool'),
   // the long table (its two front stools: the arm-wrestle)
@@ -161,10 +161,10 @@ export const SPOTS: Record<string, Spot> = {
   // the round table on the right
   samuraiCommander: S(H + 296, 258, 1, 'chair'),
   shambler: S(H + 352, 258, -1, 'chair'),
-  kitsune: S(H + 324, 296, -1, 'stool'),
+  kitsune: S(H + 326, 296, -1, 'stool'),
   // standing about between the tables
   werewolf: S(H + 138, 256, 1),
-  karasu: S(H + 192, 250, -1),
+  karasu: S(H + 192, 249, -1),
   ranger: S(H + 246, 250, -1),
 
   // ---- the games room ----
