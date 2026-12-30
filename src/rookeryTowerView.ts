@@ -87,7 +87,7 @@ interface Bird {
 
 /** One of the room's paintings, decoded as the room is made. (A picture, not a canvas: the pictures that hold still are flattened together
  *  by the browser, where a canvas of each is a layer more to lay at every frame, and cost a flight twice its slow frames.) */
-export function painting(url: string, cls: string): HTMLImageElement {
+function painting(url: string, cls: string): HTMLImageElement {
   const img = el('img', cls);
   img.alt = '';
   img.decoding = 'async';
@@ -136,7 +136,6 @@ export class TowerRoom {
   /** The desk at the foot of the room, and the empty cage hung from the rafters nearest to us. */
   private readonly fore = el('div', 'rtForeBox');
   private readonly cage = el('div', 'rtCage');
-  private readonly wall = painting(TOWER_URLS.wall, 'rtWall');
   /** The letters waiting on the desk. */
   private readonly notes = el('div', 'rtNotes');
   private readonly birds: Bird[] = [];
@@ -171,7 +170,7 @@ export class TowerRoom {
       return f;
     };
     // (the wall's candles have their flames painted: only their light is drawn, guttering. The desk's have bare wicks: a flame on each)
-    this.layer.append(sky, this.skyFlock, this.wall, el('i', 'rtMoonlight'), ...SCONCES.map((p) => lamp(p, false)), this.fore, this.notes, ...FLAMES.map((p) => lamp(p, true)), this.cage);
+    this.layer.append(sky, this.skyFlock, pic(TOWER_URLS.wall, 'rtWall'), el('i', 'rtMoonlight'), ...SCONCES.map((p) => lamp(p, false)), this.fore, this.notes, ...FLAMES.map((p) => lamp(p, true)), this.cage);
     this.layer.append(this.desk, this.flock);
     this.root.append(this.layer);
     for (const [c, b] of [[this.skyFlock, SKY_FLOCK_BOX], [this.flock, FLOCK_BOX]] as const) c.style.cssText = `left:${b.x0 * 100}%;top:${b.y0 * 100}%;width:${(b.x1 - b.x0) * 100}%;height:${(b.y1 - b.y0) * 100}%`;
@@ -207,11 +206,6 @@ export class TowerRoom {
   layNotes(foot: number): void {
     const at = notesAt(this.fit, foot);
     this.notes.style.cssText = at ? `left:${(at.x * 100).toFixed(2)}%;top:${(at.y * 100).toFixed(2)}%;width:${(at.w * 100).toFixed(2)}%` : 'display:none';
-  }
-
-  /** Someone standing at the window (the Summoner, on the Rookery's tab): over the sky and the wall, under every light, raven and the desk. */
-  atWindow(who: HTMLElement): void {
-    this.wall.after(who);
   }
 
   /** A draw's raven brings a hero's answer: it is gold, with the hero's token (its place in the tokens' strip). */
