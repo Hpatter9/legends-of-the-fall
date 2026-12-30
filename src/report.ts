@@ -4,7 +4,7 @@
 
 import { inApp, STORE } from './appUpdate';
 import { diagWhere, diagStops } from './diag';
-import { FAULTS, faultOf, mailLink, parseFaults, REPORT_WORDS, reportText, withFault, type Fault } from './reportRules';
+import { FAULTS, faultOf, mailLink, parseFaults, REPORT_TO, REPORT_WORDS, reportText, withFault, type Fault } from './reportRules';
 import { saverOn, settings } from './settings';
 
 const KEY = 'legends.faults';
@@ -76,9 +76,14 @@ export function makeReport(said: string, at: number): string {
 /** Whether the person closed the share screen themselves: nothing went wrong. */
 const calledOff = (e: unknown): boolean => (e as { name?: string })?.name === 'AbortError' || /cancel/i.test((e as { message?: string })?.message ?? '');
 
-/** Hand the report to the phone: the app's share screen, the browser's, or else a mail with no address. Says false if none of them opened. */
+/** Hand the report to the phone: a mail to the support address if there is one, else the app's share screen, the browser's, or else a mail with no address. Says false if none of them opened. */
 export async function sendReport(text: string): Promise<boolean> {
   try {
+    // (an address: a mail to it, in the app and the browser alike, for a share screen cannot be given one)
+    if (REPORT_TO) {
+      location.href = mailLink(text);
+      return true;
+    }
     if (inApp()) {
       // (the web view has no share screen of its own: Capacitor's plugin opens Android's)
       const { Share } = await import('@capacitor/share');
