@@ -144,7 +144,9 @@ test('the Night Kin forms with all five Vampires, fills, and its Blood Moon land
   assert.deepEqual([...c.heroes], FIVE);
   assert.equal(comboById('bloodCourt'), c);
   assert.equal(comboOf(FIVE)?.id, 'bloodCourt');
-  assert.equal(comboOf(FIVE.slice(0, 4)), undefined);
+  // (PARTY-FOUR: any four of the five; three are too few)
+  assert.equal(comboOf(FIVE.slice(0, 4))?.id, 'bloodCourt');
+  assert.equal(comboOf(FIVE.slice(0, 3)), undefined);
   assert.deepEqual(readCombosSeen(['bloodCourt', 'nope']), ['bloodCourt']);
   // (no hero of the court is in another combo)
   for (const k of FIVE) assert.equal(COMBOS.filter((x) => x.heroes.includes(k)).length, 1, k);

@@ -31,7 +31,52 @@ kinds merge sooner than five did, and that alone makes up most of the lost hero.
     node tools/party-four/run.mjs --daily --games 168 --levels 1,15,30,60,80,100
     --lift 1.05 and --day 1.1 try another strength; --size 5 needs a build from before the change (its themes and its five)
 
-TABLES
+One rune a hero, 120 runs a cell, without the run's lives (one lost wave ends a run, so the late tiers read low):
+
+| Army, tier, hero level | Cleared, five | Cleared, four | Waves won, five | Waves won, four |
+| --- | --- | --- | --- | --- |
+| orcs, Normal, level 1 | 33% | 29% | 95.6% | 95.3% |
+| orcs, Normal, level 4 | 90% | 75% | 99.3% | 98.3% |
+| undead, Normal, level 8 | 11% | 11% | 49.1% | 55.6% |
+| undead, Normal, level 11 | 58% | 60% | 88.7% | 93.8% |
+| beasts, Normal, level 15 | 54% | 61% | 77.5% | 79.6% |
+| wildwood, Normal, level 22 | 58% | 55% | 75.6% | 79.2% |
+| labyrinth, Normal, level 33 | 64% | 53% | 87.1% | 85.6% |
+| ogres, Normal, level 45 | 30% | 44% | 44.9% | 58.3% |
+| infernal, Normal, level 62 | 12% | 10% | 33.5% | 35.7% |
+| yokai, Normal, level 72 | 3% | 3% | 37.0% | 37.9% |
+| ogres, Hard, level 40 | 8% | 8% | 41.3% | 46.7% |
+| infernal, Hard, level 48 | 1% | 0% | 21.6% | 21.9% |
+| yokai, Hard, level 60 | 1% | 0% | 38.8% | 41.7% |
+| ogres, Elite, level 55 | 4% | 8% | 39.8% | 43.4% |
+| infernal, Elite, level 65 | 4% | 4% | 39.1% | 40.3% |
+| golems, Elite, level 75 | 4% | 2% | 22.6% | 22.7% |
+| orcs, Legendary, level 55 | 43% | 29% | 94.3% | 92.7% |
+| ogres, Legendary, level 80 | 23% | 27% | 57.6% | 67.5% |
+| labyrinth, Legendary, level 80 | 34% | 27% | 83.7% | 83.4% |
+| orcs, Mythic, level 70 | 18% | 16% | 88.2% | 85.0% |
+| beasts, Mythic, level 85 | 13% | 10% | 61.1% | 56.0% |
+| ogres, Mythic, level 100 | 12% | 18% | 47.5% | 52.9% |
+| golems, Mythic, level 100 | 8% | 6% | 32.4% | 34.7% |
+
+Over all of them five clear 25% and win 59% of the waves; four, 24% and 61%. A cell is about 6 points either way by chance.
+
+The Daily, cleared (168 days, the four at `lift` 1.13; it went to 1.14 after, for level 1):
+
+| Hero level | Five | Four |
+| --- | --- | --- |
+| 1 | 79% | 77% |
+| 15 | 47% | 48% |
+| 30 | 66% | 70% |
+| 60 | 79% | 77% |
+| 80 | 9% | 8% |
+| 100 | 0% | 1% |
+
+A new save beats its first three armies in as many runs as before (`tools/first-win/secondHour.mjs`, 24 saves), and the quest battles are won 26% of
+the time by five and 30% by four (`tools/quest-battles/rate.mjs 12 5`).
+
+The Long Road's median reach (`tools/long-road/reach.mjs --levels 20,40,60 --castles half --saves 6 --tries 2 --talents`) is stage 44, 119 and 149 for
+four at levels 20, 40 and 60, where five had 44, 99 and 144. The dark chapel's 27 trios win the first army in 1.12 tries (1.16 before).
 
 ## Choices made, for the owner to look over
 
