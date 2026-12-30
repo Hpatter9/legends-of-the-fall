@@ -1,13 +1,13 @@
-// STORE-READY / STORE-KIT (docs/notes/store-readiness.md): the Google Play listing's pictures from the built game (`npm run web` first), into
-// docs/store/: phone screenshots at 1080x1920 (a 360x640 page at 3x: Play takes 9:16 to 2:1, 320 to 3840 px, and asks 1080 px or more of a
-// game's screenshots to show them large), with the version line hidden; and the 512x512 icon, checked. The scenes are the ones that sell
-// the game: a real fight mid-wave (STORE-SHOT-1; an Eidolon's strike before it), a hero's ultimate, the War Room with an army's weaknesses, the Hall of Heroes, a ten-summon's
-// reveal, the camp, a hero's page and the Nemesis War's Council. Each is written as store-<scene>.png; the eight chosen for
-// the listing are copied to phone-1.png to phone-8.png (`PICKS`). Fails on a page error.
+// STORE-READY / STORE-KIT / PLAY-LISTING (docs/notes/play-listing.md): the Google Play listing's pictures from the built game, all of them in one
+// go, so the set can be taken again whenever the game's look changes: phone screenshots at 1080x1920 (a 432x768 page at 2.5x: Play takes 9:16
+// to 2:1, 320 to 3840 px, and asks 1080 px or more of a game's screenshots to show them large), with the version line hidden; and the
+// 512x512 icon, checked. Every scene's frames go to out/store-shots/ (never kept), with contact.jpg, all of them on one sheet, to choose by
+// eye; the eight chosen (`PICKS`) are copied to docs/store/phone-1-<scene>.png to phone-8-<scene>.png only with `--write`. Three scenes are
+// taken at a time (`JOBS=1` for one), and a scene is asked for by its name or the start of it (`combat`). Fails on a page error, a scene that fails, or a picture that shows what it should not.
 //
-//   npm run web && node tools/store-ready/shots.mjs [scene ...]
+//   npm run web && node tools/store-ready/shots.mjs [--write] [scene ...]
 import * as esbuild from 'esbuild';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { serve } from '../audit/lib.mjs';
 import { settled } from '../lib/settledSave.mjs';
@@ -19,31 +19,32 @@ mkdirSync('out/shots', { recursive: true });
 await esbuild.build({ entryPoints: ['tools/store-ready/saves.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/storeSaves.mjs', logLevel: 'error', loader: { '.png': 'empty', '.webp': 'empty' } });
 const S = await import('../../out/shots/storeSaves.mjs');
 
-const dir = 'docs/store';
+const listing = 'docs/store';
+const dir = 'out/store-shots';
 mkdirSync(dir, { recursive: true });
 const srv = serve('out/web');
 const base = `http://localhost:${srv.address().port}/`;
 const errors = [];
-const only = process.argv.slice(2);
-const want = (n) => !only.length || only.includes(n);
-/** The listing's eight, in order (the first two are what a store page shows before a swipe). */
-// (each a scene's picture, by its file: the frame of a strike or a reveal that reads best, chosen by eye)
+const write = process.argv.includes('--write');
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+/** The scenes, by name: each opens its own page, so they can be taken side by side. */
+const SCENES = {};
+/** The listing's eight, in order (the first two are what a store page shows before a swipe): the scene, and the frame of it chosen by eye. */
 const PICKS = [
-  // (STORE-SHOT-1: a real fight mid-wave in place of the Eidolon's fire over a "Victory": the owner's call)
-  ['combat', 'store-combat-c'],
-  ['summon', 'store-summon-c'],
-  ['ultimate', 'store-ultimate-0600'],
-  ['warroom', 'store-warroom'],
-  ['hero', 'store-hero'],
-  ['camp', 'store-camp'],
-  ['hall', 'store-hall'],
-  ['council', 'store-council'],
+  ['combat', 'combat-c'],
+  ['eidolon', 'eidolon-film-60'],
+  ['rookery', 'rookery-home'],
+  ['heroes', 'heroes'],
+  ['ultimate', 'ultimate-0600'],
+  ['road', 'road'],
+  ['warroom', 'warroom'],
+  ['keep', 'keep'],
 ];
 /** A Wednesday morning in Denver (the Daily's and the week's clocks read it). */
 const WEEK = new Date(Date.UTC(2026, 9, 21, 16, 0));
 
 async function open({ party, eidolons } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, hasTouch: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   await page.clock.setFixedTime(WEEK);
@@ -93,8 +94,8 @@ async function clear(page) {
 }
 const shot = async (page, name) => {
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `${dir}/store-${name}.png` });
-  console.log(`${dir}/store-${name}.png`);
+  await page.screenshot({ path: `${dir}/${name}.png` });
+  console.log(`${dir}/${name}.png`);
 };
 /** The fight stepped by hand: the page's ticker stopped and each frame drawn by us, so a strike is caught at the same moment every run. */
 const stepper = (page) =>
@@ -137,29 +138,52 @@ async function fightOf(page, army, stage, party, tier = 0) {
   }
 }
 
-// 1. A big fight, an Eidolon's strike: Askel's fire over the Orc Warband's boss wave
-if (want('eidolon')) {
-  const party = ['knight', 'paladin', 'archer', 'wizard', 'cleric'];
-  const { ctx, page } = await open({ party, eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true, seen: [] } });
-  await fightOf(page, 'golems', 12, party, 2);
+// 1. An Eidolon's call: Askel's film, at six places through it, then his fire landing on the board. The film is set to the call's own clock and
+// waited for, as `tools/askel-shadow-call/clip.mjs` does it, so each frame is the same on every run
+SCENES.eidolon = async () => {
+  const { ctx, page } = await open({ party: ['knight', 'paladin', 'archer', 'wizard', 'cleric'], eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true, seen: [] } });
+  await fightOf(page, 'golems', 12, ['knight', 'paladin', 'archer', 'wizard', 'cleric'], 2);
   await page.evaluate(() => window.__step(3500));
-  await page.evaluate(() => document.querySelector('.ehFight')?.click());
-  let at = 0;
-  for (const t of [1200, 1800, 2400, 3000, 3600, 4200]) {
-    await page.evaluate((ms) => window.__step(ms), t - at);
-    at = t;
-    await page.waitForTimeout(150);
-    await shot(page, `eidolon-${String(t).padStart(4, '0')}`);
+  await page.evaluate(async () => { for (let i = 0; i < 80 && !(await window.__game.eid.warmShadow('askel')); i++) await new Promise((ok) => setTimeout(ok, 100)); });
+  await page.evaluate(() => document.querySelector('.ehFight').click());
+  for (let i = 0; i < 40; i++) {
+    if (await page.evaluate(() => {
+      const n = [...document.querySelectorAll('[data-eidolon], .hfNode, .ehNode')].find((x) => x.getClientRects().length);
+      if (n && !window.__game.eid.playing) n.click();
+      return window.__game.eid.playing;
+    })) break;
+    await page.waitForTimeout(100);
+    await page.evaluate(() => window.__step(32));
+  }
+  const m = await page.evaluate(() => ({ ...window.__game.eid.p?.m }));
+  if (!m.STRIKE) throw new Error('the horn was not answered');
+  const span = m.STRIKE - m.EXIT;
+  for (const [name, at] of [...[0.15, 0.3, 0.45, 0.6, 0.75, 0.9].map((k) => [`film-${Math.round(k * 100)}`, m.EXIT + span * k]), ['blow-300', m.STRIKE + 300], ['blow-700', m.STRIKE + 700]]) {
+    await page.evaluate(async (at) => {
+      const g = window.__game;
+      // (a busy machine: the film is given the time to load, which the page's own clock would not wait for before giving it up)
+      for (let f = document.querySelector('.ecFilm:not([data-gone])'), i = 0; f && f.readyState < 2 && i < 400; i++) await new Promise((ok) => setTimeout(ok, 25));
+      while (g.eid.p && g.eid.p.t < at) window.__step(32);
+      const v = document.querySelector('.ecFilm:not([data-gone])');
+      const p = g.eid.p;
+      if (!p || p.t >= p.m.STRIKE) return;
+      if (!v) throw new Error('the film was let go before its end');
+      v.pause();
+      const done = new Promise((ok) => v.addEventListener('seeked', ok, { once: true }));
+      v.currentTime = (p.t - p.m.EXIT) / 1000;
+      await Promise.race([done, new Promise((ok) => setTimeout(ok, 3000))]);
+      v.style.visibility = 'visible';
+    }, at);
+    await shot(page, `eidolon-${name}`);
   }
   await ctx.close();
-}
+};
 
 // 1b. STORE-SHOT-1 (docs/notes/store-readiness.md, section 5): a real fight mid-wave, the first picture a stranger sees: five strong
 // heroes and a full band of foes clashing in the middle of a lit, painted land, the health bars and the fight's HUD showing, and one
 // flourish at most (the king's Chain Lightning arcing through the foes, or simply the heroes' blows and numbers). Each candidate is a
 // land, a party and a moment: the fight is stepped until the two sides are locked together (enough heroes beside a foe), then on a
-// little, the spell cast into the thickest knot of foes, and the frame taken a beat later. Written as store-combat-<n>.png; the
-// candidates are copied to docs/samples/store-shot-1/ (`node tools/store-ready/shots.mjs combat`).
+// little, the spell cast into the thickest knot of foes, and the frame taken a beat later. Written as combat-<n>.png.
 const COMBAT = [
   // [name, army, stage, tier, party, chain lightning?, ms after the clash, ms after the cast] (Elite, a late wave: a full band of foes,
   // strong enough to stand while the sides meet)
@@ -170,9 +194,8 @@ const COMBAT = [
   ['e', 'orcs', 12, 2, ['knight', 'samurai', 'lancer', 'archer', 'cleric'], true, 300, 260],
   ['f', 'beasts', 12, 2, ['knight', 'samurai', 'wizard', 'archer', 'paladin'], false, 500, 0],
 ];
-if (want('combat')) {
-  mkdirSync('docs/samples/store-shot-1', { recursive: true });
-  for (const [name, army, stage, tier, party, chain, after, cast] of COMBAT) {
+for (const [name, army, stage, tier, party, chain, after, cast] of COMBAT) {
+  SCENES[`combat-${name}`] = async () => {
     const { ctx, page } = await open({ party });
     await fightOf(page, army, stage, party, tier);
     // (on until the sides meet: two or more heroes beside a foe, or ten seconds of the fight)
@@ -209,13 +232,12 @@ if (want('combat')) {
     console.log(`combat-${name}: ${army} ${stage}, met at ${met} ms, chain ${chain ? cast_ : 'none'}, ${JSON.stringify(state)}`);
     await page.waitForTimeout(250);
     await shot(page, `combat-${name}`);
-    copyFileSync(`${dir}/store-combat-${name}.png`, `docs/samples/store-shot-1/combat-${name}.png`);
     await ctx.close();
-  }
+  };
 }
 
 // 2. A hero's ultimate, mid-fight: the heroes' meters filled, the first one's ultimate fired by hand
-if (want('ultimate')) {
+SCENES.ultimate = async () => {
   const party = ['samurai', 'knight', 'wizard', 'archer', 'priestess'];
   const { ctx, page } = await open({ party });
   await fightOf(page, 'golems', 12, party, 2);
@@ -243,48 +265,69 @@ if (want('ultimate')) {
     await shot(page, `ultimate-${String(t).padStart(4, '0')}`);
   }
   await ctx.close();
-}
+};
 
-// 3. The War Room: an army's card, its weaknesses and resistances
-if (want('warroom')) {
+// 3. The War Room: the campaign map on its table
+SCENES.warroom = async () => {
   const { ctx, page } = await open();
-  await page.evaluate(() => window.__game.home.openArmies('golems'));
+  await page.evaluate(() => window.__game.home.openArmies());
   await page.waitForTimeout(1800);
   await clear(page);
   await shot(page, 'warroom');
   await ctx.close();
-}
+};
 
-// 4. The Hall of Heroes, from its building beside the keep (HERO-FIELD 2)
-if (want('hall')) {
-  const { ctx, page } = await open();
-  await page.evaluate(() => window.__game.home.show('castle'));
-  await page.waitForTimeout(1500);
-  await clear(page);
-  await page.evaluate(() => window.__game.home.openHall());
-  await page.waitForTimeout(1200);
-  await clear(page);
-  await shot(page, 'hall');
-  await ctx.close();
-}
-
-// 5. A ten-summon's reveal (the lucky roll forced, so a new hero arrives among the shards)
-if (want('summon')) {
+// 5. The Rookery: a ten-raven draw, held as the ravens come home with their replies
+SCENES.rookery = async () => {
   const { ctx, page } = await open();
   await page.evaluate(() => window.__game.home.show('recruit'));
   await page.waitForTimeout(1500);
   await clear(page);
-  await page.evaluate(() => { window.__forceLucky = true; });
-  await page.locator('.hlBar button').nth(1).click();
-  for (const [t, n] of [[2600, 'a'], [1800, 'b'], [2500, 'c']]) {
-    await page.waitForTimeout(t);
-    await shot(page, `summon-${n}`);
+  await shot(page, 'rookery-rest');
+  await page.getByText('Send 10 ravens').first().click();
+  await page.waitForFunction(() => window.__rookery?.flight, null, { timeout: 20000 });
+  const plan = await page.evaluate(() => window.__rookery.flight.plan.ravens.map((r) => ({ idx: r.idx, outAt: r.outAt, homeAt: r.homeAt })));
+  const homes = plan.filter((r) => r.idx >= 0).map((r) => r.homeAt).sort((a, b) => a - b);
+  for (const [name, at] of [['out', plan[4].outAt + 420], ['home', homes[3] + 500], ['late', homes[7] + 500]]) {
+    await page.evaluate((ms) => window.__rookery.flight.hold(ms), at);
+    await page.waitForTimeout(1100);
+    await shot(page, `rookery-${name}`);
   }
   await ctx.close();
-}
+};
 
-// 7. A hero's page
-if (want('hero')) {
+// 6. The Long Road's map, a run well up it
+SCENES.road = async () => {
+  const { ctx, page } = await open();
+  await page.locator('#hmRoad').click();
+  await page.waitForSelector('#roadPage .roadMap canvas', { timeout: 20000 });
+  await page.waitForTimeout(2000);
+  await shot(page, 'road');
+  await ctx.close();
+};
+
+// 7. The keep: the Castle map
+SCENES.keep = async () => {
+  const { ctx, page } = await open();
+  await page.evaluate(() => window.__game.home.show('castle'));
+  await page.waitForTimeout(2500);
+  await clear(page);
+  await shot(page, 'keep');
+  await ctx.close();
+};
+
+// 8. The Heroes tab
+SCENES.heroes = async () => {
+  const { ctx, page } = await open();
+  await page.evaluate(() => window.__game.home.show('heroes'));
+  await page.waitForTimeout(2500);
+  await clear(page);
+  await shot(page, 'heroes');
+  await ctx.close();
+};
+
+// 9. A hero's page (a spare)
+SCENES.hero = async () => {
   const { ctx, page } = await open();
   await page.evaluate(() => window.__game.home.show('heroes'));
   await page.waitForTimeout(1500);
@@ -294,27 +337,32 @@ if (want('hero')) {
   await clear(page);
   await shot(page, 'hero');
   await ctx.close();
-}
+};
 
-// 8. The Nemesis War's Council
-if (want('council')) {
-  const { ctx, page } = await open();
-  await page.click('#hmCouncil');
-  await page.waitForTimeout(1500);
-  await clear(page);
-  await shot(page, 'council');
-  await ctx.close();
-}
-
-// 9. The camp, the Battle tab (for comparison)
-if (want('camp')) {
+// 10. The Battle Overlook, the party round its fire (a spare)
+SCENES.camp = async () => {
   const { ctx, page } = await open();
   await shot(page, 'camp');
   await ctx.close();
-}
+};
+
+// Every scene asked for, a few at a time; one that fails is told and does not stop the rest
+const names = Object.keys(SCENES).filter((n) => !only.length || only.some((o) => n === o || n.startsWith(`${o}-`)));
+if (!names.length) throw new Error(`No such scene. The scenes: ${Object.keys(SCENES).join(', ')}`);
+if (!only.length) for (const f of readdirSync(dir)) rmSync(`${dir}/${f}`);
+const queue = [...names];
+await Promise.all(Array.from({ length: Number(process.env.JOBS ?? 3) }, async () => {
+  for (let n; (n = queue.shift()); ) await SCENES[n]().catch((e) => errors.push(`${n}: ${e.message}`));
+}));
+
+// All the frames on one sheet, named, to choose from
+const frames = readdirSync(dir).filter((f) => f.endsWith('.png')).sort();
+const sheet = await browser.newPage({ viewport: { width: 1500, height: 800 } });
+await sheet.setContent(`<body style="margin:12px;background:#15110d;color:#eee;font:14px sans-serif;display:flex;flex-wrap:wrap;gap:12px">${frames.map((f) => `<div><img width="234" src="data:image/png;base64,${readFileSync(`${dir}/${f}`).toString('base64')}"><br>${f.slice(0, -4)}${PICKS.some(([, p]) => `${p}.png` === f) ? ' (picked)' : ''}</div>`).join('')}</body>`);
+await sheet.screenshot({ path: `${dir}/contact.jpg`, quality: 80, fullPage: true });
 
 // The icon: the 512x512 the listing takes, checked (its size, and that it is square and opaque, as Play asks: a 32-bit PNG, no alpha)
-copyFileSync('src/art/icon-512.png', `${dir}/icon-512.png`);
+if (write) copyFileSync('src/art/icon-512.png', `${listing}/icon-512.png`);
 const icon = await browser.newPage();
 const info = await icon.evaluate(async (src) => {
   const img = new Image();
@@ -329,13 +377,16 @@ const info = await icon.evaluate(async (src) => {
   let clear = 0;
   for (let i = 3; i < d.length; i += 4) if (d[i] < 255) clear++;
   return { w: img.width, h: img.height, clear };
-}, `data:image/png;base64,${(await import('node:fs')).readFileSync('src/art/icon-512.png').toString('base64')}`);
+}, `data:image/png;base64,${readFileSync('src/art/icon-512.png').toString('base64')}`);
 console.log(`icon-512.png: ${info.w}x${info.h}, ${info.clear} pixels not fully opaque${info.w === 512 && info.h === 512 && !info.clear ? ' (ready for Play)' : ' (Play asks for 512x512 with no transparency)'}`);
 
-// The listing's eight, numbered (the older names, phone-1-battle.png and so on, are replaced)
-if (!only.length) {
-  for (const f of readdirSync(dir)) if (/^phone-\d/.test(f)) rmSync(`${dir}/${f}`);
-  PICKS.forEach(([n, from], i) => copyFileSync(`${dir}/${from}.png`, `${dir}/phone-${i + 1}-${n}.png`));
+// The listing's eight, numbered, once every scene came out well (a pick not taken this time keeps its old picture)
+if (write && !errors.length) {
+  PICKS.forEach(([n, from], i) => {
+    if (!existsSync(`${dir}/${from}.png`)) return;
+    for (const f of readdirSync(listing)) if (f.startsWith(`phone-${i + 1}-`)) rmSync(`${listing}/${f}`);
+    copyFileSync(`${dir}/${from}.png`, `${listing}/phone-${i + 1}-${n}.png`);
+  });
 }
 await browser.close();
 srv.close();
