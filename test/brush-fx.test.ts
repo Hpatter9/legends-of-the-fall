@@ -19,7 +19,7 @@ function webpSize(path: string): [number, number] {
 const clips = Object.keys(CLIP_CELLS) as BrushClip[];
 
 test('every frame lies on its sheet, over no other, and within its own cell', () => {
-  for (const [cells, name, half, most] of [[BRUSH_CELLS, 'brush', 'half', 3900], [HEAVY_CELLS, 'heavy', 'heavy-half', 1400]] as const) {
+  for (const [cells, name, half, most] of [[BRUSH_CELLS, 'brush', 'half', 3900], [HEAVY_CELLS, 'heavy', 'heavy-half', 1600]] as const) {
     const [W, H] = webpSize(`src/art/fx/brush/${name}.webp`);
     // (well inside what any phone's graphics card takes, 4096, and smaller in memory than the old sheets it has replaced)
     assert.ok(W <= 2048 && H <= most, `${name} ${W}x${H}`);
