@@ -5,6 +5,7 @@
 import { Container, Sprite, type Texture } from 'pixi.js';
 import { paintSprite } from './cinematicArt';
 import { boostedScale } from '../ultEpicRules';
+import { BLEND_FROM_MS, blend, feels, softOut, swell } from './feelRules';
 
 export interface Burst {
   frames: Texture[];
@@ -49,10 +50,15 @@ export interface Burst {
   bare?: boolean;
   /** Its half-size on screen, for the FX-CLEAR cover (default: a 32px frame's at its scale; a painted 96px cell gives its own). */
   half?: number;
+  /** BATTLE-SENSE: the part this is of a whole clip (`from` ms into its `of`), which opens and softens over all of it, about its anchor,
+   *  (dx, dy) from its middle. */
+  run?: { from: number; of: number; dx: number; dy: number };
 }
 
 interface Live {
   sp: Sprite;
+  /** BATTLE-SENSE: the next picture, coming up through this one (`blend`). */
+  next?: Sprite;
   b: Burst;
   scale: number;
   t: number;
@@ -102,14 +108,14 @@ export class Particles {
     if (this.boost !== 1) {
       const scale = boostedScale(b.scale ?? 1, this.boost, b.frames[0].orig.width);
       const k = scale / (b.scale ?? 1);
-      b = { ...b, scale, ...(b.vx ? { vx: b.vx * k } : {}), ...(b.vy ? { vy: b.vy * k } : {}), ...(b.grow ? { grow: b.grow * k } : {}), ...(b.gravity ? { gravity: b.gravity * k } : {}), ...(b.half ? { half: b.half * k } : {}) };
+      b = { ...b, scale, ...(b.vx ? { vx: b.vx * k } : {}), ...(b.vy ? { vy: b.vy * k } : {}), ...(b.grow ? { grow: b.grow * k } : {}), ...(b.gravity ? { gravity: b.gravity * k } : {}), ...(b.half ? { half: b.half * k } : {}), ...(b.run ? { run: { ...b.run, dx: b.run.dx * k, dy: b.run.dy * k } } : {}) };
     }
     if (!b.must && this.live.length >= (b.prio ? this.cap * 1.3 : this.cap)) return;
     const low = b.bare ? null : this.under?.(b.x, b.y, b.half ?? 16 * (b.scale ?? 1) * Math.max(b.stretchX ?? 1, b.stretchY ?? 1, 1), flatOf(b));
     for (const one of low ?? []) {
       const k = one.k;
       one.to.calm = this.calm;
-      one.to.spawn({ ...b, x: (b.x - one.ox) / k, y: (b.y - one.oy) / k, scale: (b.scale ?? 1) / k, ...(b.vx ? { vx: b.vx / k } : {}), ...(b.vy ? { vy: b.vy / k } : {}), ...(b.grow ? { grow: b.grow / k } : {}), ...(b.gravity ? { gravity: b.gravity / k } : {}), ...(b.half ? { half: b.half / k } : {}), ...(one.a !== undefined ? { alpha: (b.alpha ?? 1) * one.a } : {}) });
+      one.to.spawn({ ...b, x: (b.x - one.ox) / k, y: (b.y - one.oy) / k, scale: (b.scale ?? 1) / k, ...(b.vx ? { vx: b.vx / k } : {}), ...(b.vy ? { vy: b.vy / k } : {}), ...(b.grow ? { grow: b.grow / k } : {}), ...(b.gravity ? { gravity: b.gravity / k } : {}), ...(b.half ? { half: b.half / k } : {}), ...(b.run ? { run: { ...b.run, dx: b.run.dx / k, dy: b.run.dy / k } } : {}), ...(one.a !== undefined ? { alpha: (b.alpha ?? 1) * one.a } : {}) });
     }
     const sp = this.pool.pop() ?? new Sprite();
     sp.anchor.set(0.5);
@@ -128,7 +134,17 @@ export class Particles {
     sp.scale.y *= b.stretchY ?? 1;
     this.root.addChild(sp);
     const frameMs = b.frameMs ?? 70;
-    this.live.push({ sp, b, scale: b.scale ?? 1, t: -(b.delay ?? 0), vy: b.vy ?? 0, frames: b.frames.length, span: b.life ?? b.frames.length * frameMs, k, bx: b.x, by: b.y });
+    // (a painted strip, not one of the surfaces that move by themselves (`paintSprite`), and none too quick to need it)
+    let next: Sprite | undefined;
+    if (!pose && !this.calm && b.frames.length > 1 && frameMs >= BLEND_FROM_MS && feels('smooth')) {
+      next = this.pool.pop() ?? new Sprite();
+      next.anchor.set(0.5);
+      next.tint = b.tint ?? 0xffffff;
+      next.blendMode = b.add ? 'add' : 'normal';
+      next.visible = false;
+      this.root.addChild(next);
+    }
+    this.live.push({ sp, next, b, scale: b.scale ?? 1, t: -(b.delay ?? 0), vy: b.vy ?? 0, frames: b.frames.length, span: b.life ?? b.frames.length * frameMs, k, bx: b.x, by: b.y });
   }
 
   /** Whether anything is playing or waiting to play. */
@@ -143,6 +159,7 @@ export class Particles {
       p.t += dt;
       if (p.t >= p.span) {
         this.retire(p.sp);
+        if (p.next) this.retire(p.next);
         continue;
       }
       keep.push(p);
@@ -166,12 +183,38 @@ export class Particles {
       if (pose) sp.position.set(p.bx + pose.dx * 32 * p.scale, p.by + pose.dy * 32 * p.scale);
       sp.scale.x *= b.stretchX ?? 1;
       sp.scale.y *= b.stretchY ?? 1;
+      if (b.run && !this.calm && feels('smooth')) {
+        // (one clip in two parts: it opens and softens over the whole of it)
+        const k = (b.run.from + p.t) / b.run.of;
+        const s = swell(k);
+        sp.scale.x *= s;
+        sp.scale.y *= s;
+        sp.position.set(sp.position.x + b.run.dx * (s - 1), sp.position.y + b.run.dy * (s - 1));
+        sp.alpha *= softOut(k);
+      }
+      if (p.next) {
+        const { next } = p;
+        const to = b.loop ? (f + 1) % p.frames : f + 1;
+        const mix = to < p.frames ? blend(p.t / frameMs - Math.floor(p.t / frameMs)) : { now: 1, next: 0 };
+        next.visible = mix.next > 0.01;
+        if (next.visible) {
+          next.texture = b.frames[to];
+          next.position.copyFrom(sp.position);
+          next.scale.copyFrom(sp.scale);
+          next.rotation = sp.rotation;
+          next.alpha = sp.alpha * mix.next;
+        }
+        sp.alpha *= mix.now;
+      }
     }
     this.live = keep;
   }
 
   clear(): void {
-    for (const p of this.live) this.retire(p.sp);
+    for (const p of this.live) {
+      this.retire(p.sp);
+      if (p.next) this.retire(p.next);
+    }
     this.live = [];
   }
 
