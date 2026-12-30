@@ -2752,12 +2752,8 @@ export class Fx {
     if (!sp || grade < 2) return;
     sp.promote(grade);
     promoteBurst(this.particles, grade, sp.x, sp.y, sp.tall);
-    const def = defOf(sp.unit);
-    // (the banner: the name and the step the rank brings small, the rank big over them; since the skills overhaul's batch 3 a rank gives
-    // health and attack only, so the banner names that, not a skill)
-    const life = grade > 2 ? 2200 : 1500;
-    this.label(`${def.name} · more health and attack`, sp.x, sp.y - sp.tall - 8, 0xfff2a0, 12, life, true);
-    this.label(`Grade ${grade}`, sp.x, sp.y - sp.tall - 22, grade > 3 ? 0xd49aff : grade > 2 ? 0xffe27a : 0xdce8ff, grade > 3 ? 28 : grade > 2 ? 24 : 12, life, true);
+    // (MERGE-CARD: between fights the merge's one card says it all, `risePlates.ts`; only a promotion in a fight, which has no card, writes its grade)
+    if (!quiet) this.label(`Grade ${grade}`, sp.x, sp.y - sp.tall - 22, grade > 3 ? 0xd49aff : grade > 2 ? 0xffe27a : 0xdce8ff, grade > 3 ? 28 : grade > 2 ? 24 : 12, grade > 2 ? 2200 : 1500, true);
     this.trauma = Math.max(this.trauma, grade > 2 ? 0.35 : 0.12);
     if (grade < 3) return;
     this.dim(0.35, 1000);

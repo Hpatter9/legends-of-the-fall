@@ -15,6 +15,9 @@ import { iconHtml } from './sweepIcons';
 export interface RiseShow {
   kind: string;
   lines: RiseLine[];
+  /** MERGE-CARD: a merge's: its new stars large at the head, its name and what it gained under them. The one thing that tells a merge.
+   *  A crowd of them (Auto merge, over `BIG_CARDS`) keeps the small plate, or the cards would hide the board. */
+  merge?: boolean;
   /** Its centre across and the top the plate sits above; where it may hang under instead (its feet); and the band of the screen the
    *  plate keeps to (`lo`, `hi`: below the top bar and the spell row, above the bottom panel, for a hero on the board). */
   at: () => { x: number; y: number; under?: number; lo?: number; hi?: number } | null;
@@ -23,6 +26,8 @@ export interface RiseShow {
 /** How long a plate stays (ms), and how far apart a crowd's plates come in. */
 export const RISE_MS = 2600;
 const STAGGER_MS = 160;
+/** MERGE-CARD: the most merges at once that get the large card. */
+export const BIG_CARDS = 2;
 
 let layer: HTMLElement | null = null;
 
@@ -44,15 +49,20 @@ export function showRises(items: readonly RiseShow[]): void {
     layer.setAttribute('aria-live', 'polite');
     document.body.append(layer);
   }
+  const big = shown.length <= BIG_CARDS;
   const plates: { el: HTMLElement; at: { x: number; y: number } }[] = [];
   for (const it of shown) {
     const at = it.at();
     if (!at) continue;
     const p = plateLines(it.lines);
     const el = document.createElement('div');
-    el.className = 'rsPlate';
+    const card = it.merge && big;
+    el.className = card ? 'rsPlate rsMerge' : 'rsPlate';
+    const name = esc(heroName(it.kind));
     el.innerHTML =
-      `<b class="rsName">${esc(heroName(it.kind))}${p.head.length ? ` <em>${iconHtml(p.head.join(' · '))}</em>` : ''}</b>` +
+      (card
+        ? `<span class="rsStars">${iconHtml(p.head.join(' '))}</span><b class="rsName">${name}</b>`
+        : `<b class="rsName">${name}${p.head.length ? ` <em>${iconHtml(p.head.join(' · '))}</em>` : ''}</b>`) +
       (p.stats ? `<span class="rsStats">${esc(p.stats)}</span>` : '') +
       p.earned.map((l) => `<span class="rsEarned ${l.kind}">${iconOf(l)}${iconHtml(l.text)}</span>`).join('');
     el.style.visibility = 'hidden';
