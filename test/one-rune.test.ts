@@ -8,7 +8,7 @@ import { newRun } from '../src/sim/run';
 import { heroName } from '../src/sim/heroNames';
 
 type Spec = [Rune['kind'], Rune['lv']];
-const state = (bag: Spec[], worn: Record<string, Spec[]> = {}, slots: number | undefined = 1): RuneState => {
+const state = (bag: Spec[], worn: Record<string, Spec[]> = {}, slots = 1): RuneState => {
   const s: RuneState = { bag: [], worn: {}, next: 1, ...(slots ? { slots } : {}) };
   const mk = ([kind, lv]: Spec): Rune => ({ id: s.next++, kind, lv });
   s.bag = bag.map(mk);
@@ -24,7 +24,7 @@ test('a new run gives a hero one rune; a run begun before keeps three, through a
   const now = readRunes(JSON.parse(JSON.stringify(state([], { knight: [['ember', 1]] }))))!;
   assert.equal(slotsOf(now), 1);
   assert.equal(socketsOf(now, 'knight').length, 1);
-  const old = readRunes(JSON.parse(JSON.stringify(state([], { knight: [['ember', 1], ['hawk', 1], ['gale', 2]] }, undefined))))!;
+  const old = readRunes(JSON.parse(JSON.stringify(state([], { knight: [['ember', 1], ['hawk', 1], ['gale', 2]] }, 0))))!;
   assert.equal(slotsOf(old), 3);
   assert.equal(old.worn.knight.length, 3);
   // (a damaged save never gives a hero more than its run allows, nor another limit)
@@ -85,7 +85,7 @@ test('a tap chooses a rune, puts it down, or merges twins; a full hero is never 
   assert.equal(socketBlock(s, 1, 'knight', ['knight', 'archer']), null);
   assert.deepEqual(dropOf(s, 1, { kind: 'knight' }, ['knight', 'archer']), { do: 'set', kind: 'knight' });
   assert.match(socketBlock(s, 1, 'wizard', ['knight'])!, /not on the field/);
-  const old = state([['ember', 1]], { knight: [['bulwark', 1], ['gale', 1], ['hawk', 1]] }, undefined);
+  const old = state([['ember', 1]], { knight: [['bulwark', 1], ['gale', 1], ['hawk', 1]] }, 0);
   assert.match(socketBlock(old, 1, 'knight', ['knight'])!, /three sockets are full/);
 });
 

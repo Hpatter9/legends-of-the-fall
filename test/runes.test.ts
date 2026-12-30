@@ -111,8 +111,8 @@ test('merging: two of a level make the next level where the one dropped onto was
   assert.deepEqual(all.bag.map((r) => `${r.kind}${r.lv}`).sort(), ['arcana3', 'bulwark1']);
 });
 
-test('three sockets a hero, any mix; taking one off is free', () => {
-  const st = newRunes();
+test('three sockets a hero in a run begun before ONE-RUNE, any mix; taking one off is free', () => {
+  const st = { ...newRunes(), slots: SOCKETS };
   for (let i = 1; i <= 5; i++) st.bag.push(rune(i, 'ember', 1));
   for (let i = 1; i <= 4; i++) setRune(st, 'knight', i);
   assert.equal(st.worn.knight.length, SOCKETS, 'three at most: the fourth swaps one out');

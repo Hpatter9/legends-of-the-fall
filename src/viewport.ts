@@ -28,3 +28,7 @@ export const viewH = (): number => h;
 
 /** How far the column sits from the window's left edge (0 on a phone), for turning pointer and box positions into column positions. */
 export const colLeft = (): number => Math.max(0, (w - MAX_COL) / 2);
+
+/** The whole window's size (px), as last read: for what lies on the page itself, outside the column. */
+export const winW = (): number => w;
+export const winH = (): number => h;

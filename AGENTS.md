@@ -1,6 +1,6 @@
 # Legend of the Last Keep — agent instructions
 
-Read [CLAUDE.md](CLAUDE.md) before starting work. It contains the shared project rules, architecture, commands, and safeguards for both Codex and Claude. Follow those rules alongside these coordination instructions. Read any more specific instructions in the directories you change.
+Read [CLAUDE.md](CLAUDE.md) before starting work. It contains the shared project rules, commands, and safeguards for both Codex and Claude. The index of the game's systems is [docs/SYSTEMS.md](docs/SYSTEMS.md): search it, do not read it whole. Follow those rules alongside these coordination instructions. Read any more specific instructions in the directories you change.
 
 ## Owner's collaboration preferences
 
