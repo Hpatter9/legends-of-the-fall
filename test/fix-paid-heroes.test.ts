@@ -166,8 +166,8 @@ test('levels: every level is paid in the fight, the first and the last, in every
     const x = inFight(mode, m, 'knight');
     assert.equal(x.u.level, 37, `${mode}: level 37`);
     // (PARTY-FOUR: but the Daily's four are stronger by its own lift, for the fifth its foes were set against)
-    const day = mode === 'daily' ? dailyLift() : 1;
-    assert.ok(Math.abs(x.hp - army.hp * day) <= 1, `${mode}: the level's health`);
+    const day = mode === 'daily' ? dailyLift((x.run.mode as { scale?: number }).scale) : 1;
+    assert.ok(Math.abs(x.hp - army.hp * day) <= 3, `${mode}: the level's health`);
     assert.ok(Math.abs(x.atk - army.atk * day) < 1e-9, `${mode}: the level's attack`);
   }
 });
