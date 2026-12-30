@@ -54,5 +54,9 @@ test('the shown place eases to the clear spot (still for reduced motion), and th
   assert.equal(easeTo(0, 100, 0, true), 100);
   const page = readFileSync('src/main.ts', 'utf8');
   assert.match(page, /covers: \(\) =>\s*\['top', 'bossBar', 'result', 'panel'\]/);
-  assert.match(readFileSync('src/runeFloat.ts', 'utf8'), /clearSpot\(held\.at\.x - side, held\.at\.y \+ p\.dy, this\.hooks\.covers\?\.\(\) \?\? \[\], innerWidth, innerHeight, wide\)/);
+  const rune = readFileSync('src/runeFloat.ts', 'utf8');
+  // (WAVE-START: the covers are asked for as the drop is hung and again every `COVERS_MS`, and each frame's clear spot is found among them)
+  assert.match(rune, /let covers = this\.hooks\.covers\?\.\(\) \?\? \[\];/);
+  assert.match(rune, /if \(t - coversAt > COVERS_MS\) \{\s*covers = this\.hooks\.covers\?\.\(\) \?\? \[\];/);
+  assert.match(rune, /clearSpot\(held\.at\.x - side, held\.at\.y \+ p\.dy, covers, winW\(\), winH\(\), wide\)/);
 });
