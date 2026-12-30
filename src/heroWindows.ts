@@ -183,8 +183,8 @@ export class HeroWindows {
   private vh = 0;
   private res = 1;
   private lifeRes = 1;
-  private arch: HTMLImageElement | null = null;
-  private wall: HTMLImageElement | null = null;
+  private arch: Pic | null = null;
+  private wall: Pic | null = null;
   private raven: Pic | null = null;
   private ravenFly: Pic | null = null;
   private candle: Pic | null = null;
@@ -249,12 +249,12 @@ export class HeroWindows {
       p.go(p.at + (e.key === 'ArrowRight' ? 1 : -1));
     });
     document.addEventListener('visibilitychange', () => this.kick());
-    const got = (set: (im: HTMLImageElement) => void) => (im: HTMLImageElement) => {
+    const got = (set: (im: Pic) => void) => (im: Pic) => {
       set(im);
       this.relay();
     };
-    void loadImage(ARCH_URL).then(got((im) => (this.arch = im)), () => {});
-    void loadImage('ui/hero-windows/wall.webp').then(got((im) => (this.wall = im)), () => {});
+    void decoded(ARCH_URL).then(got((im) => (this.arch = im)), () => {});
+    void decoded('ui/hero-windows/wall.webp').then(got((im) => (this.wall = im)), () => {});
     void decoded('ui/war-table/candle.webp').then((im) => (this.candle = im), () => {});
     const art = ravenArtToLoad(typeof __RAVEN_ART__ !== 'undefined' ? __RAVEN_ART__ : []);
     if (art.perch) void decoded(art.perch).then((im) => ((this.raven = im), this.kick()), () => {});
