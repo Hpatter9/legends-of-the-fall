@@ -2,7 +2,7 @@
 // theirs for a few seconds after their last touch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { combatRange, combatZoom, COMBAT, engagedAt, FILL, FOLLOW, followFrame, followView, heatOf, seatView, HOLD_MS, manualHeld, RETURN_MOVE_MS, RETURN_MS, returnEase, tileKey, type HotSpot } from '../src/render/followCamRules';
+import { approach, combatZoom, COMBAT, fightThatFits, linesMet, SMART, smartRange, steadyZoom, engagedAt, FILL, FOLLOW, followFrame, followView, heatOf, seatView, HOLD_MS, manualHeld, RETURN_MOVE_MS, RETURN_MS, returnEase, tileKey, type HotSpot } from '../src/render/followCamRules';
 import { framing, PAD } from '../src/render/cameraRules';
 
 const spot = (x: number, y: number, engaged: boolean, heat = engaged ? FOLLOW.ENGAGED : FOLLOW.IDLE): HotSpot => ({ x, y, tall: 40, engaged, heat });
@@ -109,8 +109,8 @@ test('the view is set down on the board: no sky above its far edge while the fig
   assert.ok(set.cy > free.cy && set.cy - 400 / set.zoom <= board.y0 + 1e-9);
 });
 
-// COMBAT-ZOOM (docs/notes/combat-zoom.md): the owner's zoom for a regular fight: a tile 15% of the room's width, held whatever the fighters
-// do; the follow pans to the fight at it, within its old limits.
+// COMBAT-ZOOM (docs/notes/combat-zoom.md): the owner's zoom for a regular fight: a tile 15% of the room's width, the widest the
+// follow goes once the lines have met (SMART-CAMERA, below, fits the fight from there).
 test('the combat zoom: a tile COMBAT.TILE of the room wide on any phone, kept within the follow\'s limits; the follow holds it and pans', () => {
   for (const [w, base] of [[393, 0.583], [360, 0.531], [412, 0.613]]) {
     const z = combatZoom(w, 64, base, 0.5, 3);
@@ -128,18 +128,55 @@ test('the combat zoom: a tile COMBAT.TILE of the room wide on any phone, kept wi
   assert.ok(Math.abs(near.cx - 110) < 1e-9 && Math.abs(far.cx - 400) < 1e-9, 'it pans to the fight');
 });
 
-// COMBAT-ZOOM's opening: until the lines meet the follow may widen to frame everyone (the coming wave, a hero at the back); once they meet it
-// holds the combat zoom.
-test('the combat range: wide as the floor allows until the lines meet, the combat zoom once they have', () => {
-  const apart = [spot(0, 0, false), spot(600, 300, false)];
-  const met = [spot(0, 0, true), spot(600, 300, false)];
-  const struck = [spot(0, 0, false, FOLLOW.ENGAGED), spot(600, 300, false)];
-  assert.deepEqual(combatRange(apart, 1.5, 0.6), [0.6, 1.5]);
-  assert.deepEqual(combatRange(met, 1.5, 0.6), [1.5, 1.5]);
-  assert.deepEqual(combatRange(struck, 1.5, 0.6), [1.5, 1.5], 'a fighter struck counts as in the fight');
-  assert.deepEqual(combatRange(apart, 0.5, 0.6), [0.5, 0.5], 'a floor over the combat zoom never inverts the range');
-  // (before the lines meet both lines are framed: the view zooms out past the combat zoom to hold them)
-  const [lo, hi] = combatRange(apart, 1.5, 0.1);
-  const v = followView(apart, 393, 600, 1, lo, hi)!;
-  assert.ok(v.zoom < 1.5, `${v.zoom}`);
+// SMART-CAMERA (docs/notes/smart-camera.md): closer, and fitted to the fight.
+const zoomOf = (tile: number) => combatZoom(393, 64, 0.583, 0.1, 9, tile);
+
+test('a fight is fitted between the old zoom and a closer one; before the lines meet the camera may stand a little further back', () => {
+  const [wide, close] = smartRange(true, zoomOf);
+  assert.equal(wide, zoomOf(COMBAT.TILE), 'never wider in a fight than it was');
+  assert.ok(close > wide * 1.3, 'and up to a third closer');
+  const [open, openIn] = smartRange(false, zoomOf);
+  assert.ok(open < wide && openIn === wide);
+  const bunched = [spot(0, 200, true), spot(60, 220, true), spot(30, 240, true)];
+  const spread = [spot(0, 200, true), spot(330, 220, true), spot(160, 240, true)];
+  assert.equal(followView(bunched, 393, 500, 0.583, wide, close)!.zoom, close);
+  assert.ok(followView(spread, 393, 500, 0.583, wide, close)!.zoom < close);
+  assert.ok(linesMet(bunched) && !linesMet([spot(0, 0, false)]));
+});
+
+test('before the lines meet the picture is of the heroes and the foes nearest them, not a straggler at the far edge', () => {
+  const at = (x: number, y: number, foe: boolean) => ({ ...spot(x, y, false), foe });
+  const heroes = [at(0, 500, false), at(100, 520, false)];
+  const foes = [at(0, 300, true), at(40, 300, true), at(80, 290, true), at(120, 280, true), at(900, -400, true)];
+  const seen = approach([...heroes, ...foes], 500, 600);
+  assert.equal(seen.length, 2 + SMART.COMING);
+  assert.ok(heroes.every((h) => seen.includes(h)) && !seen.includes(foes[4]));
+  // (a wave too far off for one picture: the party alone, not the bare ground between)
+  assert.deepEqual(approach([...heroes, foes[4]], 500, 600), heroes);
+});
+
+test('two fights too far apart for one picture: the camera takes the hotter one, never the bare ground between, and keeps to the one it has', () => {
+  const left = [spot(0, 200, true), spot(40, 210, true), spot(20, 230, true)];
+  const right = [spot(900, 200, true), spot(940, 210, true), spot(920, 230, true)];
+  const hotter = right.map((s) => ({ ...s, heat: s.heat * SMART.KEPT }));
+  for (const [a, b, x] of [[left, hotter, 920], [left.map((s) => ({ ...s, heat: s.heat * SMART.KEPT })), right, 20]] as const) {
+    const f = followFrame(fightThatFits([...a, ...b], 500, 500))!;
+    assert.ok(Math.abs(f.cx - x) < 40, `looks at ${f.cx}, not ${x}`);
+  }
+  // (and one fight that fits is kept whole)
+  assert.equal(fightThatFits(left, 500, 500).length, 3);
+});
+
+test('the zoom widens at once and closes in only when that has been wanted a while', () => {
+  assert.deepEqual(steadyZoom(null, 2, 0, 16), { zoom: 2, wanted: 0 });
+  assert.equal(steadyZoom(2, 1.5, 400, 16).zoom, 1.5);
+  assert.equal(steadyZoom(2, 2 * (1 + SMART.CLOSER / 2), 9999, 16).zoom, 2, 'not for a little');
+  let wanted = 0;
+  let ms = 0;
+  for (; ms < 5000; ms += 16) {
+    const z = steadyZoom(1.5, 2, wanted, 16);
+    wanted = z.wanted;
+    if (z.zoom === 2) break;
+  }
+  assert.ok(ms >= SMART.CLOSER_MS - 32 && ms <= SMART.CLOSER_MS + 32, `${ms}`);
 });

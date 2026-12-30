@@ -1,10 +1,12 @@
-// STORE-DEV (docs/notes/store-dev-page.md): Settings in the web build and in the Play build, both without a Developer page since
-// RELEASE-TRIM (docs/notes/release-trim.md), and a sub-page with its one way back, at the three upright phone sizes, into docs/samples/store-dev/.
+// STORE-DEV (docs/notes/store-dev-page.md) and PLAY-LISTING (docs/notes/play-listing.md): Settings in the web build, which has the Developer
+// page, and in the Play build, which must not, and a sub-page with its one way back, at the three upright phone sizes, into
+// docs/samples/store-dev/. Fails if the web build lacks the row, or the Play build has it.
 //
 //   npm run web && node build.mjs --store play --out out/web-play && node tools/store-ready/dev-shots.mjs
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync } from 'node:fs';
 import { serve, HEROES, saveScript } from '../audit/lib.mjs';
+import { settled } from '../lib/settledSave.mjs';
 import { chromiumPath } from '../lib/browser.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -21,7 +23,7 @@ for (const [build, root] of [['web', 'out/web'], ['play', 'out/web-play']]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${build} ${w}: ${e.message}`));
-    await page.addInitScript(saveScript(), [HEROES, {}]);
+    await page.addInitScript(saveScript(), [HEROES, settled({})]);
     await page.goto(base);
     await page.waitForTimeout(3000);
     await page.locator('#hmGear').click();
@@ -29,7 +31,7 @@ for (const [build, root] of [['web', 'out/web'], ['play', 'out/web-play']]) {
     const rows = await page.evaluate(() => [...document.querySelectorAll('#settingsBody .setMenu')].map((b) => b.dataset.page));
     const hasDev = rows.includes('dev');
     console.log(build, w, 'rows:', rows.join(','));
-    if (hasDev) failed = true;
+    if (hasDev !== (build === 'web')) failed = true;
     await page.screenshot({ path: `${dir}/${build}-settings-${w}.png` });
     // (a sub-page: the one visible way back)
     await page.locator('.setMenu[data-page="diag"]').click();

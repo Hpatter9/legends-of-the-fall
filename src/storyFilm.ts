@@ -6,10 +6,11 @@
 import { menuChoice, menuFoot, menuWell, ornateMenu } from './ornateMenu';
 import { playFilm, warmFilm, type FilmEdges } from './eidolonFilm';
 import { filmPlan, type Film } from './eidolonFilmRules';
-import { filmOffer, introFilm, kingFilm, markFilm } from './storyFilmRules';
+import { armyFilm, filmOffer, introFilm, kingFilm, markFilm, storyFilmsOn } from './storyFilmRules';
 import { rewardOf } from './sim/questPay';
 import type { QuestDef } from './sim/questData';
-import type { Meta } from './sim/meta';
+import { saveMeta, type Meta } from './sim/meta';
+import { toolsOn } from './toolHooks';
 import { TITLE_PICTURE } from './titleBeat';
 
 /** Whether the phone asks for reduced motion. */
@@ -23,6 +24,19 @@ const edgesOf = (film: Film): FilmEdges => (film.name === 'intro' ? { still: TIT
 export function warmIntro(): Promise<unknown> {
   const film = introFilm({});
   return film && !reducedMotion() ? warmFilm(film) : Promise.resolve();
+}
+
+/** ARMY-FILMS: whether an army's film may start by itself: as any story film, but under the developer's tools only when asked (`?films`), as they open
+ *  armies and start runs by the hundred. */
+export const armyFilmsOn = (auto: boolean): boolean => storyFilmsOn(auto) && (!toolsOn() || /[?&]films\b/.test(location.search));
+
+/** An army's page opened: its film, the first time, over the page. Marked before it plays, as every film is. */
+export function playArmyFilm(army: string, m: Meta): void {
+  const film = armyFilmsOn(false) ? armyFilm(army, m) : undefined;
+  if (!film) return;
+  markFilm(m, film.name);
+  saveMeta(m);
+  void playStory(film);
 }
 
 /** How a story film's moment went: it played (however it ended), it was offered on its card (reduced motion), or there was none. */

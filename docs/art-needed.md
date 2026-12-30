@@ -23,6 +23,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 1 | TWO-RULERS: the Ember Sovereign and the Starlit Empress, one person each | 2 | below, under TWO-RULERS | `art/two-rulers` | Each was painted as two different people. The owner's word: he is the older, bearded man of the Terrace and the battlefield; her hair is silver everywhere |
 | 3 | DUCHESS-COSTUMES 2: the Shop's three costumes on the new Duchess | 3 | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) (18 to 20) | `art/duchess-costumes-2` | The Regalia, the Knight and the Lantern, painted on the goat she used to be; until these land she goes without and the Shop does not sell them |
 | 2 | STAMINA: the stamina icon, and the Shop's picture of a refill | 2 | [stamina-art-prompts.md](notes/stamina-art-prompts.md) | `art/stamina` | Stamina's own icon beside the crowns and ravens (a lightning bolt from the fight stands in); the refill's picture for the paid Shop, which is held |
+| 3 | HERO-WINDOWS: the chapel's stone arch and wall | 2 | [hero-windows-art-prompts.md](notes/hero-windows-art-prompts.md) | `art/hero-windows` | The stone round every hero's stained-glass window (a cut from the throne hall painting stands in) |
 
 Every other request has landed and is wired in (the last, the 45 newer royal spells, by KF-SPELLS). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
 
@@ -65,6 +66,30 @@ logo, no frame, no watermark; original work.
 ```
 
 <!-- two-rulers -->
+### HERO-WINDOWS (`art/hero-windows`, files under `art-source/hero-windows/`)
+
+```text
+Repository: hpatter9/legends-of-the-fall. Branch: art/hero-windows. Save as: art-source/hero-windows/chapel-arch.png
+Canvas: 1324 x 1894 px, PNG with a transparent background.
+Look at: src/art/hero-windows/arch.webp (the stand-in, whose shape this must keep), art-source/castle-remake/throne-hall.png (the stone's
+hand and colour).
+Paint one gothic chapel window's stone surround, seen dead straight on, for an upright phone game. A tall pointed arch of old, blue-grey
+carved stone with slim columns at both sides, small capitals where the arch springs, a little tracery in the two upper corners, and a plain
+flat stone ledge across the foot. The opening inside the arch is EMPTY: fully transparent, no glass, no bars. Keep the opening exactly
+where the stand-in has it, at twice its size. The left and right edges are cut straight through the middle of a shared column, so that
+the same picture set side by side makes one unbroken row of windows. Soft light from above, dark in the hollows, no bright gold.
+Dark gothic fantasy, hand-painted, clean silhouette. No text, no letters, no figures, no logo, no watermark, original work.
+```
+
+```text
+Repository: hpatter9/legends-of-the-fall. Branch: art/hero-windows. Save as: art-source/hero-windows/chapel-wall.png
+Canvas: 1200 x 960 px, PNG, opaque.
+Look at: src/art/hero-windows/wall.webp (the stand-in), and chapel-arch.png above (the same stone).
+Paint a plain chapel wall of large, old, blue-grey dressed stone blocks at night, seen dead straight on, very dark and quiet, so that
+windows and words can lie over it. It must tile: the left edge meets the right, and the top meets the foot, with no seam. Even light, no
+vignette, no windows, no ornament. Dark gothic fantasy, hand-painted. No text, no letters, no logo, no watermark, original work.
+```
+
 ### TWO-RULERS (`art/two-rulers`, files under `art-source/two-rulers/`)
 
 #### 1. The Ember Sovereign, for the story scenes and his badge (`ruler-ember_sovereign.png`, 1024 x 1536)

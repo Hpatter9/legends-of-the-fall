@@ -1,4 +1,4 @@
-// HEROES-STILL: the Heroes tab's screens photographed at 393x852 (the Hero Field, a hero page's Overview, the Hall of Heroes), to
+// HEROES-STILL: the Heroes tab's screens photographed at 393x852 (the Heroes windows, a hero page's Overview, the Hall of Heroes), to
 // see they look as they did, only still. After `npm run web`: node tools/heroes-still/shots.mjs <before|after>
 // Writes docs/samples/heroes-still-<label>-<screen>-393.png.
 import { createRequire } from 'node:module';
