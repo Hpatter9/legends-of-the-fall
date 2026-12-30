@@ -6,6 +6,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
+import { lightThree } from '../lib/chapel.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const [root = 'out/web'] = process.argv.slice(2);
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', css: 'text/css' };
@@ -31,8 +32,8 @@ await page.goto(url);
 await page.waitForTimeout(2500);
 console.log('new save: opening up (it comes before the starter pick)', await up(), 'seen', await seen());
 await page.click('.csSkip');
-await page.waitForSelector('#starter .stPack');
-await page.click('#starter .stPack');
+await page.waitForSelector('#starter .stWin');
+await lightThree(page);
 await page.click('#starter .stGo');
 await page.waitForTimeout(1500);
 await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('legends.meta')); delete m.scenes; localStorage.setItem('legends.meta', JSON.stringify(m)); });

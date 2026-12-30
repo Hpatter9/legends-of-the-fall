@@ -55,9 +55,9 @@ const KEEP_CLEAR = [
   '#hmTop',
   // (VOICE: and what a wave's end says, its headline, stars and notes)
   '#result > *',
-  // (FIRST-FIVE: the starter's head and packs; the bench; the home screen's tabs, its battle button and plates)
+  // (FIRST-FIVE: the starter's head and windows; the bench; the home screen's tabs, its battle button and plates)
   '#starter .omHead',
-  '#starter .stPack',
+  '#starter .stWin',
   // (and, the director's rule, a hero's row or card on any list: the War Council's company and pool, the hero list, the codex)
   '#plStage',
   '.ptHeroPick',

@@ -114,7 +114,7 @@ export const STEPS: readonly CoachStep[] = [
     id: 'hire',
     part: 'run',
     title: 'Hire a hero',
-    line: 'Gold hires heroes from the band you chose. Tap Hire.',
+    line: 'Gold hires heroes from the three you called. Tap Hire.',
     target: 'hire',
     due: (s) => deploy(s) && !!s.canHire,
     doneOn: ['hire'],

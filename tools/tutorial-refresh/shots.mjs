@@ -8,6 +8,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { lightThree } from '../lib/chapel.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const PORT = Number(process.env.PORT ?? 9071);
 const root = process.env.ROOT ?? 'out/web';
@@ -43,9 +44,9 @@ for (const [w, h] of SIZES) {
   await tap(...(await mid('#kingPick .kpKing')));
   await wait(page, 300);
   await tap(...(await mid('#kingPick .omPrimary')));
-  await page.waitForFunction(() => !!document.querySelector('#starter .omChoice'), null, { timeout: 30000 });
+  await page.waitForFunction(() => !!document.querySelector('#starter .stWin'), null, { timeout: 30000 });
   await wait(page, 600);
-  await tap(...(await page.evaluate(() => { const r = document.querySelector('#starter .omChoice').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 40]; })));
+  await lightThree(page);
   await wait(page, 300);
   await tap(...(await mid('#starter .omPrimary')));
   await page.waitForFunction(() => !!document.querySelector('#coachCard .om'), null, { timeout: 60000 }).catch(() => fails.push(`${w}: no first mark`));

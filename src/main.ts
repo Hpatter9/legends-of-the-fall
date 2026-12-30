@@ -69,6 +69,9 @@ import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, re
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { cardStay, END_WAIT_MS, endWaitMs, MARCH_RATE, waitingOnBench, waitingWords } from './betweenRules';
 import { showCopyCode } from './saveCodeView';
+import { buzz } from './buzz';
+import { fightBuzz, mergeBuzz } from './buzzRules';
+import { noteFault, onReportPlace, watchFaults } from './report';
 import { stopForNewerSave } from './newerSave';
 import { showFallen } from './fallenCard';
 import { againShort, fightAgain, keepLastWave, mayFightAgain, payAgain } from './sim/lastWave';
@@ -1008,6 +1011,7 @@ class Game {
       // stop at its loading screen for it: the run is a damaged one, kept aside, and the board behind the camp is a fresh run's)
       if (!savedRun) throw err;
       console.warn('the saved run could not be drawn', err);
+      noteFault(err, 'the saved run’s board');
       const raw = rawOf(RUN_KEY);
       const kept = raw !== null && setAside(raw, RUN_KEY);
       this.run = armyRun((Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
@@ -1042,6 +1046,7 @@ class Game {
         this.frame(tk.deltaMS, tk.elapsedMS);
         ok = true;
       } catch (err) {
+        noteFault(err, 'the frame');
         if (this.loop.faults++ < 3) console.error(err);
       }
       this.frameOk = ok;
@@ -1058,6 +1063,7 @@ class Game {
         } catch (err) {
           // (a frame at fault whose drawing faults too is one fault, not two)
           if (!this.frameOk) return;
+          noteFault(err, 'the drawing');
           if (this.loop.faults++ < 3) console.error('a fault in the drawing', err);
         }
       },
@@ -1230,6 +1236,12 @@ class Game {
         if (p === 'deploy') $('homeBtn').click();
         else openSettings();
       },
+    });
+    // (REPORT: where a problem report says the player is)
+    onReportPlace(() => {
+      if (this.fall) return `the first fight of a new game, wave ${this.run.stage}, ${this.b.phase}`;
+      if (this.home.isOpen) return `the home screen, ${this.home.currentTab} tab`;
+      return `${campRunLabel(this.run)}, ${this.b.phase}, ×${this.speed}${this.auto ? ', auto-replay' : ''}`;
     });
     // (the toasts' queue, for the screenshot tools to raise one: `tools/sweep-1110/toasts.mjs`; the game never calls it from here)
     toolHook('__toastLines', toastLines);
@@ -2886,6 +2898,7 @@ class Game {
     try {
       fn();
     } catch (err) {
+      noteFault(err, what);
       const n = (this.faults.get(what) ?? 0) + 1;
       this.faults.set(what, n);
       if (n <= 3) console.error(`a fault in ${what}; it is dropped and the fight goes on`, err);
@@ -3221,6 +3234,9 @@ class Game {
         // (a fighter a skill called up mid-fight has no sprite yet: make it, with its entrance)
         if (b.units.length !== this.sprites.size) this.syncSprites();
         playEvents(b, events, this.speed);
+        // (BUZZ: a hero's ultimate and a boss's fall, not in a fight still running behind the home screen)
+        const felt = fightBuzz(events, b.units, this.bossesDown(b));
+        if (felt && !this.homeUp) buzz(felt);
         // (the battle's music: on through a wave won with more to come or a fall a heart revives; the victory music at a battle won, the defeat sting at one lost)
         const end = events.find((e) => e.kind === 'end');
         // (LIVES-KEPT: the wave is lost for good: its saved run is marked now, not when the result shows two seconds on. A duel lost is not)
@@ -6438,6 +6454,7 @@ class Game {
     this.evolved = new Set(done.map((m) => m.id));
     this.chosen = null;
     play('merge');
+    buzz(mergeBuzz(Math.max(...done.map((m) => m.grade))));
     if (done.some((m) => m.grade >= 3)) play('sparkle');
     saveRun(this.run);
     this.syncSprites();
@@ -6772,6 +6789,13 @@ class Game {
   private lastFoeAt: { x: number; y: number; boss: boolean; world?: { layer: Container; x: number; y: number } } | null = null;
   /** Frames until a refresh put off is made (0: none is owed). */
   private oweRefresh = 0;
+
+  /** BUZZ: the bosses of this fight whose fall has been felt (`fightBuzz`). */
+  private bossFelt: { b: Battle; ids: Set<number> } | null = null;
+  private bossesDown(b: Battle): Set<number> {
+    if (this.bossFelt?.b !== b) this.bossFelt = { b, ids: new Set() };
+    return this.bossFelt.ids;
+  }
 
   private noteFoesDown(b: Battle): void {
     let seen = this.foesDown.get(b);
@@ -7702,7 +7726,10 @@ const gameUp = new Promise<void>((ok) => (gameIsUp = ok));
 // (FIX-SOUND: before the game is loaded: it was set up only once a new player had met the title, the film, the king's pick and the heroes', all
 //  of them silent to every tap)
 setup();
+// (REPORT: the faults the page meets are kept from its start, for Settings' "Report a problem": `report.ts`)
+watchFaults();
 new Game().start().catch((err) => {
+  noteFault(err, 'the start');
   // (FIX-SAVES 2: the line stays for the tools that look for it; the card over it is the player's way back: try again, copy the save
   // code, or start over, none of which needs the game to have started: `startFailed.ts`)
   $('loading').textContent = `Could not start: ${err}`;

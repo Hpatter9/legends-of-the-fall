@@ -14,9 +14,9 @@ test("the app targets the API level Play asks of new apps and updates (36 since 
   assert.ok(sdk('minSdkVersion') >= 24, `minSdkVersion ${sdk('minSdkVersion')}`);
 });
 
-test('the app asks for no permission but the internet', () => {
+test('the app asks for no permission but the internet and vibration (neither asks the player anything)', () => {
   const perms = [...manifest.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(perms, ['android.permission.INTERNET']);
+  assert.deepEqual(perms, ['android.permission.INTERNET', 'android.permission.VIBRATE']);
 });
 
 test('the game stays upright, is marked a game, and its one activity is the launcher', () => {

@@ -433,6 +433,11 @@ for (const f of ['brush.webp', 'half.webp']) {
   copyFileSync(`src/art/fx/brush/${f}`, `${out}/fx/brush/${f}`);
   SPELL_ART_FILES.push(`fx/brush/${f}`);
 }
+// (HEAVY-SHOTS: the great shots' sheet, tools/battle-fx/heavy.py)
+for (const f of ['heavy.webp', 'heavy-half.webp']) {
+  copyFileSync(`src/art/fx/brush/${f}`, `${out}/fx/brush/${f}`);
+  SPELL_ART_FILES.push(`fx/brush/${f}`);
+}
 mkdirSync(`${out}/fx/spells/half`, { recursive: true });
 for (const f of readdirSync('src/art/fx/spells/half').filter((f) => f.endsWith('.webp'))) {
   copyFileSync(`src/art/fx/spells/half/${f}`, `${out}/fx/spells/half/${f}`);

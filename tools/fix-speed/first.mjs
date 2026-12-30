@@ -10,6 +10,7 @@
 //   npm run web && node tools/fix-speed/first.mjs [--cpu 4] [--mbps 20] [--only new|late] [--sw] [--dirs] [--json out.json]     ROOT=<another build>
 import { writeFileSync } from 'node:fs';
 import { serve, launch, phone, opt, args, MB } from './lib.mjs';
+import { lightThree } from '../lib/chapel.mjs';
 const CPU = Number(opt('--cpu', 4));
 const MBPS = Number(opt('--mbps', 0));
 const ONLY = opt('--only', '');
@@ -55,7 +56,7 @@ for (const kind of ['new', 'late']) {
     await page.evaluate(() => document.querySelector('.omVeil#kingPick .omPrimary, .omVeil#kingPick .primary')?.click());
     for (let i = 0; i < 4000 && !(await page.evaluate(() => !!document.querySelector('.omVeil#starter'))); i++) { await tap(/^Skip/); await page.waitForTimeout(150); }
     mark('the heroes\' pick');
-    await page.evaluate(() => document.querySelector('.omVeil#starter .omChoice')?.click());
+    await lightThree(page);
     await page.waitForTimeout(300);
     await page.evaluate(() => document.querySelector('.omVeil#starter .omPrimary, .omVeil#starter .primary')?.click());
     await until(() => !document.getElementById('loading') && window.__game?.b?.phase === 'deploy' && !window.__game.homeUp);
