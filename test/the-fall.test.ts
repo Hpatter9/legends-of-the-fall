@@ -13,7 +13,15 @@ import { orderEidolon } from '../src/sim/orders';
 import { heroRank, holdSavesTo, newMeta, saveMeta } from '../src/sim/meta';
 import { heroStats } from '../src/sim/talents';
 import { levelOfKind } from '../src/sim/levels';
-import { FALL_EIDOLON, FALL_FOES, FALL_SPELL, FALL_ULT, LAST_STAND_MS } from '../src/sim/theFall';
+import { FALL_EIDOLON, FALL_FOES, FALL_KING, FALL_PARTY, FALL_SPELL, FALL_ULT, LAST_STAND_MS } from '../src/sim/theFall';
+import { FALL_EVE } from '../src/sim/fallScene';
+import { SCENES, sceneSeconds } from '../src/sim/sceneScripts';
+import { castOf } from '../src/sim/sceneRules';
+import { heroName } from '../src/sim/heroNames';
+import { KING_QUESTS } from '../src/sim/kingsOwned';
+import { SCHOOLS, STARTING_SCHOOLS } from '../src/sim/schools';
+import { figKeyOf } from '../src/render/paintedRules';
+import { PAID_RULERS, sceneRuler } from '../src/rulerRules';
 import { fallDid, fallOver, FALL_TEACHES, fallDue, fallMeta, fallRun, fallTwin, fallWave } from '../src/sim/theFallRun';
 import { keepLastWave, mayFightAgain } from '../src/sim/lastWave';
 import { runCost } from '../src/sim/stamina';
@@ -177,4 +185,25 @@ test('the boss\'s bar is laid by where the top bar rests, not where an Eidolon\'
   const main = readFileSync('src/main.ts', 'utf8');
   assert.match(main, /const top = atRest\(\$\('top'\)\);/);
   assert.match(main, /const panelTop = atRest\(\$\('panel'\)\)\.top;/);
+});
+
+test('its king is one the player wins later by play, not one of the first three nor one sold', () => {
+  assert.ok(KING_QUESTS[FALL_KING], 'won by a quest');
+  assert.ok(!STARTING_SCHOOLS.includes(FALL_KING as never));
+  assert.ok(!PAID_RULERS[FALL_KING]);
+  assert.ok(SCHOOLS[FALL_KING].spells.includes(FALL_SPELL), 'and the spell taught is of his own school');
+});
+
+test('the talk before it is short, is spoken by the Fall\'s own king and four, and keeps that king whoever the player rules as', () => {
+  assert.ok(sceneSeconds(FALL_EVE) >= 25 && sceneSeconds(FALL_EVE) <= 55, `${sceneSeconds(FALL_EVE)} s`);
+  const cast = castOf(FALL_EVE, { party: ['knight', 'archer'] });
+  assert.deepEqual(['karim', 'kenji', 'malia', 'gabriela'].map((id) => cast[id].kind), [...FALL_PARTY]);
+  for (const id of ['karim', 'kenji', 'malia', 'gabriela']) assert.equal(cast[id].name, heroName(cast[id].kind!), id);
+  const said = new Set(FALL_EVE.shots.flatMap((s) => (s.lines ?? []).map((l) => l.who)));
+  for (const id of Object.keys(FALL_EVE.cast)) assert.ok(said.has(id), `${id} speaks`);
+  for (const s of FALL_EVE.shots) for (const l of s.lines ?? []) assert.ok(l.text.length <= 100, l.text);
+  assert.equal(sceneRuler(FALL_EVE.cast, 'sun_viper'), FALL_KING);
+  assert.equal(figKeyOf(FALL_EVE.cast.king, cast.king), `king:${FALL_KING}`);
+  // (every other scene's king is still the player's)
+  assert.equal(sceneRuler(SCENES.opening.cast, 'sun_viper'), 'sun_viper');
 });

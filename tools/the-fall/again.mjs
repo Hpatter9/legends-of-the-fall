@@ -1,4 +1,4 @@
-// THE FALL (docs/notes/the-fall.md): played again from Settings on a save well on its way: the rows, the battle, Skip, and the save as it was, a run
+// THE FALL (docs/notes/the-fall.md): played again from Settings on a save well on its way: the rows, the talk, the battle, Skip, and the save as it was, a run
 // under way included.
 //   npm run web && node tools/the-fall/again.mjs [--size 393x852] [--shots <dir>]
 import { mkdirSync } from 'node:fs';
@@ -23,10 +23,12 @@ const row = page.locator('#settings .setting', { hasText: 'The last keep but one
 await row.scrollIntoViewIfNeeded();
 await page.screenshot({ path: `${SHOTS}/settings-${width}.png` });
 await row.locator('button').click();
+// (the talk before it, skipped by its button)
+await page.locator('#cutscene .csSkip').click({ timeout: 60000 });
 await page.waitForFunction(() => !!document.querySelector('.fallRoot'), null, { timeout: 60000 });
 await page.waitForTimeout(3500);
 await page.screenshot({ path: `${SHOTS}/again-${width}.png` });
-check('it is the Fall, on a borrowed save', await page.evaluate(() => !!window.__game.fall && window.__game.meta.unlocked.length === 5));
+check('it is the Fall, on a borrowed save', await page.evaluate(() => !!window.__game.fall && window.__game.meta.unlocked.length === 4));
 check('the stored save is still the player\'s', await page.evaluate(() => JSON.parse(localStorage.getItem('legends.meta')).unlocked.length > 5));
 await page.locator('.fallSkip').click();
 await page.waitForFunction(() => !window.__game.fall && window.__game.home.isOpen, null, { timeout: 60000 });

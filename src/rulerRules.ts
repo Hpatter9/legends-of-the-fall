@@ -35,6 +35,11 @@ export function rulerOf(value: unknown): typeof RULERS[number] {
   const id = value === RETIRED_RULER || (typeof value === 'string' && !rulerOwned(value)) ? DEFAULT_RULER : value;
   return RULERS.find((r) => r.id === id) ?? RULERS.find((r) => r.id === DEFAULT_RULER)!;
 }
+/** Who a scene's king is (FALL-EVE): the scene's own, where its cast names one, else the player's. */
+export function sceneRuler(cast: Readonly<Record<string, { ruler?: string }>>, player: RulerId): RulerId {
+  const own = Object.values(cast).find((m) => m.ruler)?.ruler;
+  return RULERS.find((r) => r.id === own)?.id ?? player;
+}
 export type RulerAction = 'idle' | 'walk' | 'strike' | 'cast' | 'hurt' | 'dead' | 'seated' | 'command';
 export const RULER_ACTIONS: RulerAction[] = ['idle', 'walk', 'strike', 'cast', 'hurt', 'dead', 'seated', 'command'];
 /** One-shots finish and hold; idle and walking alone loop. Reduced motion keeps a meaningful pose. */

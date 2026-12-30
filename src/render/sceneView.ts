@@ -35,7 +35,7 @@ import { settings, saverOn } from '../settings';
 import { screenShakes } from './juiceRules';
 import { FrameGate, loopFps, stageRes } from '../coolRules';
 import { loadRuler, rulerPortraitTexture, rulerTextures } from './rulerArt';
-import { rulerFrame, rulerOf, rulerWords, type RulerAction } from '../rulerRules';
+import { rulerFrame, rulerOf, rulerWords, sceneRuler, type RulerAction, type RulerId } from '../rulerRules';
 import { type Area, landOf, type Land } from '../sim/board';
 import { FACES, GWEN } from '../questArt';
 import { PaintedRun } from './paintedView';
@@ -443,7 +443,12 @@ class Run {
   ) {
     this.cast = castOf(scene, players);
     this.names = namesOf(this.cast);
-    for (const [id, actor] of Object.entries(this.cast)) if (actor.kind === 'standKing') this.names[id] = rulerOf(settings().ruler).name;
+    for (const [id, actor] of Object.entries(this.cast)) if (actor.kind === 'standKing') this.names[id] = this.scene.cast[id].name ?? rulerOf(this.ruler).name;
+  }
+
+  /** The king of this film: the scene's own, or the player's. */
+  private get ruler(): RulerId {
+    return sceneRuler(this.scene.cast, settings().ruler);
   }
 
   /** Play to the end. A stage that cannot start (no WebGL, say) is a scene skipped: the game goes on without it. */
@@ -452,7 +457,7 @@ class Run {
     //  not bring them in a few seconds does not hold the scene, and a figure then shows the moment its sheet lands)
     const kinds = Object.values(this.cast).map((c) => c.kind).filter((k): k is string => !!k && !!UNITS[k]);
     await Promise.race([
-      Promise.all([needSheets(kinds.map((k) => UNITS[k].sheet)), kinds.includes('standKing') ? loadRuler(settings().ruler) : undefined]).catch(() => undefined),
+      Promise.all([needSheets(kinds.map((k) => UNITS[k].sheet)), kinds.includes('standKing') ? loadRuler(this.ruler) : undefined]).catch(() => undefined),
       new Promise((ok) => setTimeout(ok, 6000)),
     ]);
     const hud = this.hud;
@@ -644,8 +649,8 @@ class Run {
           this.giverFrames.set(key, Array.from({ length: GWEN.talk }, (_, i) => new Texture({ source: base.source, frame: new Rectangle(i * GWEN.cell, GWEN.cell, GWEN.cell, GWEN.cell) })));
         } else if (key === 'ruler') {
           // (the Crown speaks with the face of the ruler picked in Settings)
-          await loadRuler(settings().ruler);
-          this.giverFrames.set(key, [rulerPortraitTexture(settings().ruler)]);
+          await loadRuler(this.ruler);
+          this.giverFrames.set(key, [rulerPortraitTexture(this.ruler)]);
         } else {
           const t = await textureOf(FACES[key as GiverId] ?? FACES.gwen);
           t.source.scaleMode = 'nearest';
@@ -681,7 +686,7 @@ class Run {
   /** The line now, filled with its names and the ruler's words. */
   private lineText(c: Cursor): string {
     const line = lineNow(c, this.scene);
-    return line ? rulerWords(fillLine(line.text, this.names), settings().ruler) : '';
+    return line ? rulerWords(fillLine(line.text, this.names), this.ruler) : '';
   }
 
   /** A tap: the line typed out in full, else the next line or shot, else the end. */
@@ -813,9 +818,9 @@ class Run {
     this.drawVeil(shot, c.shotT);
     this.words(c, line?.who ?? null, line?.tone, dt);
     const capAlpha = shot.caption && c.shotT < 4 ? Math.max(0, Math.min(1, c.shotT / 0.8, (4 - c.shotT) / 0.8)) : 0;
-    this.hud.caption(shot.caption ? rulerWords(shot.caption, settings().ruler) : null, still ? (capAlpha > 0 ? 1 : 0) : capAlpha);
+    this.hud.caption(shot.caption ? rulerWords(shot.caption, this.ruler) : null, still ? (capAlpha > 0 ? 1 : 0) : capAlpha);
     const tAlpha = shot.title ? (still ? 1 : Math.max(0, Math.min(1, (c.shotT - 0.35) / 0.5))) : 0;
-    this.hud.card(shot.title ? { over: rulerWords(fillLine(shot.title.over, this.names), settings().ruler), name: rulerWords(fillLine(shot.title.name, this.names), settings().ruler) } : null, tAlpha);
+    this.hud.card(shot.title ? { over: rulerWords(fillLine(shot.title.over, this.names), this.ruler), name: rulerWords(fillLine(shot.title.name, this.names), this.ruler) } : null, tAlpha);
   }
 
   /** A figure's height on the stage (art px). */
@@ -982,7 +987,7 @@ class Run {
       this.ducked = true;
       duck(true, 'cinematic');
     }
-    const name = who && who !== 'narrator' ? (this.cast[who]?.kind === 'standKing' ? rulerOf(settings().ruler).name : rulerWords(this.names[who] ?? who, settings().ruler)) : null;
+    const name = who && who !== 'narrator' ? (this.cast[who]?.kind === 'standKing' ? this.names[who] : rulerWords(this.names[who] ?? who, this.ruler)) : null;
     this.hud.line(name, text, n, tone ?? (text && !name ? 'narrator' : ''), n >= plain.length);
   }
 
@@ -1021,7 +1026,7 @@ class Run {
       if (kind === 'standKing') {
         const action: RulerAction = a.walking ? 'walk' : a.pose === 'cast' ? 'cast' : a.pose === 'strike' ? 'strike' : a.pose === 'hurt' ? 'hurt' : a.pose === 'down' ? 'dead' : 'idle';
         if (f.action !== action || f.actionShot !== c.shot) { f.action = action; f.actionAt = this.now; f.actionShot = c.shot; }
-        const list = rulerTextures(settings().ruler, action);
+        const list = rulerTextures(this.ruler, action);
         f.body.texture = list[rulerFrame(action, action === 'walk' ? a.walked * 1000 : this.now - (f.actionAt ?? this.now), reduced())];
         const height = 60 * (m.scale ?? 1);
         const scale = height / f.body.texture.height;

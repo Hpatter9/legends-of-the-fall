@@ -19,7 +19,7 @@ import { duck, endScene, play, playScene } from './sound';
 import { settings, saverOn } from '../settings';
 import { screenShakes } from './juiceRules';
 import { FrameGate, loopFps } from '../coolRules';
-import { rulerOf, rulerWords } from '../rulerRules';
+import { rulerOf, rulerWords, sceneRuler, type RulerId } from '../rulerRules';
 import { AmbientLayer } from './ambientLayer';
 import { SCENE_LIFE } from './ambientScenes';
 import type { ShadowStage } from './shadowStage';
@@ -205,7 +205,7 @@ class PanelView {
         fig = img;
       } else {
         // (a stand-in until the figure is painted: a dark shape against the light, a foe's eyes burning)
-        fig = el('div', `pcFig pcShadow${f.key === 'king' ? ' friend' : ''}`);
+        fig = el('div', `pcFig pcShadow${f.key.startsWith('king') ? ' friend' : ''}`);
         const eyes = el('i', 'pcEyes');
         eyes.append(el('b'), el('b'));
         fig.append(el('i', 'pcBody'), eyes);
@@ -292,7 +292,7 @@ export class PaintedRun {
   ) {
     this.cast = castOf(scene, players);
     this.names = namesOf(this.cast);
-    for (const [id, actor] of Object.entries(this.cast)) if (actor.kind === 'standKing') this.names[id] = rulerOf(settings().ruler).name;
+    for (const [id, actor] of Object.entries(this.cast)) if (actor.kind === 'standKing') this.names[id] = this.scene.cast[id].name ?? rulerOf(this.ruler).name;
     this.title.append(this.titleOver, this.titleName);
     const words = el('div', 'pcWords');
     words.append(this.who, this.text);
@@ -312,6 +312,11 @@ export class PaintedRun {
     this.shadow = null;
     this.ui.classList.remove('shadow');
     this.warm();
+  }
+
+  /** The king of this film: the scene's own, or the player's. */
+  private get ruler(): RulerId {
+    return sceneRuler(this.scene.cast, settings().ruler);
   }
 
   async go(): Promise<Ending> {
@@ -444,7 +449,7 @@ export class PaintedRun {
 
   private lineText(c: Cursor): string {
     const line = lineNow(c, this.scene);
-    return line ? rulerWords(fillLine(line.text, this.names), settings().ruler) : '';
+    return line ? rulerWords(fillLine(line.text, this.names), this.ruler) : '';
   }
 
   /** A tap: the line typed out in full, else the next line or shot, else the end. */
@@ -562,9 +567,9 @@ export class PaintedRun {
     const line = lineNow(c, scene);
     this.words(c, line?.who ?? null, line?.tone);
     const capAlpha = shot.caption && c.shotT < 4 ? Math.max(0, Math.min(1, c.shotT / 0.8, (4 - c.shotT) / 0.8)) : 0;
-    this.caption(shot.caption ? rulerWords(shot.caption, settings().ruler) : null, still ? (capAlpha > 0 ? 1 : 0) : capAlpha);
+    this.caption(shot.caption ? rulerWords(shot.caption, this.ruler) : null, still ? (capAlpha > 0 ? 1 : 0) : capAlpha);
     const tAlpha = shot.title ? (still ? 1 : Math.max(0, Math.min(1, (c.shotT - 0.35) / 0.5))) : 0;
-    this.card(shot.title ? { over: rulerWords(fillLine(shot.title.over, this.names), settings().ruler), name: rulerWords(fillLine(shot.title.name, this.names), settings().ruler) } : null, tAlpha);
+    this.card(shot.title ? { over: rulerWords(fillLine(shot.title.over, this.names), this.ruler), name: rulerWords(fillLine(shot.title.name, this.names), this.ruler) } : null, tAlpha);
   }
 
   /** The cut between the last panel and this one: a cross-fade, or through black or white. */
@@ -701,7 +706,7 @@ export class PaintedRun {
       duck(true, 'cinematic');
     }
     const speaking = !!who && who !== 'narrator';
-    const name = speaking ? (this.cast[who!]?.kind === 'standKing' ? rulerOf(settings().ruler).name : rulerWords(this.names[who!] ?? who!, settings().ruler)) : '';
+    const name = speaking ? (this.cast[who!]?.kind === 'standKing' ? this.names[who!] : rulerWords(this.names[who!] ?? who!, this.ruler)) : '';
     this.box.hidden = !text;
     this.box.dataset.tone = tone ?? (speaking ? '' : 'narrator');
     this.box.classList.toggle('narrator', !speaking);

@@ -2,6 +2,7 @@
 import { SCENES } from '../../src/sim/sceneScripts';
 import { QUEST_BATTLES } from '../../src/sim/questBattleData';
 import * as chains from '../../src/sim/eidolonChainData';
+import { FALL_EVE } from '../../src/sim/fallScene';
 import { direct } from '../../src/sim/cineDirector';
 import type { Scene } from '../../src/sim/sceneKit';
 
@@ -28,6 +29,8 @@ const first = (s: Scene, n: number): Scene => ({ ...s, shots: s.shots.slice(0, n
 // The six the director asked for: a quest's opening, a battle's end, two people talking, a letter, a land with nobody in it, a boss; and two more kinds
 // from the first asking: an awakening, an army on the march.
 const films: Record<string, Scene> = {
+  // (FALL-EVE: the talk before a new game's first fight)
+  fallEve: FALL_EVE,
   quest: before('bridgeBlades'), end: SCENES['clear:undead'], talk: SCENES['bond:knight|peasant:1'], letter: inChains('eid-vaelkhar-prologue'), land: first(SCENES.opening, 2), boss: SCENES['form:demonLord'],
   nivra: inChains('eid-nivra-prologue'), awakening: SCENES['awaken:knight'], march: SCENES['intro:undead'],
 };

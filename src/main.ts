@@ -295,6 +295,7 @@ import { readMs } from './popupGuardRules';
 import { markReady, playMergeThread } from './mergeMark';
 import { tapMerge } from './mergeMarkRules';
 import { GATE_U, FALL_EIDOLON, FALL_KING, FALL_SPELL, FALL_TWIN, FALL_WAVES, isFall } from './sim/theFall';
+import { FALL_EVE } from './sim/fallScene';
 import { FALL_OPENS, fallDid, fallDue, fallOver, fallHorn, fallMeta, fallRun, fallTwin, fallWave } from './sim/theFallRun';
 import { FALL_BEAT, FALL_WORDS, fallEnding, FallView } from './theFallView';
 import { onDevEidolons, onDevGrant, onSettings, onStoryAgain, openSettings, refreshUpdatesDot, SAVE_KEYS, setSetting, settings, saverOn } from './settings';
@@ -710,6 +711,8 @@ class Game {
       await this.opening(!!title);
       saveMeta(this.meta);
       this.wearFall(true);
+      // (FALL-EVE: the talk in the hall before it; not for one who closed the game in a later wave)
+      if (fallWave(this.fall!.kept) === 1) await this.fallEve();
     } else firstSession = await this.choose(seed, !!title);
     // (KING-FIRST: the Spell Lectern's refund, told once)
     if (this.meta.lecternPaid) {
@@ -1352,6 +1355,12 @@ class Game {
     Object.assign(this.meta, m);
   }
 
+  /** FALL-EVE: the king and his four in the hall, before the first wave: who they are and what is at the gate (`sim/fallScene.ts`). It is the
+   *  fight's sense, so it plays whatever the Cinematics setting says; a scene that fails never keeps the fight from starting. */
+  private async fallEve(): Promise<void> {
+    await this.scenes.play(FALL_EVE, this.players()).catch(() => undefined);
+  }
+
   /** Its marks and lines, once the board is up. */
   private showFall(): void {
     if (!this.fall) return;
@@ -1491,10 +1500,10 @@ class Game {
     this.run = fallRun(1);
     this.syncPool();
     this.placed.clear();
-    this.home.leave(() => {
+    void this.fallEve().then(() => this.home.leave(() => {
       this.newBattle();
       this.showFall();
-    });
+    }));
   }
 
   /* -------------------------------------------------------------- the fight */

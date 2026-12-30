@@ -44,6 +44,8 @@ export interface CastMember {
   look?: 0 | 1 | 2;
   /** The name the lines call them, where the fighter's own is not it (a quest battle's heroes by their own names, its boss by its title's name). */
   name?: string;
+  /** A king of the scene's own (a ruler's id, `rulerRules.ts`), where `unit:standKing` is not the player's: he keeps his own `name`. */
+  ruler?: string;
 }
 
 /** Where the camera looks: at a stage point, or on an actor (their middle) or between a few. `zoom` is a multiple of
@@ -177,7 +179,9 @@ export type Moment =
   /** The Nemesis War, phase 3: an Avenger's Vengeance (`vengeanceScenes.ts`), "avenger>avenged", played at the camp. */
   | { kind: 'vengeance'; pair: string }
   /** The Assault, phase 5: the Last Hold has fallen and the War is over (`warEndScene.ts`), played at the camp. */
-  | { kind: 'warEnd' };
+  | { kind: 'warEnd' }
+  /** FALL-EVE: the talk before a new game's first fight (`fallScene.ts`; played by the page, not kept in the Scenes list). */
+  | { kind: 'theFall' };
 
 /** What a film can reveal at its end (REVEAL): the army after this one, a castle building (the chapel: the spellbook), a hero's
  *  awakening, an Eidolon bound (for the quest chains' films). */
