@@ -1,5 +1,5 @@
 // The goals audit (GOALS-AUDIT, `docs/notes/goals-audit.md`): every goal a player can be given is proved doable under the rules as they now
-// stand. One of each hero on the field (`oneEach.ts`), a field of five, heroes earned in play kept secret
+// stand. One of each hero on the field (`oneEach.ts`), a field of four, heroes earned in play kept secret
 // (`secretHeroes.ts`), no tier skills. A goal that needs more different heroes than the field holds, than a trait has, or that names a hero
 // that does not exist, a combo of the wrong size, a fight rider that cannot be met together, or words for what was taken out of the game,
 // fails here, so a later change cannot break one silently. Pure data checks: no Pixi, no DOM.
@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ACHIEVEMENTS } from '../src/sim/achievements';
 import { ARMIES } from '../src/sim/armies';
-import { COMBOS } from '../src/sim/combos';
+import { COMBO_FIELD, COMBOS } from '../src/sim/combos';
 import { DAILY_THEMES, SWARM_MAX, themeGoalText, themePool } from '../src/sim/dailyThemes';
 import { CHAINS } from '../src/sim/eidolonChainData';
 import { questBattleById } from '../src/sim/questBattles';
@@ -21,7 +21,7 @@ import { HERO_TRAITS, membersOf, TRAITS } from '../src/sim/traits';
 import { FOES } from '../src/sim/foes';
 import { ALL_HEROES, UNITS } from '../src/sim/units';
 
-/** The most different heroes any fight fields at once (the five; a guest is a sixth in armies and dailies only). */
+/** The most different heroes any fight fields at once (the four; a guest is a fifth in armies and dailies only). */
 const FIELD = SQUAD;
 const fits = (w: With, k: string): boolean => !!w.heroes?.includes(k) || !!w.traits?.some((t) => HERO_TRAITS[k]?.includes(t));
 /** The kinds that fit a rider. */
@@ -46,17 +46,17 @@ function problems(goal: Goal): string[] {
   if (g.by && !fitting(g.by).length) out.push('"by" matches no hero');
   if (g.with && g.only && !fitting(g.with).some((k) => fits(g.only, k))) out.push('"with" and "only" share no hero');
   for (const t of [...(g.with?.traits ?? []), ...(g.only?.traits ?? []), ...(g.by?.traits ?? [])]) if (!membersOf(t).length) out.push(`trait ${t} has no heroes`);
-  // a five-hero combo needs its five different heroes together, so nothing may keep the field below five or bar one of them
+  // a combo needs four of its five heroes together (PARTY-FOUR), so nothing may keep the field below four or bar one of them
   if (g.kind === 'teamCombo') {
     if (g.combo) {
       const c = COMBOS.find((x) => x.id === g.combo);
       if (!c) out.push(`combo ${g.combo} does not exist`);
       else {
         if (new Set(c.heroes).size !== 5) out.push('its combo does not have five different heroes');
-        if (g.most !== undefined && g.most < 5) out.push('a five-hero combo with fewer than five fielded');
+        if (g.most !== undefined && g.most < COMBO_FIELD) out.push('a combo with fewer than four fielded');
         if (g.only) for (const k of c.heroes) if (!fits(g.only, k)) out.push(`combo hero ${k} barred by "only"`);
       }
-    } else if (g.most !== undefined && g.most < 5) out.push('a five-hero combo with fewer than five fielded');
+    } else if (g.most !== undefined && g.most < COMBO_FIELD) out.push('a combo with fewer than four fielded');
   }
   if (g.kind === 'battle' && !questBattleById(g.battle)) out.push(`quest battle ${g.battle} does not exist`);
   if (g.army && !ARMIES.some((a) => a.id === g.army)) out.push(`army ${g.army} does not exist`);
@@ -71,13 +71,13 @@ function problems(goal: Goal): string[] {
 // Words for what is gone: tier skills (ranks no longer upgrade skills), a fielded pair of one hero, merging what stands on the field.
 const GONE = /tier skill|skill tier|rank(?:s|ed)? (?:up )?(?:a |the )?skill|upgrade[sd]? (?:a |the |its |their )?skills?|two (?:of the same|\w+) on the field|duplicate|a second (?:copy|\w+) on the field|merge[sd]? (?:a )?(?:fielded|field)/i;
 
-test('every daily theme\'s goal can be met by the starting five, with different heroes, in the field', () => {
+test('every daily theme\'s goal can be met by the starting four, with different heroes, in the field', () => {
   for (const t of DAILY_THEMES) {
-    const five = t.five.filter((k) => HERO_TRAITS[k]?.includes(t.trait));
+    const own = t.four.filter((k) => HERO_TRAITS[k]?.includes(t.trait));
     assert.ok(t.need >= 2 && t.need <= FIELD, `${t.id}: need ${t.need} is out of 2 to ${FIELD}`);
-    // (a Hire draws at random from the pool, so no goal leans on one: the five alone must meet it)
-    assert.ok(five.length >= t.need, `${t.id}: the five hold ${five.length} ${t.trait} heroes, the goal needs ${t.need}`);
-    assert.equal(new Set(t.five).size, 5, `${t.id}: the five are five different heroes`);
+    // (a Hire draws at random from the pool, so no goal leans on one: the four alone must meet it)
+    assert.ok(own.length >= t.need, `${t.id}: the four hold ${own.length} ${t.trait} heroes, the goal needs ${t.need}`);
+    assert.equal(new Set(t.four).size, 4, `${t.id}: the four are four different heroes`);
     assert.equal(new Set(themePool(t)).size, themePool(t).length, `${t.id}: no hero twice in the pool`);
     for (const k of themePool(t)) assert.ok(UNITS[k] && ALL_HEROES.includes(k), `${t.id}: ${k} is a hero`);
     assert.ok(membersOf(t.trait).length >= t.need, `${t.id}: the trait has enough heroes`);

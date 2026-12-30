@@ -36,7 +36,7 @@ export function themeBlock(t: DailyTheme): HTMLElement {
     f.title = UNITS[kind].name;
     return f;
   };
-  for (const k of t.five) heroes.append(face(k, false));
+  for (const k of t.four) heroes.append(face(k, false));
   heroes.append(el('i', 'dtPlus', '+'));
   for (const k of t.more) heroes.append(face(k, true));
   box.append(head, idea, goal, heroes);

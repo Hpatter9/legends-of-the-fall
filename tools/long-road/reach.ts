@@ -54,7 +54,7 @@ if (flag('--start')) ROAD_CURVE.start = Number(flag('--start'));
 if (flag('--early')) ROAD_CURVE.early = Number(flag('--early'));
 if (flag('--late')) ROAD_CURVE.late = Number(flag('--late'));
 if (flag('--knee')) ROAD_CURVE.knee = Number(flag('--knee'));
-const PARTY = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
+const PARTY = ['knight', 'paladin', 'archer', 'cleric']; // (four since PARTY-FOUR; the Warlock was the fifth)
 const MENTOR = flag('--mentor') as PerkKind | undefined;
 // (FIX-PAID 3: `--pow` measures the road with a talent's skill power as a true share, `POW_SHARE`; with `--pow-picks` the party learns the talent with
 // skill power of each pair, as `tools/fix-paid/sweep.ts` does, whichever way the switch stands)

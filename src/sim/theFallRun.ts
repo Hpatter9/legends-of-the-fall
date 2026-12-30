@@ -5,14 +5,14 @@ import { newCastle, type Castle } from './castle';
 import { xpFor } from './levels';
 import { newMeta, type Meta } from './meta';
 import { newRun, recruit, type Run } from './run';
-import { FALL_EIDOLON, FALL_FIVE, FALL_GRADE, FALL_LAND, FALL_LEVEL, FALL_SEED, FALL_TWIN, FALL_WAVES } from './theFall';
+import { FALL_EIDOLON, FALL_PARTY, FALL_GRADE, FALL_LAND, FALL_LEVEL, FALL_SEED, FALL_TWIN, FALL_WAVES } from './theFall';
 
-/** The save the Fall is played on, in place of the player's own: five heroes of renown, a keep that stands whole, nothing to teach or tell. Never written. */
+/** The save the Fall is played on, in place of the player's own: four heroes of renown, a keep that stands whole, nothing to teach or tell. Never written. */
 export function fallMeta(): Meta {
   const m = newMeta(FALL_SEED);
-  m.unlocked = [...FALL_FIVE];
-  m.party = [...FALL_FIVE];
-  m.xp = Object.fromEntries(FALL_FIVE.map((k) => [k, xpFor(FALL_LEVEL)]));
+  m.unlocked = [...FALL_PARTY];
+  m.party = [...FALL_PARTY];
+  m.xp = Object.fromEntries(FALL_PARTY.map((k) => [k, xpFor(FALL_LEVEL)]));
   m.castle = { ...m.castle, sanctum: 1, heroHall: 1, shrine: 1, armoury: 1, mageTower: 1 } as Castle;
   m.gatesSettled = true;
   m.king = { xp: 0, owned: ['iron_stag'] };
@@ -29,13 +29,13 @@ export function fallHorn(m: Meta): void {
   m.eidolons = { horn: 1000, bound: [FALL_EIDOLON], chosen: FALL_EIDOLON, confirmed: true };
 }
 
-/** The run, at a wave: the five, and from the second wave the one's twin. */
+/** The run, at a wave: the four, and from the second wave the one's twin. */
 export function fallRun(wave = 1): Run {
-  const run = newRun(FALL_SEED, [...FALL_FIVE], newCastle(), 0, 0);
+  const run = newRun(FALL_SEED, [...FALL_PARTY], newCastle(), 0, 0);
   run.mode = { kind: 'fall' };
   run.area = FALL_LAND;
   delete run.runes;
-  for (const k of FALL_FIVE) recruit(run, k, 0).grade = FALL_GRADE;
+  for (const k of FALL_PARTY) recruit(run, k, 0).grade = FALL_GRADE;
   run.stage = Math.max(1, Math.min(FALL_WAVES, Math.floor(wave)));
   if (run.stage > 1) run.squad = run.roster.map((h) => h.id);
   if (run.stage === 2) fallTwin(run);

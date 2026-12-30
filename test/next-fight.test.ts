@@ -16,7 +16,7 @@ import { HEROES } from '../src/sim/units';
 function afterHard(level: number): Meta {
   const m = newMeta(7);
   m.unlocked = HEROES.slice(0, 6);
-  m.party = m.unlocked.slice(0, 5);
+  m.party = m.unlocked.slice(0, 4);
   for (const k of m.unlocked) m.xp[k] = xpFor(level);
   m.armies.orcs = { waves: 15, best: 15, won: 30, clears: 1, stars: {}, met: { 0: 7, 1: 7 }, hard: { 1: { won: 15, clears: 1 } } } as Meta['armies'][string];
   return m;

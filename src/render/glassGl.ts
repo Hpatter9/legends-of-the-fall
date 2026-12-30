@@ -90,7 +90,8 @@ void main() {
 
 /** The glass's own canvas and its program: one for the page, let go when the page is left. */
 export class GlassGl {
-  readonly canvas = document.createElement('canvas');
+  /** (Drawn on the page, or in `glassWorker.ts`, where there is no document.) */
+  readonly canvas = (typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')) as HTMLCanvasElement;
   private gl: WebGL2RenderingContext | null;
   private at: Record<string, WebGLUniformLocation | null> = {};
   private tex = new Map<object, WebGLTexture>();

@@ -28,11 +28,11 @@ test('the daily seed follows the date: the same day gives the same run, another 
   assert.equal(dateKey(2026, 10, 21), 20261021);
 });
 
-test('the daily run starts with the five heroes in the squad, the starting gold, and one land all day', () => {
+test('the daily run starts with the first four heroes in the squad, the starting gold, and one land all day', () => {
   const run = dailyRun(20261021);
   assert.deepEqual(
     run.roster.map((h) => h.kind),
-    [...HEROES],
+    HEROES.slice(0, 4),
   );
   assert.deepEqual(run.squad, run.roster.map((h) => h.id));
   assert.equal(run.gold, START_GOLD);

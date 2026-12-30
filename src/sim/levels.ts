@@ -107,11 +107,24 @@ const lastingSteps = (level: number): number =>
   steps(Math.min(level, LATE_LEVEL)) + LATE_SHARE * Math.max(0, Math.min(level, OLD_MAX_LEVEL) - LATE_LEVEL) + DEEP_SHARE * Math.max(0, level - OLD_MAX_LEVEL);
 const milestone = (level: number, key: 'hp' | 'atk'): number => MILESTONES.reduce((n, m) => (level >= m.level ? n + m[key] : n), 0);
 
-/** Hp and attack multipliers of a hero kind's lasting level (x1 at level 1): `levelBoost`, but the late levels pay more and the milestones add a lump. */
-export const lastingBoost = (level: number): { hp: number; atk: number } => ({
+/** What a lasting level gave before PARTY-FOUR: `levelBoost`, but the late levels pay more and the milestones add a lump. */
+export const plainBoost = (level: number): { hp: number; atk: number } => ({
   hp: 1 + LEVEL_HP * lastingSteps(level) + milestone(level, 'hp'),
   atk: 1 + LEVEL_ATK * lastingSteps(level) + milestone(level, 'atk'),
 });
+
+/** PARTY-FOUR (docs/notes/party-four.md): how much stronger a hero is, health and attack alike, now that four do what five did: 5% by level 10
+ *  (four hire fewer kinds, so they merge sooner, and that makes up most of the fifth), 10% from level 80, where the merges count for less. */
+export const FOUR: { lift: (level: number) => number } = {
+  lift: (level) => 1 + 0.05 * Math.min(1, (level - 1) / 9) + 0.05 * Math.max(0, Math.min(1, (level - 45) / 35)),
+};
+
+/** Hp and attack multipliers of a hero kind's lasting level: `plainBoost` with PARTY-FOUR's lift. */
+export const lastingBoost = (level: number): { hp: number; atk: number } => {
+  const b = plainBoost(level);
+  const k = FOUR.lift(level);
+  return { hp: b.hp * k, atk: b.atk * k };
+};
 
 /** The percentages of hp and attack (of the base) that the levels from `from` to `to` add, in whole numbers. `lasting` is a hero kind's level, not a run's own. */
 export function levelGain(from: number, to: number, lasting = true): { hp: number; atk: number } {
@@ -123,13 +136,19 @@ export const xpOf = (m: Meta, kind: string): number => m.xp[kind] ?? 0;
 export const levelOfKind = (m: Meta, kind: string): number => levelOf(xpOf(m, kind));
 
 /** The share of a kill's XP the killing hero keeps for itself. The rest (`1 - KILL_KEEP`) goes into the fight's kill pool, shared evenly by
- *  every hero that fought, the killer among them (so a killer in a party of five keeps 50% + 10% = 60% of its kill, and each of the
- *  others gets 10%). A weak hero fighting beside a strong one then levels faster, the killer still earns the most, and the XP the fight
+ *  every hero that fought, the killer among them (so a killer in a party of four keeps 50% + 12.5% of its kill, and each of the
+ *  others gets 12.5%, before `handShare`). A weak hero fighting beside a strong one then levels faster, the killer still earns the most, and the XP the fight
  *  gives in all stays the same (only who gets it moves). The damage, healing, taking-part and win XP are each hero's own as before. */
 export const KILL_KEEP = 0.5;
 
 /** The heroes a fight's XP is paid to: every hero placed that fought (a fallen one too), not a fighter a skill or a spell called up. */
 const fighters = (b: Battle): Unit[] => b.units.filter((u) => u.side === 'hero' && u.owner === undefined && !UNITS[u.def]?.summon);
+
+/** PARTY-FOUR: a full party's fight pays each hero what it did among five: what the party earns by hand (its damage, healing and kills) is
+ *  shared as if one more stood there, so four heroes level at the pace five did. A run begun with five, or a smaller band, is paid as ever. */
+const handShare = (b: Battle, heroes: number): number => (b.oldFive || heroes < FULL_PARTY ? 1 : heroes / (heroes + 1));
+/** A full party (`SQUAD` in `run.ts`, which reads this file; a test holds the two together). */
+export const FULL_PARTY = 4;
 
 /** The kill XP each fighter (by unit id) is paid from a finished fight: `KILL_KEEP` of its own kills (and those of the fighters its skills
  *  called up), and an even share of the pool the rest of every fighter's kills make. A lone hero gets all of its own. `keep` is for the
@@ -149,13 +168,14 @@ export function fightXp(b: Battle, rate = 1, keep = KILL_KEEP): Record<string, n
   const out: Record<string, number> = {};
   const won = b.phase === 'won';
   const kills = killShares(b, keep);
+  const even = handShare(b, kills.size);
   // (what a fighter earns by its own hand: damage and healing; the kills are paid from `kills`)
   const shareOf = (u: Unit) => (u.dealt ?? 0) / XP_PER_DAMAGE + (u.healed ?? 0) / XP_PER_HEALING;
   // (a fighter the king's own spell called up (Call the Wolves) has no caller and earns no XP of its own)
   for (const u of fighters(b)) {
     // (what the fighters its skills called up did counts as its own)
     const called = b.units.filter((x) => x.owner === u.id).reduce((n, x) => n + shareOf(x), 0);
-    const xp = Math.round((XP_TAKE_PART + (won ? XP_WIN : 0) + shareOf(u) + called + (kills.get(u.id) ?? 0)) * rate);
+    const xp = Math.round((XP_TAKE_PART + (won ? XP_WIN : 0) + (shareOf(u) + called + (kills.get(u.id) ?? 0)) * even) * rate);
     out[u.def] = (out[u.def] ?? 0) + xp;
   }
   return out;

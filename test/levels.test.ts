@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { addUnit, hurt, place, playOut, fight, startBattle } from '../src/sim/battle';
 import { benchXp, BENCH_SHARE } from '../src/sim/levels';
 import { AURA_COLOURS, auraHalo, auraRings } from '../src/render/levelLook';
-import { BADGE_LEVELS, BADGE_NAMES, badgeOf, DEEP_SHARE, DIM_SHARE, fightXp, gainXp, killXp, lastingBoost, LATE_SHARE, LATE_XP, levelBoost, levelGain, levelOf, levelOfKind, LATE_LEVEL, MAX_LEVEL, MILESTONES, milestonePoints, OLD_MAX_LEVEL, progressOf, RUN_MAX_LEVEL, XP_TAKE_PART, xpFor, xpOf } from '../src/sim/levels';
+import { BADGE_LEVELS, BADGE_NAMES, badgeOf, DEEP_SHARE, DIM_SHARE, fightXp, gainXp, killXp, lastingBoost, LATE_SHARE, LATE_XP, levelBoost, levelGain, levelOf, levelOfKind, LATE_LEVEL, MAX_LEVEL, MILESTONES, milestonePoints, OLD_MAX_LEVEL, plainBoost, progressOf, RUN_MAX_LEVEL, XP_TAKE_PART, xpFor, xpOf } from '../src/sim/levels';
 import { loadMeta, RANK_MULT, startedMeta } from '../src/sim/meta';
 import { GRADE_BOOST, gradeBoost } from '../src/sim/run';
 import { HEROES, UNITS } from '../src/sim/units';
@@ -101,7 +101,7 @@ test('level ups add to the kind\'s stats, and the gains are reported', () => {
   const ups = gainXp(m, { knight: xpFor(4) });
   assert.deepEqual(ups, [{ kind: 'knight', from: 1, to: 4 }]);
   assert.equal(levelOfKind(m, 'knight'), 4);
-  assert.deepEqual(levelGain(1, 4), { hp: 66, atk: 54 });
+  assert.deepEqual(levelGain(1, 4), { hp: 69, atk: 57 });
   assert.deepEqual(levelBoost(1), { hp: 1, atk: 1 });
   // (levels past 12 count a quarter: level 20 is 11 full steps and 8 quarter steps, 13 in all)
   assert.ok(Math.abs(levelBoost(LATE_LEVEL).hp - (1 + 0.22 * 13)) < 1e-9);
@@ -111,7 +111,7 @@ test('level ups add to the kind\'s stats, and the gains are reported', () => {
 });
 
 test('lasting levels are the in-run levels up to 20, then pay more and cost more XP', () => {
-  for (let lv = 1; lv <= LATE_LEVEL; lv++) assert.deepEqual(lastingBoost(lv), levelBoost(lv), `level ${lv}`);
+  for (let lv = 1; lv <= LATE_LEVEL; lv++) assert.deepEqual(plainBoost(lv), levelBoost(lv), `level ${lv}`);
   assert.equal(MAX_LEVEL, 100);
   assert.equal(OLD_MAX_LEVEL, 30);
   // (a run's own levels still stop at 30, however much XP; only a hero kind's lasting level goes on to 100)
@@ -123,38 +123,38 @@ test('lasting levels are the in-run levels up to 20, then pay more and cost more
   assert.equal(xpFor(21) - xpFor(20), LATE_XP * 60 * 20);
   for (let lv = 21; lv < OLD_MAX_LEVEL; lv++) assert.ok(xpFor(lv + 1) - xpFor(lv) > xpFor(lv) - xpFor(lv - 1), `level ${lv + 1} costs more than ${lv}`);
   // (each level past 20 adds LATE_SHARE of a full step, and the milestones add a lump)
-  assert.ok(Math.abs(lastingBoost(21).hp - lastingBoost(20).hp - 0.22 * LATE_SHARE) < 1e-9);
+  assert.ok(Math.abs(plainBoost(21).hp - plainBoost(20).hp - 0.22 * LATE_SHARE) < 1e-9);
   assert.ok(LATE_SHARE > DIM_SHARE, 'the late levels pay more than the ones before them');
   for (const m of MILESTONES) {
     assert.ok(m.level > LATE_LEVEL && m.level <= MAX_LEVEL);
-    const step = lastingBoost(m.level).hp - lastingBoost(m.level - 1).hp;
+    const step = plainBoost(m.level).hp - plainBoost(m.level - 1).hp;
     const share = m.level <= OLD_MAX_LEVEL ? LATE_SHARE : DEEP_SHARE;
     assert.ok(Math.abs(step - (0.22 * share + m.hp)) < 1e-9, `level ${m.level} adds its milestone`);
-    const atk = lastingBoost(m.level).atk - lastingBoost(m.level - 1).atk;
+    const atk = plainBoost(m.level).atk - plainBoost(m.level - 1).atk;
     assert.ok(Math.abs(atk - (0.18 * share + m.atk)) < 1e-9, `level ${m.level} adds its attack milestone`);
   }
   for (let lv = 2; lv <= MAX_LEVEL; lv++) assert.ok(lastingBoost(lv).hp > lastingBoost(lv - 1).hp && lastingBoost(lv).atk > lastingBoost(lv - 1).atk);
   // (the level-up chips: a lasting level reads the lasting gains, a run's own level the in-run ones)
-  assert.deepEqual(levelGain(1, 4), { hp: 66, atk: 54 });
+  assert.deepEqual(levelGain(1, 4), { hp: 69, atk: 57 });
   assert.deepEqual(levelGain(24, 25), { hp: Math.round((lastingBoost(25).hp - lastingBoost(24).hp) * 100), atk: Math.round((lastingBoost(25).atk - lastingBoost(24).atk) * 100) });
-  assert.deepEqual(levelGain(19, 20, false), levelGain(19, 20));
+  assert.deepEqual(levelGain(19, 20, false), { hp: Math.round((levelBoost(20).hp - levelBoost(19).hp) * 100), atk: Math.round((levelBoost(20).atk - levelBoost(19).atk) * 100) });
 });
 
 test('a level stacks with the grade and rank in the hero boost, and reaches the fight', () => {
   const plain = gradeBoost(1);
   const lv = gradeBoost(1, 0, 5);
-  assert.ok(Math.abs(lv.hp! - levelBoost(5).hp) < 1e-9);
-  assert.ok(Math.abs(lv.atk! - levelBoost(5).atk) < 1e-9);
+  assert.ok(Math.abs(lv.hp! - lastingBoost(5).hp) < 1e-9);
+  assert.ok(Math.abs(lv.atk! - lastingBoost(5).atk) < 1e-9);
   assert.equal(plain.hp, 1);
   const both = gradeBoost(2, 1, 4);
-  assert.ok(Math.abs(both.hp! - GRADE_BOOST[1] * RANK_MULT * levelBoost(4).hp) < 1e-9);
+  assert.ok(Math.abs(both.hp! - GRADE_BOOST[1] * RANK_MULT * lastingBoost(4).hp) < 1e-9);
   const b = startBattle(2);
   place(b, 'knight', 0, 8, 1, gradeBoost(1, 0, 5));
   const u = b.units.find((x) => x.side === 'hero')!;
   // (times what the Knight's scores at level 5 make of them, over the roster's mean: STATS batch 2)
   const st = statMults('knight', { level: 5 });
-  assert.equal(u.maxHp, Math.round(UNITS.knight.hp * levelBoost(5).hp * st.hp));
-  assert.ok(Math.abs(u.power! - levelBoost(5).atk * st.blow) < 1e-9);
+  assert.equal(u.maxHp, Math.round(UNITS.knight.hp * lastingBoost(5).hp * st.hp));
+  assert.ok(Math.abs(u.power! - lastingBoost(5).atk * st.blow) < 1e-9);
 });
 
 test('old saves load with no XP, and bad XP is dropped', () => {
@@ -198,11 +198,11 @@ test('the deep milestones: a lump of hp and attack, a talent point and a badge e
   const deep = MILESTONES.filter((m) => m.level > OLD_MAX_LEVEL);
   assert.equal(deep.length, 7);
   for (let i = 1; i < deep.length; i++) assert.ok(deep[i].hp > deep[i - 1].hp && deep[i].atk > deep[i - 1].atk);
-  assert.ok(Math.abs(lastingBoost(41).hp - lastingBoost(40).hp - 0.22 * DEEP_SHARE) < 1e-9);
-  assert.ok(Math.abs(lastingBoost(41).atk - lastingBoost(40).atk - 0.18 * DEEP_SHARE) < 1e-9);
-  // (levels up to 30 are exactly as before)
-  assert.ok(Math.abs(lastingBoost(30).hp - (1 + 0.22 * (13 + 0.3 * 10) + 0.15 + 0.25)) < 1e-9);
-  assert.ok(Math.abs(lastingBoost(30).atk - (1 + 0.18 * (13 + 0.3 * 10) + 0.12 + 0.2)) < 1e-9);
+  assert.ok(Math.abs(plainBoost(41).hp - plainBoost(40).hp - 0.22 * DEEP_SHARE) < 1e-9);
+  assert.ok(Math.abs(plainBoost(41).atk - plainBoost(40).atk - 0.18 * DEEP_SHARE) < 1e-9);
+  // (levels up to 30 are exactly as before, but for PARTY-FOUR's lift, which test/party-four.test.ts holds)
+  assert.ok(Math.abs(plainBoost(30).hp - (1 + 0.22 * (13 + 0.3 * 10) + 0.15 + 0.25)) < 1e-9);
+  assert.ok(Math.abs(plainBoost(30).atk - (1 + 0.18 * (13 + 0.3 * 10) + 0.12 + 0.2)) < 1e-9);
 });
 
 test('a level-100 hero has about 50 to 70 percent more hp and attack than a level-30 one', () => {

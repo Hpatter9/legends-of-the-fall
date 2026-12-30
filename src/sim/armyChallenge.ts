@@ -32,13 +32,13 @@ function peakPower(a: Army, tier: number): number {
 }
 
 /** A full reference company's strength at the army's recommended level, scaled by tier. */
-export function armyTarget(a: Army, tier: number, slots = 5): number {
+export function armyTarget(a: Army, tier: number, slots = 4): number {
   const normal = HEROES.reduce((sum, k) => sum + powerOf(k, gradeBoost(1, 0, a.level)), 0) / HEROES.length * slots;
   return Math.round(normal * peakPower(a, tier) / Math.max(1, peakPower(a, 0)));
 }
 
 /** FIX-FIRST-HOUR: a new save's first army (the first of the war table, on Normal, with no army beaten yet) is never called Overmatched.
- *  The estimate holds a party against a full company of five, and a new save has its starter band of three: two of the three bands read
+ *  The estimate holds a party against a full company, and a new save has its starter band of three: two of the three bands read
  *  "Overmatched, you are likely to lose" on a brand-new save's camp, of the one fight the game is built for them to win (the guided run:
  *  a band of three, merged as it goes, takes all fifteen waves). It is a Stretch at worst. */
 export const firstArmyAhead = (m: Pick<Meta, 'armies'>, a: Army, tier: number): boolean =>

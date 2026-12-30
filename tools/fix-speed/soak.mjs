@@ -10,6 +10,7 @@
 //   npm run web && node tools/fix-speed/soak.mjs [--mbps 20] [--cpu 2] [--waves 3] [--armies 4] [--drop] [--brief]
 //   (`--drop`: the line is cut for ten seconds as the second run is asked for, then mended: the card must offer Try again or wait, and the run begin)
 import { serve, launch, phone, opt, args } from './lib.mjs';
+import { lightThree } from '../lib/chapel.mjs';
 const MBPS = Number(opt('--mbps', 20));
 const CPU = Number(opt('--cpu', 2));
 const WAVES = Number(opt('--waves', 3));
@@ -36,7 +37,7 @@ await page.evaluate(() => document.querySelector('.omVeil#kingPick .omChoice')?.
 await page.waitForTimeout(300);
 await page.evaluate(() => document.querySelector('.omVeil#kingPick .omPrimary, .omVeil#kingPick .primary')?.click());
 for (let i = 0; i < 4000 && !(await page.evaluate(() => !!document.querySelector('.omVeil#starter'))); i++) { await tap(/^Skip/); await page.waitForTimeout(150); }
-await page.evaluate(() => document.querySelector('.omVeil#starter .omChoice')?.click());
+await lightThree(page);
 await page.waitForTimeout(300);
 await page.evaluate(() => document.querySelector('.omVeil#starter .omPrimary, .omVeil#starter .primary')?.click());
 await until(() => !document.getElementById('loading') && window.__game?.b?.phase === 'deploy' && !window.__game.homeUp);

@@ -14,14 +14,14 @@ const cdp = await context.newCDPSession(page);
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
 await page.evaluate(() => {
   const w = (window.__perf = { t: [], work: [], glass: [], long: [] });
-  // (a gap between two frames counts as a swipe's while the pages move)
+  // (a gap between two frames counts as `moving` while the pages move enough for a pause to be seen: `SwipePager.swift`)
   w.move = [];
-  const step = (t) => { if (w.t.length && window.__game.home.tavern.pages?.moving) w.move.push(t - w.t.at(-1)); w.t.push(t); requestAnimationFrame(step); };
+  const step = (t) => { if (w.t.length && window.__game.home.tavern.pages?.swift) w.move.push(t - w.t.at(-1)); w.t.push(t); requestAnimationFrame(step); };
   requestAnimationFrame(step);
   new PerformanceObserver((l) => l.getEntries().forEach((e) => w.long.push(Math.round(e.duration)))).observe({ type: 'longtask' });
   const f = window.__game.home.tavern;
   const time = (name, into) => { if (typeof f[name] !== 'function') return; const g = f[name].bind(f); f[name] = (...a) => { const s = performance.now(); g(...a); into.push(performance.now() - s); }; };
-  time(f.drawLife ? 'drawLife' : 'draw', w.work); time('makeGlass', w.glass);
+  time(f.drawLife ? 'drawLife' : 'draw', w.work); time('drawHere', w.glass);
   // (and each part of the page's work, by name, over the swipes)
   w.parts = {}; for (const n of ['buildPage', 'paintCell', 'pageCanvas', 'glassFor', 'layCell']) if (typeof f[n] === 'function') { const g = f[n].bind(f), v = (w.parts[n] = []); f[n] = (...a) => { const s = performance.now(); const r = g(...a); v.push(performance.now() - s); return r; }; }
 });

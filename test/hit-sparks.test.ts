@@ -1,6 +1,6 @@
 // HIT-SPARKS (docs/notes/hit-sparks.md): what plays where a blow lands is a painted clip, small and quick (BATTLE-FX).
 import { BRUSH_CELLS } from '../src/render/brushFxData';
-import { BRUSH_TIME, brushBlow, brushBurst, SHIELD_SHOWN, tickClip } from '../src/render/brushFxRules';
+import { CLIP_CELLS, BRUSH_TIME, brushBlow, brushBurst, SHIELD_SHOWN, tickClip } from '../src/render/brushFxRules';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -28,7 +28,7 @@ test('a spark is quick, grows with the blow, and a crit is plainly the largest o
 test('what comes many times a second is small, quick, and never whole over a body', () => {
   for (const ail of ['burn', 'poison', 'bleed', 'curse', undefined]) {
     const clip = tickClip(ail)!;
-    assert.ok(BRUSH_CELLS[clip].w <= 60 && BRUSH_TIME[clip].ms <= 300, `${ail}`);
+    assert.ok(CLIP_CELLS[clip].w <= 60 && BRUSH_TIME[clip].ms <= 300, `${ail}`);
   }
   assert.equal(tickClip('shock'), undefined);
   assert.ok(SHIELD_SHOWN.STRUCK_MS >= BRUSH_TIME.parry.ms && SHIELD_SHOWN.RAISED_MS > BRUSH_TIME.guard.ms);

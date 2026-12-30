@@ -10,6 +10,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { serve } from '../lib/shots.mjs';
 import { chromiumPath } from '../lib/browser.mjs';
+import { lightThree } from '../lib/chapel.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const MANNER = process.argv[2] ?? 'careful';
 const M = {
@@ -101,12 +102,12 @@ await read('king', await page.evaluate(() => document.querySelector('#kingPick')
 await tap(...(await mid('#kingPick .kpKing', { careful: 1, hasty: 0, loser: 2, wanderer: 1 }[MANNER])));
 await wait(M.gap);
 await tap(...(await mid('#kingPick .omPrimary')));
-await page.waitForSelector('#starter .omChoice', { timeout: 60000 });
+await page.waitForSelector('#starter .stWin', { timeout: 60000 });
 await wait(700);
 say('the bands');
 await shot('starter');
 await read('band', await page.evaluate(() => document.querySelector('#starter')?.innerText));
-await tap(...(await mid('#starter .omChoice', MANNER === 'careful' ? 0 : 1)));
+await lightThree(page, MANNER === 'careful' ? 0 : 1);
 await wait(M.gap);
 await tap(...(await mid('#starter .omPrimary')));
 say('band chosen');

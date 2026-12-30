@@ -117,8 +117,8 @@ test('the greedy player picks one of each, the strongest copy first, and auto-pl
   const r = rosterOf([['knight', 1], ['knight', 2], ['archer', 1], ['archer', 1], ['cleric', 1], ['paladin', 1], ['warlock', 1], ['samurai', 1]]);
   const meta = startedMeta(3);
   const squad = pickSquad(r, meta);
-  assert.equal(squad.length, 5);
-  assert.equal(new Set(squad.map((h) => h.kind)).size, 5);
+  assert.equal(squad.length, 4);
+  assert.equal(new Set(squad.map((h) => h.kind)).size, 4);
   assert.ok(squad.some((h) => h.id === 2), 'the grade-2 knight is the one taken');
   // (kept heroes come first, a kept second of a kind is dropped)
   assert.deepEqual(pickSquad(r, meta, [1, 2]).filter((h) => h.kind === 'knight').map((h) => h.id), [1]);

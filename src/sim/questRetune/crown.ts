@@ -43,8 +43,8 @@ export const CROWN_RETUNE: Readonly<Record<string, Retune>> = {
   warlordsMap: {
     stars: 2,
     length: 'short',
-    goal: { kind: 'wavesWon', n: 3, army: 'undead', stage: 8, most: 4 },
-    text: 'Win wave 8 or later of the Undead Legion 3 times, with four heroes or fewer',
+    goal: { kind: 'wavesWon', n: 3, army: 'undead', stage: 8, most: 3 },
+    text: 'Win wave 8 or later of the Undead Legion 3 times, with three heroes or fewer',
   },
   chieftainsTally: {
     stars: 3,

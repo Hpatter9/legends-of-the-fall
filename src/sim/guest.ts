@@ -2,9 +2,9 @@ import { isMythic } from './mythicRules';
 // The guest hero (GUEST-HERO, `docs/notes/guest-hero.md`). The owner's ask: "Sometimes you can hire a new hero from the store you randomly
 // come by. That hero should be allowed as a guest hero and be allowed as the 6th on the field, making them quite valuable." The passing cart
 // between an army's or the daily's waves (MID-EVENTS, `market.ts`) now and then has a guest for hire: a hero from outside the party (one the
-// player may not own), dear, who fights as a sixth hero beside the usual five for THAT RUN ONLY. The owner's rules:
+// player may not own), dear, who fights as a fifth hero beside the usual four for THAT RUN ONLY. The owner's rules:
 //
-//   - one guest at a time, an extra place on the field beyond the five (`canJoin` in `run.ts` counts the five without the guest);
+//   - one guest at a time, an extra place on the field beyond the four (`canJoin` in `run.ts` counts the four without the guest);
 //   - one of each hero still holds: a guest is never a twin of a fielded hero (it is drawn from kinds the run does not have, and `canJoin`
 //     and `placeBlock` refuse a twin as for any hero);
 //   - it earns XP in the run (kept on the guest itself, `Owned.xp`) but nothing lasting: no XP to the kind's level, no shards, no rank;
@@ -133,7 +133,7 @@ export function guestFarewell(h: Owned): string {
   const name = heroName(h.kind);
   const lines = [
     `${name} the guest takes the road home: "Look me up if your road comes my way."`,
-    `${name} the guest bows and leaves the party: "A good fight. Send word when you need a sixth."`,
+    `${name} the guest bows and leaves the party: "A good fight. Send word when you need one more."`,
     `${name} the guest shoulders their pack and goes: "My thanks, and my blade, for another day."`,
   ];
   return lines[[...h.kind].reduce((n, c) => n + c.charCodeAt(0), 0) % lines.length];

@@ -36,5 +36,5 @@ export const shownName = (m: Pick<Meta, 'unlocked'>, kind: string, name: string)
 /** The codex's line for a five-hero combo not seen yet: a hint at one of its five, the first who is no secret to this save. */
 export function comboHint(m: Pick<Meta, 'unlocked'>, heroes: readonly string[]): string {
   const known = heroes.find((k) => !isSecret(m, k));
-  return known ? `Five heroes who belong together, one of them the ${UNITS[known].name}. Fight with all five to see what they do.` : 'Five heroes who belong together. Fight with all five to see what they do.';
+  return known ? `Five heroes who belong together, one of them the ${UNITS[known].name}. Fight with any four of them to see what they do.` : 'Five heroes who belong together. Fight with any four of them to see what they do.';
 }

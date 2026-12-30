@@ -118,12 +118,12 @@ test('its foes and heroes are among the sheets got ready, and the last wave is a
 
 test('the twin comes once, for the second wave, and opened again at the third the two are one', () => {
   const run = fallRun(2);
-  assert.equal(run.roster.length, 6);
+  assert.equal(run.roster.length, 5);
   fallTwin(run);
-  assert.equal(run.roster.length, 6);
+  assert.equal(run.roster.length, 5);
   const third = fallRun(3);
-  assert.equal(third.roster.length, 5);
-  assert.deepEqual(third.roster.map((h) => h.grade).sort(), [3, 3, 3, 3, 4]);
+  assert.equal(third.roster.length, 4);
+  assert.deepEqual(third.roster.map((h) => h.grade).sort(), [3, 3, 3, 4]);
 });
 
 test('it costs no stamina and its last wave is not offered again', () => {

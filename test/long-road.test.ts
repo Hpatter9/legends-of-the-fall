@@ -136,10 +136,10 @@ test('a restart from a waystone hires with the stage’s gold budget, a fresh wa
   assert.equal(roadBudget(0), 65);
   assert.equal(roadBudget(1), 655);
   assert.equal(roadBudget(2), 1845);
-  assert.equal(roadBudget(3), 3635);
+  assert.equal(roadBudget(3), fullWarband());
   assert.equal(roadBudget(4), fullWarband());
   assert.equal(roadBudget(30), fullWarband(), 'at most a full warband');
-  assert.equal(fullWarband(), 5100);
+  assert.equal(fullWarband(), 3440, 'four at the top rank, no more than can stand (PARTY-FOUR)');
   for (let n = 0; n < 6; n++) assert.ok(roadBudget(n + 1) >= roadBudget(n));
   const castle = newCastle();
   castle.treasury = 2;

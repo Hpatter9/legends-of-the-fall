@@ -197,7 +197,7 @@ test('the save keeps the chain (junk dropped)', () => {
 
 /** The trial fought as the rating tool fights it. */
 function fightTrial(level: number, seed: number): { won: boolean; events: string[]; boss: { phased: boolean; called: number } } {
-  const party = ['knight', 'peasant', 'samurai', 'archer', 'wizard'];
+  const party = ['knight', 'samurai', 'archer', 'wizard'];
   const m = savedAt(level, party, seed);
   m.unlocked = [...new Set([...m.unlocked, ...party])];
   m.party = [...party];
@@ -211,7 +211,7 @@ function fightTrial(level: number, seed: number): { won: boolean; events: string
     autoEvent(run);
     autoMerge(run);
     while (summon(run)) autoMerge(run);
-    run.squad = pickSquad(run, m, ids).slice(0, 5).map((h) => h.id);
+    run.squad = pickSquad(run, m, ids).map((h) => h.id);
     const b: Battle = startStage(run);
     autoDeploy(b, run, m);
     fight(b);

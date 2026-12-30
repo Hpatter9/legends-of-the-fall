@@ -222,10 +222,10 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
     title: 'The Long Table',
     giver: 'gwen',
     needs: { kind: 'armies', n: 3 },
-    text: 'Set off the Holy Order\'s combo (Kwame, Karim, Selam, Linnea and Rhian together)',
+    text: 'Set off the Holy Order\'s combo (any four of Kwame, Karim, Selam, Linnea and Rhian together)',
     offer: [
       'Years ago, in the worst winter, five of the Holy Order sat down at my long table and sang the evening office. Every candle in the hall lit by itself. People lived on that for months.',
-      'There are five of you now who could do it: the knight, the paladin, the cleric, the priestess and the wanderer. Three times in one run on the Hard road, with nobody lost. The hall needs it.',
+      'There are five of you now who could do it: the knight, the paladin, the cleric, the priestess and the wanderer. Any four would be enough; the fifth place can stand empty. Three times in one run on the Hard road, with nobody lost. The hall needs it.',
     ],
     going: 'I have laid five places, and set out the candles, and I have not brought a flame.',
     done: ['They lit. I was standing at the end of the table with my hands full, and they lit, all down the hall, and nobody said a word. There are people here who have not wept since the war began. They did tonight.'],

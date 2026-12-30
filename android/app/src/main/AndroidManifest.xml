@@ -47,4 +47,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- BUZZ (docs/notes/buzz.md): the page's vibration does nothing in the web view without it. It asks the player nothing. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

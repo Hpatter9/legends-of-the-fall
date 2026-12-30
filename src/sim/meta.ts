@@ -74,7 +74,7 @@ export { DUPLICATE_SHARDS, LUCKY_ODDS, LUCKY_RANK_SHARDS };
 export const RANK_SHARDS: readonly number[] = [1, 3, 6, 10];
 export const MAX_RANK = RANK_SHARDS.length;
 /** Heroes in a party: the deck the summons draw from, and the run's starting heroes (fewer while fewer are unlocked). */
-export const PARTY_SIZE = 5;
+export const PARTY_SIZE = 4;
 /** Hp and attack grow by this for each rank a hero kind has (1.05 until ranking up became the player's choice: see `docs/notes/hero-progress.md`). */
 export const RANK_MULT = 1.08;
 const SALT = 0x6ac4a;
@@ -416,7 +416,7 @@ export function startedMeta(seed: number): Meta {
   delete m.starter;
   delete m.ranked; // (every earned rank counts, so the tests and tools need no tap)
   m.unlocked = [...HEROES];
-  m.party = [...HEROES];
+  m.party = HEROES.slice(0, PARTY_SIZE);
   m.heroesSeen = [...HEROES];
   // (SPELL-SLOTS: a save from before the slots: the starting three in the slots and all four slots open, as every table was measured)
   m.spellbook = { ...readLoadout(undefined), slots: 4 };
@@ -452,7 +452,7 @@ export const stageCrowns = (stage: number) => 10 + 2 * stage;
 /** Crowns a run's end pays: more the further it got. */
 export const runCrowns = (best: number) => 10 * (best - 1) + best * best;
 
-/** How many heroes a party takes: five, or fewer while fewer are unlocked. */
+/** How many heroes a party takes: four (`SQUAD`), or fewer while fewer are unlocked. */
 export const partySlots = (m: Meta): number => Math.min(PARTY_SIZE, m.unlocked.length);
 
 /** Set the party to these hero kinds: exactly `partySlots` different unlocked kinds. Returns false (and changes nothing) otherwise. */
@@ -482,7 +482,7 @@ function readRanked(raw: unknown, m: Meta): Record<string, number> {
   return out;
 }
 
-/** Saved party that is sane: unlocked kinds, no repeats, at most five. Missing or empty means the first unlocked. */
+/** Saved party that is sane: unlocked kinds, no repeats, at most four (PARTY-FOUR: a party of five from before keeps its first four). Missing or empty means the first unlocked. */
 function readParty(raw: unknown, unlocked: readonly string[]): string[] {
   const kept = Array.isArray(raw) ? [...new Set(raw)].filter((k): k is string => typeof k === 'string' && unlocked.includes(k)).slice(0, PARTY_SIZE) : [];
   return oneMythic(kept.length ? kept : unlocked.slice(0, PARTY_SIZE), k => k);

@@ -27,7 +27,7 @@ import { climbOn, type Climb, type ClimbBeat } from './climb';
 import { applyRules, endBy, joinGuest, ruleEnd, spareIds, type QuestRules } from './questRules';
 import { FOE_BANDS, isBoss } from './foes';
 import { arenaSpots } from './arenaDeploy';
-import { killXp } from './levels';
+import { FOUR, killXp } from './levels';
 import { enterPhase, PHASE2, PHASE_AT } from './bossPhases';
 import { tickWeakness, weakHurt } from './weakness';
 import { AVENGER_CHARGE, FLEE, nemFlees, nemHunt, nemHurt, nemJump, nemMove, nemPrey, nemSpare, nemStart, type UnitNem } from './nemesisTraits';
@@ -489,6 +489,8 @@ export interface Battle {
   spells: SpellState;
   /** The castle's boost for every hero placed. */
   heroBoost?: Boost;
+  /** PARTY-FOUR: the run began with five heroes (`Stage.oldFive`). */
+  oldFive?: boolean;
   /** How much faster every hero walks (the castle's Stable); 1 when unset. */
   heroMove?: number;
   /** The boost the foes of this fight were made with (the fighters a foe calls up take it too). */
@@ -674,6 +676,8 @@ export interface Stage {
   boss?: Boost;
   /** Every hero's boost (the castle's), multiplied into the hero's own; and how fast the king's mana fills. */
   heroes?: Boost;
+  /** PARTY-FOUR: a run begun with five heroes: each fights without the strength four were given (`FOUR` in `levels.ts`). */
+  oldFive?: boolean;
   mana?: number;
   /** KING-FIRST 1: mana the king starts the fight with over `MANA_START` (the Mage Tower's top levels, `towerMana`); unset is none. */
   manaStart?: number;
@@ -776,6 +780,7 @@ export function startBattle(seed: number, band: string | readonly string[] = 'sk
   // (a foggy fight: every shooter sees a tile less far; the weather is data of the board, `weather.ts`)
   if (weatherOf(board) === 'fog') b.fog = FOG_RANGE;
   if (stage.heroes) b.heroBoost = stage.heroes;
+  if (stage.oldFive) b.oldFive = true;
   if (tw?.heroAtk) b.heroBoost = { ...b.heroBoost, atk: (b.heroBoost?.atk ?? 1) * tw.heroAtk };
   // (the foes' boost with the twist's share in it)
   const foes: Boost | undefined = tw?.foeAtk || tw?.foeHp ? { ...stage.foes, hp: (stage.foes?.hp ?? 1) * (tw.foeHp ?? 1), atk: (stage.foes?.atk ?? 1) * (tw.foeAtk ?? 1) } : stage.foes;
@@ -894,6 +899,11 @@ function ambush(b: Battle): void {
 export function addUnit(b: Battle, defId: string, u: number, v: number, boost: Boost = {}, tag?: number): Unit {
   const def = UNITS[defId];
   const castle = def.side === 'hero' ? b.heroBoost : undefined;
+  // (PARTY-FOUR: a run begun with five: the lift the level now carries is taken back out)
+  if (b.oldFive && def.side === 'hero' && !def.summon) {
+    const k = FOUR.lift(boost.level ?? 1);
+    boost = { ...boost, hp: (boost.hp ?? 1) / k, atk: (boost.atk ?? 1) / k };
+  }
   const eq = def.side === 'hero' ? boost.equip : undefined;
   // (a hero's six scores: health by CON, blows by its blow ability, from its level, rank, grade, talents and gear; STATS batch 2)
   const st = def.side === 'hero' && !def.summon ? statMults(defId, boost) : undefined;
