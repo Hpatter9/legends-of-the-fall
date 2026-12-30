@@ -22,6 +22,7 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, statSync
 import { chromiumPath } from '../lib/browser.mjs';
 import { settled } from '../lib/settledSave.mjs';
 import { listedFiles as listedIn, listFaults as faultsIn } from './list.mjs';
+import { lightThree } from '../lib/chapel.mjs';
 const { chromium } = createRequire(existsSync('/opt/node-tools/node_modules/playwright') ? '/opt/node-tools/node_modules/' : import.meta.url)('playwright');
 
 const args = process.argv.slice(2);
@@ -189,9 +190,9 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
     await tapSel('#kingPick .kpKing');
     await wait(400);
     await tapSel('#kingPick .omPrimary');
-    await page.waitForSelector('#starter .omChoice', { timeout: 30000 });
+    await page.waitForSelector('#starter .stWin', { timeout: 30000 });
     await wait(600);
-    await tapSel('#starter .omChoice');
+    await lightThree(page);
     await wait(400);
     await tapSel('#starter .omPrimary');
     at('a new save: the first fight');

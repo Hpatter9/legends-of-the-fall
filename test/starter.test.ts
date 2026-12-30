@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadMeta, newMeta, needsStarter, partySlots, pickStarter, saveMeta, startedMeta } from '../src/sim/meta';
-import { CLASS_NAMES, CLASS_OF, FIXED_PACKS, PACK_SIZE, packNamed, starterPacks, STARTER_PACKS, readStarter } from '../src/sim/starter';
+import { CLASS_NAMES, CLASS_OF, FIXED_PACKS, PACK_SIZE, packNamed, starterPacks, STARTER_PACKS, readStarter, CHAPEL_ROWS, lightWindow, offerLit } from '../src/sim/starter';
 import { ALL_HEROES, HEROES } from '../src/sim/units';
 import { ARMY_START_GOLD, armyRun, boostOf, heroOf, startStage, SQUAD, summon } from '../src/sim/run';
 import { fight, place, playOut } from '../src/sim/battle';
 import { ARMIES } from '../src/sim/armies';
 import { DEPLOY_ROWS, standable, tileAt } from '../src/sim/board';
+import { ROW_HEAD, WIN_WORDS, callWords, chapelLay, chapelWords, lightStep } from '../src/chapelRules';
+import { ARCH } from '../src/heroWindowRules';
 import { PULL_HEROES } from '../src/sim/unlockRules';
 
 const store = () => {
@@ -192,4 +194,58 @@ test('the first run works with any pack: a run starts from the three, and a figh
     playOut(b);
     assert.ok(b.phase === 'won' || b.phase === 'lost');
   }
+});
+
+// THE DARK CHAPEL (docs/notes/dark-chapel.md): the page lights three windows of nine, one a row, in place of taking a whole group.
+test('the chapel: three rows of three, the same nine heroes as the groups, each standing where its row says', () => {
+  assert.equal(CHAPEL_ROWS.length, PACK_SIZE);
+  const all = CHAPEL_ROWS.flatMap((r) => r.heroes);
+  assert.deepEqual([...all].sort(), FIXED_PACKS.flatMap((p) => p.heroes).sort());
+  for (const k of CHAPEL_ROWS[0].heroes) assert.ok(['front', 'striker'].includes(CLASS_OF[k]), k);
+  for (const k of CHAPEL_ROWS[2].heroes) assert.ok(['shooter', 'caster', 'support'].includes(CLASS_OF[k]), k);
+});
+
+test('the chapel: a tap lights a window, puts out its row\'s other, and puts out a lit one', () => {
+  let lit: (string | null)[] = [null, null, null];
+  lit = lightWindow(lit, 'ranger');
+  assert.deepEqual(lit, [null, null, 'ranger']);
+  lit = lightWindow(lightWindow(lit, 'knight'), 'minotaur');
+  assert.deepEqual(lit, ['minotaur', null, 'ranger']);
+  assert.equal(callWords(lit), 'One still to light');
+  lit = lightWindow(lit, 'ranger');
+  assert.deepEqual(lit, ['minotaur', null, null]);
+  assert.deepEqual(lightWindow(lit, 'archer'), lit, 'a hero with no window changes nothing');
+  assert.equal(chapelWords(lit, 'minotaur')[0].startsWith('Asterion'), true);
+  assert.deepEqual(chapelWords(lit, 'ranger'), chapelWords([null, null, null], null), 'one put out is not spoken of');
+});
+
+test('the chapel: any of the 27 trios is taken, kept across a reload, and never asked for twice; two lit are not enough', () => {
+  const [a, b, c] = CHAPEL_ROWS.map((r) => r.heroes);
+  for (const x of a) for (const y of b) for (const z of c) {
+    const m = newMeta(3);
+    assert.ok(pickStarter(m, offerLit(m.starter, [x, y, z])));
+    const s = store();
+    saveMeta(m, s);
+    const back = loadMeta(1, s);
+    assert.equal(needsStarter(back), false);
+    assert.deepEqual([back.party, back.unlocked, back.starter], [[x, y, z], [x, y, z], m.starter]);
+    assert.equal(offerLit(back.starter, [x, y, z]), -1);
+  }
+  const m = newMeta(4);
+  for (const bad of [['knight', null, 'cleric'], ['knight', 'mercenary'], ['cleric', 'mercenary', 'knight'], ['knight', 'mercenary', 'archer']]) assert.equal(offerLit(m.starter, bad), -1);
+  assert.deepEqual(m.starter, newMeta(4).starter, 'nothing changed');
+  assert.equal(offerLit(undefined, ['knight', 'mercenary', 'cleric']), -1);
+});
+
+test('the chapel: the nine windows fit any upright phone, and a light rises and falls to its end', () => {
+  for (const [w, h] of [[393, 676], [360, 600], [412, 740], [320, 480], [480, 900]]) {
+    const L = chapelLay(w, h);
+    assert.ok(L.w <= L.cell && L.sill + WIN_WORDS <= L.row + 0.01 && L.sill > ROW_HEAD, `${w}x${h}`);
+    assert.ok(L.kx >= 0.99 && L.kx <= 1.06 && Math.abs(L.w - ARCH.w * L.s * L.kx) < 0.01, `${w}x${h}: ${L.kx}`);
+  }
+  let k = 0;
+  for (let i = 0; i < 80; i++) k = lightStep(k, true, 16, false);
+  assert.equal(k, 1);
+  for (let i = 0; i < 40; i++) k = lightStep(k, false, 16, false);
+  assert.equal(k, 0);
 });

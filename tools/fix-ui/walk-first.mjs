@@ -6,6 +6,7 @@
 // Each scene opens its own page (its own save), takes its pictures with `shot` and closes; a scene that fails is logged ("FAIL scene")
 // and the walk goes on. `--list` names the scenes.
 import { saveOf, clear, shot, finish, SIZES, browser, base } from './lib.mjs';
+import { lightThree } from '../lib/chapel.mjs';
 
 const args = process.argv.slice(2);
 const wAt = args.indexOf('--w');
@@ -90,16 +91,15 @@ async function begin(page, { shots = false, king = 0, pack = 0 } = {}) {
   await wait(page, 300);
   await tapSel(page, '#kingPick .omPrimary');
   for (let i = 0; i < 40; i++) {
-    if (await page.evaluate(() => !!document.querySelector('#starter .omChoice'))) break;
+    if (await page.evaluate(() => !!document.querySelector('#starter .stWin'))) break;
     await tapText(page, /^Skip/);
     await wait(page, 500);
   }
-  await page.waitForSelector('#starter .omChoice', { timeout: 60000 });
+  await page.waitForSelector('#starter .stWin', { timeout: 60000 });
   await wait(page, 900);
   if (shots) await shot(page, 'boot-starter-0');
-  const packs = await page.evaluate(() => [...document.querySelectorAll('#starter .omChoice')].map((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + 40]; }));
-  if (shots) for (let i = 0; i < packs.length; i++) { await page.touchscreen.tap(...packs[i]); await shot(page, `boot-starter-${i + 1}`); }
-  await page.touchscreen.tap(...packs[pack]);
+  await lightThree(page, pack);
+  if (shots) await shot(page, 'boot-starter-lit');
   await wait(page, 300);
   await tapSel(page, '#starter .omPrimary');
 }

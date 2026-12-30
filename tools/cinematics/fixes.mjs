@@ -6,6 +6,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { lightThree } from '../lib/chapel.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const [root = 'out/web', out = 'docs/samples'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -47,8 +48,8 @@ for (let i = 0; i < 40 && (await up()); i++) {
 }
 ok('the opening was stepped through, with its king shot and its goat shot', shotKing && shotGoat);
 if (await up()) await page.click('.csSkip');
-await page.waitForSelector('#starter .stPack', { timeout: 30000 });
-await page.click('#starter .stPack');
+await page.waitForSelector('#starter .stWin', { timeout: 30000 });
+await lightThree(page);
 await page.click('#starter .stGo');
 await page.waitForTimeout(2000);
 
