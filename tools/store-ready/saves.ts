@@ -5,6 +5,7 @@ import { meta as hallMeta } from '../hall/saves';
 
 export function meta() {
   const m = hallMeta();
+  m.party = ['knight', 'samurai', 'wizard', 'cleric'];
   m.stones = 40;
   m.crowns = 48000;
   m.castle = { ...m.castle, treasury: 4, barracks: 6, armoury: 5, mageTower: 5, stable: 4, library: 4, chapel: 3, hall: 3 };

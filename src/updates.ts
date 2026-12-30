@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.827.0',
+    date: '2026-12-30',
+    title: 'Embers and Ash',
+    notes: ['Great blows hold for a beat, and foes flash and buckle when struck.', 'Foes fall by what felled them: burnt to ash, frozen and shattered, shocked, drained, melted, turned to light or thrown.', 'Spells flow more smoothly, light up the ground and the fighters near them, and leave embers, frost and scorch marks behind.', 'Ultimates flood the field with light and throw foes off their feet.'],
+  },
+  {
     version: '0.826.0',
     date: '2026-12-30',
     title: 'Four Against the Dark',

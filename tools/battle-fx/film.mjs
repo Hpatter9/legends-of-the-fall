@@ -36,6 +36,9 @@ const port = srv.address().port;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, hasTouch: true, reducedMotion: has('--reduced') ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
 const page = await ctx.newPage();
+// (`--without smooth,freeze`: the fight with those parts of its feel left out (`feelRules.ts`), for a clip beside it)
+const WITHOUT = opt('--without', '').split(',').filter(Boolean);
+if (WITHOUT.length) await page.addInitScript((off) => { window.__feelOff = off; }, WITHOUT);
 await page.addInitScript(() => { window.__now = performance.now.bind(performance); });
 // (`--low`: a phone short of memory, IPHONE-MEMORY: the half-size sheets; the effects' pictures it asked for are named at the end)
 if (has('--low')) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 2 }));
@@ -92,8 +95,10 @@ await page.evaluate((casts) => {
   window.__log = [];
   window.__ms = 0;
   const show = g.fx.show.bind(g.fx);
+  // (where a fighter stands on the screen, css px: for a close look at a fall)
+  const where = (id) => { const s = g.fx.sprites.get(id); if (!s) return null; const p = g.fx.root.toGlobal({ x: s.x, y: s.y }), r = g.app.canvas.getBoundingClientRect(); return [Math.round(p.x + r.x), Math.round(p.y + r.y)]; };
   g.fx.show = (b, events) => {
-    for (const e of events) if (['hit', 'heal', 'shot', 'arc', 'skill', 'spell', 'area', 'boom'].includes(e.kind)) window.__log.push({ at: Math.round(window.__ms), t: b.t, ...e, crit: !!e.crit, def: b.units.find((u) => u.id === (e.by ?? e.from))?.def, on: b.units.find((u) => u.id === e.to)?.def });
+    for (const e of events) if (['hit', 'heal', 'shot', 'arc', 'skill', 'spell', 'area', 'boom'].includes(e.kind)) window.__log.push({ at: Math.round(window.__ms), t: b.t, ...e, crit: !!e.crit, def: b.units.find((u) => u.id === (e.by ?? e.from))?.def, on: b.units.find((u) => u.id === e.to)?.def, ...(e.killed ? { spot: where(e.to) } : {}) });
     show(b, events);
   };
   // (the king's casts, at the same tick of every film: the mana given, so nothing but the clock decides)
@@ -140,8 +145,13 @@ else {
   enc = new Promise((ok) => ff.on('close', ok));
 }
 const MS = 1000 / FPS;
+let ULT = opt('--ult', '') ? opt('--ult', '').split('@') : null;
 // (`--spells`: for looking at the king's spells: each on the foe nearest the heroes, the fighters hard to fell, and where each landed in the log)
 if (has('--spells')) await page.evaluate(() => { window.__near = true; for (const u of window.__game.b.units) { u.maxHp *= u.side === 'foe' ? 30 : 6; u.hp = u.side === 'foe' ? u.maxHp : Math.round(u.maxHp * 0.5); } });
+// (`--frail 0.3`: the foes at that share of their health and the heroes at six times theirs, for looking at the falls)
+if (has('--frail')) await page.evaluate((k) => { for (const u of window.__game.b.units) { u.maxHp = Math.max(1, Math.round(u.maxHp * (u.side === 'foe' ? k : 6))); u.hp = u.maxHp; } }, Number(opt('--frail', 0.3)));
+// (`--falls ash,shatter`: the foes fall each as the next of these, whatever felled them, for looking at every kind in one film)
+if (has('--falls')) await page.evaluate((kinds) => { let i = 0; window.__game.fx.fellBy = () => kinds[i++ % kinds.length]; }, opt('--falls', '').split(','));
 for (let t = 0; t < FROM; t += MS) await tick(MS);
 await page.evaluate(() => (window.__filmFrom = window.__ms));
 let last = -1e9;
@@ -172,6 +182,11 @@ for (let t = 0; t < SECS * 1000; t += MS) {
     const tiles = [[0, 0], [2, 0], [0, 2], [2, 2]].map(([du, dv]) => ({ u: mid.u - 1 + du, v: mid.v - 1 - dv })).filter((q) => q.u >= 0 && q.u < w && q.v >= 0);
     g.fx.show(b, what.startsWith('trap:') ? tiles.map((q) => ({ kind: 'fieldTrap', what: what.slice(5), ...q })) : [{ kind: 'hazard', phase: 'go', what, ms: 0, tiles: tiles.map((q) => q.v * w + q.u) }]);
   }, [PARADE[Math.floor(t / GAP)], PARTY[0]]);
+  // (`--ult wizard@1000`: that hero's ultimate fired by hand, ms into the film)
+  if (ULT && t >= Number(ULT[1])) {
+    await page.evaluate((def) => { const u = window.__game.b.units.find((h) => h.def === def && h.alive); if (!u) return; u.charge2 = 100; document.querySelector(`.fhRow[data-unit="${u.id}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, ULT[0]);
+    ULT = null;
+  }
   await tick(MS);
   if (has('--cost')) {
     // (the middle of seven drawings of this very moment, waited for to the last pixel)

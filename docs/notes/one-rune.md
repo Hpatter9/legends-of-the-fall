@@ -39,7 +39,18 @@ unchanged, one rune costs little, as a run finds few runes: the runes worn are w
 | Legendary | 6.21 | 6.03 |
 | Mythic | 3.13 | 3.21 |
 
-The differences are within the noise of 72 runs a cell, so the numbers stand as they are. They are measured again once the party of four is in, and any gap is made up by `RUNE_SCALE` or `RUNE_STATS` alone.
+The differences are within the noise of 72 runs a cell, so the numbers stand as they are. 
+Measured again with the party of four (`--party knight,archer,wizard,cleric --runs 8`), its strength as released in 0.826.0:
+
+| Tier | Waves won, three | Waves won, one |
+| --- | --- | --- |
+| Normal | 9.36 | 9.01 |
+| Hard | 9.83 | 9.92 |
+| Elite | 9.06 | 8.97 |
+| Legendary | 6.94 | 6.60 |
+| Mythic | 3.33 | 3.39 |
+
+One rune costs an eighth of a wave on average, again within the noise, so the runes' numbers stay as they are.
 
 ## Checks
 

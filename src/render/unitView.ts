@@ -35,6 +35,7 @@ import { heroLook, rearView, formScale } from './heroFacing';
 import { breathes, emitOffset, emitWorld, reachOffset, ultEmitOffset } from './emitRules';
 import { VFX } from './vfxArt';
 import { paintSprite } from './cinematicArt';
+import { FALL_MS, FLASH_MS, fallPose, flashAt, HOP_MS, hop, SQUASH_MS, squash, type Fell } from './feelRules';
 import { deathKind, maxStatuses, statusesOf } from './fxRules';
 import { saverOn } from '../settings';
 import { badgeOf } from '../sim/levels';
@@ -102,6 +103,13 @@ function flatFilter(color: number): ColorMatrixFilter {
   f.matrix = [0, 0, 0, 0, ((color >> 16) & 255) / 255, 0, 0, 0, 0, ((color >> 8) & 255) / 255, 0, 0, 0, 0, (color & 255) / 255, 0, 0, 0, 1, 0];
   return f;
 }
+
+/** BATTLE-SENSE: a body lit up is its own shape in one flat colour laid over it, a filter for each, so only so many are lit so at once; the
+ *  rest of a crowd have their picture added over themselves, which costs nothing and shows less. */
+const LIT_MOST = 4;
+let litNow = 0;
+const LIT = new Map<number, ColorMatrixFilter>();
+const litFilter = (tint: number): ColorMatrixFilter => LIT.get(tint) ?? LIT.set(tint, flatFilter(tint)).get(tint)!;
 
 /** The Nemesis War (`sim/nemesis.ts`): each rank's colour, for its name plate and the rim round its body (a steady tint, never a pulse). */
 export const NEM_COLOURS: Readonly<Record<string, number>> = { lieutenant: 0xc0443a, captain: 0x9a55d0, warchief: 0xe0a830 };
@@ -581,6 +589,14 @@ export class UnitSprite {
       lift += this.thrown.lift;
       rot += this.thrown.rot;
     }
+    // (BATTLE-SENSE: felled by fire, ice and the rest: some fall standing, their last picture held)
+    this.clockT = t;
+    if (u.alive) this.felled = null;
+    const fallen = this.felled ? fallPose(this.felled.how, Date.now() - this.felled.real, !!this.reduced?.matches) : null;
+    if (fallen?.stands) {
+      anim = 'hurt';
+      frame = 0;
+    } else if (fallen && this.felled?.how === 'jolt') frame = Math.floor((Date.now() - this.felled.real - 0.42 * FALL_MS.jolt) / 90);
     const list = rowFrames(this.sheet, row ?? anim);
     const action = row ?? anim;
     if (attackProgress !== undefined && (action === 'attack' || action === 'attack2') && hasRow(this.sheet, action)) {
@@ -617,6 +633,25 @@ export class UnitSprite {
       this.body.x += flairDx;
       this.body.scale.x *= flairScale;
       this.body.scale.y *= flairScale;
+    }
+    const since = u.alive ? this.sinceHit(t) : 1e9;
+    if (this.hit && since < SQUASH_MS && !this.reduced?.matches) {
+      const sq = squash(since, this.hit.f);
+      this.body.scale.x *= sq.x;
+      this.body.scale.y *= sq.y;
+      this.body.rotation += sq.lean * this.hit.way;
+    }
+    if (fallen) {
+      this.body.scale.x *= fallen.sx;
+      this.body.scale.y *= fallen.sy;
+      this.body.x += fallen.dx * this.felled!.way;
+      this.body.y -= fallen.lift;
+      this.body.rotation += fallen.rot * this.felled!.way;
+    }
+    if (this.thrownUp) {
+      const ms = Date.now() - this.thrownUp.real;
+      if (ms >= HOP_MS) this.thrownUp = null;
+      else this.body.y -= this.thrownUp.high * hop(ms);
     }
     if (this.thrown) this.body.x += this.thrown.x;
     this.body.visible = !this.thrown?.hid;
@@ -673,7 +708,8 @@ export class UnitSprite {
     this.drawMergeRim(bob - lift, rot);
     this.drawAimRim(u.alive, bob - lift, rot);
     // a blink of white when struck
-    if (u.hurtAt !== undefined && t - u.hurtAt < 90 && u.alive) this.flash = 1;
+    // (BATTLE-SENSE: a blow's own light, `lightUp` below, is instead of this one)
+    if (u.hurtAt !== undefined && t - u.hurtAt < 90 && u.alive && since >= FLASH_MS) this.flash = 1;
     // (its ailments: their parts and chips, and the tint of the latest that has one (burning orange, frozen ice blue...); a flash wins over it)
     this.ail.update(u, this.tall, t, this.reduced?.matches ?? false, saverOn(), this.sizeNow, eyesOf(this.sheet), this.body.y);
     this.body.tint = this.flash > 0 ? 0xffb0b0 : ailmentTint(this.ail.shown) ?? (u.ashen ? ASHEN : 0xffffff);
@@ -688,13 +724,18 @@ export class UnitSprite {
     this.drawPerkMark(u.alive ? perkMark(u.pk) : undefined, t, bob - lift);
     this.drawAim(u.alive, arcLift, Math.max(1, (u.size ?? 1) * 0.9) * (def.flies ? 0.8 : 1));
     // (the fallen go dark as they burn away, or grey as they turn to stone)
-    if (!u.alive || rising < 1) {
+    if (fallen) this.body.tint = mixTint(0xffffff, fallen.tint, fallen.k);
+    else if (!u.alive || rising < 1) {
       const kind = deathKind(def.name, u.side);
       // (a burnt or stony fallen hero's colour comes back as it gets up, not all at once)
       const k = u.alive ? 1 - rising : Math.max(0, Math.min(1, (t - (u.diedAt ?? 0)) / 700));
       if (kind === 'burn') this.body.tint = mixTint(0xffffff, 0x2a1008, k);
       else if (kind === 'stone') this.body.tint = mixTint(0xffffff, 0x8e9488, k);
     }
+    const flash = fallen ? fallen.glow : this.hit && !this.reduced?.matches ? flashAt(since, this.hit.f) : 0;
+    // (a spell going off near it: its own picture added over itself in that colour, no filter)
+    if (flash <= 0.12 && this.shine > 0.02) this.lightUp(this.shine, this.shineTint, true);
+    else this.lightUp(flash, fallen ? fallen.glowTint : this.hit?.tint ?? 0xffffff);
     this.flash = Math.max(0, this.flash - 0.2);
     this.drawStatuses(u, t, dx);
     this.kx *= 0.8;
@@ -707,6 +748,7 @@ export class UnitSprite {
     // Fallen heroes stay where they fell so a life can raise them; foes fade away.
     const dead = u.alive || (u.side === 'hero' && !def.summon) ? 0 : t - (u.diedAt ?? 0);
     this.root.alpha = (dead > FADE_FROM ? Math.max(0, 1 - (dead - FADE_FROM) / FADE_MS) : this.solid) * (u.pk?.raised === 'image' || u.pk?.raised === 'twin' ? 0.7 : 1);
+    if (fallen) this.root.alpha = Math.min(this.root.alpha, fallen.alpha);
     // (a burrower underground is not seen: the page draws its mound instead, RPG-SPELLS)
     if (u.under) this.root.alpha = 0;
     // (MERGE-FLAIR: a ninja gone in its smoke for a moment)
@@ -880,6 +922,7 @@ export class UnitSprite {
     this.root.zIndex = st.z;
     this.x = st.x;
     this.y = st.y;
+    this.lightUp(0, 0xffffff);
     this.root.alpha = st.alpha * this.solid;
     this.root.visible = st.alpha > 0;
   }
@@ -890,6 +933,9 @@ export class UnitSprite {
     this.barKey = '';
     this.kx = this.ky = this.flash = 0;
     this.popAt = this.burstAt = -1;
+    this.hit = this.felled = this.thrownUp = null;
+    this.shine = 0;
+    this.lightUp(0, 0xffffff);
     this.root.alpha = 1;
     this.root.visible = true;
     this.bar.clear();
@@ -898,6 +944,85 @@ export class UnitSprite {
   }
 
   /** A blow pushes it a little way along (dx, dy), and it eases back. */
+  /** BATTLE-SENSE: an ultimate has struck it: lit, pressed, and thrown `high` px off its feet (by the page's clock: the fight is held). */
+  hurlUp(high: number, tint: number, way: number): void {
+    this.struck(1, tint, way);
+    this.thrownUp = { high, real: Date.now() };
+  }
+  private thrownUp: { high: number; real: number } | null = null;
+
+  /** BATTLE-SENSE: a blow has landed: how hard (0 to 1), the colour it lights the body in, and the way it came (1 rightward, -1 left). */
+  struck(f: number, tint: number, way: number): void {
+    // (a small blow does not cut a great one's short)
+    if (this.hit && Date.now() - this.hit.real < 110 && this.hit.f > f) return;
+    this.hit = { f, tint, way, t: this.clockT, real: Date.now() };
+  }
+  private hit: { f: number; tint: number; way: number; t: number; real: number } | null = null;
+  /** The fight's clock as it was last drawn. */
+  private clockT = 0;
+  /** Its flash: its own picture again, added over it. */
+  private lit?: Sprite;
+
+  /** Ms since the blow, by the fight's clock (a held beat keeps the body at its height), or by the page's once the fight's has stopped. */
+  private sinceHit(t: number): number {
+    return this.hit ? Math.max(t - this.hit.t, Date.now() - this.hit.real - 160) : 1e9;
+  }
+
+  /** It is felled so (`fallPose`), thrown `way`. */
+  fallTo(how: Fell, way: number): void {
+    this.felled = { how, way, real: Date.now() };
+  }
+  private felled: { how: Fell; way: number; real: number } | null = null;
+  /** How far a great blow has thrown its body from where it stood, px. */
+  get thrownBy(): number {
+    return this.felled?.how === 'hurl' ? this.felled.way * 26 : 0;
+  }
+
+  /** The light laid over the body: a blow's, or its fall's. */
+  /** BATTLE-SENSE: how strongly a spell nearby lights it now, and in what colour (`Fx.stepLights`, each frame; 0: not at all). */
+  shine = 0;
+  shineTint = 0xffffff;
+
+  private lightUp(strength: number, tint: number, soft = false): void {
+    if (strength <= 0.01) {
+      if (this.lit) this.lit.visible = false;
+      this.unlight();
+      return;
+    }
+    if (!this.lit) {
+      this.lit = new Sprite();
+      this.root.addChildAt(this.lit, this.root.getChildIndex(this.body) + 1);
+      this.root.once('destroyed', () => this.unlight());
+    }
+    const l = this.lit;
+    l.visible = this.body.visible;
+    l.texture = this.body.texture;
+    l.anchor.copyFrom(this.body.anchor);
+    l.position.copyFrom(this.body.position);
+    l.scale.copyFrom(this.body.scale);
+    l.rotation = this.body.rotation;
+    if (soft) this.unlight();
+    else if (!this.litFlat && litNow < (saverOn() ? 1 : LIT_MOST)) {
+      litNow++;
+      this.litFlat = true;
+    }
+    const key = this.litFlat ? tint : -1 - tint;
+    if (key !== this.litKey) {
+      this.litKey = key;
+      l.filters = this.litFlat ? [litFilter(tint)] : [];
+      l.blendMode = this.litFlat ? 'normal' : 'add';
+      l.tint = this.litFlat ? 0xffffff : tint;
+    }
+    l.alpha = strength;
+  }
+  private litFlat = false;
+  private litKey?: number;
+  private unlight(): void {
+    if (!this.litFlat) return;
+    this.litFlat = false;
+    litNow--;
+  }
+
   nudge(dx: number, dy: number): void {
     this.kx = dx;
     this.ky = dy;
