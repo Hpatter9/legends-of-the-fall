@@ -31,7 +31,7 @@ import { HAZARD_LOOKS } from './hazardLooks';
 import { flicker, sway } from './ambient';
 import { CLIFF_DROP, CLIFF_FADE_FROM, cliffTiles } from './vistaRules';
 import { VISTA_PAINTED } from '../vistaArtData';
-import { boardKey, prebuildNow, RETIRE_DRAW_EACH, RETIRE_SLICE_MS, retireNow } from './handOverRules';
+import { bakeSlice, boardKey, prebuildNow, RETIRE_DRAW_EACH, RETIRE_SLICE_MS, retireNow } from './handOverRules';
 import { faceOf, FACE_NAMES, FLOORS, floorRoles, fringesOf, pathOf, ROLES, seamsOf, slotOf, type Fringe, type Role } from './floorRules';
 import { floorArt, gradedGround, loadFloorArt, type FloorArt } from './floorArt';
 import { turnTile } from '../sim/turn';
@@ -391,7 +391,19 @@ export class BoardView {
     this.board = b;
     this.rot = rot;
     if (!keepOld) {
-      for (const c of this.root.removeChildren()) if (!this.keep.includes(c)) c.destroy({ children: true });
+      // (WAVE-START: the tiles taken down (the section the march laid, a hundred columns and what stands on them) go to the bin and are
+      //  destroyed a slice a frame: destroyed here, they were the most of the deploy's build. All else on the stage goes at once, as others
+      //  ask whether it is gone)
+      this.settleRetire();
+      const tiles = new Set<Container>([...(this.built?.tiles ?? []), ...(this.old?.tiles ?? [])]);
+      for (const c of this.root.removeChildren()) {
+        if (tiles.has(c)) this.bin.push(c);
+        else if (!this.keep.includes(c)) c.destroy({ children: true });
+      }
+      if (this.old) this.binLeases.push(...this.old.tex);
+      this.old = null;
+      if (this.built) this.binLeases.push(...this.built.tex);
+      this.built = null;
       this.ringStones = [];
       this.dropOld();
       this.rows.clear();
@@ -508,7 +520,7 @@ export class BoardView {
   /** MARCH-STUTTER: the old section being made into its picture (`retire`): its tiles made a few a frame (`steps`, until `made`), then
    *  drawn into the picture a few a frame (`drawn` of `layer`'s children so far, into `rt`), then the picture taken in the place of the
    *  live tiles on a still frame. */
-  private retiring: { scene: Scene; free: boolean; steps: Generator<void, Built, void>; made: Built | null; layer: Container | null; rt: RenderTexture | null; at: { x: number; y: number }; drawn: number } | null = null;
+  private retiring: { scene: Scene; free: boolean; steps: Generator<void, Built, void>; made: Built | null; layer: Container | null; rt: RenderTexture | null; at: { x: number; y: number }; drawn: number; res?: number } | null = null;
   /** Made things no longer drawn, destroyed a few a frame (a section's hundred tiles destroyed at once was a stop of its own). */
   private bin: Container[] = [];
   private binLeases: ColumnLease<Texture>[] = [];
@@ -544,7 +556,7 @@ export class BoardView {
       c.sortChildren();
       const b = c.getLocalBounds();
       // (MAP-SENSE: the section just walked off is drawn as sharp as the one fought on, which it lies against: `softenOld`)
-      const res = 1;
+      const res = r.res ?? 1;
       // (as `generateTexture` sizes its picture)
       const w = Math.max(b.width, 1 / res) | 0;
       const h = Math.max(b.height, 1 / res) | 0;
@@ -588,7 +600,8 @@ export class BoardView {
       if (r.rt && r.layer && !this.baked.has(r.scene.board)) {
         r.rt.source.updateMipmaps();
         this.baked.set(r.scene.board, { tex: r.rt, x: r.at.x, y: r.at.y });
-        this.softenOld(r.scene.board);
+        // (WAVE-START: the one further back is drawn down on a still frame of its own (`pump`), not in the one this picture is taken in)
+        this.toSoften = r.scene.board;
         this.dropOldestBaked();
       } else r.rt?.destroy(true);
     } finally {
@@ -782,8 +795,14 @@ export class BoardView {
   /** Bake one waiting section (called each frame, so a long map comes up a section a frame). */
   pump(still = true): void {
     this.pumpWarm();
+    const at = this.toSoften;
+    if (at && still) {
+      this.toSoften = null;
+      this.softenOld(at);
+    }
     this.stepRetire(still);
     const s = this.toBake[0];
+    if (!s) this.dropBaking();
     if (!s || !art) return;
     // (a section is baked once, so it waits a moment for its land's floor sheet: `floorArt.ts`)
     const hold = FLOORS[s.board.area].hold;
@@ -802,9 +821,63 @@ export class BoardView {
       }
       return;
     }
-    this.toBake.shift();
-    this.bake(s);
+    this.stepBake(still);
+  }
+
+  /** WAVE-START: a finished section behind the board being made into its picture, a slice a frame as the one walked off is (a run carried on
+   *  part-way has every section behind it to make: each was made whole in one frame, a second or more on a slowed phone, one after another).
+   *  It waits in `toBake` until it is done, and is thrown away if it is wanted no longer. */
+  private baking: NonNullable<BoardView['retiring']> | null = null;
+  private bakedAt = 0;
+  private stepBake(still: boolean): void {
+    const was = this.baking;
+    const s = (was && this.toBake.find((x) => x.board === was.scene.board && x.rot === was.scene.rot)) || this.toBake[0];
+    if (was && (s.board !== was.scene.board || s.rot !== was.scene.rot)) this.dropBaking();
+    if (!this.renderer || this.baked.has(s.board)) return this.bakeDone(s);
+    const last = this.scenesWanted[this.scenesWanted.length - 1]?.board === s.board;
+    const r = (this.baking ??= { scene: s, free: true, steps: this.sectionSteps({ ...s.board, landmark: undefined, landmarkAt: undefined }, s.look, { rot: s.rot, ou: 0, ov: 0, w: s.board.w, d: s.board.d }, undefined, true), made: null, layer: null, rt: null, at: { x: 0, y: 0 }, drawn: 0, res: s.board.w >= 12 && !last ? 0.5 : 1 });
+    const t0 = performance.now();
+    const slice = bakeSlice(still, t0 - this.bakedAt);
+    this.bakedAt = t0;
+    const more = () => performance.now() - t0 < slice;
+    try {
+      while (!r.made && more()) {
+        const x = r.steps.next();
+        if (x.done) r.made = x.value;
+      }
+      if (r.made && more()) this.drawRetire(r, more);
+    } catch (err) {
+      // (a section that cannot be made is left out, as it was, and the rest go on)
+      this.dropBaking();
+      this.toBake = this.toBake.filter((x) => x !== s);
+      throw err;
+    }
+    if (!r.made || !r.rt || !r.layer || r.drawn < r.layer.children.length) return;
+    r.rt.source.updateMipmaps();
+    this.baked.set(s.board, { tex: r.rt, x: r.at.x, y: r.at.y });
+    r.rt = null;
+    this.dropBaking();
+    if (last) this.toSoften = s.board;
+    this.dropOldestBaked();
+    this.bakeDone(s);
+  }
+  private bakeDone(s: Scene): void {
+    this.toBake = this.toBake.filter((x) => x !== s);
     this.place(s);
+  }
+
+  /** What was made for the section being baked goes to the bin (its picture too, if it was not taken in). */
+  private dropBaking(): void {
+    const r = this.baking;
+    this.baking = null;
+    if (!r) return;
+    r.rt?.destroy(true);
+    if (!r.made) return void this.draining.push(r.steps);
+    if (r.layer) {
+      this.bin.push(...r.layer.removeChildren());
+      r.layer.destroy();
+    } else this.bin.push(...r.made.tiles);
+    this.binLeases.push(...r.made.tex);
   }
 
   private floorAsked = new Set<string>();
@@ -838,7 +911,8 @@ export class BoardView {
     }
   }
 
-  private bake(s: Scene): void {
+  /** A section baked whole, in one go: only the tools' yardstick now (`measure.mjs --check-bake`); the game bakes it a slice a frame (`stepBake`). */
+  bake(s: Scene): void {
     if (this.baked.has(s.board) || !this.renderer) return;
     this.bakeBuilt(s, this.section({ ...s.board, landmark: undefined, landmarkAt: undefined }, s.look, { rot: s.rot, ou: 0, ov: 0, w: s.board.w, d: s.board.d }));
   }
@@ -873,6 +947,7 @@ export class BoardView {
 
   /** MAP-SENSE: only the big section beside the host is kept at the board's own sharpness; one further back is drawn down to half (a quarter
    *  of the memory) as the next takes its place. It used to be half from the first, and looked blocky against the live section it touches. */
+  private toSoften: Board | null = null;
   private softenOld(but: Board): void {
     if (!this.renderer) return;
     for (const [b, was] of this.baked) {
@@ -923,6 +998,7 @@ export class BoardView {
   forget(): void {
     this.settleRetire();
     this.dropPrebuilt();
+    this.dropBaking();
     this.dropWarm();
     this.toBake.length = 0;
     this.columns.clear();

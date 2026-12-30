@@ -23,6 +23,12 @@ export const quiet = (run: number): boolean => run >= QUIET_FRAMES;
  *  `RETIRE_SLICE_MS` of each frame from the party's arrival (the phone's frame is about 16 ms), and the picture itself, drawn in one go,
  *  taken in their place on a still frame. Until then its live tiles stay on show, as they were. */
 export const RETIRE_SLICE_MS = 3;
+/** WAVE-START: how much of a frame goes to a section of the road behind being made into its picture as a run is carried on part-way (ms).
+ *  While the camera moves, a slice as under the march. On a still frame more, so they are all there sooner: a quarter of the time between
+ *  frames where a device draws few of them (`gap`), and never more than `BAKE_SLICE_MOST`. */
+export const BAKE_SLICE_MS = 8;
+export const BAKE_SLICE_MOST = 24;
+export const bakeSlice = (still: boolean, gap: number): number => (still ? Math.min(BAKE_SLICE_MOST, Math.max(BAKE_SLICE_MS, gap / 4)) : RETIRE_SLICE_MS);
 export const retireNow = (still: boolean): boolean => still;
 /** The section's things drawn into its picture at a time (each a column with what stands on it), in depth order onto what is drawn. */
 export const RETIRE_DRAW_EACH = 12;
