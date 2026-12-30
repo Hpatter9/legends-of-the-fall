@@ -37,6 +37,8 @@ import { ENTRANCE_SETTINGS, type EntranceSetting } from './bossEntranceRules';
 import { stopSaves } from './sim/saveGuard';
 import { answersSure, tapAt } from './sureRules';
 import { buzz, canBuzz } from './buzz';
+import { REMINDER_WORDS } from './reminderRules';
+import { canRemind, setReminders } from './reminders';
 import { REPORT_WORDS } from './reportRules';
 import { showReport } from './reportView';
 
@@ -72,6 +74,8 @@ export interface Settings {
   saver: boolean;
   /** BUZZ (`buzzRules.ts`): the phone vibrates on a merge, a hero's ultimate and a boss's fall. */
   buzz: boolean;
+  /** REMINDERS (`reminderRules.ts`): the phone tells a player who is away that the builders are done or the stamina full. Off until turned on. */
+  reminders: boolean;
   /** Keep the screen on during a fight. */
   awake: boolean;
   /** Whether heroes pipe up in small speech bubbles (hired, placed, a win or a loss, a bit of banter). */
@@ -110,7 +114,7 @@ export interface Settings {
 /** Whether the phone asks for reduced motion ("Pause while aiming" is on by default for it). */
 const calmByDefault = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const DEFAULTS: Settings = { ruler: DEFAULT_RULER, music: 100, effects: 100, volCurve: true, speed: 1, shake: true, numbers: true, saver: false, buzz: true, awake: true, quips: true, cinematics: false, cineOff: true, ultFull: true, ultShort: false, eidolonFull: true, aimPause: calmByDefault(), kingField: true, duchessHat: 'none', nemesisCut: 'full', bossEntrance: 'full' };
+export const DEFAULTS: Settings = { ruler: DEFAULT_RULER, music: 100, effects: 100, volCurve: true, speed: 1, shake: true, numbers: true, saver: false, buzz: true, reminders: false, awake: true, quips: true, cinematics: false, cineOff: true, ultFull: true, ultShort: false, eidolonFull: true, aimPause: calmByDefault(), kingField: true, duchessHat: 'none', nemesisCut: 'full', bossEntrance: 'full' };
 
 /** The settings from what was saved (`raw`, the stored text or null): anything missing or wrong falls back to the default. */
 export function parseSettings(raw: string | null): Settings {
@@ -145,6 +149,7 @@ export function parseSettings(raw: string | null): Settings {
     numbers: flag(saved.numbers, DEFAULTS.numbers),
     saver: flag(saved.saver, DEFAULTS.saver),
     buzz: flag(saved.buzz, DEFAULTS.buzz),
+    reminders: flag(saved.reminders, DEFAULTS.reminders),
     awake: flag(saved.awake, DEFAULTS.awake),
     quips: flag(saved.quips, DEFAULTS.quips),
     // (CINE-OFF: a save from before the switch was turned off for everyone is turned off once, whatever it held; after that it is kept)
@@ -325,6 +330,8 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
     case 'gameplay':
       return [
         speedRow(s.speed),
+        // (REMINDERS: the Android app alone can)
+        ...(canRemind() ? [remindersRow(s.reminders)] : []),
         toggleRow('Hero voices', 'Heroes speak now and then in a small speech bubble, and Duchess bleats', 'quips', s.quips),
         toggleRow('Cinematics', 'The story scenes at big moments (the films play either way). Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
         toggleRow('Painted story scenes', 'The story scenes as painted panels. Off, they play as shadow plays before stained glass', 'paintedScenes', s.paintedScenes === true),
@@ -810,6 +817,25 @@ function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'save
     // (turned on, it says so in its own way)
     if (key === 'buzz' && !value) buzz('merge');
     draw();
+  });
+  r.append(b);
+  return r;
+}
+
+/** REMINDERS: on, the phone asks the player first; refused, the switch stays off and the row says where to allow it. */
+function remindersRow(value: boolean): HTMLElement {
+  const [r, text] = row(REMINDER_WORDS.row, REMINDER_WORDS.hint);
+  const b = document.createElement('button');
+  b.className = value ? 'toggle on' : 'toggle';
+  b.textContent = value ? 'On' : 'Off';
+  b.setAttribute('aria-pressed', String(value));
+  b.addEventListener('click', () => {
+    b.disabled = true;
+    void setReminders(!value).then((on) => {
+      if (on !== value) return draw();
+      b.disabled = false;
+      text.querySelector('em')!.textContent = REMINDER_WORDS.refused;
+    });
   });
   r.append(b);
   return r;
