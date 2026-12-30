@@ -13,7 +13,7 @@ Three small asks of the owner's, December 2026.
 
 ## Hero sizes
 
-Every sheet is cut to one height from the feet to the highest thing drawn. So Isolde under her standard and Vesper under his scythe had smaller bodies than the rest, and seven
+Every sheet is cut to one height from the feet to the highest thing drawn. So Isolde under her standard and Vesper under the scythe had smaller bodies than the rest, and seven
 older heroes were set to a smaller scale. All were measured, front, back and awakened. Looks only: no fight reads `scale`.
 
 | Hero | Body before | after | `scale` |
