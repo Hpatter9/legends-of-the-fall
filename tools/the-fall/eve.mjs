@@ -1,4 +1,4 @@
-// FALL-EVE (docs/notes/the-fall.md): the talk before the first fight, as a new player meets it (title, film skipped, the hall, the board): a still of
+// FALL-EVE (docs/notes/the-fall.md): the talk before the first fight, as a new player meets it (title, the hall, the board): a still of
 // each line once it is whole, then the first wave. Several sizes side by side.
 //   npm run web && node tools/the-fall/eve.mjs <out dir> [393x852 360x780 412x915]
 import { mkdirSync } from 'node:fs';

@@ -11,8 +11,13 @@ Gilded Necromancer, keeper of the graves, whom the lines call only "the king" (`
 his quest, "The Gilded Debt", now opens on that night and wins him. The player then rules the one keep left. No line already
 in the game had to change. The five heroes are down, not dead: "legends answered" the Last Keep's plea, and any of the five may be among them later.
 
-The order: the title, the intro film, **the talk in the hall**, **the Fall**, "It fell before morning." "One keep still stands.", the game's name, the king's pick, the opening
-scene, the starter pick.
+The order: the title, **the talk in the hall**, **the Fall**, "It fell before morning.", the intro film, the king's pick, the opening scene, the starter pick.
+
+**The film comes after the battle (INTRO-AFTER).** The owner: "the intro scene should come after this losing battle so it feels like moving on from this lost keep into the
+one we control with the story of how and why". It rises out of the ending's dark, tells how the armies came and the last keep called for help, and ends on the game's name over
+the king's pick. So the ending leaves "One keep still stands." and the name to it; a save that has seen the film already, and the battle played again from Settings, still have both. It is
+marked as it begins, plays after a skipped battle too, and is fetched while the battle is fought (`introAfter`, `endFall`). The talk has the film's old place in the first load, hiding
+the loading behind it. The board is not drawn under any film now: half a minute of unseen pictures held the page for 26 s at this film's end on the test machine.
 
 ## The night before it (FALL-EVE)
 

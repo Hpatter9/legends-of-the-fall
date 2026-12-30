@@ -8,7 +8,7 @@
 // - `the-long-road`: the first set-out on the Long Road, once, before the War Council (ENDING-ROAD-FILMS);
 // - `the-ending`: the first time all nine armies are beaten, once; the player's ruler's own cut (`films/ending/the-ending-<ruler>.mp4`,
 //   fetched when due, never kept offline) with the Iron Stag's (kept offline) in its place when it cannot be had (ENDING-ROAD-FILMS);
-// - `intro`: a brand-new save, after the title card's Begin, once: the legend as a shadow play (INTRO-SHADOW, `docs/notes/intro-shadow.md`).
+// - `intro`: a brand-new save, after its first battle (the Fall; after the title card's Begin where there is none), once: the legend as a shadow play (INTRO-SHADOW, `docs/notes/intro-shadow.md`).
 // - `king-<ruler>`: a king won by their quest (KING-FIRST 7), once, as the last part is handed in, before its Quest complete card (SHADOW-PLAY).
 // They play by default, as the Eidolon films do: the Cinematics setting governs only the old painted scenes. None plays in an auto-replay
 // (`storyFilmsOn`): the ending's card at the camp covers a last clear made in Auto. Pure: no DOM; the save is handed in.

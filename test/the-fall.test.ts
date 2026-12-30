@@ -207,3 +207,13 @@ test('the talk before it is short, is spoken by the Fall\'s own king and four, a
   // (every other scene's king is still the player's)
   assert.equal(sceneRuler(SCENES.opening.cast, 'sun_viper'), 'sun_viper');
 });
+
+test('INTRO-AFTER: the talk, the battle, then the intro film, which takes the place of the ending\'s name, then the king\'s pick', () => {
+  const main = readFileSync('src/main.ts', 'utf8');
+  const end = main.slice(main.indexOf('private async endFall('), main.indexOf('private fallAgain('));
+  const order = ['fallEnding(full, !!film)', 'fallOver(f.kept)', 'markFilm(f.kept, film.name)', 'saveMeta(f.kept)', 'playStory(film, true)', 'this.dress(f.kept)', 'this.choose(', 'this.fall = null', 'this.newBattle()'].map((w) => end.indexOf(w));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? 0)), order.join());
+  // (the Fall is on till its board is gone: put off sooner, the lost board was settled under the film or the king's pick as the player's own loss, card and pay)
+  const start = main.slice(main.indexOf('    if (falls) {'), main.indexOf('} else firstSession'));
+  assert.ok(start.includes('fallEve()') && !start.includes('this.opening('), 'no film before it');
+});

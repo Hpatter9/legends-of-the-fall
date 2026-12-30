@@ -18,6 +18,8 @@ body.theFall:not([data-fall='3']) #lives { visibility: hidden; }
 .fallLine.on { opacity: 1; transform: none; }
 .fallSkip { position: absolute; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 8px); min-width: 64px; min-height: 44px; padding: 0 14px; pointer-events: auto; border: 1px solid #8a7440; border-radius: 8px; background: #0d110bd9; color: #e2d2a2; font: 600 15px/1 var(--body); }
 .fallDark { position: fixed; inset: 0; z-index: 900; background: #04060a; opacity: 0; transition: opacity 1s; }
+/* (the intro follows: the dark goes behind it, and hides the lost field till the king's pick stands) */
+.fallDark.under { z-index: 60; }
 .fallDark.on { opacity: 1; }
 .fallDark.off { opacity: 0; transition: opacity 0.6s; pointer-events: none; }
 .fallWords { position: absolute; left: 24px; right: 24px; top: 42%; text-align: center; color: #efe4c8; font: 400 25px/1.35 var(--display); opacity: 0; transition: opacity 0.45s; }

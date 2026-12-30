@@ -164,9 +164,9 @@ test('the intro: once a save, and only when its file is in', () => {
   // (INTRO-SHADOW: the shadow play keeps the first intro's name, so a save that saw that one is not shown this; its last picture clears off
   //  the king's pick, which stands whole under it)
   assert.ok(existsSync('src/films/intro.mp4'));
-  assert.match(readFileSync('src/storyFilm.ts', 'utf8'), /film\.name === 'intro' \? \{ still: TITLE_PICTURE, clear: true \}/);
+  assert.match(readFileSync('src/storyFilm.ts', 'utf8'), /film\.name === 'intro' \? \{ \.\.\.\(dark \? \{\} : \{ still: TITLE_PICTURE \}\), clear: true \}/);
   // (and it is fetched while the title is read)
-  assert.match(readFileSync('src/main.ts', 'utf8'), /const filmIn = fresh \? Promise\.race\(\[warmIntro\(\), [^\n]*\n[\s\S]{0,2000}const title = fresh/);
+  assert.match(readFileSync('src/main.ts', 'utf8'), /const filmIn = fresh && !fallFirst \? Promise\.race\(\[warmIntro\(\), [^\n]*\n[\s\S]{0,2000}const title = fresh/);
   assert.match(readFileSync('src/kingPick.ts', 'utf8'), /#kingPick\.omVeil \{ animation: none;/);
 });
 
@@ -222,8 +222,9 @@ test('the page\u2019s hooks: each marks its film before it plays, holds in Auto 
   // (the intro: after Begin, before the king's pick)
   assert.match(src, /await titleBeat\(\);[\s\S]{0,200}introFilm\(this\.meta\)[\s\S]{0,200}markFilm\(this\.meta, film\.name\);\s*saveMeta\(this\.meta\);\s*if \(!shown\) await playStory\(film\);\s*\}/);
   assert.match(src, /if \(!fell\) await this\.opening\(titled\);\s*const picked = pickKing/);
-  // (THE FALL: the first fight between the two)
-  assert.match(src, /if \(falls\) \{\s*await this\.opening\(!!title\);\s*saveMeta\(this\.meta\);\s*this\.wearFall\(true\);/);
+  // (INTRO-AFTER: where the first fight opens the game, the film follows it, on the way to the king's pick)
+  assert.match(src, /if \(falls\) \{\s*(?:\/\/[^\n]*\s*)?if \(!title\) await titleBeat\(\);\s*saveMeta\(this\.meta\);\s*this\.wearFall\(true\);/);
+  assert.match(src, /if \(film\) markFilm\(f\.kept, film\.name\);\s*saveMeta\(f\.kept\);\s*if \(film\) await playStory\(film, true\);/);
   assert.match(src, /army && this\.pay\?\.firstClear && storyFilmsOn\(!!this\.auto\) && endingDue\(/);
   assert.match(src, /const film = storyFilmsOn\(false\) \? introFilm\(this\.meta\)/);
   // (no hook asks the Cinematics setting: it governs the painted scenes alone)
