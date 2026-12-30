@@ -90,14 +90,14 @@ export function showDailyStart(m: Meta, date: number, go: (auto?: number) => voi
 }
 
 /** The run's facts on the Daily's card, a name and its words a row. FIX-PAID 2 (the director's call): the last row says the day's foes rise
- *  with the player's heroes (`dailyScale` in `sim/modes.ts`: they answer three quarters of the five's lasting power), so a level or a rank is
+ *  with the player's heroes (`dailyScale` in `sim/modes.ts`: they answer three quarters of the four's lasting power), so a level or a rank is
  *  not promised its whole worth here. The rule is as it was; only the words are new. */
 export const DAILY_FOES = 'rise with your heroes';
 export function dailyFacts(date: number): [string, string][] {
   return [
     ['Land', AREA_NAMES[landOf(dailyArea(date))]],
     ['Run', `${DAILY_WAVES} waves, a mid-boss at ${DAILY_MID}`],
-    ['Squad', dailyTheme(date) ? "the day's five, and its hires" : 'the starting five'],
+    ['Squad', dailyTheme(date) ? "the day's four, and its hires" : 'the starting four'],
     ['Lives', `${LIVES} for the party`],
     ['Foes', DAILY_FOES],
   ];

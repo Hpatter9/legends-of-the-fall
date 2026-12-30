@@ -937,7 +937,7 @@ export const LOADING_TIPS: readonly string[] = [
   'Tip: lava burns whoever steps in it, and again each second they stay. Fliers pass over it unharmed.',
   'Tip: ruined walls block shots, even from higher ground. Stand behind one and their archers cannot reach you.',
   'Tip: two different heroes who share a trait wake its team bonus. Two of the same hero count only once.',
-  'Tip: five heroes of one set, fighting together, fill the Last Oath bar and unleash a mighty shared move.',
+  'Tip: four heroes of one set, fighting together, fill the Last Oath bar and unleash a mighty shared move.',
   'Tip: every hero learns an ultimate at level 30.',
   'Tip: the Library adds extra XP from every fight.',
   'Tip: Crowns buy chests, and chests hold ravens. Send the ravens out from the Rookery.',

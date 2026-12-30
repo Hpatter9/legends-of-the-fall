@@ -10,7 +10,7 @@ import { fight, playOut } from '../../src/sim/battle';
 import { armyById, ARMIES } from '../../src/sim/armies';
 import { autoDeploy, autoEvent, pickSquad } from '../../src/sim/autoplay';
 import { autoMerge } from '../../src/sim/merge';
-import { finish, summon, startStage } from '../../src/sim/run';
+import { finish, SQUAD, summon, startStage } from '../../src/sim/run';
 import { CHAIN_BATTLES, KING_BATTLES, LOST_BATTLES, QUEST_BATTLES, TALE_BATTLES, castOf, forgetQuestArmies, notReady, type QuestBattle } from '../../src/sim/questBattles';
 import { startQuestBattle } from '../../src/sim/questRun';
 import { traitsOf } from '../../src/sim/traits';
@@ -32,7 +32,7 @@ function rate(qb: QuestBattle): number {
   const level = like.level + lift;
   const cast = qb.cast.map((s) => s.heroes[0]);
   const fits = (k: string) => !qb.only || !!qb.only.traits?.some((t) => traitsOf(k).includes(t)) || !!qb.only.heroes?.includes(k);
-  const party = [...new Set([...cast, ...FILL.filter(fits)])].slice(0, 5);
+  const party = [...new Set([...cast, ...FILL.filter(fits)])].slice(0, SQUAD);
   let wins = 0;
   for (let i = 1; i <= tries; i++) {
     const m = savedAt(level, party, 1000 + i);
@@ -47,7 +47,7 @@ function rate(qb: QuestBattle): number {
       autoMerge(run);
       while (summon(run)) autoMerge(run);
       // (the cast first; then the strongest who fit the battle's rule, up to its limit)
-      run.squad = pickSquad(run, m, castIds).filter((h) => castIds.includes(h.id) || fits(h.kind)).slice(0, qb.most ?? 5).map((h) => h.id);
+      run.squad = pickSquad(run, m, castIds).filter((h) => castIds.includes(h.id) || fits(h.kind)).slice(0, qb.most ?? SQUAD).map((h) => h.id);
       const b = startStage(run);
       autoDeploy(b, run, m);
       const placed = b.units.filter((u) => u.side === 'hero').map((u) => u.def);

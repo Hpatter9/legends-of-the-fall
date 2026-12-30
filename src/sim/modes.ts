@@ -1,4 +1,4 @@
-// The modes beside an ordinary run. The daily challenge is one fixed run a day: a seed from the date, the starting five heroes in
+// The modes beside an ordinary run. The daily challenge is one fixed run a day: a seed from the date, the starting four heroes in
 // the squad, a land that is fixed for the day, ten waves that end in the boss of the day (`daily.ts`). Clearing the boss wins the
 // daily and pays a daily chest; a loss with the lives spent ends it with a share of the waves' crowns. The first play of a date
 // counts; a replay is practice (it pays nothing and does not change the day's record). Pure rules: no Pixi, no DOM; the
@@ -17,7 +17,7 @@ import { dailyBossName, dailyChestSeed, dailyWaveCrowns, DAILY_WAVES } from './d
 import { kindPower, powerOf } from './power';
 import { levelOfKind } from './levels';
 import { ULT_LEVEL } from './abilities';
-import { gradeBoost, partyFalls, runTheme, waveArmyOf, bandFor, isBossRun, isBossStage, tierOfRun, START_GOLD, type Run } from './run';
+import { gradeBoost, partyFalls, runTheme, waveArmyOf, bandFor, isBossRun, isBossStage, tierOfRun, SQUAD, START_GOLD, type Run } from './run';
 import { armyStars, ARMIES } from './armies';
 import { FIRST_CLEAR_CHEST, TENTH_STAR } from './armyStars';
 import { mixSeed } from './rng';
@@ -42,11 +42,11 @@ export const SCORE_STAR = 10;
 
 export { dailyArea, dailySeed, dateKey };
 
-/** A date's daily run: the starting five in the squad, the starting gold, no castle upgrades, and the day's land. */
+/** A date's daily run: the starting four in the squad, the starting gold, no castle upgrades, and the day's land. */
 export function dailyRun(date: number, practice = false, scale = 1): Run {
-  // (a themed day brings its own five and the heroes Hire draws from: DAILY-BUILDS)
+  // (a themed day brings its own four and the heroes Hire draws from: DAILY-BUILDS)
   const theme = dailyTheme(date);
-  const five: readonly string[] = theme?.five ?? HEROES;
+  const four: readonly string[] = theme?.four ?? HEROES.slice(0, SQUAD);
   const run: Run = {
     seed: dailySeed(date),
     gold: START_GOLD,
@@ -55,6 +55,7 @@ export function dailyRun(date: number, practice = false, scale = 1): Run {
     roster: [],
     nextId: 1,
     squad: [],
+    field: SQUAD,
     over: false,
     best: 1,
     pool: theme ? themePool(theme) : [...HEROES],
@@ -65,7 +66,7 @@ export function dailyRun(date: number, practice = false, scale = 1): Run {
     real: true,
     runes: newRunes(),
   };
-  for (const kind of five) {
+  for (const kind of four) {
     run.roster.push({ id: run.nextId, kind, grade: 1 });
     run.squad.push(run.nextId++);
   }
@@ -73,38 +74,38 @@ export function dailyRun(date: number, practice = false, scale = 1): Run {
 }
 
 /**
- * How much the daily's foes are scaled up for a save: the starting five's lasting power (level, rank, equipment, talents: `kindPower`) over what a fresh
+ * How much the daily's foes are scaled up for a save: the starting four's lasting power (level, rank, equipment, talents: `kindPower`) over what a fresh
  * save's is, as a mean, so a late save meets foes as strong as its heroes are and clears the daily about as often as a new one (1 for a fresh save, never less).
  * The daily is tuned for a fresh save (`docs/notes/daily-goal.md`); levels past that would otherwise make it trivial (`docs/notes/difficulty.md`).
  */
 /** The share of the power ratio the foes answer with (below 1: a hero's power is not all won in a fight, and the daily is short). */
 /** `ult`: the foes' answer to the ultimates, which `kindPower` does not count (ULT-CHARGE, `docs/notes/ult-charge.md`): this much stronger again for
- *  each of the five whose ultimate is open (level `ULT_LEVEL` or more), so a levelled save clears the daily about as often as before the ultimates came
+ *  each of the four whose ultimate is open (level `ULT_LEVEL` or more), so a levelled save clears the daily about as often as before the ultimates came
  *  round once or twice a fight. A fresh save (no hero at 30) meets the daily as it was. 0.17 until STATUS-FX's ailments (their boss rules made the
  *  day's boss harder for a levelled save), then 0.15, and 0.17 again since MERGE-TWO (two to merge made a levelled squad stronger: 76% and 78% clears at
  *  levels 30 and 50, back to 70% and 75%; `docs/notes/merge-two.md`). */
 export const DAILY_ANSWER = { share: 0.75, ult: 0.17 };
 /**
  * DAILY-LATE (docs/notes/daily-late.md), the owner's yes to `fix-late-game-proposals.md`: past level 60 a hero outgrew that answer, and from
- * about four months in every daily was cleared. The day's foes grow with each of the day's five heroes past `FROM`, to 1 + `LEVEL` times as
- * strong with all five at `TO`, and by up to `WAKE` of that again as they awaken. A five with no hero past `FROM` is answered as it was.
+ * about four months in every daily was cleared. The day's foes grow with each of the day's four heroes past `FROM`, to 1 + `LEVEL` times as
+ * strong with all four at `TO`, and by up to `WAKE` of that again as they awaken. A four with no hero past `FROM` is answered as it was.
  */
 export const DAILY_LATE = { FROM: 60, TO: 100, LEVEL: 1.45, WAKE: 0.27 };
-export function lateAnswer(m: Meta, five: readonly string[]): number {
+export function lateAnswer(m: Meta, four: readonly string[]): number {
   let past = 0;
   let wake = 0;
-  for (const k of five) {
+  for (const k of four) {
     const p = Math.min(1, Math.max(0, (levelOfKind(m, k) - DAILY_LATE.FROM) / (DAILY_LATE.TO - DAILY_LATE.FROM)));
-    past += p / five.length;
-    wake += (p * Math.min(MAX_AWAKEN, m.awakened?.[k] ?? 0)) / MAX_AWAKEN / five.length;
+    past += p / four.length;
+    wake += (p * Math.min(MAX_AWAKEN, m.awakened?.[k] ?? 0)) / MAX_AWAKEN / four.length;
   }
   return (1 + DAILY_LATE.LEVEL * past) * (1 + DAILY_LATE.WAKE * wake);
 }
 export function dailyScale(m: Meta, date?: number): number {
-  const five: readonly string[] = (date !== undefined ? dailyTheme(date)?.five : undefined) ?? HEROES;
-  const ratio = five.reduce((n, k) => n + kindPower(m, k) / powerOf(k, gradeBoost(1, 0, 1)), 0) / five.length;
-  const ults = five.filter((k) => levelOfKind(m, k) >= ULT_LEVEL).length;
-  return Math.max(1, Math.round(ratio ** DAILY_ANSWER.share * (1 + DAILY_ANSWER.ult * ults) * lateAnswer(m, five) * 100) / 100);
+  const four: readonly string[] = (date !== undefined ? dailyTheme(date)?.four : undefined) ?? HEROES.slice(0, SQUAD);
+  const ratio = four.reduce((n, k) => n + kindPower(m, k) / powerOf(k, gradeBoost(1, 0, 1)), 0) / four.length;
+  const ults = four.filter((k) => levelOfKind(m, k) >= ULT_LEVEL).length;
+  return Math.max(1, Math.round(ratio ** DAILY_ANSWER.share * (1 + DAILY_ANSWER.ult * ults) * lateAnswer(m, four) * 100) / 100);
 }
 
 /** Start a date's daily run. The first play of the date counts; a later one is practice. Records the play in the meta. */

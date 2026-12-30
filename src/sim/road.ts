@@ -185,7 +185,7 @@ export const roadTrapTier = (leg: number): number => Math.min(4, lapOf(leg) - 1)
 /** Gold a road win pays at road stage `n`: the army run's own pay held flat from stage 30, and a boss's more. */
 export const roadPay = (n: number): number => 20 + 6 * Math.min(n, 30) + (n % 5 === 0 ? 30 : 0);
 
-/** A full warband's price: five heroes at the top grade, every hire at today's Hire prices (the restart budget's cap). A function, as the
+/** A full warband's price: four heroes at the top grade, every hire at today's Hire prices (the restart budget's cap). A function, as the
  *  run's prices are read after this module in the run's import cycle. */
 export function fullWarband(): number {
   const hires = SQUAD * 2 ** (MAX_GRADE - 1);

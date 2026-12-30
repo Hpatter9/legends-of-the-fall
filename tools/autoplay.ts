@@ -134,7 +134,7 @@ export const duelLog: { army: string; kind: string; why: string; rank: string; o
  * One attempt at an army from wave 1, as a greedy player: returns the waves won and whether the army fell. Gains XP into `meta`.
  * With `castle` the run takes its buildings (and the library's share of XP); `gear` dresses the squad with the pieces the run finds.
  */
-export function playArmy(meta: Meta, armyId: string, seed: number, party: readonly string[], castle: Castle = newCastle(), gear = false, tier = 0, boostFor?: (h: Owned) => Boost): { won: number; cleared: boolean; stars: number } {
+export function playArmy(meta: Meta, armyId: string, seed: number, party: readonly string[], castle: Castle = newCastle(), gear = false, tier = 0, boostFor?: (h: Owned, run: Run) => Boost): { won: number; cleared: boolean; stars: number } {
   const army = armyById(armyId)!;
   const run: Run = armyRun(seed, armyId, party, castle, tier);
   // (KEPT-RELICS 4: the king's relics the bot's runs carry, as the page's `startRun` snapshots them; none unless a tool sets them)
@@ -173,7 +173,7 @@ export function climbMeta(seed: number): Meta {
  *  often it took it and won. */
 export const LAST_WAVE_BOT = { on: false, taken: 0, won: 0 };
 
-export function playWaves(meta: Meta, run: Run, castle: Castle = run.castle ?? newCastle(), gear = false, boostFor?: (h: Owned) => Boost): number {
+export function playWaves(meta: Meta, run: Run, castle: Castle = run.castle ?? newCastle(), gear = false, boostFor?: (h: Owned, run: Run) => Boost): number {
   const army = waveArmyOf(run)!;
   let won = 0;
   while (!run.over) {
@@ -186,7 +186,7 @@ export function playWaves(meta: Meta, run: Run, castle: Castle = run.castle ?? n
       const id = championFor(run, offer)!;
       const h = run.roster.find((x) => x.id === id)!;
       acceptDuel(run, offer, id);
-      const d = startDuel(run, offer, id, withoutHall(meta, boostFor?.(h) ?? botBoost(meta, h, run)));
+      const d = startDuel(run, offer, id, withoutHall(meta, boostFor?.(h, run) ?? botBoost(meta, h, run)));
       fight(d);
       const dt = WAR_BOT.settle && meta.war ? playOutTallied(d) : (playOut(d), undefined);
       const out = settleDuelRun(run, d)!;
@@ -202,7 +202,7 @@ export function playWaves(meta: Meta, run: Run, castle: Castle = run.castle ?? n
       }
     }
     const b = startStage(run);
-    autoDeploy(b, run, meta, boostFor);
+    autoDeploy(b, run, meta, boostFor && ((h) => boostFor(h, run)));
     fight(b);
     maybeSpells(b, meta, castle);
     maybeEidolon(b, run.stage, army.waves[run.stage - 1]?.boss === 'mid');
@@ -236,10 +236,10 @@ export function playWaves(meta: Meta, run: Run, castle: Castle = run.castle ?? n
  * (when `hearts`, as the page plays it: TEN-LIVES) or without them (a lost wave ends it). Returns the waves won, whether the boss
  * of the day fell, the party's falls (what burnt a heart) and the bonus stars of the clear.
  */
-export function playDaily(meta: Meta, date: number, hearts = true, gear = true): { won: number; cleared: boolean; hearts: number; bonus: number; stars: boolean[]; ms: number; lost: number; bossFell: number; bossLost: number } {
+export function playDaily(meta: Meta, date: number, hearts = true, gear = true, scale = 1): { won: number; cleared: boolean; hearts: number; bonus: number; stars: boolean[]; ms: number; lost: number; bossFell: number; bossLost: number } {
   const was = LIVES_RULE.on;
   LIVES_RULE.on = hearts;
-  const run: Run = dailyRun(date);
+  const run: Run = dailyRun(date, false, scale);
   let won = 0;
   while (!run.over) {
     autoRound(run, meta, gear);

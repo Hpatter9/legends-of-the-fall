@@ -9,6 +9,7 @@
 //   npm run web && node tools/king-first/shots4.mjs          (SIZES=393 for one size)
 import { mkdirSync } from 'node:fs';
 import { serve, launch } from '../lib/shots.mjs';
+import { lightThree } from '../lib/chapel.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/king-first-4';
@@ -50,36 +51,18 @@ for (const [w, h] of SIZES) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/king-${w}.png` });
   await page.evaluate(() => document.querySelector('#kingPick .kpGo').click());
-  await page.waitForSelector('#starter .stPack', { timeout: 60000 });
+  await page.waitForSelector('#starter .stWin', { timeout: 60000 });
   await page.waitForTimeout(800);
-  const packs = await page.evaluate(() => [...document.querySelectorAll('#starter .stPack > b')].map((b) => b.firstChild.textContent.trim()));
-  check(packs.join('|') === 'The Holy|The Frontier|The Knightly', `group-${w}: the three groups (${packs.join(', ')})`);
   const gf = await fits(page, '#starter');
   check(gf.shown && gf.inside, `group-${w}: the sheet is on the screen (inner scroll ${gf.scroll}px)`);
-  // (every word on a card clear of its gilded frame: 10 px at the least from the card's edge)
-  const clear = await page.evaluate(() => {
-    let worst = 99;
-    for (const card of document.querySelectorAll('#starter .stPack')) {
-      const c = card.getBoundingClientRect();
-      const words = [card.querySelector(':scope > b'), card.querySelector(':scope > b i'), ...card.querySelectorAll('.stHero b, .stHero em, .stChips span')];
-      for (const el of words) {
-        if (!el) continue;
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        for (const r of range.getClientRects()) if (r.width > 0) worst = Math.min(worst, r.left - c.left, c.right - r.right);
-      }
-    }
-    return Math.round(worst);
-  });
-  check(clear >= 10, `group-${w}: every card's words clear of its frame (${clear}px at the closest)`);
-  await page.evaluate(() => document.querySelectorAll('#starter .stPack')[1].click());
+  await lightThree(page, 1);
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/group-${w}.png` });
   await page.evaluate(() => document.querySelector('#starter .stGo').click());
   await page.waitForFunction(() => !!window.__game?.meta?.party?.length, null, { timeout: 60000 });
   await page.waitForTimeout(2500);
   const after = await page.evaluate(() => ({ party: window.__game.meta.party, owned: window.__game.meta.king.owned, ruler: JSON.parse(localStorage.getItem('legends.settings')).ruler }));
-  check(after.party.join() === 'beastmaster,mercenary,ranger', `deploy-${w}: the Frontier join (${after.party.join(', ')})`);
+  check(after.party.join() === 'minotaur,beastmaster,ranger', `deploy-${w}: the three lit join (${after.party.join(', ')})`);
   check(after.owned.join() === 'ash_empress' && after.ruler === 'ash_empress', `deploy-${w}: the Ash Empress owned and ruling`);
   await page.screenshot({ path: `${OUT}/deploy-${w}.png` });
   // the ruler picker (Settings, Ruler and Duchess, Change)

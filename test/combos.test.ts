@@ -29,16 +29,22 @@ test('there are between five and nine combos (the Night Kin is the ninth), each 
   assert.equal(new Set(COMBOS.map((c) => c.id)).size, COMBOS.length);
 });
 
-test('a fight has a combo only when all five of its heroes are placed', () => {
+test('a fight has a combo when any four of its five heroes are placed (PARTY-FOUR), and not with three', () => {
   const c = COMBOS[0];
   const full = team(c.heroes);
   fight(full);
   assert.equal(full.combo?.id, c.id);
   assert.equal(full.combo?.ids.length, 5);
-  const short = team(c.heroes.slice(0, 4));
+  for (const out of c.heroes) {
+    const four = team(c.heroes.filter((h) => h !== out));
+    fight(four);
+    assert.equal(four.combo?.id, c.id, `without ${out}`);
+    assert.equal(four.combo?.ids.length, 4);
+  }
+  const short = team(c.heroes.slice(0, 3));
   fight(short);
   assert.equal(short.combo, undefined);
-  const mixed = team([...c.heroes.slice(0, 4), 'peasant']);
+  const mixed = team([...c.heroes.slice(0, 3), 'peasant']);
   fight(mixed);
   assert.equal(mixed.combo, undefined);
   assert.equal(comboOf(['knight', 'archer']), undefined);
@@ -46,9 +52,9 @@ test('a fight has a combo only when all five of its heroes are placed', () => {
   assert.equal(team(c.heroes).combo, undefined);
 });
 
-test('the bar fills as the five fight, and when full the five cast together and the move lands', () => {
-  for (const c of COMBOS) {
-    const b = team(c.heroes, 9);
+test('the bar fills as they fight, and when full they cast together and the move lands', () => {
+  for (const c of COMBOS) for (const size of [5, 4]) {
+    const b = team(c.heroes.slice(0, size), 9);
     // (sturdy five against weak foes, so the fight lasts long enough)
     for (const u of b.units) if (u.side === 'hero') u.hp = u.maxHp = 9000;
     for (const u of b.units) if (u.side === 'foe') u.hp = u.maxHp = 4000;
@@ -64,8 +70,8 @@ test('the bar fills as the five fight, and when full the five cast together and 
       max = Math.max(max, b.combo!.charge);
     }
     assert.ok(max > 20, `${c.id}: the bar fills`);
-    assert.ok(cast, `${c.id}: the five cast`);
-    assert.equal(cast!.by.length, 5);
+    assert.ok(cast, `${c.id}: they cast`);
+    assert.equal(cast!.by.length, size);
     assert.equal(cast!.id, c.id);
     assert.ok(landed, `${c.id}: the move lands`);
     assert.equal(b.combo!.fired, 1);

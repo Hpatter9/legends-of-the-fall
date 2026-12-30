@@ -59,7 +59,7 @@ describe('FIRST-WIN: the fight after the first win', () => {
   it('the camp says it in one line, with one way to grow', () => {
     const m = winner();
     m.stones = 0;
-    assert.match(firstWinLine(m, fair, false)!, /^Next: the Daily, against the .+: you can win it with the day's five\. Your own heroes grow on the Orc Warband\.$/);
+    assert.match(firstWinLine(m, fair, false)!, /^Next: the Daily, against the .+: you can win it with the day's four\. Your own heroes grow on the Orc Warband\.$/);
     assert.match(firstWinLine(m, hard, true)!, /^Next: the Orc Warband again: you can win it/);
     m.stones = 2;
     m.castle.sanctum = 1;
@@ -93,10 +93,10 @@ describe('FIRST-WIN: the fight after the first win', () => {
     assert.equal(armyChallenge(m, ARMIES[1], 0).label, 'Overmatched');
     m.armies[ARMIES[0].id].clears = READY_WINS;
     m.armies[ARMIES[0].id].met = { 0: 7 };
-    const five = [...new Set([...m.party, 'knight', 'ranger', 'wizard'])].slice(0, 5);
-    m.unlocked = [...new Set([...m.unlocked, ...five])];
-    m.party = five;
-    const at = (level: number) => { for (const k of five) m.xp[k] = xpFor(level); };
+    const four = [...new Set([...m.party, 'knight', 'ranger', 'wizard'])].slice(0, 4);
+    m.unlocked = [...new Set([...m.unlocked, ...four])];
+    m.party = four;
+    const at = (level: number) => { for (const k of four) m.xp[k] = xpFor(level); };
     at(8);
     assert.equal(armyEstimate(m, ARMIES[1], 0).label, 'Stretch');
     assert.equal(newcomer(m), true, 'a Stretch after two: once more first');

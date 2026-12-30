@@ -1,4 +1,4 @@
-// The daily's build themes (DAILY-BUILDS): each day pushes one team idea. A theme picks the day's heroes (the starting five and
+// The daily's build themes (DAILY-BUILDS): each day pushes one team idea. A theme picks the day's heroes (the starting four and
 // the few more that Hire can bring out), a featured trait whose team bonus is doubled for the day, the host army whose boss
 // ends the run, the land, and sometimes a floor twist; and it sets a goal: beat the boss of the day with enough of the featured
 // trait on the field for a third bonus star. From `DAILY_THEMES_FROM` on, the days come in blocks of `DAILY_THEMES.length`, each
@@ -21,11 +21,11 @@ export interface DailyTheme {
   idea: string;
   /** The trait the day is built round: its team bonus is doubled while it is woken. */
   trait: string;
-  /** The goal: this many different heroes of `trait` on the field when the boss of the day falls (never more than the starting five hold: a Hire draws at random, so a goal may not lean on one; `docs/notes/goals-audit.md`). */
+  /** The goal: this many different heroes of `trait` on the field when the boss of the day falls (never more than the starting four hold: a Hire draws at random, so a goal may not lean on one; `docs/notes/goals-audit.md`). */
   need: number;
-  /** The starting five (all in the squad at wave 1). */
-  five: readonly [string, string, string, string, string];
-  /** The other heroes Hire can bring out (with the five, the day's whole pool). */
+  /** The starting four (all in the squad at wave 1). (PARTY-FOUR: five before it; the fifth waits in `more`, for Hire to bring.) */
+  four: readonly [string, string, string, string];
+  /** The other heroes Hire can bring out (with the four, the day's whole pool). */
   more: readonly string[];
   /** The army whose troops, mid-boss and boss the day uses (one of `DAILY_ARMIES`). */
   host: string;
@@ -56,24 +56,24 @@ const th = (t: DailyTheme): DailyTheme => t;
 
 /** The themes (each block of days shuffles them: `themeBlock`). */
 export const DAILY_THEMES: readonly DailyTheme[] = [
-  th({ id: 'beasts', name: "Beasts' Night", idea: 'Field three Beasts, and every kill sends them into a frenzy.', trait: 'beast', need: 3, five: ['werewolf', 'minotaur', 'satyr', 'knight', 'archer'], more: ['gorgon', 'wolfBard'], host: 'beasts', area: 'autumn', boss: 1.08 }),
-  th({ id: 'casters', name: 'Spellstorm', idea: 'Mana surges. Field three Casters, and every fifth Caster skill casts twice.', trait: 'caster', need: 3, five: ['wizard', 'wanderer', 'warlock', 'knight', 'peasant'], more: ['tyrant', 'sage'], host: 'undead', area: 'graveyard', twist: 'mana', boss: 0.92 }),
-  th({ id: 'swarm', name: 'The Swarm', idea: 'Twice the foes at half the hp: fire and lightning that spread win it.', trait: 'mystic', need: 2, five: ['wizard', 'lightningMage', 'knight', 'samurai', 'peasant'], more: ['wanderer', 'sage', 'dreadPirate'], host: 'orcs', area: 'warcamp', swarm: true, boss: 0.52 }),
-  th({ id: 'shields', name: 'Shields Up', idea: 'The foes hit 15% harder. Field two Guardians, and an Aegis covers each hero once a wave.', trait: 'guardian', need: 2, five: ['knight', 'paladin', 'kraken', 'archer', 'wizard'], more: ['yamabushi', 'juggernaut', 'peasant'], host: 'ogres', area: 'highlands', fx: { foeAtk: 1.15 }, boss: 0.6 }),
-  th({ id: 'wild', name: 'The Wild Hunt', idea: 'Field three Wild heroes, and a stampede tramples the foes every 20 s.', trait: 'wild', need: 3, five: ['werewolf', 'druid', 'barbarian', 'knight', 'archer'], more: ['wolfBard', 'satyr'], host: 'wildwood', area: 'forest' }),
-  th({ id: 'glass', name: 'Glass Cannons', idea: 'Everyone hits 25% harder, foes too. Field two Assassins, and they finish any foe below a tenth of its health.', trait: 'assassin', need: 3, five: ['mercenary', 'buccaneer', 'reaper', 'archer', 'knight'], more: ['arcBlade', 'kunoichi'], host: 'labyrinth', area: 'temple', fx: { heroAtk: 1.25, foeAtk: 1.25 } }),
-  th({ id: 'holy', name: 'Holy Vigil', idea: 'Healing is half again as strong. Field two Holy heroes, and holy ground mends friends and burns foes.', trait: 'holy', need: 2, five: ['paladin', 'cleric', 'samurai', 'archer', 'knight'], more: ['priestess', 'wolfBard'], host: 'undead', area: 'shrine', twist: 'holy' }),
-  th({ id: 'samurai', name: 'Way of the Blade', idea: 'Field three Samurai, and the first of them to fall fights on.', trait: 'samurai', need: 3, five: ['samurai', 'kunoichi', 'archer', 'knight', 'wizard'], more: ['ninjaMonk', 'samuraiCommander'], host: 'orcs', area: 'highlands' }),
-  th({ id: 'iron', name: 'Iron and Steam', idea: 'Field three Machines, and two sentry turrets stand up each wave.', trait: 'machine', need: 3, five: ['rifleBot', 'arcBlade', 'juggernaut', 'archer', 'knight'], more: ['siegeBot', 'gunslinger'], host: 'labyrinth', area: 'forge', boss: 1.05 }),
-  th({ id: 'crown', name: 'Crown and Lance', idea: "The air hums: everyone is quicker. Field two Royals, and the crowned one's kills mend the party.", trait: 'royal', need: 3, five: ['lancer', 'dragoon', 'tyrant', 'archer', 'knight'], more: ['demonSwordsman', 'dreadPirate'], host: 'beasts', area: 'plains', twist: 'haste' }),
-  th({ id: 'wardens', name: "The Wardens' Wall", idea: 'Field three Wardens, and they raise warding circles when the party is hurt.', trait: 'warden', need: 3, five: ['cleric', 'druid', 'shambler', 'archer', 'wizard'], more: ['mummy', 'knight'], host: 'ogres', area: 'snow', boss: 1.12 }),
-  th({ id: 'yokai', name: 'Night of Spirits', idea: 'Fog lies on the field. Field three Yokai, and every wave opens in a spirit dusk.', trait: 'yokai', need: 2, five: ['kitsune', 'yamabushi', 'samurai', 'archer', 'wizard'], more: ['karasu', 'gorgon'], host: 'wildwood', area: 'swamp', twist: 'fog', boss: 0.92 }),
-  th({ id: 'high', name: 'High Ground', idea: 'A gale lifts every jump. Field two Marksmen, and every fourth shot pins its foe.', trait: 'marksman', need: 2, five: ['archer', 'ranger', 'knight', 'peasant', 'samurai'], more: ['gunslinger', 'lightningMage'], host: 'undead', area: 'ruins', twist: 'gale', boss: 0.92 }),
-  th({ id: 'sea', name: 'Sea Dogs', idea: 'Field the Kraken Mate and the Buccaneer, and the party walks on water while the tide slows the foes.', trait: 'pirate', need: 2, five: ['buccaneer', 'kraken', 'knight', 'archer', 'wizard'], more: ['dreadPirate', 'gunslinger'], host: 'beasts', area: 'oasis' }),
-  th({ id: 'frontier', name: 'Frontier Guns', idea: 'Field three Frontier heroes, and the toughest foe of each wave is Wanted.', trait: 'frontier', need: 3, five: ['ranger', 'gunslinger', 'mercenary', 'knight', 'peasant'], more: ['beastmaster', 'rifleBot'], host: 'orcs', area: 'desert', boss: 0.85 }),
-  th({ id: 'grave', name: 'Grave Pact', idea: 'A dark pall wounds the living. Field three Undead, and skeletons rise to fight for you.', trait: 'undead', need: 3, five: ['shambler', 'mummy', 'reaper', 'archer', 'wizard'], more: ['dreadPirate', 'cleric'], host: 'ogres', area: 'dungeon', twist: 'cursed' }),
-  th({ id: 'arcane', name: 'Arcane Tide', idea: 'Field three Arcane heroes, and every ultimate starts fuller.', trait: 'arcane', need: 3, five: ['warlock', 'timeWitch', 'satyr', 'knight', 'archer'], more: ['illusionist', 'sage'], host: 'wildwood', area: 'crystal', boss: 0.76 }),
-  th({ id: 'tricks', name: 'Smoke and Mirrors', idea: 'Field two Tricksters, and one brought low leaves a decoy.', trait: 'trickster', need: 2, five: ['kunoichi', 'illusionist', 'knight', 'archer', 'wizard'], more: ['kitsune', 'karasu'], host: 'labyrinth', area: 'ruins' }),
+  th({ id: 'beasts', name: "Beasts' Night", idea: 'Field three Beasts, and every kill sends them into a frenzy.', trait: 'beast', need: 3, four: ['werewolf', 'minotaur', 'satyr', 'archer'], more: ['knight', 'gorgon', 'wolfBard'], host: 'beasts', area: 'autumn', boss: 1.08 }),
+  th({ id: 'casters', name: 'Spellstorm', idea: 'Mana surges. Field three Casters, and every fifth Caster skill casts twice.', trait: 'caster', need: 3, four: ['wizard', 'wanderer', 'warlock', 'knight'], more: ['peasant', 'tyrant', 'sage'], host: 'undead', area: 'graveyard', twist: 'mana', boss: 0.92 }),
+  th({ id: 'swarm', name: 'The Swarm', idea: 'Twice the foes at half the hp: fire and lightning that spread win it.', trait: 'mystic', need: 2, four: ['wizard', 'lightningMage', 'knight', 'peasant'], more: ['samurai', 'wanderer', 'sage', 'dreadPirate'], host: 'orcs', area: 'warcamp', swarm: true, boss: 0.52 }),
+  th({ id: 'shields', name: 'Shields Up', idea: 'The foes hit 15% harder. Field two Guardians, and an Aegis covers each hero once a wave.', trait: 'guardian', need: 2, four: ['knight', 'paladin', 'kraken', 'wizard'], more: ['archer', 'yamabushi', 'juggernaut', 'peasant'], host: 'ogres', area: 'highlands', fx: { foeAtk: 1.15 }, boss: 0.6 }),
+  th({ id: 'wild', name: 'The Wild Hunt', idea: 'Field three Wild heroes, and a stampede tramples the foes every 20 s.', trait: 'wild', need: 3, four: ['werewolf', 'druid', 'barbarian', 'knight'], more: ['archer', 'wolfBard', 'satyr'], host: 'wildwood', area: 'forest' }),
+  th({ id: 'glass', name: 'Glass Cannons', idea: 'Everyone hits 25% harder, foes too. Field two Assassins, and they finish any foe below a tenth of its health.', trait: 'assassin', need: 3, four: ['mercenary', 'buccaneer', 'reaper', 'knight'], more: ['archer', 'arcBlade', 'kunoichi'], host: 'labyrinth', area: 'temple', fx: { heroAtk: 1.25, foeAtk: 1.25 } }),
+  th({ id: 'holy', name: 'Holy Vigil', idea: 'Healing is half again as strong. Field two Holy heroes, and holy ground mends friends and burns foes.', trait: 'holy', need: 2, four: ['paladin', 'cleric', 'samurai', 'archer'], more: ['knight', 'priestess', 'wolfBard'], host: 'undead', area: 'shrine', twist: 'holy' }),
+  th({ id: 'samurai', name: 'Way of the Blade', idea: 'Field three Samurai, and the first of them to fall fights on.', trait: 'samurai', need: 3, four: ['samurai', 'kunoichi', 'archer', 'knight'], more: ['wizard', 'ninjaMonk', 'samuraiCommander'], host: 'orcs', area: 'highlands' }),
+  th({ id: 'iron', name: 'Iron and Steam', idea: 'Field three Machines, and two sentry turrets stand up each wave.', trait: 'machine', need: 3, four: ['rifleBot', 'arcBlade', 'juggernaut', 'archer'], more: ['knight', 'siegeBot', 'gunslinger'], host: 'labyrinth', area: 'forge', boss: 1.05 }),
+  th({ id: 'crown', name: 'Crown and Lance', idea: "The air hums: everyone is quicker. Field two Royals, and the crowned one's kills mend the party.", trait: 'royal', need: 3, four: ['lancer', 'dragoon', 'tyrant', 'knight'], more: ['archer', 'demonSwordsman', 'dreadPirate'], host: 'beasts', area: 'plains', twist: 'haste' }),
+  th({ id: 'wardens', name: "The Wardens' Wall", idea: 'Field three Wardens, and they raise warding circles when the party is hurt.', trait: 'warden', need: 3, four: ['cleric', 'druid', 'shambler', 'archer'], more: ['wizard', 'mummy', 'knight'], host: 'ogres', area: 'snow', boss: 1.12 }),
+  th({ id: 'yokai', name: 'Night of Spirits', idea: 'Fog lies on the field. Field three Yokai, and every wave opens in a spirit dusk.', trait: 'yokai', need: 2, four: ['kitsune', 'yamabushi', 'samurai', 'archer'], more: ['wizard', 'karasu', 'gorgon'], host: 'wildwood', area: 'swamp', twist: 'fog', boss: 0.92 }),
+  th({ id: 'high', name: 'High Ground', idea: 'A gale lifts every jump. Field two Marksmen, and every fourth shot pins its foe.', trait: 'marksman', need: 2, four: ['archer', 'ranger', 'knight', 'samurai'], more: ['peasant', 'gunslinger', 'lightningMage'], host: 'undead', area: 'ruins', twist: 'gale', boss: 0.92 }),
+  th({ id: 'sea', name: 'Sea Dogs', idea: 'Field the Kraken Mate and the Buccaneer, and the party walks on water while the tide slows the foes.', trait: 'pirate', need: 2, four: ['buccaneer', 'kraken', 'knight', 'wizard'], more: ['archer', 'dreadPirate', 'gunslinger'], host: 'beasts', area: 'oasis' }),
+  th({ id: 'frontier', name: 'Frontier Guns', idea: 'Field three Frontier heroes, and the toughest foe of each wave is Wanted.', trait: 'frontier', need: 3, four: ['ranger', 'gunslinger', 'mercenary', 'knight'], more: ['peasant', 'beastmaster', 'rifleBot'], host: 'orcs', area: 'desert', boss: 0.85 }),
+  th({ id: 'grave', name: 'Grave Pact', idea: 'A dark pall wounds the living. Field three Undead, and skeletons rise to fight for you.', trait: 'undead', need: 3, four: ['shambler', 'mummy', 'reaper', 'wizard'], more: ['archer', 'dreadPirate', 'cleric'], host: 'ogres', area: 'dungeon', twist: 'cursed' }),
+  th({ id: 'arcane', name: 'Arcane Tide', idea: 'Field three Arcane heroes, and every ultimate starts fuller.', trait: 'arcane', need: 3, four: ['warlock', 'timeWitch', 'satyr', 'knight'], more: ['archer', 'illusionist', 'sage'], host: 'wildwood', area: 'crystal', boss: 0.76 }),
+  th({ id: 'tricks', name: 'Smoke and Mirrors', idea: 'Field two Tricksters, and one brought low leaves a decoy.', trait: 'trickster', need: 2, four: ['kunoichi', 'illusionist', 'knight', 'archer'], more: ['wizard', 'kitsune', 'karasu'], host: 'labyrinth', area: 'ruins' }),
 ];
 
 /** Days since 1 January 2000 of a yyyymmdd date (the calendar's own count, so it does not hang on the clock or the time zone). */
@@ -153,8 +153,8 @@ export function dailyTheme(date: number): DailyTheme | null {
 /** A theme by its id (a saved run names its theme). */
 export const themeById = (id: string | undefined): DailyTheme | null => DAILY_THEMES.find((t) => t.id === id) ?? null;
 
-/** The day's whole pool: the five, then the heroes Hire can add. */
-export const themePool = (t: DailyTheme): string[] => [...t.five, ...t.more];
+/** The day's whole pool: the four, then the heroes Hire can add. */
+export const themePool = (t: DailyTheme): string[] => [...t.four, ...t.more];
 
 /** The twist a theme lays on every wave (its own `fx`, or a table twist's), or undefined. */
 export const themeFx = (t: DailyTheme): TwistFx | undefined => t.fx ?? (t.twist ? TWISTS[t.twist].fx : undefined);

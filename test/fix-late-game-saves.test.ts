@@ -33,7 +33,7 @@ test('every built save is a legal one: the game loads it, and loading it again c
   for (const [name, m] of [['day 30', ladder(30)], ['day 120', ladder(120)], ['maxed', full]] as const) {
     assert.equal(again(m), JSON.stringify(m), `${name} is what the game's own load makes of it`);
     assert.ok(m.crowns >= 0 && Number.isInteger(m.crowns) && Number.isInteger(m.stones ?? 0), `${name}: whole crowns and ravens`);
-    assert.ok(m.party.length === 5 && m.party.every((k) => m.unlocked.includes(k)), `${name}: a party of five it owns`);
+    assert.ok(m.party.length === 4 && m.party.every((k) => m.unlocked.includes(k)), `${name}: a party of four it owns`);
   }
 });
 

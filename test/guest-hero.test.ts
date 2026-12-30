@@ -118,15 +118,15 @@ test('a guest never merges and is never recycled', () => {
   assert.ok(heroOf(r, g.id));
 });
 
-test('the greedy player fields its five strongest and the guest besides', () => {
+test('the greedy player fields its four strongest and the guest besides', () => {
   const r = armyWithFive();
   r.roster.push({ id: 6, kind: 'paladin', grade: 1 });
   r.nextId = 7;
   const g = takeGuest(r, 'cleric', 0)!;
   const squad = pickSquad(r, startedMeta(1));
-  assert.equal(squad.length, 6);
+  assert.equal(squad.length, 5);
   assert.ok(squad.some((h) => h.id === g.id));
-  assert.equal(squad.filter((h) => !h.guest).length, 5);
+  assert.equal(squad.filter((h) => !h.guest).length, 4);
 });
 
 test('buying the guest at the cart pays its price and fields it; a rummage keeps it on offer', () => {

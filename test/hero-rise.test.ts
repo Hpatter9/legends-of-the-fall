@@ -3,6 +3,7 @@
 // changes the save or the battle. Several plates at once are laid so none covers another.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { addUnit, startBattle } from '../src/sim/battle';
 import { RANK_SHARDS, startedMeta, type Meta } from '../src/sim/meta';
 import { rankUp } from '../src/sim/rankUp';
@@ -143,4 +144,14 @@ test('a plate keeps below the top bar and above the bottom panel, and hangs unde
     assert.ok(a.top >= 110 && a.top + 40 <= 600, `plate ${i} in the band`);
     for (const b of laid.slice(i + 1)) if (a.round === b.round) assert.ok(a.left >= b.left + 150 || b.left >= a.left + 150 || a.top >= b.top + 40 || b.top >= a.top + 40, 'no overlap');
   }
+});
+
+test('MERGE-CARD: a merge between fights is told by its one card, never by words over the board as well', () => {
+  const src = (f: string) => readFileSync(`src/${f}`, 'utf8');
+  const promote = src('render/fx.ts').split('\n  promote(')[1].split('\n  }\n')[0];
+  const labels = promote.split('\n').filter((l) => l.includes('this.label('));
+  assert.equal(labels.length, 1, 'the grade is the only thing written');
+  assert.match(labels[0], /if \(!quiet\) this\.label\(`Grade /, 'and only in a fight, where no card comes up');
+  const risen = src('main.ts').split('private showRisen(')[1].split('\n  }\n')[0];
+  assert.match(risen, /merge: true/, 'a merge shows the merge card');
 });

@@ -10,6 +10,7 @@ export const START_FAILED_WORDS = {
   fault: (err: string): string => `What went wrong: ${err}`,
   again: { title: 'Try again', line: 'Load the game again' },
   copy: { title: 'Copy save code', line: 'Your whole keep as a code, to keep it safe' },
+  report: { title: 'Report a problem', line: 'What went wrong, to send to the maker' },
   over: { title: 'Start over', line: 'Wipes all progress: heroes, crowns, castle, armies and relics. Settings stay.' },
   sure: { title: 'Sure? Tap again', line: 'This cannot be undone. Copy your save code first if you want the keep back.' },
 } as const;

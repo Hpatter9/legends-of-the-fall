@@ -208,7 +208,7 @@ test('a daily theme\'s idea is what the day does', () => {
       const n = field[1] === 'three' ? 3 : 2;
       assert.equal(tierAt(t.trait, n)!.need, n + FEATURED_PLUS, `${at}: ${n} wake a tier of their own`);
       assert.equal(field[2], traitPlural(t.trait), at);
-      assert.ok([...t.five, ...t.more].filter((k) => traitsOf(k).includes(t.trait)).length >= n, `${at}: the day has that many`);
+      assert.ok([...t.four, ...t.more].filter((k) => traitsOf(k).includes(t.trait)).length >= n, `${at}: the day has that many`);
     }
     assert.doesNotMatch(t.idea, /one more|of them and/, at);
     assert.match(themeGoalText(t), new RegExp(`^Beat the boss with ${t.need} .+ on the field$`), at);

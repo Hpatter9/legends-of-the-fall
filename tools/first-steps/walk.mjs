@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { lightThree } from '../lib/chapel.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const PORT = Number(process.env.PORT ?? 9061);
 const root = process.env.ROOT ?? 'out/web';
@@ -62,11 +63,10 @@ for (const [w, h] of SIZES) {
   await wait(page, 300);
   const crown = await page.evaluate(() => { const r = document.querySelector('#kingPick .omPrimary').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await tap(...crown);
-  await page.waitForFunction(() => !!document.querySelector('#starter .omChoice'), null, { timeout: 30000 });
+  await page.waitForFunction(() => !!document.querySelector('#starter .stWin'), null, { timeout: 30000 });
   await wait(page, 600);
-  // (the starter pick: the first pack, then its button)
-  const pack = await page.evaluate(() => { const r = document.querySelector('#starter .omChoice').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 40]; });
-  await tap(...pack);
+  // (the first heroes: three windows lit, then the button)
+  await lightThree(page);
   await wait(page, 300);
   const go = await page.evaluate(() => { const r = document.querySelector('#starter .omPrimary').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await tap(...go);

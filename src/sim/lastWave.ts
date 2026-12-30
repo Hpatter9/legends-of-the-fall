@@ -6,14 +6,14 @@
 
 import { duelOffer } from './duel';
 import type { Meta } from './meta';
-import { armyOfRun, hasLives, livesLeft, livesMax, livesSpent, ownHeroes, type Run } from './run';
+import { armyOfRun, hasLives, livesLeft, livesMax, livesSpent, ownHeroes, squadLimit, type Run } from './run';
 
 export const LAST_WAVE = {
   /** The one switch (on, the owner's yes to what it measures: docs/notes/last-wave-retry.md). */
   on: true,
-  /** The fewest lives the try is given, though never more than one for each hero: the owner's "never fewer than one for each hero" (a full party's five; `run.ts` and this
+  /** The fewest lives the try is given, though never more than one for each hero: the owner's "never fewer than one for each hero" (a full party's four; `run.ts` and this
    *  file load each other, so the number is written here and a test holds it to `SQUAD`). */
-  FLOOR: 5,
+  FLOOR: 4,
   /** What the try costs, in ravens (the owner: "Retrying a lost last wave costs ravens"): a raven is one draw at the Rookery; it stands in place of the wave's stamina,
    *  so the button has one price. */
   RAVENS: 3,
@@ -48,7 +48,7 @@ export function payAgain(m: Meta): boolean {
 export function livesAgain(run: Run): number {
   const was = run.lastWave;
   if (!was || !hasLives(run)) return 0;
-  return Math.max(livesLeft(was), Math.min(LAST_WAVE.FLOOR, ownHeroes(was).length, livesMax(was)));
+  return Math.max(livesLeft(was), Math.min(Math.max(LAST_WAVE.FLOOR, squadLimit(was)), ownHeroes(was).length, livesMax(was)));
 }
 
 /** The run as its last wave opened, for the one more try. The wave lost counts as a party fall, whichever way it was lost (the star for a clear without one is
