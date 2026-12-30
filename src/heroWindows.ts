@@ -4,7 +4,7 @@
 // at the page's full height with the hero's name, numbers and next step, and a swipe goes to the next hero. A hero who has answered has its
 // window lit, once, the next time the page is seen (what was last shown is kept under `ARRIVALS_KEY`); a rank taken brightens its window.
 //
-// Cheap on a phone: a window is drawn as glass once (`render/glassGl.ts`), a frame at a time, the page in view first and only its neighbours
+// Cheap on a phone: a window is drawn as glass once (`render/glassGl.ts`), apart from the page's thread (`glassWorker.ts`), the page in view first and only its neighbours
 // after; at rest only one small canvas moves over the pages (light, motes, candles, ravens), 30 frames a second, none with motion reduced
 // or the page hidden. Left alone for a while, the page lets its pictures go. Looks only: it reads the meta and changes nothing.
 
@@ -27,8 +27,9 @@ import {
   ARCH, ARCH_OFF, BRIGHTEN_MS, COLS, HEAD_PX, HOLE, LIGHT, PIPS_PX, SORTS, SORT_WORDS, cropOf, fillOrder, hash, lightAt, pageLay, panesOf, rankLook,
   rgbOf, tallScale, windowOrder, type PageLay, type RankLook, type WindowShow, type WindowSort,
 } from './heroWindowRules';
-import { candleFlame, glowOf, holePath, layWindow, type Pic } from './windowPaint';
+import { candleFlame, glowOf, holePath, layBody, layWindow, type Pic } from './windowPaint';
 import { GlassGl } from './render/glassGl';
+import type { GlassAsk, GlassReply } from './glassWorker';
 import { SwipePager } from './swipePager';
 import { ARRIVALS_KEY, circling, horizonOrder, horizonWords, ravenArtToLoad, revealsDue, secretKind, type HorizonWords } from './heroHorizonRules';
 import { lettersBlock } from './heroLettersView';
@@ -83,11 +84,13 @@ interface Cell {
   shows: string;
 }
 
-/** A window's glass as drawn: its picture and its light. */
+/** A window as drawn: whole in its arch, and its light. */
 interface Glass {
-  pic: HTMLCanvasElement;
-  glow: HTMLCanvasElement;
+  body: HTMLCanvasElement | ImageBitmap;
+  glow: HTMLCanvasElement | ImageBitmap;
 }
+/** What a window's drawing needs (`planOf`). */
+type Plan = Omit<GlassAsk, 'sig' | 'gen' | 'arch'>;
 
 /** The window being lit, or brightened. */
 interface Play {
@@ -108,6 +111,9 @@ const ASK = 3;
 /** The page left this long lets its pictures go; the glass's own canvas goes sooner, with nothing left to draw. */
 const REST_MS = 12000;
 const GL_REST_MS = 8000;
+/** How long the drawing apart is waited for before the page draws its windows itself. */
+const FAR_WAIT_MS = 15000;
+const ARCH_URL = 'ui/hero-windows/arch.webp';
 const MOTES = 22;
 
 function readShown(): string[] | null {
@@ -189,7 +195,14 @@ export class HeroWindows {
   private last = new Map<string, string>();
   private asking = new Set<string>();
   private failed = new Map<string, number>();
-  private ready: { sig: string; kind: string; tall: boolean; art: ImageBitmap | HTMLImageElement; lead: ImageBitmap | HTMLImageElement }[] = [];
+  private ready: { sig: string; make: () => Glass | null }[] = [];
+  /** The size the windows are asked for at, by count: an answer at another is let go. */
+  private gen = 0;
+  private bare: HTMLCanvasElement[] = [];
+  /** The drawing apart from the page's thread; whether it has ever answered; and whether it cannot be had here. */
+  private far: Worker | null = null;
+  private farSaid = false;
+  private farOff = false;
   private drawRaf = 0;
   /** Heroes who answered since the windows were last seen, their windows still dark; and heroes whose rank rose. */
   private due: string[] = [];
@@ -240,7 +253,7 @@ export class HeroWindows {
       set(im);
       this.relay();
     };
-    void loadImage('ui/hero-windows/arch.webp').then(got((im) => (this.arch = im)), () => {});
+    void loadImage(ARCH_URL).then(got((im) => (this.arch = im)), () => {});
     void loadImage('ui/hero-windows/wall.webp').then(got((im) => (this.wall = im)), () => {});
     void decoded('ui/war-table/candle.webp').then((im) => (this.candle = im), () => {});
     const art = ravenArtToLoad(typeof __RAVEN_ART__ !== 'undefined' ? __RAVEN_ART__ : []);
@@ -330,6 +343,17 @@ export class HeroWindows {
 
   private drawPips(): void {
     const n = this.pages.count;
+    // (the same pages, another in view: only the marks change)
+    if (n > 1 && this.pips.childElementCount === n) {
+      [...this.pips.children].forEach((b, i) => {
+        const on = i === this.pages.at;
+        if (b.classList.contains('on') === on) return;
+        b.classList.toggle('on', on);
+        if (on) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+      return;
+    }
     this.pips.replaceChildren(
       ...(n < 2 ? [] : Array.from({ length: n }, (_, i) => {
         const b = button(`hwPip${i === this.pages.at ? ' on' : ''}`, '', () => this.pages.go(i));
@@ -349,8 +373,12 @@ export class HeroWindows {
     if (Math.round(r.width) === this.vw && Math.round(r.height) === this.vh && res === this.res) return;
     [this.vw, this.vh, this.res] = [Math.round(r.width), Math.round(r.height), res];
     // (made again at the new size)
-    this.glass.clear();
+    this.letGlass();
     this.last.clear();
+    this.bare = [];
+    this.gen++;
+    this.asking.clear();
+    this.ready.splice(0).forEach((q) => q.make());
     this.lifeRes = Math.min(1.5, res);
     this.life.width = Math.round(this.vw * this.lifeRes);
     this.life.height = Math.round(this.vh * this.lifeRes);
@@ -594,7 +622,11 @@ export class HeroWindows {
     const glass = sig ? this.glassFor(sig) : undefined;
     const dark = !sig || /:(dark|secret)$/.test(sig);
     const [r, a] = dark ? [0, 0] : sig.split(':').pop()!.split('.').map(Number);
-    layWindow(g, x, y, c.s, c.kx, glass?.pic ?? null, this.arch!, rankLook(r, a), dark, glass?.glow ?? null);
+    layWindow(g, x, y, c.s, c.kx, glass?.body ?? this.bareOf(c), rankLook(r, a).light, dark ? null : (glass?.glow ?? null));
+  }
+  /** The arch with night in it, for a window not drawn yet (one for the pages, one for the tall window). */
+  private bareOf(c: Cell): HTMLCanvasElement {
+    return (this.bare[c.tall ? 1 : 0] ??= layBody(c.s, c.kx, null, this.arch!, rankLook(0, 0), true, null));
   }
   /** A whole window on a canvas of its own (its arch and the light round it), for one being lit or brightened. */
   private pictureOf(c: Cell, sig: string): HTMLCanvasElement {
@@ -618,52 +650,115 @@ export class HeroWindows {
     return best;
   }
 
-  /** Fetch what the windows near need, a few at a time, and draw them one a frame as they come. */
+  /** Ask for what the windows near need, a few at a time, and lay them as they come. */
   private pump(): void {
     if (!this.meta || !this.arch || document.hidden) return;
     while (this.asking.size < ASK) {
       const c = this.nextWanted();
       if (!c) break;
       const sig = c.want;
-      const awake = this.lit(c.kind) ? awakenedOf(this.meta, c.kind) : 0;
+      const gen = this.gen;
+      const plan = this.planOf(sig, c.kind, c.tall);
+      if (!plan) {
+        this.failed.set(sig, 9);
+        continue;
+      }
       this.asking.add(sig);
-      void Promise.all([decoded(faceUrl(c.kind, awake)), decoded(`ui/hero-windows/${c.kind}${awake ? '-awakened' : ''}.webp`)]).then(
-        ([art, lead]) => {
-          this.ready.push({ sig, kind: c.kind, tall: c.tall, art, lead });
-          if (!this.drawRaf) this.drawRaf = requestAnimationFrame(() => this.drawOne());
-        },
-        () => {
-          this.asking.delete(sig);
-          this.failed.set(sig, (this.failed.get(sig) ?? 0) + 1);
-          setTimeout(() => this.pump(), 1500);
-        },
+      const far = this.apart();
+      if (far) {
+        far.postMessage({ sig, gen, arch: ARCH_URL, ...plan } satisfies GlassAsk);
+        continue;
+      }
+      void Promise.all([decoded(plan.art), decoded(plan.lead)]).then(
+        ([art, lead]) =>
+          this.come(sig, gen, () => {
+            const g = this.near(sig) ? this.drawHere(plan, art, lead) : null;
+            this.gl?.forget(art);
+            this.gl?.forget(lead);
+            letGo(art);
+            letGo(lead);
+            return g;
+          }),
+        () => this.missed(sig, gen),
       );
     }
     if (this.asking.size) clearTimeout(this.glRest), (this.glRest = 0);
-    else if (this.gl && !this.glRest) this.glRest = window.setTimeout(() => this.endGl(), GL_REST_MS);
+    else if ((this.gl || this.far) && !this.glRest) this.glRest = window.setTimeout(() => this.endGl(), GL_REST_MS);
   }
+  private near(sig: string): boolean {
+    return this.cells.some((c) => c.want === sig);
+  }
+  /** A window's pictures are here: laid on its page in its turn. */
+  private come(sig: string, gen: number, make: () => Glass | null): void {
+    // (the page has another size now, and has asked again)
+    if (gen !== this.gen) return void make();
+    this.ready.push({ sig, make });
+    if (!this.drawRaf) this.drawRaf = requestAnimationFrame(() => this.drawOne());
+  }
+  private missed(sig: string, gen: number): void {
+    if (gen !== this.gen) return;
+    this.asking.delete(sig);
+    this.failed.set(sig, (this.failed.get(sig) ?? 0) + 1);
+    setTimeout(() => this.pump(), 1500);
+  }
+
+  /** The drawing apart from the page's thread (`glassWorker.ts`), or null where it cannot be had: the page draws its windows itself then. */
+  private apart(): Worker | null {
+    if (this.far || this.farOff) return this.far;
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined') return (this.farOff = true), null;
+    try {
+      const w = (this.far = new Worker('glass.js'));
+      w.onmessage = (e: MessageEvent<GlassReply>) => {
+        const { sig, gen, body, glow, fault } = e.data;
+        this.farSaid = true;
+        if (fault === 'gl') return this.noFar();
+        if (fault || !body || !glow) return this.missed(sig, gen);
+        this.come(sig, gen, () => {
+          if (gen === this.gen && this.near(sig)) return { body, glow };
+          body.close();
+          glow.close();
+          return null;
+        });
+      };
+      w.onerror = () => this.noFar();
+      // (one that never answers is not waited for)
+      setTimeout(() => this.far === w && !this.farSaid && this.noFar(), FAR_WAIT_MS);
+    } catch {
+      this.farOff = true;
+    }
+    return this.far;
+  }
+  /** No drawing apart here: what was asked of it is asked again, and drawn on the page. */
+  private noFar(): void {
+    if (this.farOff) return;
+    this.farOff = true;
+    this.far?.terminate();
+    this.far = null;
+    this.asking.clear();
+    for (const r of this.ready) this.asking.add(r.sig);
+    this.pump();
+  }
+
   private endGl(): void {
     this.glRest = 0;
     this.gl?.end();
     this.gl = null;
+    this.far?.postMessage('end');
   }
 
   private drawOne(): void {
     this.drawRaf = 0;
-    // (while the pages move only a window in sight and still bare is drawn: the pages follow the finger first. At rest, one every other frame)
-    const moving = this.pages.moving || this.tall.moving;
+    // (while the pages move only a window in sight and still bare is laid: the pages follow the finger first. One drawn on the page itself, one
+    //  every other frame)
+    const moving = this.pages.swift || this.tall.swift;
     const p = this.tallOn ? this.tall : this.pages;
-    const at = moving ? this.ready.findIndex((r) => this.cells.some((c) => c.want === r.sig && !c.shows && c.tall === this.tallOn && c.page === p.at)) : 0;
+    const at = moving ? this.ready.findIndex((r) => this.cells.some((c) => c.want === r.sig && !c.shows && c.tall === this.tallOn && Math.abs(c.page - p.at) <= 1)) : 0;
     const next = this.ready[at];
-    if (next && this.drawn % 2) {
+    if (next && (this.far || this.drawn % 2)) {
       this.ready.splice(at, 1);
-      const near = this.cells.some((c) => c.want === next.sig);
-      if (near) this.makeGlass(next);
-      this.gl?.forget(next.art);
-      this.gl?.forget(next.lead);
-      letGo(next.art);
-      letGo(next.lead);
       this.asking.delete(next.sig);
+      const glass = next.make();
+      if (glass) this.keep(next.sig, glass);
       for (const c of this.cells) if (c.want === next.sig && !(this.play?.kind === c.kind)) this.paintCell(c);
       this.pump();
       this.kick();
@@ -671,51 +766,69 @@ export class HeroWindows {
     this.drawn++;
     if (this.ready.length) this.drawRaf = requestAnimationFrame(() => this.drawOne());
   }
+  /** Keep a window drawn, and let the oldest go that no page shows. */
+  private keep(sig: string, glass: Glass): void {
+    this.glass.set(sig, glass);
+    for (const tall of [true, false]) {
+      const mine = [...this.glass.keys()].filter((k) => k.includes(':tall') === tall);
+      for (const k of mine.slice(0, Math.max(0, mine.length - (tall ? KEEP.tall : KEEP.small)))) if (!this.cells.some((c) => c.want === k || c.shows === k)) this.letGlass(k);
+    }
+  }
+  private letGlass(sig?: string): void {
+    for (const k of sig ? [sig] : [...this.glass.keys()]) {
+      const g = this.glass.get(k);
+      if (g) for (const p of [g.body, g.glow]) if ('close' in p) p.close();
+      this.glass.delete(k);
+    }
+  }
 
-  private makeGlass(j: { sig: string; kind: string; tall: boolean; art: ImageBitmap | HTMLImageElement; lead: ImageBitmap | HTMLImageElement }): void {
-    const m = this.meta!;
-    const how = j.sig.split(':').pop()!;
+  /** All a window's drawing needs: its two pictures, its glass, and how it lies in its arch. */
+  private planOf(sig: string, kind: string, tall: boolean): Plan | null {
+    const how = sig.split(':').pop()!;
     const dark = how === 'dark' || how === 'secret';
-    const awake = dark ? 0 : awakenedOf(m, j.kind);
-    const key = `${j.kind}${awake ? '-awakened' : ''}`;
+    const awake = dark ? 0 : awakenedOf(this.meta!, kind);
+    const key = `${kind}${awake ? '-awakened' : ''}`;
     const d = WINDOW_DATA[key];
-    const face = faceBox(j.kind, awake);
-    const s = (j.tall ? tallScale(this.vw) : this.lay!.s) * this.res;
-    const kx = j.tall ? 1 : this.lay!.kx;
-    const w = Math.max(8, Math.round(HOLE.w * s * kx));
-    const h = Math.max(8, Math.round(HOLE.h * s));
-    if (!d || !face) return void this.failed.set(j.sig, 9);
-    const look = dark ? rankLook(0, 0) : this.lookOf(j.kind);
+    const face = faceBox(kind, awake);
+    if (!d || !face) return null;
+    const s = (tall ? tallScale(this.vw) : this.lay!.s) * this.res;
+    const kx = tall ? 1 : this.lay!.kx;
+    const look = dark ? rankLook(0, 0) : this.lookOf(kind);
     // (a secret's panes are laid from a word of their own, so nothing in them is the hero's)
-    const panes = panesOf(how === 'secret' ? `secret${Math.floor(hash(j.kind) * 97)}` : key, j.tall);
-    const crop = cropOf(key, face, j.tall);
-    const pic = el('canvas');
-    [pic.width, pic.height] = [w, h];
-    const g = pic.getContext('2d')!;
+    const panes = panesOf(how === 'secret' ? `secret${Math.floor(hash(kind) * 97)}` : key, tall);
+    return {
+      art: faceUrl(kind, awake), lead: `ui/hero-windows/${key}.webp`, s, kx, look, dark,
+      w: Math.max(8, Math.round(HOLE.w * s * kx)), h: Math.max(8, Math.round(HOLE.h * s)),
+      job: { crop: cropOf(key, face, tall), glass: d.glass.map(rgbOf), panes, lum: d.lum, whole: d.whole, line: tall ? 0.0052 : 0.0085, metal: look.lead, light: look.light, dark, shape: how !== 'secret' },
+    };
+  }
+
+  /** A window drawn on the page's own thread, where it cannot be drawn apart. */
+  private drawHere(p: Plan, art: ImageBitmap | HTMLImageElement, lead: ImageBitmap | HTMLImageElement): Glass {
+    const { w, h, job, dark } = p;
     if (this.gl?.lost) {
       this.gl.end();
       this.gl = null;
       this.glLost++;
     }
     if (!this.gl && this.glLost < 3) this.gl = new GlassGl();
-    const ok = this.gl?.draw({ art: j.art, lead: j.lead, crop, glass: d.glass.map(rgbOf), panes, lum: d.lum, whole: d.whole, line: j.tall ? 0.0052 : 0.0085, metal: look.lead, light: look.light, dark, shape: how !== 'secret' }, w, h);
-    if (ok) g.drawImage(this.gl!.canvas, 0, 0);
-    else {
+    let pic: Pic = this.gl?.canvas as HTMLCanvasElement;
+    if (!this.gl?.draw({ ...job, art, lead }, w, h)) {
       // (no glass to be had here: the painting before its class's light, unleaded)
+      const c = (pic = Object.assign(el('canvas'), { width: w, height: h }));
+      const g = c.getContext('2d')!;
       const f = g.createRadialGradient(w / 2, h * 0.38, 0, w / 2, h * 0.45, h * 0.7);
-      (dark ? ['1d2b42', '131d2e', '0a101c'] : d.glass).forEach((c, i) => f.addColorStop(i / 2, `#${c}`));
+      const crop = job.crop;
+      (dark ? ['#1d2b42', '#131d2e', '#0a101c'] : job.glass.map((q) => `rgb(${q.map((v) => Math.round(v * 255)).join(' ')})`)).forEach((k, i) => f.addColorStop(i / 2, k));
       g.fillStyle = f;
       g.fillRect(0, 0, w, h);
-      if (how !== 'secret') {
+      if (job.shape) {
         if (dark) g.filter = 'brightness(.12)';
-        g.drawImage(j.art, (-crop[0] / crop[2]) * w, (-crop[1] / crop[3]) * h, w / crop[2], h / crop[3]);
+        g.drawImage(art, (-crop[0] / crop[2]) * w, (-crop[1] / crop[3]) * h, w / crop[2], h / crop[3]);
       }
     }
-    this.glass.set(j.sig, { pic, glow: glowOf(pic) });
-    for (const tall of [true, false]) {
-      const mine = [...this.glass.keys()].filter((k) => k.includes(':tall') === tall);
-      for (const k of mine.slice(0, Math.max(0, mine.length - (tall ? KEEP.tall : KEEP.small)))) if (!this.cells.some((c) => c.want === k || c.shows === k)) this.glass.delete(k);
-    }
+    const glow = glowOf(pic);
+    return { body: layBody(p.s, p.kx, pic, this.arch!, p.look, dark, glow), glow };
   }
 
   /* ------------------------------------------------------------ a window lit, a window brightened */
@@ -889,9 +1002,17 @@ export class HeroWindows {
     if (this.play) this.endPlay(false);
     if (this.tallOn) this.closeOne();
     this.pages.clear();
-    this.glass.clear();
+    this.letGlass();
     this.last.clear();
+    this.bare = [];
     this.endGl();
+    this.far?.terminate();
+    this.far = null;
+    this.farSaid = false;
+    // (what it was still asked for is asked again when the page is next opened)
+    this.gen++;
+    this.asking.clear();
+    this.ready.splice(0).forEach((q) => q.make());
   }
   /** Drawn once, at rest (the page is about to slide in). */
   paintOnce(): void {
@@ -915,7 +1036,8 @@ export class HeroWindows {
     const busy = moving || !!this.play || this.due.length > 0 || this.rose.length > 0;
     // (with motion reduced nothing moves but under a finger: drawn once a change, then the loop rests)
     if (!this.reduced || busy || this.stirred) this.raf = requestAnimationFrame((n) => this.loop(n));
-    if (!this.root.offsetParent) return void (this.lastT = t);
+    // (not asked while a finger moves the pages, which are then in sight: asking has the page laid out at once)
+    if (!moving && !this.root.offsetParent) return void (this.lastT = t);
     const dt = Math.max(0, Math.min(100, t - this.lastT));
     if (moving) {
       // (the pages keep the screen's own pace under a finger)
@@ -1039,7 +1161,7 @@ export class HeroWindows {
 
   /** A rank taken: a slanting band of light passes over the glass, the metal round it flares, and its colours swell on the stone; none of it
    *  over the hero's card. (With motion reduced the new window only comes up.) */
-  private drawRise(g: CanvasRenderingContext2D, c: Cell, x: number, y: number, s: number, w: number, p: Play, glow: HTMLCanvasElement): void {
+  private drawRise(g: CanvasRenderingContext2D, c: Cell, x: number, y: number, s: number, w: number, p: Play, glow: HTMLCanvasElement | ImageBitmap): void {
     if (this.reduced) return;
     const k = Math.min(1, (this.now - p.start) / BRIGHTEN_MS);
     const swell = Math.sin(Math.PI * k);

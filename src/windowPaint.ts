@@ -18,7 +18,11 @@ export function holePath(g: CanvasRenderingContext2D | Path2D, x: number, y: num
   g.lineTo(X(ARCH.right - inset), Y(ARCH.foot));
 }
 
-const canvasOf = (w: number, h: number) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) });
+// (on the page, or in `glassWorker.ts`, where there is no document)
+const canvasOf = (w: number, h: number): HTMLCanvasElement => {
+  const [W, H] = [Math.max(1, Math.round(w)), Math.max(1, Math.round(h))];
+  return typeof document === 'undefined' ? (new OffscreenCanvas(W, H) as unknown as HTMLCanvasElement) : Object.assign(document.createElement('canvas'), { width: W, height: H });
+};
 
 /** A window's light: its glass made very small and soft, laid on the stone round it and moved by the page's life. */
 export function glowOf(glass: Pic): HTMLCanvasElement {
@@ -42,12 +46,13 @@ export function glowOf(glass: Pic): HTMLCanvasElement {
   return b;
 }
 
-/** Lay a window with its left top at (`x`, `y`), `s` canvas px an arch unit, widened by `kx`. No `glass`: night in the opening. */
-export function layWindow(g: CanvasRenderingContext2D, x0: number, y0: number, s: number, kx: number, glass: Pic | null, arch: Pic, look: RankLook, dark: boolean, glow: Pic | null): void {
+/** A window whole in its arch, as a picture of its own: `s` canvas px an arch unit, widened by `kx`. No `glass`: night in the opening. */
+export function layBody(s: number, kx: number, glass: Pic | null, arch: Pic, look: RankLook, dark: boolean, glow: Pic | null): HTMLCanvasElement {
   const w = ARCH.w * s;
-  g.save();
-  g.translate(x0, y0);
-  g.scale(kx, 1);
+  const body = canvasOf(Math.ceil(w * kx), Math.ceil(ARCH.h * s));
+  const g = body.getContext('2d')!;
+  // (its width a whole number of px, so two side by side share an edge)
+  g.scale(body.width / w, 1);
   const [x, y] = [0, 0];
   g.imageSmoothingQuality = 'high';
   // the glass, a little past the opening's edge so no gap shows
@@ -92,16 +97,22 @@ export function layWindow(g: CanvasRenderingContext2D, x0: number, y0: number, s
     q.drawImage(arch, 0, 0, w, ARCH.h * s);
   }
   g.drawImage(st, x, y);
-  if (!dark && glow) {
-    // its colours lying on the sill and the stone under it
-    g.globalCompositeOperation = 'lighter';
-    g.globalAlpha = 0.36 * look.light;
-    g.drawImage(glow, 0, 22, 40, 34, x - w * 0.02, y + (ARCH.foot - 7) * s, w * 1.04, 92 * s);
-    g.globalCompositeOperation = 'source-over';
-    g.globalAlpha = 1;
-  }
   if (look.rim && !dark) layRim(g, x, y, s, look);
-  g.restore();
+  return body;
+}
+
+/** Lay a window made by `layBody` on a page, its left top at (`x`, `y`), and its colours (`glow`; none for a dark one) on the sill and the
+ *  stone under it. */
+export function layWindow(g: CanvasRenderingContext2D, x: number, y: number, s: number, kx: number, body: Pic, light: number, glow: Pic | null): void {
+  // (on whole px: copied as it is, never drawn again at another size)
+  g.drawImage(body, Math.round(x), Math.round(y));
+  if (!glow) return;
+  const w = ARCH.w * s * kx;
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = 0.36 * light;
+  g.drawImage(glow, 0, 22, 40, 34, x - w * 0.02, y + (ARCH.foot - 7) * s, w * 1.04, 92 * s);
+  g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 1;
 }
 
 /** A candle's flame, its foot at (`x`, `y`), `r` its half height, moving with `t` (0: still). */

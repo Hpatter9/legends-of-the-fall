@@ -591,7 +591,7 @@ const writeServiceWorker = () => {
   // (LIGHT-CODE: what the page needs before the game's code runs: the icon packs and the loading card's paintings)
   const EARLY = [...PACK_FILES, ...Object.values(LOADING_FILES)];
   // (a list with no file in it leaves a gap in the line: dropped)
-  const FILES = [...new Set(eval(`['.', 'index.html', 'game.js', ${EARLY.map((f) => `'${f}'`).join(', ')}, 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}]`).filter(Boolean))];
+  const FILES = [...new Set(eval(`['.', 'index.html', 'game.js', ${EARLY.map((f) => `'${f}'`).join(', ')}, 'glass.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}]`).filter(Boolean))];
   const SHELL = eval(`['.', 'index.html', 'game.js', ${EARLY.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}]`);
   const hashes = FILES.map((f) => (existsSync(`${out}/${f === '.' ? 'index.html' : f}`) ? hashOfFile(f) : '0'.repeat(16))).join('');
   const sizes = FILES.map((f) => { const at = `${out}/${f === '.' ? 'index.html' : f}`; return existsSync(at) ? Math.ceil(statSync(at).size / 1024).toString(36) : '0'; }).join(',');
@@ -606,6 +606,9 @@ const writeServiceWorker = () => {
       .replace('__SHELL__', () => quoted(SHELL)),
   );
 };
+
+// (HERO-WINDOWS: the Heroes page's windows are drawn apart from the page's thread, by a small file of their own)
+await esbuild.build({ entryPoints: ['src/glassWorker.ts'], outfile: `${out}/glass.js`, bundle: true, format: 'iife', platform: 'browser', target: 'es2022', minify: options.minify, logLevel: 'warning' });
 
 if (serve) {
   const ctx = await esbuild.context(options);
