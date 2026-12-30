@@ -72,7 +72,8 @@ import { arcStyle, bits, fallSlowMs, ultCastBeat, GLOW, HealPool, SPELL_ELEMENT,
 import { HYMN_WORDS, PERK_LOOKS, perkClips, TRAIT_BEATS } from './perkFxRules';
 import { particleBudget } from './vfxRules';
 import { BlendSprite } from './blendSprite';
-import { AIL_STUFF, FALL_MS, FLASH_TINT, feels, fellBy, force, HOLD_EASE_MS, HOLD_GAP_MS, holdMs, paceAfter, SHATTER_AT, softOut, type Fell } from './feelRules';
+import { glow as softGlow } from './roadArt';
+import { SPELL_MARKS, AIL_STUFF, growAt, LIGHTS, lightAt, MARKS, marks, SHINE, shareOf, type MarkLook, FALL_MS, FLASH_TINT, feels, fellBy, force, HOLD_EASE_MS, HOLD_GAP_MS, holdMs, paceAfter, SHATTER_AT, softOut, type Fell } from './feelRules';
 import { placeLabel } from './labelRules';
 import { HAZARD_LOOKS } from './hazardLooks';
 import { TRAP_LOOKS } from './trapLooks';
@@ -235,6 +236,8 @@ export class Fx {
   /** FIXES-4: a tile's ground layer (over its top, under its props and every fighter: `BoardView.groundAt`), where the tile marks are laid
    *  so the fighters standing in them show; null off the board. Unset, marks go on `ground`. */
   groundAt: (u: number, v: number) => Container | null = () => null;
+  /** BATTLE-SENSE: lays a mark on a tile (`BoardLife.stamp`). */
+  stamp: (u: number, v: number, look: MarkLook, strong?: number) => void = () => {};
   /** The layer just over a diagonal row of tiles (`BoardView.groundRow`), for the painted ground loops; null where there are no rows. */
   groundRow: (depth: number) => Container | null = () => null;
   /** The marks' layer where there are no tile layers: the page that owns this Fx puts it under its fighters. */
@@ -396,6 +399,8 @@ export class Fx {
     for (const h of [...this.throughs, ...this.fightThroughs]) if (!h.sp.destroyed) h.sp.destroy();
     this.throughs = [];
     this.fightThroughs = [];
+    for (const l of this.lights) if (!l.sp.destroyed) l.sp.destroy();
+    this.lights = [];
     this.bossFx.clear();
     this.heals.clear();
     this.epic = new Set();
@@ -529,6 +534,7 @@ export class Fx {
       this.sparkles(to.x, to.y - to.tall * 0.4, 0x7dff8a);
     }
     // (the tick's casts, by caster: a cast's own events come before its `skill` event, so a ball it throws looks its caster's skill up here)
+    this.battle = b;
     this.tickCasts.clear();
     this.shieldTold.clear();
     for (const e of events) if (e.kind === 'spellfx') this.shieldTold.add(e.to);
@@ -579,6 +585,10 @@ export class Fx {
       else if (e.kind === 'burst') this.burst(e);
       else if (e.kind === 'area') this.area(b, e, royalSky);
       else if (e.kind === 'spell') {
+        const spot = this.tilePos(b, e.u, e.v);
+        // (a spell that strikes marks its tile, and a little the four beside it)
+        if (SPELL_MARKS.has(e.id)) for (const [du, dv] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) this.mark(e.u + du, e.v + dv, this.tickSpell, du || dv ? 0.7 : 1);
+        this.shineAt(this.tickSpell, () => spot, 150, 900, 0.9);
         royalJump = 0;
         arrival = 0;
         lastRoyalTarget = undefined;
@@ -818,6 +828,7 @@ export class Fx {
       it.view.destroy({ children: true });
       return false;
     });
+    this.stepLights(dt, true);
     this.stepUnder(this.unders, dt);
     this.stepUnder(this.rowLows, dt, true);
     this.throughs = this.stepThrough(this.throughs, dt);
@@ -852,6 +863,17 @@ export class Fx {
   ultGather(unit: number, el: Element, ms: number, again = false): void {
     const by = this.sprites.get(unit);
     if (!by) return;
+    if (feels('ults')) {
+      // (the light of what is coming grows on the caster and on all who stand by, and the ground gives up motes to it)
+      if (!again) this.swellLight(el, () => [by.x, by.y - 8], 210, ms * 1.15);
+      if (!this.calm()) for (let i = 0; i < bits(18, saverOn() ? 0.5 : 1); i++) {
+        const a = Math.random() * Math.PI * 2;
+        const far = 70 + Math.random() * 60;
+        const life = 420 + Math.random() * 260;
+        const [ox, oy] = [Math.cos(a) * far, Math.sin(a) * far * 0.55];
+        this.moment.spawn({ frames: VFX.sparkleLight, x: by.x + ox, y: by.y - 6 + oy, vx: -ox / life, vy: (-oy - by.tall * 0.4) / life, scale: 0.5, delay: Math.random() * Math.max(0, ms - life), life, tint: ULT_TINT[el], add: true, prio: true });
+      }
+    }
     const budget = particleBudget(saverOn());
     this.moment.density = budget.density;
     this.moment.cap = budget.cap;
@@ -1187,6 +1209,11 @@ export class Fx {
     view.addChild(sp);
     this.root.addChild(view);
     const scale = BRUSH_SCALE * h.fly.size;
+    // (magic lights the ground it flies over; a ball or an arrow gives none)
+    const magic = missileOf(kind, defOf(by.unit).name);
+    let flown: [number, number] | null = [x0, y0];
+    if (magic.look === 'orb') this.shineAt(magic.el, () => (flown ? [flown[0], flown[1] + to.tall * 0.4] : null), 64, 4000, 0.65, true);
+    else if (h.cast) this.shineAt('fire', () => [x0, y0 + 10], 70, 220, 0.7);
     const over = !line ? 0 : h.line === 'rope' ? 160 : BRUSH_TIME.longLine.ms;
     let t = 0;
     let shedAt = 0;
@@ -1199,6 +1226,7 @@ export class Fx {
         const [px, py] = place(Math.max(0, f - 0.05));
         const [nx, ny] = place(Math.min(1, f + 0.05));
         sp.visible = f < 1;
+        flown = f < 1 ? [x, y] : null;
         sp.position.set(x, y);
         sp.rotation = Math.atan2(ny - py, nx - px) + (h.spin && !this.reduced ? (t / 1000) * h.spin * Math.PI * 2 : 0);
         sp.scale.set(h.spin ? scale : scale * tailShare(Math.hypot(x - x0, y - y0), c.ax * c.w * scale), scale);
@@ -1226,6 +1254,10 @@ export class Fx {
     const size = h.land.size * (crit ? 1.25 : 1);
     if (!this.brushPlay(h.land.clip, to.x, h.land.at === 'feet' ? to.y + 3 : middle, { size, ...(h.land.at === 'through' ? { turn: way } : {}) })) return false;
     if (h.also) this.brushPlay(h.also.clip, to.x, h.also.at === 'feet' ? to.y + 3 : middle, { size: h.also.size, soft: true, tint: h.also.tint });
+    if (h.land.clip === 'cannonHit' || h.land.clip === 'blast') {
+      this.mark(to.unit.u, to.unit.v, 'shell', 0.9);
+      this.shineAt('fire', () => [to.x, to.y - 8], 120, 460, 0.9);
+    }
     if (!this.calm()) {
       to.nudge(Math.cos(way) * h.knock, Math.sin(way) * h.knock * 0.5);
       this.stopLeft = Math.max(this.stopLeft, h.stop);
@@ -1523,6 +1555,7 @@ export class Fx {
    *  burst of the element the game has, or the pack's, drawn big), a shock ring along the ground, and a hard shake once the freeze lets go
    *  (none with the screen kept still). Spots are fighters (by id) or tiles. */
   ultImpact(b: Battle, el: Element, spots: readonly ({ unit: number } | { u: number; v: number })[], size = 1, kind?: string, touched?: { struck: readonly number[]; helped: readonly number[]; tiles: readonly { u: number; v: number }[] }): void {
+    this.ultField(b, el, spots, size);
     if (kind === 'wizard') {
       const width = 152 * size;
       // (the rocks the sky beat left coming down land now, each into its burst)
@@ -1662,6 +1695,15 @@ export class Fx {
    *  element drifting up from it for `ms`, so the board settles rather than snapping back. Still with the screen kept calm: a single
    *  soft puff at each spot. */
   ultAfter(b: Battle, el: Element, spots: readonly ({ unit: number } | { u: number; v: number })[], ms: number, kind?: string): void {
+    if (feels('ults') && !this.calm()) {
+      // (BATTLE-SENSE: motes of it go on rising from the ground it struck, whatever its own aftermath is)
+      for (const s of spots.slice(0, 5)) {
+        const sp = 'unit' in s ? this.sprites.get(s.unit) : undefined;
+        if ('unit' in s && !sp) continue;
+        const [x, y] = sp ? [sp.x, sp.y] : this.tilePos(b, (s as { u: number; v: number }).u, (s as { u: number; v: number }).v);
+        for (let i = 0; i < bits(6, saverOn() ? 0.5 : 1); i++) this.moment.spawn({ frames: VFX.sparkleLight, x: x + jitter(30), y: y + jitter(10), scale: 0.4 + Math.random() * 0.3, delay: Math.random() * ms * 0.6, life: 800 + Math.random() * 500, vx: jitter(0.012), vy: -0.03 - Math.random() * 0.03, tint: ULT_TINT[el], add: true });
+      }
+    }
     if (kind === 'wizard') {
       for (const [x, y] of this.swarmSpots(b, spots)) {
         for (const layer of this.rowUnder([x - 56, y - 22, x + 56, y + 22]))
@@ -2305,10 +2347,126 @@ export class Fx {
   /** Each fighter's shield as it was last seen, and when one of its beats was last shown. */
   private shields = new WeakMap<Unit, { shield: Unit['shield']; hp: number; raised: number; struck: number }>();
 
+  /** BATTLE-SENSE: what a landing leaves on the tile it fell on, and the smoke that goes up from it. */
+  private mark(u: number, v: number, what: keyof typeof MARKS | undefined, strong = 1): void {
+    const look = what && MARKS[what];
+    if (!look || !feels('marks')) return;
+    this.stamp(u, v, look, strong);
+    if (!look.smoke || this.reduced || !this.battle || !tileAt(this.battle.board, u, v)) return;
+    const [x, y] = this.tilePos(this.battle, u, v);
+    for (let i = 0; i < bits(3, this.particles.density); i++)
+      this.particles.spawn({ frames: VFX.puffWhite, x: x + jitter(9), y: y - 3, scale: 0.42, delay: 260 + i * 330 + Math.random() * 120, life: 1250, vx: 0.006 + jitter(0.004), vy: -0.026, grow: 0.0003, alpha: 0.3, tint: 0x8a8480 });
+  }
+
+  /** The lights of spells now: each a soft pool over the ground in its colour, and what it adds to the fighters near it. */
+  private lights: { sp: Sprite; at: () => [number, number] | null; r: number; peak: number; ms: number; t: number; tint: number; flies: boolean; moment: boolean; grows?: boolean }[] = [];
+  private lightLayer?: Container;
+  private battle?: Battle;
+
+  /** BATTLE-SENSE: light from a spell of `el` at a point (or on what flies: `at` gives null once it is gone), `r` px wide, for `ms`. */
+  private shineAt(el: Element | undefined, at: () => [number, number] | null, r: number, ms: number, strong = 1, flies = false, delay = 0, moment = false): void {
+    const bright = el && SHINE[el];
+    if (!bright || !feels('light')) return;
+    const most = saverOn() ? LIGHTS.SAVER : LIGHTS.MOST;
+    if (this.lights.length >= most) {
+      // (a crowd of them: one in flight gives way to a landing, else the one nearest its end)
+      if (flies) return;
+      const gone = this.lights.reduce((a, l) => ((l.flies ? 2 : l.t / l.ms) > (a.flies ? 2 : a.t / a.ms) ? l : a));
+      gone.sp.destroy();
+      this.lights.splice(this.lights.indexOf(gone), 1);
+    }
+    if (!this.lightLayer || this.lightLayer.destroyed) {
+      this.lightLayer = new Container();
+      this.root.addChildAt(this.lightLayer, 0);
+    }
+    const sp = new Sprite(softGlow());
+    sp.anchor.set(0.5);
+    sp.blendMode = 'add';
+    sp.tint = GLOW[el!];
+    sp.alpha = 0;
+    // (it lies along the ground: wider than it is deep)
+    sp.scale.set((r * 1.25) / 24, (r * 0.75) / 24);
+    this.lightLayer.addChild(sp);
+    this.lights.push({ sp, at, r, peak: bright * strong, ms, t: -delay, tint: GLOW[el!], flies, moment });
+  }
+
+  /** A light that grows all its life and goes out at its height (an ultimate gathering). */
+  private swellLight(el: Element, at: () => [number, number] | null, r: number, ms: number): void {
+    this.shineAt(el, at, r, ms, 1, false, 0, true);
+    const l = this.lights.at(-1);
+    if (l) l.grows = true;
+  }
+
+  /** BATTLE-SENSE: what an ultimate's blow does to the field, over its own art: its light floods the board, two rings run out through the
+   *  ground, sparks fly from it, the struck are thrown up off their feet, and the ground is marked where each stood. A further burst (`size`
+   *  under 1) lights and shakes only what it strikes. */
+  private ultField(b: Battle, el: Element, spots: readonly ({ unit: number } | { u: number; v: number })[], size: number): void {
+    if (!feels('ults')) return;
+    const at: [number, number][] = [];
+    const from = [...this.sprites.values()].find((s) => s.unit.side === 'hero' && this.epic.has(s.unit.id));
+    for (const s of spots) {
+      const sp = 'unit' in s ? this.sprites.get(s.unit) : undefined;
+      if ('unit' in s && !sp) continue;
+      const tile = sp ? sp.unit : (s as { u: number; v: number });
+      at.push(sp ? [sp.x, sp.y] : this.tilePos(b, tile.u, tile.v));
+      if (sp && sp.unit.side !== 'foe') continue;
+      this.mark(tile.u, tile.v, el);
+      if (sp && !this.calm()) sp.hurlUp(size >= 1 ? 20 : 9, FLASH_TINT[el], from && from.x > sp.x ? -1 : 1);
+    }
+    if (!at.length) return;
+    const [x, y] = [at.reduce((n, p) => n + p[0], 0) / at.length, at.reduce((n, p) => n + p[1], 0) / at.length];
+    this.shineAt(el, () => [x, y - 10], size >= 1 ? 330 : 150, size >= 1 ? 1500 : 500, size >= 1 ? 1.5 : 0.9, false, 0, true);
+    if (size < 1) return;
+    const ring = brushFrames('wave');
+    const { ms, hold } = BRUSH_TIME.wave;
+    if (ring.length) for (const [i, scale] of (this.reduced ? [2] : [1.7, 2.5]).entries())
+      this.moment.spawn({ frames: this.reduced ? [ring[hold]] : ring, frameMs: ((ms * 1.5) / ring.length), life: ms * 1.5, delay: i * 130, x, y: y + 2, scale: BRUSH_SCALE * scale, tint: ULT_TINT[el], prio: true, must: true, add: true, alpha: 0.55 });
+    if (this.calm()) return;
+    for (let i = 0; i < bits(26, saverOn() ? 0.4 : 1); i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = 0.1 + Math.random() * 0.16;
+      this.moment.spawn({ frames: VFX.sparkleLight, x, y: y - 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - 0.13, gravity: 0.00034, scale: 0.55 + Math.random() * 0.35, life: 620 + Math.random() * 420, tint: ULT_TINT[el], add: true, prio: true });
+    }
+  }
+
+  /** The fight's lights move on with the fight's effects, an ultimate's with its moment (which runs while the fight is held). */
+  private stepLights(dt: number, moment = false): void {
+    if (!this.lights.length && !this.shone) return;
+    this.lights = this.lights.filter((l) => {
+      if (l.moment === moment) l.t += dt;
+      const p = l.at();
+      if (!p || l.t >= l.ms || l.sp.destroyed) {
+        if (!l.sp.destroyed) l.sp.destroy();
+        return false;
+      }
+      const k = l.flies ? Math.min(1, Math.max(0, l.t) / 80) : l.grows ? growAt(l.t / l.ms) : lightAt(l.t / l.ms);
+      l.sp.position.set(p[0], p[1]);
+      l.sp.alpha = LIGHTS.FLOOR * l.peak * k;
+      return true;
+    });
+    this.shone = this.lights.length > 0;
+    for (const s of this.sprites.values()) {
+      let best = 0;
+      for (const l of this.lights) {
+        const lit = (l.sp.alpha / LIGHTS.FLOOR) * shareOf(s.x - l.sp.x, s.y - s.tall * 0.3 - l.sp.y, l.r * 1.15);
+        if (lit > best) {
+          best = lit;
+          s.shineTint = l.tint;
+        }
+      }
+      s.shine = Math.min(0.75, best * 0.8);
+    }
+  }
+  private shone = false;
+
   /** BATTLE-SENSE: the struck lights up and is pressed by the blow, the harder the more it took. */
   private told(e: Extract<BattleEvent, { kind: 'hit' }>, to: UnitSprite, target: Unit, stuff: Element | undefined, way: number): void {
+    const share = e.dmg / target.maxHp;
+    if (stuff) this.shineAt(stuff, () => [to.x, to.y - 6], 58 + 60 * Math.min(1, share * 2), 420, 0.75);
+    // (a killing blow's is what its fall leaves: ash, ice, a scorch; a shell cracks the ground)
+    if (marks(share, e.killed)) this.mark(target.u, target.v, stuff === 'fire' && e.killed ? 'ash' : stuff, e.killed ? 1 : 0.8);
     if (!feels('react') || e.killed || !target.alive) return;
-    to.struck(force(e.dmg / target.maxHp, e.heavy), FLASH_TINT[stuff ?? 'blade'], Math.cos(way) < 0 ? -1 : 1);
+    to.struck(force(share, e.heavy), FLASH_TINT[stuff ?? 'blade'], Math.cos(way) < 0 ? -1 : 1);
   }
   private fellBy(e: Extract<BattleEvent, { kind: 'hit' }>, target: Unit, stuff: Element | undefined, hard = false): Fell | undefined {
     return feels('deaths') ? fellBy(stuff, e.dmg / target.maxHp, e.heavy || hard, isBoss(target.def)) : undefined;
@@ -2553,6 +2711,7 @@ export class Fx {
     this.shakeY = (s ? (Math.random() * 2 - 1) * s : 0) + this.thudY;
     this.particles.calm = this.calm();
     this.particles.step(dt);
+    this.stepLights(dt);
     this.stepUnder(this.lows, dt);
     this.fightThroughs = this.stepThrough(this.fightThroughs, dt);
     this.slowLeft = Math.max(0, this.slowLeft - dt);
@@ -3839,6 +3998,13 @@ export class Fx {
   }
 
   /** BATTLE-FX step C: a skill's ball, shell or shower: it comes over (or down) in the painted hand and bursts where it lands. */
+  /** BATTLE-SENSE: a spell's or a shell's landing on the ground: its light, and its mark. */
+  private landed(e: Extract<BattleEvent, { kind: 'area' }>, by: UnitSprite | undefined, cx: number, cy: number): void {
+    const el = e.by === 0 ? this.tickSpell : by && defOf(by.unit).shot === 'bullet' ? 'fire' : skillElement(this.casting.get(e.by) ?? '');
+    this.shineAt(el, () => [cx, cy - 6], 165, 620);
+    this.mark(e.u, e.v, by && defOf(by.unit).shot === 'bullet' ? 'shell' : el);
+  }
+
   private brushArea(e: Extract<BattleEvent, { kind: 'area' }>, what: NonNullable<AreaPaint['brush']>, cx: number, cy: number, by: UnitSprite | undefined, scorch: boolean): boolean {
     const frames = brushFrames(what.fly);
     if (!frames.length || !brushFrames(what.land).length) return false;
@@ -3870,6 +4036,7 @@ export class Fx {
         this.brushPlay(what.land, cx, cy + (BURST_STANDS.has(what.land) || what.land === 'blast' ? 4 : -14), { size: what.burst });
         if (!this.calm()) this.stopLeft = Math.max(this.stopLeft, 34);
         this.microThud(cx, cy, 1.2, 0, 1);
+        this.landed(e, by, cx, cy);
         if (scorch) this.scorch(cx, cy);
         return false;
       },
@@ -3889,6 +4056,7 @@ export class Fx {
       this.paintOnce(impact, cx, cy - 10);
       if (!this.calm()) this.stopLeft = Math.max(this.stopLeft, 34);
       this.microThud(cx, cy, 1.2, 0, 1);
+      this.landed(e, by, cx, cy);
       if (p.scorch) this.scorch(cx, cy);
     };
     if (!p.travel) {

@@ -644,6 +644,7 @@ class Game {
     this.boardView.keep.push(this.fx.dimLayer, this.fx.root, this.weather.lights, this.kingField.root);
     // (FIXES-4: the effects lay their tile marks on the tiles' own ground, under the fighters)
     this.fx.groundAt = (u, v) => this.boardView.groundAt(u, v);
+    this.fx.stamp = (u, v, look, strong) => this.life.stamp(u, v, look, strong);
     this.fx.groundRow = (d) => this.boardView.groundRow(d);
     this.boardView.root.addChild(...this.boardView.keep);
     this.world.addChild(this.boardView.root);

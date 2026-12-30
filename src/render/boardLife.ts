@@ -13,6 +13,7 @@ import { saverOn } from '../settings';
 import { at, TH, TW } from './iso';
 import { flicker } from './ambient';
 import type { BoardView } from './boardView';
+import { MARK_GLOW_MS, type MarkLook } from './feelRules';
 import { birdOf, fallFrames, FALL_FRAMES, FALL_PAD, glow } from './roadArt';
 import { FLOORS } from './floorRules';
 import { floorArt, loadFloorArt } from './floorArt';
@@ -179,7 +180,7 @@ export class BoardLife {
   private things: Container[] = [];
   private falls: { sp: Sprite; frames: Texture[]; ph: number }[] = [];
   private shafts: { sp: Sprite; ph: number }[] = [];
-  private marks: { c: Container; t: number }[] = [];
+  private marks: { c: Container; t: number; at?: string; glow?: Sprite; full?: number; life?: number }[] = [];
   private fires: [number, number][] = [];
   private decalTex = new Map<string, Texture>();
   private clock = 0;
@@ -565,6 +566,35 @@ export class BoardLife {
     return c;
   }
 
+  /** BATTLE-SENSE: a spell's or a great shot's mark on a tile (`MARKS`), hot at first and cooling, then fading as the others do. One a tile: a new
+   *  one takes the older's place. */
+  stamp(u: number, v: number, look: MarkLook, strong = 1): void {
+    if (!this.on || !this.board) return;
+    const c = this.decal(u, v, look.name, (u * 3 + v) % 4, 0);
+    if (!c) return;
+    const sp = c.children[0] as Sprite;
+    sp.tint = look.tint;
+    if (look.add) sp.blendMode = 'add';
+    let glow: Sprite | undefined;
+    if (look.glow !== undefined) {
+      glow = new Sprite(sp.texture);
+      glow.anchor.set(0.5);
+      glow.rotation = sp.rotation;
+      glow.scale.copyFrom(sp.scale);
+      glow.tint = look.glow;
+      glow.blendMode = 'add';
+      c.addChild(glow);
+    }
+    const at = `${u},${v}`;
+    const old = this.marks.findIndex((m) => m.at === at);
+    if (old >= 0) {
+      const [m] = this.marks.splice(old, 1);
+      if (!m.c.destroyed) m.c.destroy({ children: true });
+    }
+    this.marks.push({ c, t: 0, at, glow, full: (look.add ? 0.55 : 0.85) * strong, life: look.add ? 8000 : MARK_MS });
+    if (this.marks.length > MARKS_MAX) this.marks.shift()!.c.destroy({ children: true });
+  }
+
   /** The fight's events: the marks they leave on the ground (scorch, rubble, cracks, a puddle, embers), which fade. */
   events(b: Battle, events: readonly BattleEvent[]): void {
     if (!this.on || this.board !== b.board) return;
@@ -705,10 +735,19 @@ export class BoardLife {
     for (let i = this.marks.length - 1; i >= 0; i--) {
       const m = this.marks[i];
       m.t += dt;
-      if (m.c.destroyed || m.t >= MARK_MS) {
+      const life = m.life ?? MARK_MS;
+      if (m.c.destroyed || m.t >= life) {
         if (!m.c.destroyed) m.c.destroy({ children: true });
         this.marks.splice(i, 1);
-      } else m.c.alpha = 0.85 * Math.min(1, (MARK_MS - m.t) / (MARK_MS * 0.4));
+      } else {
+        // (a spell's comes up under its own burst, and frost and light go sooner than what is burnt or broken)
+        m.c.alpha = (m.full ?? 0.85) * Math.min(1, (life - m.t) / (life * 0.4), m.full === undefined ? 1 : m.t / 160);
+        if (m.glow) {
+          const hot = Math.max(0, 1 - m.t / MARK_GLOW_MS);
+          m.glow.alpha = hot * hot * (calm ? 0.9 : 0.8 + 0.2 * flicker(m.t / 1000, i));
+          m.glow.visible = hot > 0;
+        }
+      }
     }
     if (!calm) {
       for (const f of this.falls) if (!f.sp.destroyed) f.sp.texture = f.frames[(Math.floor(this.clock / 70) + f.ph) % f.frames.length];
