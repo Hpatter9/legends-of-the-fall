@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.828.0',
+    date: '2026-12-30',
+    title: 'Two Keeps Left',
+    notes: ['A new game opens with the king and his four before the first battle: who they are, and why they stay.', 'The intro film now follows that lost battle, and leads into your own keep.', 'The king who falls that night is one you can win later, by his quest.', 'The Summoner has left the Rookery: the room belongs to the ravens.'],
+  },
+  {
     version: '0.827.0',
     date: '2026-12-30',
     title: 'Embers and Ash',
