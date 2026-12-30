@@ -1,11 +1,12 @@
 // COMBAT-ZOOM (docs/notes/combat-zoom.md): a regular fight mid-wave, filmed and measured. Each second it logs the fight camera: its zoom
 // (and the layout's scale), a tile's width on the screen, and every fighter and the king's disc it leaves off the screen; at set times
-// it saves a picture, or with --clip a frame every 32 ms of the wave.
+// it saves a picture, or with --clip a frame every 32 ms (`--every`) of the wave.
 //
 //   npm run web && node tools/combat-zoom/shots.mjs [--size 393x852] [--army golems] [--stage 4] [--end 20000] [--clip] [--tag before]
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { settled } from '../lib/settledSave.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 
 const args = process.argv.slice(2);
@@ -18,6 +19,8 @@ const ARMY = opt('--army', 'golems');
 const STAGE = Number(opt('--stage', '4'));
 const END = Number(opt('--end', '20000'));
 const CLIP = args.includes('--clip');
+/** The game's time between two frames of a clip (ms). */
+const EVERY = Number(opt('--every', '32'));
 const TAG = opt('--tag', 'now');
 const AT = opt('--at', '4000,8000,12000').split(',').map(Number);
 mkdirSync(OUT, { recursive: true });
@@ -38,16 +41,16 @@ let errors = 0;
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: CLIP ? 2 : 1, hasTouch: true });
 const page = await ctx.newPage();
 page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
-await page.addInitScript(([owned, xp]) => {
+await page.addInitScript(([owned, xp, rest]) => {
   let z = 0x2545f491;
   Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
   if (sessionStorage.getItem('cz-set')) return;
   sessionStorage.setItem('cz-set', '1');
   localStorage.clear();
-  localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'castle'] }));
+  localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'castle'], ...rest }));
   localStorage.setItem('lotf-tips-off', '1');
   localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false }));
-}, [PARTY, xpAt(20)]);
+}, [PARTY, xpAt(20), settled({ castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 } })]);
 await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
 await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
 await page.waitForTimeout(1500);
@@ -105,13 +108,13 @@ console.log('deploy', JSON.stringify(deploy));
 let n = 0;
 let shotAt = 0;
 const log = [];
-for (let t = 0; t <= END; t += CLIP ? 32 : 250) {
-  await page.evaluate((ms) => window.__step(ms), CLIP ? 32 : 250);
+for (let t = 0; t <= END; t += CLIP ? EVERY : 250) {
+  await page.evaluate((ms) => window.__step(ms), CLIP ? EVERY : 250);
   if (CLIP) {
     await page.waitForTimeout(30);
     await page.screenshot({ path: `${OUT}/clip-${TAG}-${String(n++).padStart(4, '0')}.png` });
   }
-  if (t % 1000 === 0) {
+  if (t % (CLIP ? EVERY * Math.round(1000 / EVERY) : 1000) === 0) {
     const m = await measure();
     log.push(m);
     console.log('cam', JSON.stringify(m));

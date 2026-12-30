@@ -131,3 +131,4 @@ A new system adds its entry here, never in `CLAUDE.md`; a changed one has its en
 - `src/main.ts`: the page: input (drag or tap to place), camera fit, the bench and buttons. `window.__game` is the game.
 - `src/index.html`: the page and its CSS; `build.mjs` builds `out/web`.
 - `tools/release/release.mjs` / `rules.mjs`: RELEASE-SCRIPT, a release from a finished branch to a merged pull request, stopping at the first failure (`--check` runs every check and puts the files back); `test/release-script.test.ts` (`docs/notes/release-script.md`).
+- `src/render/followCamRules.ts`: SMART-CAMERA, the fight's follow camera (pure): whom it frames (`fightThatFits`, `approach` before the lines meet), how close (`smartRange`, a tile 15 to 20% of the width), held steady (`steadyZoom`); heat, the glide back from a player's drag (BATTLE-POLISH) and the board's seat (`seatView`) with it; `node tools/combat-zoom/shots.mjs` (`docs/notes/smart-camera.md`).

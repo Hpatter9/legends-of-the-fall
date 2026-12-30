@@ -5,7 +5,7 @@
 // not reached the line yet, or a fighter wandered off to a corner, pulled the view from the fight. Now each fighter has a heat: a little for
 // being alive, more for being in a fight (a foe within `ENGAGED_TILES`), more for having struck or been struck a moment ago, and most for
 // an ultimate just cast. The camera looks at the heat-weighted middle of the fighters in combat, and zooms out enough to keep all of them
-// in view (the box round them is made even about that middle, so none is cut off by the lean). With nobody in a fight yet, it frames
+// in view (moved from that middle as far as it must be so none is cut off). With nobody in a fight yet, it frames
 // everyone, as before.
 //
 // A pan or a pinch: the camera stays where the player put it for `HOLD_MS` after their last touch (a finger still on the board keeps it
@@ -61,8 +61,8 @@ export interface HotSpot extends Spot {
   heat: number;
 }
 
-/** What the follow frames: the fighters in combat (or everyone, with none), their heat-weighted middle, and the box round them made even
- *  about that middle (null: nobody to frame). */
+/** What the follow frames: the fighters in combat (or everyone, with none), their heat-weighted middle, and the box round them (null: nobody to
+ *  frame). */
 export function followFrame(spots: readonly HotSpot[]): { box: Box; cx: number; cy: number } | null {
   if (!spots.length) return null;
   // (the fighters in combat, and any whose heat a blow or an ultimate has raised to a fight's; else everyone)
@@ -82,9 +82,7 @@ export function followFrame(spots: readonly HotSpot[]): { box: Box; cx: number; 
   // (the middle, kept inside the box less its padding so it is always over a fighter's ground)
   const cx = Math.min(box.x1 - PAD.side, Math.max(box.x0 + PAD.side, x / w));
   const cy = Math.min(box.y1 - PAD.bottom, Math.max(box.y0 + PAD.top, y / w));
-  const hx = Math.max(cx - box.x0, box.x1 - cx);
-  const hy = Math.max(cy - box.y0, box.y1 - cy);
-  return { box: { x0: cx - hx, x1: cx + hx, y0: cy - hy, y1: cy + hy }, cx, cy };
+  return { box, cx, cy };
 }
 
 /** BIGGER-BOARD (docs/notes/bigger-board.md): the owner's ask, "even sharper, more detailed", answered with a bigger board rather than
@@ -106,16 +104,25 @@ export function seatView(view: View, box: Box, board: Box, h: number, base: numb
 }
 
 /** The view for `followFrame`'s box in a room `w` x `h`, between the zooms `lo` and `hi` (multiples of `base`): it looks at the weighted
- *  middle and zooms out as far as the box needs (across, as far as `FILL` lets it). Given the `board`'s box, the view is set down on it
+ *  middle, moved as far as keeps everyone in, and zooms out as far as the box needs (across, as far as `FILL` lets it). Given the `board`'s box, the view is set down on it
  *  (`seatView`). */
 export function followView(spots: readonly HotSpot[], w: number, h: number, base: number, lo: number, hi: number, board?: Box): View | null {
   const f = followFrame(spots);
   if (!f) return null;
-  const bw = Math.max(1, f.box.x1 - f.box.x0);
+  // (SMART-CAMERA: the box round them as it is, not made even about the leaning middle, which spent a third of the picture on nothing; the middle is
+  //  moved instead, just far enough that nobody at an edge is cut)
+  const { box } = f;
+  const bw = Math.max(1, box.x1 - box.x0);
   const across = Math.min((w * FILL.ACROSS) / bw, w / Math.max(1, bw - 2 * (PAD.side - FILL.SIDE)));
-  const fit = Math.min(across, h / Math.max(1, f.box.y1 - f.box.y0)) / base;
-  const view = { cx: f.cx, cy: f.cy, zoom: Math.min(hi, Math.max(lo, fit)) };
-  return board ? seatView(view, f.box, board, h, base) : view;
+  const fit = Math.min(across, h / Math.max(1, box.y1 - box.y0)) / base;
+  const zoom = Math.min(hi, Math.max(lo, fit));
+  const inside = (c: number, from: number, to: number, half: number) => (to - from > 2 * half ? c : Math.min(from + half, Math.max(to - half, c)));
+  const spare = PAD.side - FILL.SIDE;
+  const view = { cx: inside(f.cx, box.x0 + spare, box.x1 - spare, w / 2 / (base * zoom)), cy: inside(f.cy, box.y0, box.y1, h / 2 / (base * zoom)), zoom };
+  if (!board) return view;
+  // (SMART-CAMERA: set down on the board, but never so far that the fight ends up under the top bar with half the picture empty below it)
+  const seated = seatView(view, box, board, h, base);
+  return { ...seated, cy: Math.min(seated.cy, Math.max(view.cy, f.cy + (SMART.LOW * h) / (base * zoom))) };
 }
 
 /** COMBAT-ZOOM (docs/notes/combat-zoom.md): the owner's ask, "i like this zoom level as the auto height for regular combat", from a shot of a
@@ -133,12 +140,83 @@ export function combatZoom(w: number, tw: number, base: number, lo: number, hi: 
   return Math.min(hi, Math.max(lo, (tile * w) / (tw * base)));
 }
 
-/** COMBAT-ZOOM: the zooms the follow may take, `[lo, hi]`, around the combat zoom `z`. Until the lines meet (no fighter in a fight, or
- *  struck: `followFrame`'s test) it may widen as far as `lo` to frame everyone, so the coming wave, a hero at the back and the king's
- *  disc are seen; once they meet it holds `z`. The page's camera eases between them (`settle`, the zoom's ease), so there is no snap. */
-export function combatRange(spots: readonly HotSpot[], z: number, lo: number): [number, number] {
-  const met = spots.some((s) => s.engaged || s.heat >= FOLLOW.ENGAGED);
-  return met ? [z, z] : [Math.min(lo, z), z];
+/** SMART-CAMERA (docs/notes/smart-camera.md): the owner's ask, "the camera needs to be smarter and zoomed in more". A tile's share of the room at
+ *  the widest the follow goes for a fight (COMBAT-ZOOM's own zoom, once held always), at the closest, and at the widest before the lines meet. */
+export const SMART = {
+  WIDE: COMBAT.TILE,
+  CLOSE: 0.21,
+  OPENING: 0.1,
+  /** How far above the middle of the room the fight may stand (a share of its height) so the board, not the sky, fills the picture. */
+  LOW: 0.1,
+  /** Before the lines meet the picture holds the heroes and this many of the foes nearest them: the ones who will be fought first. */
+  COMING: 4,
+  /** How much more a hero, a boss and a fighter already in the picture count, in where the camera looks. */
+  HERO: 1.35,
+  BOSS: 1.6,
+  KEPT: 1.5,
+  /** The camera closes in only by this much or more, and only once it has been wanted this long (ms); it widens at once. */
+  CLOSER: 0.08,
+  CLOSER_MS: 700,
+};
+
+/** SMART-CAMERA: whether the lines have met: a fighter in a fight, or struck (`followFrame`'s own test). */
+export const linesMet = (spots: readonly HotSpot[]): boolean => spots.some((s) => s.engaged || s.heat >= FOLLOW.ENGAGED);
+
+/** SMART-CAMERA: the zooms the follow may take, `[lo, hi]`, given the zoom of a tile each share of the room wide (`zoomOf`): a fight is fitted between
+ *  its widest and its closest, and before the lines meet it may stand a little further back. */
+export function smartRange(met: boolean, zoomOf: (tile: number) => number): [number, number] {
+  return [zoomOf(met ? SMART.WIDE : SMART.OPENING), zoomOf(met ? SMART.CLOSE : SMART.WIDE)];
+}
+
+/** SMART-CAMERA: a fighter with the side it is on, for the approach, and whether it is the wave's boss. */
+export interface SideSpot extends HotSpot {
+  foe: boolean;
+  boss?: boolean;
+}
+
+/** Whether these fighters, their bodies whole, fit a room `w` x `h` world px. */
+function fitsIn(spots: readonly HotSpot[], w: number, h: number): boolean {
+  const b = framing(spots);
+  return !b || (b.x1 - b.x0 - 2 * (PAD.side - FILL.SIDE) <= w && b.y1 - b.y0 <= h);
+}
+
+/** SMART-CAMERA: the fight that fits. Where the fighters in combat are spread too wide for a room `w` x `h` world px, the middle of them all may be bare
+ *  ground between two fights; so the one furthest from the middle for its heat is let go, one at a time, until the rest fit. The hotter fight is
+ *  what stays, and with `KEPT` on the ones already in the picture the camera does not swing between two as hot as each other. */
+export function fightThatFits<T extends HotSpot>(spots: readonly T[], w: number, h: number): T[] {
+  let keep = spots.filter((s) => s.engaged || s.heat >= FOLLOW.ENGAGED);
+  if (!keep.length) keep = [...spots];
+  for (;;) {
+    const f = followFrame(keep);
+    if (!f || keep.length <= 2 || fitsIn(keep, w, h)) return keep;
+    let out = 0;
+    let most = -1;
+    keep.forEach((s, i) => {
+      const d = Math.hypot(s.x - f.cx, s.y - s.tall / 2 - f.cy) / Math.max(0.01, s.heat);
+      if (d > most) [most, out] = [d, i];
+    });
+    keep = keep.filter((_, i) => i !== out);
+  }
+}
+
+/** SMART-CAMERA: whom the picture is of before the lines meet, in a room `w` x `h` world px at its widest: the heroes first, as many as fit, then the
+ *  foes nearest them, one by one, up to `COMING` while they fit too. So the party is never lost for the bare ground between two far lines. */
+export function approach(spots: readonly SideSpot[], w: number, h: number): SideSpot[] {
+  const heroes = fightThatFits(spots.filter((s) => !s.foe), w, h);
+  if (!heroes.length) return fightThatFits(spots, w, h);
+  const far = (f: SideSpot) => Math.min(...heroes.map((p) => Math.hypot(p.x - f.x, p.y - f.y)));
+  const near = spots.filter((s) => s.foe).map((f) => ({ f, d: far(f) })).sort((a, b) => a.d - b.d).slice(0, SMART.COMING);
+  const seen = [...heroes];
+  for (const { f } of near) if (fitsIn([...seen, f], w, h)) seen.push(f);
+  return seen;
+}
+
+/** SMART-CAMERA: the zoom held steady: wider at once (a fighter must not be lost), closer only when it is worth it and has been wanted a while. `wanted` is how
+ *  long a closer view has been wanted (ms), `dt` this frame's; the answer's own is handed back in next time. */
+export function steadyZoom(held: number | null, want: number, wanted: number, dt: number): { zoom: number; wanted: number } {
+  if (held === null || want <= held) return { zoom: want, wanted: 0 };
+  if (want < held * (1 + SMART.CLOSER)) return { zoom: held, wanted: 0 };
+  return wanted + dt >= SMART.CLOSER_MS ? { zoom: want, wanted: 0 } : { zoom: held, wanted: wanted + dt };
 }
 
 /** Whether a camera the player moved is still theirs: a finger on the board, or less than `HOLD_MS` since the last touch. */
