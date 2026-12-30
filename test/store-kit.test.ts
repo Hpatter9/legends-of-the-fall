@@ -2,7 +2,7 @@
 // today, and is linked from Settings, About and Credits; the listing's pictures are where the notes say.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { PRIVACY_URL } from '../src/storeLinks';
 
 const policy = readFileSync('docs/store/privacy-policy.html', 'utf8');
@@ -32,7 +32,10 @@ test('Settings, About and the Credits page link to the policy', () => {
 });
 
 test('the listing’s pictures and the feature graphic’s prompt are in place', () => {
-  for (let i = 1; i <= 8; i++) assert.ok(readFileSync('docs/notes/store-readiness.md', 'utf8').includes(`phone-${i}-`), `phone-${i}`);
+  // (PLAY-LISTING: the eight pictures themselves, one of each number, and the feature graphic, now made)
+  const store = readdirSync('docs/store');
+  for (let i = 1; i <= 8; i++) assert.equal(store.filter((f) => f.startsWith(`phone-${i}-`) && f.endsWith('.jpg')).length, 1, `phone-${i}`);
+  assert.ok(existsSync('docs/store/feature-graphic.png'));
   assert.ok(existsSync('docs/store/icon-512.png'));
   assert.ok(existsSync('docs/notes/store-art-prompt.md'));
 });

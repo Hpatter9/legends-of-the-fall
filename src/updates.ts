@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.825.0',
+    date: '2026-12-30',
+    title: 'The Chapel of Windows',
+    notes: ['The Heroes tab is a chapel: every hero is a stained-glass window, and those still to answer stand dark.', 'Tap a window to see it whole. Talents has a button there, and glows when there are points to spend.', 'A hero who answers has their window lit before you, and a new rank sends light across the glass.', 'Fighting a lost last wave again costs 3 ravens, with the price and what you own on the button.', 'Isolde and eight more heroes stand as tall as the rest. An army\'s film plays as you first open its page.'],
+  },
+  {
     version: '0.824.0',
     date: '2026-12-30',
     title: 'Closer to the Fight',

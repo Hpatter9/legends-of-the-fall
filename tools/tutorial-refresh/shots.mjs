@@ -23,7 +23,7 @@ const srv = createServer((q, r) => {
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 mkdirSync(OUT, { recursive: true });
 // (the unlock tutorials this change rewrote or added, by their titles on the Tutorials page)
-const CARDS = ['Auto merge unlocked', 'A second spell slot', 'The Eidolons', 'Rune Auto unlocked', 'The Chapel', 'Talent points', 'The War Horn', 'Each Eidolon\'s mark', 'Ultimates', 'The Hero Field', 'Weaknesses', 'The quest board'];
+const CARDS = ['Auto merge unlocked', 'A second spell slot', 'The Eidolons', 'Rune Auto unlocked', 'The Chapel', 'Talent points', 'The War Horn', 'Each Eidolon\'s mark', 'Ultimates', 'The Windows', 'Weaknesses', 'The quest board'];
 const fails = [];
 const wait = (page, ms) => page.waitForTimeout(ms);
 const slug = (t) => t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');

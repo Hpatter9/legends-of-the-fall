@@ -1,4 +1,4 @@
-// CALM-IDLES (docs/notes/calm-idles.md): how every hero's idle plays, wherever it plays (the Hero Field, the board's deploy and fight,
+// CALM-IDLES (docs/notes/calm-idles.md): how every hero's idle plays, wherever it plays (the Hall, the board's deploy and fight,
 // the party line, the summoning, the rank-up card and the codex). The owner: "some of the characters' idles need to
 // be calmed down and more uniform ... Their weapons disappear or show up in other hands. They should just be standing there: breathing,
 // blinking, and maybe looking around."

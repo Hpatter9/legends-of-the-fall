@@ -1,5 +1,7 @@
 # HERO-FIELD: the Hero Field, and the quests on the war table
 
+**The field is gone: the Heroes tab is a chapel of stained-glass windows now (`hero-windows.md`). Kept for its history; the war table's quest bundle still stands as told here.**
+
 The owner's two asks, with the design agreed by the director:
 
 1. **The Hero Field** replaces the Tavern page (the Heroes tab). The owner: "an ethereal field with all the heroes lined up ... shadowed
