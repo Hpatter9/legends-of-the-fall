@@ -1,7 +1,7 @@
 // Runes, the run's only gear (SEVEN-SLOT GEAR batch 4, docs/notes/gear-runes-design.md section 7; the owner's ask: "simple; they merge to
 // level up ... call them runes. Each hero can have only 3 runes active in a run; they can be removed to merge"). A rune is a carved stone
 // of a kind (RUNE-FLOAT: six kinds, Ember attack, Bulwark defence, hp and resist, Arcana skill power, Gale speed, Hawk crits, Wellspring
-// mending; Warding was folded into Bulwark and the Keystone retired, `readRunes` settles an old save's) and a level, I to V. A hero kind sets up to three in its sockets for the run (`RuneState.worn`, by kind, so a hero merged
+// mending; Warding was folded into Bulwark and the Keystone retired, `readRunes` settles an old save's) and a level, I to V. A hero kind carries one for the run (ONE-RUNE; three before it) (`RuneState.worn`, by kind, so a hero merged
 // or recycled keeps its runes); the rest wait in the bag (eight at most). Two runes of one level merge into one of the next level, of the
 // kind of the rune dropped onto. Runes are set, taken off and merged between waves only, and are gone at
 // the run's end: they are the run's, not the save's.
@@ -30,11 +30,13 @@ export interface Rune {
   kind: RuneKind;
   lv: RuneLv;
 }
-/** A run's runes: the bag (not worn), what each hero kind wears (up to three), and the next id. */
+/** A run's runes: the bag (not worn), what each hero kind wears, and the next id. */
 export interface RuneState {
   bag: Rune[];
   worn: Record<string, Rune[]>;
   next: number;
+  /** ONE-RUNE: how many runes a hero carries in this run; none written in a run begun before it, which keeps its three. */
+  slots?: number;
 }
 
 /** The side stream a rune's kind comes from: `mixSeed(run.seed, RUNE_SALT, stage, source, n)`. */
@@ -44,8 +46,13 @@ export const WAVE_SOURCE = 20;
 /** RUNE-FLOOR: the source of the runes a won wave adds to reach its floor (`RUNE_FLOOR`), on the rune side stream: `mixSeed(run.seed,
  *  RUNE_SALT, stage, FLOOR_SOURCE, n)`. Nothing the fight draws moves. */
 export const FLOOR_SOURCE = 21;
-/** Sockets a hero has; no gear, relic or talent changes it. */
+/** Sockets a hero had before ONE-RUNE; a run begun then keeps them to its end (`slotsOf`). */
 export const SOCKETS = 3;
+/** ONE-RUNE (docs/notes/one-rune.md; the owner: "make it so the heroes can only have one rune"): every new run gives a hero one rune. The
+ *  limit is the run's own (`RuneState.slots`), so a run under way never loses a rune. Off, new runs have the three sockets again. */
+export const ONE_RUNE = { on: true };
+/** How many runes a hero can carry in this run. */
+export const slotsOf = (state: Pick<RuneState, 'slots'>): number => state.slots ?? SOCKETS;
 /** Runes the bag holds (RUNE-FLOAT: six, as fit over the bar at 360 wide; it was eight). */
 export const BAG_MAX = 6;
 /** A rune broken for room in a full bag pays this much gold. */
@@ -114,7 +121,7 @@ export const RUNE_FLOURISH: Readonly<Partial<Record<RuneKind, { id: string; name
   wellspring: { id: 'verdantMending', name: 'Wellspring V: mends every second' },
 };
 
-export const newRunes = (): RuneState => ({ bag: [], worn: {}, next: 1 });
+export const newRunes = (): RuneState => ({ bag: [], worn: {}, next: 1, ...(ONE_RUNE.on ? { slots: 1 } : {}) });
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 /** "Ember rune II". */
 export const runeName = (r: Pick<Rune, 'kind' | 'lv'>): string => `${RUNE_NAMES[r.kind]} rune ${ROMAN[r.lv]}`;
@@ -247,14 +254,17 @@ export function mergesReady(state: RuneState): number {
   return mergeAll(copy).length;
 }
 /** Merge every pair of twins, highest level first, the result kept where the more used one was
- *  (on a hero over in the bag). Two runes of different kinds never merge. Returns the runes made. */
+ *  (on a hero over in the bag). Two runes of different kinds never merge. ONE-RUNE: where a hero carries one, two worn runes are left
+ *  alone, as merging them would leave a hero with none (a drag still can). Returns the runes made. */
 export function mergeAll(state: RuneState): Rune[] {
   const made: Rune[] = [];
+  const one = slotsOf(state) === 1;
+  const inBag = (r: Rune) => state.bag.some((x) => x.id === r.id);
   for (;;) {
     const all = allRunes(state).sort((a, b) => b.lv - a.lv || a.id - b.id);
     let pair: [Rune, Rune] | undefined;
     for (const a of all) {
-      const twin = all.find((b) => areTwins(a, b));
+      const twin = all.find((b) => areTwins(a, b) && (!one || inBag(a) || inBag(b)));
       if (twin) {
         pair = [a, twin];
         break;
@@ -272,17 +282,19 @@ export function mergeAll(state: RuneState): Rune[] {
 
 // ---- sockets ----
 
-/** Set a rune on a hero kind (from the bag, or from another hero): a full set of sockets gives up `swap` (or its first) to the bag. False
- *  when the rune is not the run's. */
+/** Set a rune on a hero kind (from the bag, or from another hero): a full set of sockets gives up `swap` (or its first) to the bag, or,
+ *  where a hero carries one rune (ONE-RUNE), to the hero the rune came from: the two trade. False when the rune is not the run's. */
 export function setRune(state: RuneState, kind: string, id: number, swap?: number): boolean {
   const at = whereRune(state, id);
   if (!at || at.kind === kind) return false;
   const mine = state.worn[kind] ?? [];
-  if (mine.length >= SOCKETS) {
-    const out = mine.find((x) => x.id === swap) ?? mine[0];
-    takeOffRune(state, kind, out.id);
-  }
+  const out = mine.length >= slotsOf(state) ? (mine.find((x) => x.id === swap) ?? mine[0]) : undefined;
+  if (out) takeOffRune(state, kind, out.id);
   pull(state, id);
+  if (out && at.kind && slotsOf(state) === 1) {
+    pull(state, out.id);
+    state.worn[at.kind] = [out];
+  }
   (state.worn[kind] ??= []).push(at.rune);
   return true;
 }
@@ -340,18 +352,29 @@ export const RUNE_ROLE: Readonly<Record<Role, Readonly<Record<RuneKind, number>>
 };
 const rate = (kind: string, r: Rune): number => RUNE_ROLE[runeRole(kind)][r.kind] * RUNE_LEVEL[r.lv];
 
+/** ONE-RUNE: merge twins in the bag, the lowest level first, while it holds more runes than there are heroes to carry them. */
+function mergeSpare(state: RuneState, heroes: number): void {
+  while (state.bag.length > heroes) {
+    const low = [...state.bag].sort((a, b) => a.lv - b.lv || a.id - b.id);
+    const a = low.find((x) => low.some((y) => areTwins(x, y)));
+    if (!a || !mergeRunes(state, low.find((y) => areTwins(a, y))!.id, a.id)) return;
+  }
+}
+
 /** Auto runes (the button, auto-replay before every wave, and the balance bot): merge everything that merges, then hand the runes out, the
- *  best first, to the heroes named (the strongest first), three a hero, each to the hero that wants it most; a rune stays on its hero
- *  unless the new place rates it a tenth higher. Heroes not named keep theirs. Returns how many runes changed hands. */
+ *  best first, to the heroes named (the strongest first), as many as each can carry, each to the hero that wants it most; a rune stays on
+ *  its hero unless the new place rates it a tenth higher. ONE-RUNE: where a hero carries one, only runes to spare are merged, the lowest
+ *  first, so no hero goes without for a merge. Heroes not named keep theirs. Returns how many runes changed hands. */
 export function autoRunes(state: RuneState, kinds: readonly string[]): number {
   const list = [...new Set(kinds)];
   const before = new Map(list.flatMap((k) => (state.worn[k] ?? []).map((r) => [r.id, k] as const)));
   for (const k of list) for (const r of [...(state.worn[k] ?? [])]) takeOffRune(state, k, r.id);
-  mergeAll(state);
+  if (slotsOf(state) > 1) mergeAll(state);
+  else mergeSpare(state, list.length);
   const pool = [...state.bag].sort((a, b) => b.lv - a.lv || a.id - b.id);
   let changed = 0;
   for (const r of pool) {
-    const open = list.filter((k) => (state.worn[k]?.length ?? 0) < SOCKETS);
+    const open = list.filter((k) => (state.worn[k]?.length ?? 0) < slotsOf(state));
     if (!open.length) break;
     const best = open.reduce((p, k) => (rate(k, r) > rate(p, r) + 1e-9 ? k : p), open[0]);
     const was = before.get(r.id);
@@ -362,7 +385,7 @@ export function autoRunes(state: RuneState, kinds: readonly string[]): number {
   return changed;
 }
 
-/** Saved runes that are sane: known kinds and levels, unique ids, at most three a hero; anything else is dropped. Undefined when none.
+/** Saved runes that are sane: known kinds and levels, unique ids, at most what a hero can carry; anything else is dropped. Undefined when none.
  *  RUNE-FLOAT: a retired kind becomes its new kind at its own level (`RETIRED_KINDS`: a Warding a Bulwark, a Keystone an Ember), a worn
  *  one staying worn (a Keystone was never worn). */
 export function readRunes(raw: unknown): RuneState | undefined {
@@ -376,23 +399,24 @@ export function readRunes(raw: unknown): RuneState | undefined {
     seen.add(y.id);
     return true;
   };
+  const slots = r.slots === 1 ? 1 : undefined;
   const bag = Array.isArray(r.bag) ? r.bag.filter(ok) : [];
   const worn: Record<string, Rune[]> = {};
   for (const [k, list] of Object.entries(r.worn ?? {})) if (Array.isArray(list)) {
-    const l = list.filter(ok).slice(0, SOCKETS);
+    const l = list.filter(ok).slice(0, slots ?? SOCKETS);
     if (l.length) worn[k] = l;
   }
   const next = Math.max(typeof r.next === 'number' ? r.next : 1, ...[...bag, ...Object.values(worn).flat()].map((x) => x.id + 1), 1);
-  return { bag, worn, next };
+  return { bag, worn, next, ...(slots ? { slots } : {}) };
 }
 
 // ---- the page's helpers (SEVEN-SLOT GEAR batch 5: the rune tray and the bench's sockets read these; pure) ----
 
-/** A hero's three sockets for the page: the rune in each (or none), and whether it has a twin somewhere. */
+/** A hero's sockets for the page (one, or three in a run begun before ONE-RUNE): the rune in each (or none), and whether it has a twin somewhere. */
 export function socketsOf(state: RuneState, kind: string): { rune?: Rune; twin: boolean }[] {
   const twins = twinIds(state);
   const worn = state.worn[kind] ?? [];
-  return Array.from({ length: SOCKETS }, (_, i) => ({ rune: worn[i], twin: !!worn[i] && twins.has(worn[i].id) }));
+  return Array.from({ length: slotsOf(state) }, (_, i) => ({ rune: worn[i], twin: !!worn[i] && twins.has(worn[i].id) }));
 }
 /** What a hero's worn runes give, in a line ("+4% attack, +2.5% hp"); empty when none. */
 export function runeTotals(worn: readonly Rune[] | undefined): string {
@@ -428,7 +452,7 @@ export function runeTargets(state: RuneState, id: number, kinds: readonly string
   };
 }
 /** Do what a tap on a target means: onto a rune, merge (or swap onto a hero's socket when they do not merge); onto a hero, set it (a full
- *  set gives up `swap`); onto the bag, take it off. Returns what happened, or null when nothing could. Only twins merge (RUNE-SAME-KIND);
+ *  set gives up `swap`; ONE-RUNE: its twin merges with it); onto the bag, take it off. Returns what happened, or null when nothing could. Only twins merge (RUNE-SAME-KIND);
  *  `anyKind` is kept for its callers and no longer widens it. */
 export function dropRune(state: RuneState, id: number, to: { rune?: number; kind?: string; bag?: boolean; anyKind?: boolean }): 'merged' | 'set' | 'off' | null {
   if (to.rune !== undefined) {
@@ -439,7 +463,13 @@ export function dropRune(state: RuneState, id: number, to: { rune?: number; kind
     if (onto?.kind && setRune(state, onto.kind, id, to.rune)) return 'set';
     return null;
   }
-  if (to.kind) return setRune(state, to.kind, id) ? 'set' : null;
+  if (to.kind) {
+    // (ONE-RUNE: a rune given to the hero that carries its twin merges into it, there being no second place for it)
+    const twin = slotsOf(state) === 1 ? state.worn[to.kind]?.[0] : undefined;
+    const r = twin && whereRune(state, id)?.rune;
+    if (r && areTwins(r, twin) && mergeRunes(state, id, twin.id)) return 'merged';
+    return setRune(state, to.kind, id) ? 'set' : null;
+  }
   if (to.bag) {
     const at = whereRune(state, id);
     return at?.kind && takeOffRune(state, at.kind, id) ? 'off' : null;

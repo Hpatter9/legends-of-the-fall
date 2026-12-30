@@ -59,8 +59,6 @@ export interface LivePanelOpts extends LiveOpts {
   onClose: () => void;
   /** The back control's words ("‹ Skills"; the Assault's "‹ Orders"). */
   back?: string;
-  /** DEPLOY-INSPECT: the Runes heading's "Sockets" was tapped (the hero's Rune sockets card). */
-  onSockets?: () => void;
   /** RUN-TALLY: a worn rune's "Take off" was tapped (between waves only: it goes back to the bag). */
   onTakeOff?: (id: number) => void;
   /** FIX-FINGERS: a bench hero's "Recycle" was tapped (the page asks first). */
@@ -91,7 +89,6 @@ export class HeroLivePanel {
       const t = e.target as HTMLElement;
       if (t.closest('.fhlBack, .fhlPic')) return this.opts.onClose();
       if (t.closest('.fhlRecycle')) return this.opts.onRecycle?.();
-      if (t.closest('.fhlSockets')) return this.opts.onSockets?.();
       const off = t.closest<HTMLElement>('[data-off]');
       if (off) return this.opts.onTakeOff?.(Number(off.dataset.off));
       const fx = t.closest<HTMLElement>('[data-fx]');
@@ -213,7 +210,7 @@ export class HeroLivePanel {
     // (the runes worn sit on the tally's heading line, seen as the panel opens and in the place the heading alone had, so the panel mid-fight
     // still never scrolls: a tap on a stone says what it gives; between waves its line has Take off, mid-fight it says when it comes off)
     const list = (v.deploy ? v.deploy.runes : v.runes) ?? [];
-    const note = v.deploy ? (v.deploy.sockets ? 'Tap one to take it off' : '') : 'Off between waves';
+    const note = v.deploy ? (v.deploy.sockets ? 'Tap it to take it off' : '') : 'Off between waves';
     const worn = list.length
       ? `<span class="fhlWorn">${list.map((r) => `<button type="button" class="fhlWornStone${this.tip === `rune:${r.id}` ? ' on' : ''}" data-fx="rune:${r.id}" aria-label="${esc(r.name)}">${stoneOf(r)}</button>`).join('')}${note ? `<small>${note}</small>` : ''}</span>`
       : '';
@@ -276,8 +273,8 @@ export class HeroLivePanel {
               `<div class="fhlRune${d.sockets ? ' off' : ''}">${stone(r)}<b>${esc(r.name)}</b><small>${esc(r.text)}</small>${d.sockets ? `<button type="button" class="fhlOff" data-off="${r.id}" aria-label="${esc(`Take ${r.name} off, back to the bag`)}">Take off</button>` : ''}</div>`,
           )
           .join('')
-      : '<span class="fhlNone">No runes worn: drag one from above the bench onto a hero</span>';
-    const runesHtml = `<h4>Runes${d.sockets ? '<button type="button" class="fhlSockets">Sockets</button>' : ''}</h4>${rn}`;
+      : '<span class="fhlNone">No rune yet: tap one above the bench, then this hero</span>';
+    const runesHtml = `<h4>${d.runes.length > 1 ? 'Runes' : 'Rune'}</h4>${rn}`;
     this.put('.fhlRunes', runesHtml, runesHtml);
   }
 

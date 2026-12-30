@@ -273,7 +273,7 @@ import { holdWake, lightenArt, restArt, restSources, restState, shutArt, restabl
 import { spellTiles } from './render/fxPlace';
 import { coverElements, deployCoverBoxes, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
-import { combatRange, combatZoom, NEAR_TILE, engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
+import { approach, combatZoom, fightThatFits, linesMet, NEAR_TILE, SMART, smartRange, steadyZoom, type SideSpot, engagedAt, followView, FOLLOW, heatOf, manualHeld, returnEase, tileKey } from './render/followCamRules';
 import { whichCast } from './fightHudRules';
 import { deployBox, deployClear, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
@@ -3346,7 +3346,7 @@ class Game {
       this.camTouchAt = null;
       this.camFreedAt = performance.now();
     }
-    if (b.phase === 'fight' && !this.intro && !this.destinationReveal) this.phaseBoss ? this.pushOnPhase() : (this.follow(), this.leanIn(dt));
+    if (b.phase === 'fight' && !this.intro && !this.destinationReveal) this.phaseBoss ? this.pushOnPhase() : (this.follow(dt), this.leanIn(dt));
     // (EIDOLON-RESTAGE: a call told as a film has a camera of its own for its blow, laid over the fight's, which stands still under it; its strike's numbers are
     //  its own too, and the air over the board (the weather) waits out its camera)
     const staged = this.eid.staged;
@@ -3619,6 +3619,8 @@ class Game {
   /** Where the zoom is heading, the view the follow camera is holding (its dead zone), and when it may follow again after a manual move. */
   private tzoom = 1;
   private held: View | null = null;
+  /** SMART-CAMERA: how long a closer view has been wanted (ms of the page's frames, `steadyZoom`). */
+  private closerFor = 0;
   private pausedUntil = 0;
   /** The player has panned or zoomed the camera (FIGHT-FIXES, `fightCam.ts`): the follow, the effects' pushes and a resize leave it where
    *  they put it; in a deploy until the fight's start frames the board afresh, in a fight for `HOLD_MS` after the last touch (BATTLE-POLISH). */
@@ -3668,14 +3670,18 @@ class Game {
   }
 
   /** The fight camera: frame the living fighters, zoomed in as far as fits, holding still for small moves. A manual pan pauses it for a few seconds. */
-  private follow(): void {
+  private follow(dt: number): void {
     if (this.manualCam || performance.now() < this.pausedUntil) return;
     // (BATTLE-POLISH: the heat-weighted middle of the fighters in combat, zoomed out to keep every fight in view; `followCamRules.ts`)
     const b = this.b;
     const alive = b.units.filter((u) => u.alive);
     const foesOf = { hero: new Set<number>(), foe: new Set<number>() };
     for (const u of alive) (u.side === 'hero' ? foesOf.foe : foesOf.hero).add(tileKey(Math.round(u.u), Math.round(u.v)));
-    const spots: HotSpot[] = [];
+    // (SMART-CAMERA: what the picture held a moment ago counts for more, so the camera does not swing between two fights)
+    const seen = this.held;
+    const hw = seen ? this.safe.w / 2 / (this.scale * seen.zoom) : 0;
+    const hh = seen ? this.safe.h / 2 / (this.scale * seen.zoom) : 0;
+    const spots: SideSpot[] = [];
     for (const u of alive) {
       const s = this.sprites.get(u.id);
       if (!s) continue;
@@ -3683,22 +3689,45 @@ class Game {
       const engaged = !!b.duel || engagedAt(u.u, u.v, u.side === 'hero' ? foesOf.hero : foesOf.foe);
       const blow = this.lastBlow.get(u.id);
       const ult = this.lastUlt.get(u.id);
-      spots.push({ x: s.x, y: s.y, tall: s.tall, engaged, heat: heatOf({ engaged, sinceBlow: blow === undefined ? undefined : b.t - blow, sinceUlt: ult === undefined ? undefined : b.t - ult }) });
+      let heat = heatOf({ engaged, sinceBlow: blow === undefined ? undefined : b.t - blow, sinceUlt: ult === undefined ? undefined : b.t - ult });
+      if (!b.duel && heat >= FOLLOW.ENGAGED) {
+        if (u.side === 'hero' && u.owner === undefined) heat *= SMART.HERO;
+        if (isBoss(u.def)) heat *= SMART.BOSS;
+        if (seen && Math.abs(s.x - seen.cx) < hw && Math.abs(s.y - seen.cy) < hh) heat *= SMART.KEPT;
+      }
+      spots.push({ x: s.x, y: s.y, tall: s.tall, engaged, heat, foe: u.side === 'foe', own: u.side === 'hero' && u.owner === undefined, boss: u.side === 'foe' && isBoss(u.def) });
     }
     // (DUEL-SHOW: the crowd round the ring kept in the picture, each too light to pull the middle off the two)
-    if (b.duel) for (const c of this.duelShow.spots()) spots.push({ ...c, engaged: true, heat: 0.01 });
+    if (b.duel) for (const c of this.duelShow.spots()) spots.push({ ...c, engaged: true, heat: 0.01, foe: true });
     // (never wider than the board's own width, never closer than a little over the layout's scale, so pixels stay a sensible size)
     const lo = this.minZoom();
-    // (BIGGER-BOARD: set down on the board so the room shows board rather than sky; `followCamRules.ts`. COMBAT-ZOOM: at the owner's one
-    //  zoom, a tile 15% of the room's width, wherever the fighters stand: the follow pans to the fight, it no longer zooms to fit it)
+    // (BIGGER-BOARD: set down on the board so the room shows board rather than sky; `followCamRules.ts`)
     const hi = Math.max(lo, Math.min(FOLLOW_IN, 3 / this.scale));
-    // (a duel keeps its own fit, the two and the crowd round the ring: DUEL-SHOW)
-    // (and until the lines meet it may widen to frame everyone, settling, eased, to it as they meet: `combatRange`)
     const near = !!b.fall;
-    const z = b.duel ? null : near ? combatZoom(this.safe.w, TW, this.scale, lo, 4 / this.scale, NEAR_TILE) : combatZoom(this.safe.w, TW, this.scale, lo, hi);
-    const [zlo, zhi] = z === null ? [lo, hi] : near ? [z, z] : combatRange(spots, z, lo);
-    const want = followView(spots, this.safe.w, this.safe.h, this.scale, zlo, zhi, near ? undefined : this.tileBox);
+    const zoomOf = (tile: number) => combatZoom(this.safe.w, TW, this.scale, lo, near ? 4 / this.scale : hi, tile);
+    // (SMART-CAMERA: fitted to the fight, close when it is close, and to the coming lines before they meet; a duel keeps its own fit, the two and the
+    //  crowd round the ring (DUEL-SHOW), and THE FALL its one near zoom)
+    const met = linesMet(spots);
+    // (a hero shooting from the back and the wave's boss are part of the fight too, near or far: let go only if they will not fit)
+    if (met && !near && !b.duel) {
+      for (const s of spots) {
+        if (s.engaged || s.heat >= FOLLOW.ENGAGED) continue;
+        if (s.boss) Object.assign(s, { engaged: true, heat: FOLLOW.ENGAGED * SMART.BOSS });
+        else if (s.own) Object.assign(s, { engaged: true, heat: SMART.BACK });
+      }
+    }
+    const [zlo, zhi] = b.duel ? [lo, hi] : near ? [zoomOf(NEAR_TILE), zoomOf(NEAR_TILE)] : smartRange(met, zoomOf);
+    const k = this.scale * zlo;
+    const of = b.duel || near ? spots : (met ? fightThatFits : approach)(spots, this.safe.w / k, this.safe.h / k);
+    const view = (from: number, to: number) => followView(of, this.safe.w, this.safe.h, this.scale, from, to, near ? undefined : this.tileBox);
+    let want = view(zlo, zhi);
     if (!want) return;
+    if (!b.duel && !near) {
+      const z = steadyZoom(this.held?.zoom ?? null, want.zoom, this.closerFor, dt);
+      this.closerFor = z.wanted;
+      // (set down on the board at the zoom it is held at)
+      if (z.zoom !== want.zoom) want = view(z.zoom, z.zoom)!;
+    }
     this.held = this.held ? settle(this.held, want) : want;
     this.tx = this.held.cx;
     this.ty = this.held.cy;
@@ -4370,15 +4399,10 @@ class Game {
     this.inspect = new HeroLivePanel({
       back: '‹ Back',
       equipmentStep: (kind) => awakenedOf(this.meta, kind),
-      // (the Rune sockets card, from the panel's Runes heading: a tap on a worn stone opens the panel now)
       // (RUN-TALLY: a worn rune taken off from the panel, back to the bag, as RUNE-FLOAT's drag-off does)
       onTakeOff: (id) => {
         const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
         if (h) this.runeFloat.takeOff(h.kind, id);
-      },
-      onSockets: () => {
-        const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
-        if (h) this.runeFloat.openSockets(h.kind);
       },
       // (the same question as a hero dropped on the recycle medallion)
       onRecycle: () => this.chosen !== null && this.recycleDropped(this.chosen),
@@ -6019,6 +6043,17 @@ class Game {
       return this.endDrag();
     }
     if (this.b.phase !== 'deploy' || (d.pan && d.moved)) return this.endDrag();
+    // (ONE-RUNE: with a rune chosen, a tap on a hero, its tile or its card gives it; a tap on the empty board only puts it back down)
+    if (this.runeFloat.choosing && !d.moved && (!d.fromBoard || (e.target as HTMLElement) === this.app.canvas)) {
+      const tile = d.fromBoard && !d.id ? this.tileAtScreen(e.clientX, e.clientY) : null;
+      const tag = d.id ? Number(d.id) : tile ? unitAt(this.b, tile[0], tile[1])?.tag : undefined;
+      const h = tag !== undefined ? heroOf(this.run, tag) : undefined;
+      const kind = h && !h.guest ? h.kind : undefined;
+      if (d.fromBoard) this.runeFloat.giveAt(e.clientX, e.clientY, kind);
+      else if (kind) this.runeFloat.giveTo(kind);
+      else this.runeFloat.letGo();
+      return this.endDrag();
+    }
     if (d.moved && d.id) {
       // dropped: on a tile of the heroes' rows, or back on the bench
       const tile = this.tileAtScreen(e.clientX, e.clientY - HOLD_LIFT);
@@ -6638,6 +6673,22 @@ class Game {
         return true;
       },
       kinds: () => this.runeKinds(),
+      // (ONE-RUNE: where each hero stands on the screen, for the marks over them while a rune is chosen)
+      over: (kind) => {
+        const u = this.b.units.find((x) => x.side === 'hero' && x.alive && x.owner === undefined && x.tag !== undefined && heroOf(this.run, x.tag)?.kind === kind);
+        const sp = u && this.sprites.get(u.id);
+        if (!sp || !sp.root.visible) return null;
+        const box = this.canvasBox();
+        const k = box.width / (this.app.renderer.screen.width || box.width);
+        const [foot, head] = [this.world.toGlobal({ x: sp.x, y: sp.y }), this.world.toGlobal({ x: sp.x, y: sp.y - sp.tall })];
+        return { x: box.left + foot.x * k, top: box.top + head.y * k, foot: box.top + foot.y * k };
+      },
+      chose: () => {
+        if (this.chosen === null) return;
+        this.chosen = null;
+        this.lightChosen();
+        this.syncInspect(true);
+      },
       heroAt: (x, y) => {
         // (only where the board shows: the field runs on under the panel, where a point is over the bar, not a hero)
         if (document.elementFromPoint(x, y) !== this.app.canvas) return undefined;

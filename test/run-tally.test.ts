@@ -79,7 +79,7 @@ test('a rune taken off from the panel goes back to the bag as a drag off does, a
   // (the stones sit on the tally's line; Take off is drawn only in the deploy view, and only when the runes can change, in the list and in
   // a stone's line; mid-fight a stone's line says when it comes off)
   assert.match(panel, /const list = \(v\.deploy \? v\.deploy\.runes : v\.runes\) \?\? \[\];/);
-  assert.match(panel, /const note = v\.deploy \? \(v\.deploy\.sockets \? 'Tap one to take it off' : ''\) : 'Off between waves';/);
+  assert.match(panel, /const note = v\.deploy \? \(v\.deploy\.sockets \? 'Tap it to take it off' : ''\) : 'Off between waves';/);
   assert.match(panel, /\(!d \? ' Take it off between waves\.' : d\.sockets \? ` <button type="button" class="fhlOff" data-off=/);
   assert.match(panel, /d\.sockets \? `<button type="button" class="fhlOff" data-off=/);
   assert.match(float, /takeOff\(kind: string, id: number\): boolean \{\s*const s = this\.hooks\.runes\(\);\s*if \(!s \|\| !this\.hooks\.canEdit\(\)/);

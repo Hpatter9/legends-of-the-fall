@@ -79,7 +79,7 @@ export function kinderDay(date: number): { name: string; when: string } | null {
 /** The pointers after a lost Daily: how the day's five are fought better, the day that suits, and where the player's own heroes grow. */
 function dailyTips(d: NonNullable<ComebackContext['daily']>, spells: boolean): ComebackTip[] {
   const out: ComebackTip[] = [];
-  if (d.runes > 0) out.push({ id: 'runes', text: `${count(d.runes, 'rune')} lay unused. Before a wave, drag one onto a hero: the day's five start small and need them.` });
+  if (d.runes > 0) out.push({ id: 'runes', text: `${count(d.runes, 'rune')} lay unused. Before a wave, tap one, then a hero: the day's five start small and need them.` });
   out.push({ id: 'merge', text: 'Hire the day\'s heroes and merge two of a kind. Sturdy ones in front, shooters behind them on high ground.' });
   // (CASTLE-GATES: only a king with spells to cast: none before the Mage Tower stands)
   if (!d.runes && spells) out.push({ id: 'king', text: 'The king fights in the Daily too: cast his spells as the mana comes back.' });
