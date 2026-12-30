@@ -62,7 +62,7 @@ export const OLD_SQUAD = 5;
 /** The Daily's own share of PARTY-FOUR: its four fight this much stronger, for the day's foes were set against five and `FOUR` gives nothing at
  *  level 1. `lift` until their ultimates open, falling to `late` once they all have: the day's foes answer the heroes' power (`dailyScale`), by about 3
  *  before the ultimates and 5.4 with them (`docs/notes/party-four.md`). */
-export const DAILY_FOUR = { lift: 1.13, late: 1.04, from: 3, to: 5.4 };
+export const DAILY_FOUR = { lift: 1.14, late: 1.04, from: 3, to: 5.4 };
 export const dailyLift = (scale = 1): number => DAILY_FOUR.lift + (DAILY_FOUR.late - DAILY_FOUR.lift) * Math.max(0, Math.min(1, (scale - DAILY_FOUR.from) / (DAILY_FOUR.to - DAILY_FOUR.from)));
 export const START_GOLD = 70;
 export const SUMMON_BASE = 30;

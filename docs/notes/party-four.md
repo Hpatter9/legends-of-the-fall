@@ -21,3 +21,15 @@ it out; no foe is weaker. Every tier is measured. Runs already under way finish 
 - **Trait bonuses** stay at two, three and four of a trait. Four of a kind is now the whole party.
 - **The guest** is still one hero beyond the party.
 
+## What was measured
+
+`node tools/party-four/run.mjs` plays the same seeds with a party of either size: a save owns twelve heroes drawn at random and fields the ones
+Auto-pick takes from them for that army, with the talents, skills and castle a player of that level has. A run hires only the kinds in its party, so four
+kinds merge sooner than five did, and that alone makes up most of the lost hero.
+
+    node tools/party-four/run.mjs --games 120 --cells orcs:0:1,undead:0:8,beasts:4:85     (army:tier:hero level)
+    node tools/party-four/run.mjs --daily --games 168 --levels 1,15,30,60,80,100
+    --lift 1.05 and --day 1.1 try another strength; --size 5 needs a build from before the change (its themes and its five)
+
+TABLES
+
