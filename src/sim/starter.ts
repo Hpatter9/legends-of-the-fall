@@ -69,6 +69,33 @@ export interface Starter {
   pick: number | null;
 }
 
+/* THE DARK CHAPEL (docs/notes/dark-chapel.md; the owner's pick): a new save lights three windows of nine, one in each row, in place of taking
+   a whole group. The nine are the three groups' heroes, sorted by where they stand. `FIXED_PACKS` stays what a tool or a test starts from. */
+
+export interface ChapelRow {
+  /** The row's heading: what its heroes do in a fight. */
+  name: string;
+  heroes: readonly string[];
+}
+/** The chapel's rows, from the front of the field to the back: one hero is lit in each. */
+export const CHAPEL_ROWS: readonly ChapelRow[] = [
+  { name: 'Holds the line', heroes: ['knight', 'paladin', 'minotaur'] },
+  { name: 'Strikes', heroes: ['mercenary', 'beastmaster', 'banneret'] },
+  { name: 'Stands behind', heroes: ['cleric', 'ranger', 'inquisitor'] },
+];
+
+/** A tap on a window: it is lit, and the one lit in its row goes dark; a lit window tapped goes dark. The heroes lit, a place a row. */
+export function lightWindow(lit: readonly (string | null)[], hero: string): (string | null)[] {
+  return CHAPEL_ROWS.map((row, i) => (row.heroes.includes(hero) ? (lit[i] === hero ? null : hero) : lit[i] ?? null));
+}
+
+/** Put three lit heroes on offer as a pack of their own, and give its index for `pickStarter`; -1 (and nothing changed) unless there is one
+ *  from each row and the pick is still to make. The save's record is as it always was, so any version of the game reads it. */
+export function offerLit(s: Starter | undefined, lit: readonly (string | null)[]): number {
+  if (!s || s.pick !== null || lit.length !== CHAPEL_ROWS.length || !CHAPEL_ROWS.every((row, i) => row.heroes.includes(lit[i] ?? ''))) return -1;
+  return s.packs.push(lit.map((k) => k!)) - 1;
+}
+
 /** The packs a new save is offered (fresh copies of the fixed packs' heroes). */
 export const starterPacks = (): string[][] => FIXED_PACKS.map((p) => [...p.heroes]);
 

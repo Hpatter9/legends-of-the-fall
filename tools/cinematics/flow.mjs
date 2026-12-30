@@ -5,6 +5,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { lightThree } from '../lib/chapel.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const [root = 'out/web', out = 'docs/samples/cinematics'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -27,8 +28,8 @@ const shot = (name) => page.screenshot({ path: `${out}/${name}.png` });
 await page.goto('http://localhost:8143/');
 await page.evaluate(() => { localStorage.clear(); localStorage.setItem('lotf-tips-off', '1'); });
 await page.goto('http://localhost:8143/');
-await page.waitForSelector('#starter .stPack');
-await page.click('#starter .stPack');
+await page.waitForSelector('#starter .stWin');
+await lightThree(page);
 await page.click('#starter .stGo');
 await page.waitForTimeout(2500);
 console.log('opening up after the pick:', await up(), 'seen:', await seen());

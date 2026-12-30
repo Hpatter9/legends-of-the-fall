@@ -5,6 +5,7 @@
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
 import { serve, launch, SIZES } from '../lib/shots.mjs';
+import { lightThree } from '../lib/chapel.mjs';
 const OUT = process.env.OUT ?? 'docs/samples/first-hour-2';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });
@@ -59,10 +60,10 @@ for (const [w, h] of sizes) {
     await page.waitForSelector('#kingPick .kpKing', { timeout: 30000 });
     await tapSel(page, '#kingPick .kpKing');
     await tapSel(page, '#kingPick .omPrimary');
-    await page.waitForSelector('#starter .omChoice', { timeout: 30000 });
+    await page.waitForSelector('#starter .stWin', { timeout: 30000 });
     await page.waitForTimeout(800);
     await shoot(page, 'starter', w);
-    await tapSel(page, '#starter .omChoice');
+    await lightThree(page);
     await tapSel(page, '#starter .omPrimary');
     await page.waitForSelector('#coachCard .om', { timeout: 60000 });
     await page.waitForTimeout(1200);

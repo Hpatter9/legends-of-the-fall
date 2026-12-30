@@ -9,6 +9,7 @@
 //   npm run web && node tools/new-player/play.mjs        (KING=1 PACK=0: which king and band; LIMIT_MIN: the walk's time limit)
 import { writeFileSync } from 'node:fs';
 import { open, OUT } from './lib.mjs';
+import { lightThree } from '../lib/chapel.mjs';
 
 const KING = Number(process.env.KING ?? 1);
 const PACK = Number(process.env.PACK ?? 0);
@@ -79,10 +80,10 @@ await p.tap(...(await mid('#kingPick .kpKing', KING)));
 await p.wait(500);
 await shot('a king chosen');
 await p.tap(...(await mid('#kingPick .omPrimary')));
-await page.waitForFunction(() => !!document.querySelector('#starter .omChoice'), null, { timeout: 30000 });
+await page.waitForFunction(() => !!document.querySelector('#starter .stWin'), null, { timeout: 30000 });
 await p.wait(800);
 await shot('starter: who answers your call', await page.evaluate(() => document.querySelector('#starter')?.innerText ?? ''));
-await p.tap(...(await mid('#starter .omChoice', PACK)));
+await lightThree(page, PACK);
 await p.wait(500);
 await shot('a band chosen');
 await p.tap(...(await mid('#starter .omPrimary')));

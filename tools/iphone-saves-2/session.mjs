@@ -12,6 +12,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { serve, playwright, chromiumPath } from '../hero-field/lib.mjs';
+import { lightThree } from '../lib/chapel.mjs';
 
 const OUT = 'out/iphone-saves-2';
 mkdirSync(OUT, { recursive: true });
@@ -100,12 +101,12 @@ await tap(...(await mid('#kingPick .omPrimary')));
 await wait(500);
 await snap('king picked');
 // (the opening film may play first: a tap skips it)
-for (let i = 0; i < 60 && !(await page.$('#starter .omChoice')); i++) {
+for (let i = 0; i < 60 && !(await page.$('#starter .stWin')); i++) {
   await page.mouse.click(W / 2, H / 2).catch(() => {});
   await wait(1000);
 }
 await snap('starter picker');
-await tap(...(await mid('#starter .omChoice')));
+await lightThree(page);
 await wait(300);
 await tap(...(await mid('#starter .omPrimary')));
 await wait(1500);

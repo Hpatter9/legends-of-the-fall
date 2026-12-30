@@ -1,71 +1,46 @@
-// The starter pick (#starter): a brand-new save, and one after Start over, offers two packs of three heroes on a
-// full-screen page; the player taps a pack, then confirms it, and its heroes become the unlocked heroes and the party.
-// The packs come from the save (`meta.starter`, the fixed packs of `sim/starter.ts`); this only shows them, with the
-// pack's name, line and chips, and the synergy it wakes, and calls the sim's `pickStarter`. Nothing on it moves or flashes. It is the
-// standard ornate menu (FIRST-FIVE).
+// THE DARK CHAPEL (docs/notes/dark-chapel.md; the owner's pick of three designs): the first heroes of a brand-new save, and of one after Start
+// over. Nine dark stained-glass windows on one screen, in three rows by where their heroes stand; a tap lights a window, one in each row, and
+// the three lit become the unlocked heroes and the party (`pickStarter`). It is the standard ornate menu, the sheet kind, worn as the
+// chapel's wall: its head, body and foot are the menu's, its card is the stone. The glass is `chapelGlass.ts`, the rules `chapelRules.ts`.
 
 import { UNITS } from './sim/units';
-import { heroClassLabel } from './sim/heroNames';
+import { heroName } from './sim/heroNames';
 import { pickStarter, saveMeta, type Meta } from './sim/meta';
-import { packNamed } from './sim/starter';
+import { CHAPEL_ROWS, lightWindow, offerLit } from './sim/starter';
 import { roleAndClass } from './classWordsRules';
-import { countTraits } from './sim/traits';
-import { portrait } from './render/sheets';
 import { hideQuip } from './quipView';
-import { menuChoice, menuFoot, menuNote, menuSection, ornateMenu } from './ornateMenu';
-// (ART-WIRE-7: the opening backdrop painted for the title, the king pick and the starter pick, art-source/first-hour-2/opening-backdrop.png)
-import backdropUrl from './art/first-hour/opening-backdrop.webp';
-// (KING-FIRST 7: each starting group's painted crest, the owner's PR #767, cut by `tools/king-first/faces_crests.py`)
-import holyCrest from './art/king/crest-holy.webp';
-import frontierCrest from './art/king/crest-frontier.webp';
-import knightlyCrest from './art/king/crest-knightly.webp';
-
-/** Each starting group's crest, by the group's id (`FIXED_PACKS`). */
-export const GROUP_CREST: Readonly<Record<string, string>> = { holy: holyCrest, frontier: frontierCrest, knightly: knightlyCrest };
+import { menuFoot, ornateMenu } from './ornateMenu';
+import { ARCH, ARCH_OFF } from './heroWindowRules';
+import { ROW_HEAD, WIN_WORDS, callWords, chapelLay, chapelWords, lightStep, type ChapelLay } from './chapelRules';
+import { drawWindows, showWindow, type ChapelWindow } from './chapelGlass';
+import { mapTick, play } from './render/sound';
 
 const CSS = `
-#starter.omVeil { background-color: #0b1513; background-position: center top; background-size: cover; background-repeat: no-repeat; }
-#starter .om { max-height: 84%; }
-#starter .stPacks { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-#starter .stPack { align-items: stretch; gap: 5px; padding: 9px 10px 10px; cursor: pointer; }
-#starter .stPack > b { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 17px; }
-#starter .stPack > b i { font: 400 12px var(--body); font-style: normal; color: #b5ac97; }
-/* (KING-FIRST 7: the group's crest at the head of its card, before its name) */
-#starter .stPack > b { justify-content: flex-start; align-items: center; }
-#starter .stPack > b i { margin-left: auto; }
-#starter .stPack > b img.stCrest { order: -1; flex: none; width: 34px; height: 34px; margin: -4px 0 -4px -2px; filter: drop-shadow(0 1px 2px #000c); }
-@media (max-height: 800px) { #starter .stPack > b img.stCrest { width: 28px; height: 28px; margin: -3px 0 -3px -2px; } }
-#starter .stPack.on > b i { color: #9fe39a; }
-#starter .stChips { display: flex; flex-wrap: wrap; gap: 4px; }
-#starter .stChips span { padding: 1px 7px; border: 1px solid #6b5c40; border-radius: 8px; font: 700 10px var(--body); letter-spacing: 0.5px; text-transform: uppercase; color: #d8c08a; background: #1a1d15; }
-#starter .stChips span.syn { border-color: #9fe39a99; color: #9fe39a; }
-#starter .stHero { display: flex; align-items: center; gap: 9px; min-width: 0; }
-#starter .stHero canvas { flex: none; width: 48px; height: 48px; border: 1px solid #6b5c40; border-radius: 3px; background: radial-gradient(#2b3024, #0d100b); image-rendering: pixelated; }
-#starter .stHero div { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
-#starter .stHero b { font: 400 14px/1.2 var(--display); color: #f1ead9; overflow-wrap: anywhere; }
-#starter .stHero b em { margin-left: 6px; font: 700 10px var(--body); font-style: normal; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ornate-brass); white-space: nowrap; }
-#starter .stHero span { font: 400 12px/1.3 var(--body); color: #c4ba9f; overflow-wrap: anywhere; }
+#starter.omVeil { animation: none; align-items: stretch; padding: 0; background: #14161e url(ui/hero-windows/wall.webp) 0 0 / 252px; }
+#starter.omVeil::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(6 8 14 / .72), rgb(6 8 14 / .5) 30%, rgb(6 8 14 / .5) 75%, rgb(6 8 14 / .85)); transition: opacity .9s; }
+/* (the chapel's wall comes up a little with each window lit) */
+#starter[data-lit='1']::before { opacity: .86; }
+#starter[data-lit='2']::before { opacity: .72; }
+#starter[data-lit='3']::before { opacity: .56; }
+#starter .om { position: relative; height: 100%; max-height: none; box-sizing: border-box; padding: calc(env(safe-area-inset-top) + 10px) 0 env(safe-area-inset-bottom); background: none; border: 0; box-shadow: none; outline: 0; }
+#starter .om::before, #starter .om::after, #starter .omHead::before, #starter .omHead::after, #starter .omFoot::before, #starter .omCrest, #starter .omRule { display: none; }
+#starter .omHead { flex: none; padding: 0 12px; text-align: center; text-shadow: 0 2px 4px #000, 0 0 8px #000; }
+#starter .omTitle { margin: 0; font-size: 26px; line-height: 1.15; }
+#starter .stSays { margin: 2px 0 4px; min-height: 37px; font: 400 14.5px/18px var(--body); color: #e6dcc4; }
+#starter .stSays b { display: block; font-weight: 700; color: #ffe29a; }
+#starter .omBody { position: relative; flex: 1 1 0; min-height: 0; margin: 0; padding: 0; overflow: hidden; }
+#starter .omFoot { flex: none; padding: 6px 14px 12px; background: none; border: 0; }
 #starter .omFoot .stGo { flex: 1; }
-@media (max-height: 800px) { #starter .stPack { padding: 7px 9px 8px; gap: 4px; } #starter .stHero canvas { width: 40px; height: 40px; } }
-/* (KING-FIRST 4: three groups fit the sheet with no scroll: each group's three stand side by side, portrait over name) */
-#starter .stTrio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-#starter .stTrio .stHero { flex-direction: column; gap: 3px; }
-#starter .stTrio .stHero canvas { width: 44px; height: 44px; }
-#starter .stTrio .stHero div { align-items: center; text-align: center; }
-#starter .stTrio .stHero b { font-size: 12px; }
-#starter .stTrio .stHero b em { display: block; margin: 1px 0 0; font-size: 9px; white-space: normal; letter-spacing: 0.2px; }
-@media (max-height: 800px) { #starter .stPacks { gap: 5px; } #starter .stPacks.stThree .stPack { padding-top: 5px; padding-bottom: 6px; } }
-#starter .stTrio .stHero span { display: none; }
-#starter .stPacks.stThree .stPack { padding: 7px 9px 8px; gap: 4px; }
-#starter .stPacks.stThree .stPack > span { display: none; }
-#starter .stPacks.stThree .stTrio .stHero canvas { width: 36px; height: 36px; }
-#starter.stThreeSheet .om { max-height: 94%; }
-#starter.stThreeSheet .omSub, #starter.stThreeSheet .omNote, #starter.stThreeSheet .omCrest { display: none; }
-#starter.stThreeSheet .stPack > b { font-size: 16px; }
-/* (the card's words clear of its gilded frame: the frame's ornaments reach about 12 px in at the sides) */
-#starter .stPacks.stThree .stPack { padding-left: 16px; padding-right: 16px; }
-#starter .stPacks.stThree .stTrio { gap: 4px; }
-@media (max-height: 800px) { #starter.stThreeSheet .stChips span { font-size: 9px; padding: 0 5px; } #starter .stPacks.stThree .stTrio .stHero canvas { width: 30px; height: 30px; } #starter.stThreeSheet .omRule { display: none; } }
+#starter .stRow { position: absolute; left: 0; right: 0; margin: 0; text-align: center; font: 700 14px/18px var(--body); color: #e8c987; text-shadow: 0 1px 2px #000, 0 0 5px #000; pointer-events: none; }
+#starter .stWin { position: absolute; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; min-width: 0; min-height: 0; color: inherit; overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#starter .stWin:focus-visible { outline: 2px solid #ffe9b0; outline-offset: -3px; }
+#starter .stWin canvas { position: absolute; image-rendering: auto; pointer-events: none; }
+#starter .stWords { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 5px #000; }
+#starter .stWords b { font: 700 15px/17px var(--body); color: #d5dae8; white-space: nowrap; transition: color .4s; }
+#starter .stWords small { font: 400 13px/15px var(--body); color: #b9c0d2; white-space: nowrap; transition: color .4s; }
+#starter .stWin.on .stWords b { color: #fff4d6; }
+#starter .stWin.on .stWords small { color: #ffe29a; }
+@media (prefers-reduced-motion: reduce) { #starter.omVeil::before, #starter .stWords b, #starter .stWords small { transition: none; } }
 `;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -75,9 +50,18 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-/** Show the pick and wait for it: resolves once a pack is taken (the meta is changed and saved by then). FIRST-FIVE (the release audit's
- *  finding 1): the first screen of the game is the standard ornate menu now, the sheet kind, over the gatehouse painted for it
- *  (RELEASE-ART, `docs/notes/release-audit-art-prompts.md` A1); each pack is one of its gilded choices. */
+/** One window on the page: its button and canvas, its two pictures once drawn, and how alight it is (0 dark, 1 lit). */
+interface Pane {
+  kind: string;
+  button: HTMLButtonElement;
+  words: HTMLElement;
+  g: CanvasRenderingContext2D;
+  win: ChapelWindow | null;
+  k: number;
+  shown: number;
+}
+
+/** Show the chapel and wait for it: resolves once three windows are lit and called (the meta is changed and saved by then). */
 export function chooseStarter(meta: Meta): Promise<void> {
   if (!document.getElementById('starterStyle')) {
     const st = el('style');
@@ -85,93 +69,132 @@ export function chooseStarter(meta: Meta): Promise<void> {
     st.textContent = CSS;
     document.head.append(st);
   }
-  const packs = meta.starter?.packs ?? [];
-  const menu = ornateMenu({
-    id: 'starter',
-    kind: 'sheet',
-    eyebrow: 'The Last Keep',
-    title: 'Who answers your call?',
-    sub: 'Three heroes of one family ride to the keep. Pick the band you like the look of: more heroes answer the ravens of the Rookery.',
-    label: 'Choose your first heroes',
-  });
-  // (the gatehouse looks out through its arch at the top; its quiet middle and floor lie under the sheet)
-  menu.root.style.backgroundImage = `linear-gradient(#0b151300, #0b151366 60%, #0b1513aa), url(${backdropUrl})`;
-  // (the pick has no way out but a pack: Escape, which closes any other standard menu, is kept from this one)
+  const menu = ornateMenu({ id: 'starter', kind: 'sheet', title: 'Light three windows', label: 'Choose your first heroes' });
+  // (the pick has no way out but three heroes: Escape, which closes any other standard menu, is kept from this one)
   const holdEscape = (e: KeyboardEvent) => {
     if (e.key === 'Escape') e.stopPropagation();
   };
   window.addEventListener('keydown', holdEscape, true);
-  let chosen = -1;
-  const list = menuSection(menu.body, `${packs.length === 3 ? 'Three' : packs.length === 2 ? 'Two' : String(packs.length)} bands`, 'tap one to choose it', 2);
-  list.classList.add('stPacks');
-  // (KING-FIRST 4: three groups: each one's heroes side by side, so the sheet fits with no scroll)
-  const trio = packs.length >= 3;
-  if (trio) {
-    list.classList.add('stThree');
-    menu.root.classList.add('stThreeSheet');
-  }
-  const { primary: go } = menuFoot(menu, { primary: { label: 'Choose a band', disabled: true, onClick: () => undefined } });
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lit: (string | null)[] = CHAPEL_ROWS.map(() => null);
+  let open = true;
+  let raf = 0;
+  let then = 0;
+  let lay: ChapelLay | null = null;
+  let res = 1;
+  let drawing = 0;
+
+  const says = el('p', 'stSays');
+  says.setAttribute('aria-live', 'polite');
+  menu.root.querySelector('.omHead')!.append(says);
+  const { primary: go } = menuFoot(menu, { primary: { label: callWords(lit), disabled: true, onClick: () => undefined } });
   go!.classList.add('stGo');
-  const cards = packs.map((pack, i) => {
-    // (a fixed pack is named, with its line and chips; an old save's seeded pack is just numbered)
-    const named = packNamed(pack);
-    const card = menuChoice(list, { title: named?.name ?? `Pack ${i + 1}`, lines: named ? [named.line] : [] });
-    card.classList.add('stPack');
-    // (KING-FIRST 4: with three, the line is the card's tooltip: the names, chips and heroes fit the sheet)
-    if (trio && named) card.title = named.line;
-    card.setAttribute('aria-pressed', 'false');
-    const state = el('i', '', 'tap to pick');
-    card.querySelector('b')!.append(state);
-    // (its crest, drawn before the name; the name stays the title's first words)
-    const crest = named && GROUP_CREST[named.id];
-    if (crest) {
-      const img = el('img', 'stCrest');
-      img.src = crest;
-      img.alt = '';
-      card.querySelector('b')!.append(img);
+
+  const say = (last: string | null) => {
+    const [first, second] = chapelWords(lit, last);
+    says.replaceChildren(el('b', '', first), document.createTextNode(second));
+    const n = lit.filter(Boolean).length;
+    menu.root.dataset.lit = String(n);
+    go!.disabled = n < CHAPEL_ROWS.length;
+    go!.textContent = callWords(lit);
+    for (const p of panes) {
+      const on = lit.includes(p.kind);
+      p.button.classList.toggle('on', on);
+      p.button.setAttribute('aria-pressed', String(on));
     }
-    const chips = el('div', 'stChips');
-    for (const c of named?.chips ?? []) chips.append(el('span', '', c));
-    // (the synergies the three wake together, as the party screen counts them)
-    for (const t of countTraits(pack).filter((x) => x.active)) {
-      const chip = el('span', 'syn', t.trait.name);
-      chip.title = `${t.trait.name}: ${t.trait.tiers[t.tier].text}`;
-      chips.append(chip);
+  };
+
+  /** The windows moving toward what they should be, a frame at a time, and nothing once they are there. */
+  const step = (now: number) => {
+    raf = 0;
+    if (!open || !lay) return;
+    const ms = Math.min(50, then ? now - then : 16);
+    then = now;
+    let more = false;
+    for (const p of panes) {
+      const on = lit.includes(p.kind);
+      if (!p.win) continue;
+      p.k = lightStep(p.k, on, ms, reduced);
+      if (p.k !== p.shown) showWindow(p.g, p.win, p.k, on && !reduced, lay.s * res, lay.kx);
+      p.shown = p.k;
+      more ||= p.k !== (on ? 1 : 0);
     }
-    if (chips.childElementCount) card.append(chips);
-    const heroes = trio ? el('div', 'stTrio') : card;
-    if (trio) card.append(heroes);
-    for (const kind of pack) {
-      const def = UNITS[kind];
-      const row = el('div', 'stHero');
-      const text = el('div');
-      const name = el('b', '', heroClassLabel(kind));
-      // (FIRST-HOUR-2: the role and the class trait together, "Front-liner · Guardian": the class is what an army is weak to)
-      name.append(el('em', '', roleAndClass(kind)));
-      text.append(name, el('span', '', def.role));
-      row.append(portrait(def.sheet, 52), text);
-      row.title = `${heroClassLabel(kind)}: ${def.role}`;
-      heroes.append(row);
-    }
-    card.addEventListener('click', () => {
-      chosen = i;
-      cards.forEach((c, n) => {
-        c.classList.toggle('on', n === i);
-        c.querySelector('b > i')!.textContent = n === i ? 'chosen' : 'tap to pick';
-        c.setAttribute('aria-pressed', String(n === i));
-      });
-      go!.disabled = false;
-      go!.textContent = 'Start with this band';
-      // (no hello bubble here: the director's rule, a bubble never lies over a hero's row on a list, and a pack is all hero rows)
-    });
-    return card;
+    if (more) raf = requestAnimationFrame(step);
+    else then = 0;
+  };
+  const kick = () => {
+    if (!raf) raf = requestAnimationFrame(step);
+  };
+
+  const heads = CHAPEL_ROWS.map((row) => {
+    const h = el('h3', 'stRow', row.name);
+    menu.body.append(h);
+    return h;
   });
-  menuNote(menu.body, 'Every hero is as strong as any other. They only fight differently.');
+  const panes: Pane[] = CHAPEL_ROWS.flatMap((row) =>
+    row.heroes.map((kind) => {
+      const button = el('button', 'stWin');
+      button.type = 'button';
+      button.dataset.kind = kind;
+      button.setAttribute('aria-label', `${heroName(kind)}, ${UNITS[kind].name}. ${row.name}. ${roleAndClass(kind)}: ${UNITS[kind].role}`);
+      const words = el('span', 'stWords');
+      words.append(el('b', '', heroName(kind)), el('small', '', UNITS[kind].name));
+      const canvas = el('canvas');
+      button.append(canvas, words);
+      button.addEventListener('click', () => {
+        lit = lightWindow(lit, kind);
+        const on = lit.includes(kind);
+        if (on) play('holyChime');
+        else mapTick();
+        say(on ? kind : null);
+        kick();
+      });
+      menu.body.append(button);
+      return { kind, button, words, g: canvas.getContext('2d')!, win: null, k: 0, shown: -1 };
+    }),
+  );
+
+  /** Lay the page for its size, and draw its windows for that size. */
+  const layPage = () => {
+    const [vw, h] = [menu.body.clientWidth, menu.body.clientHeight];
+    if (!open || !vw || !h) return;
+    const L = (lay = chapelLay(vw, h));
+    res = Math.min(2, devicePixelRatio || 1);
+    heads.forEach((e, i) => (e.style.top = `${i * L.row}px`));
+    panes.forEach((p, i) => {
+      const across = CHAPEL_ROWS[0].heroes.length;
+      p.button.style.cssText = `left:${(i % across) * L.cell}px;top:${Math.floor(i / across) * L.row + ROW_HEAD}px;width:${L.cell}px;height:${L.sill - ROW_HEAD + WIN_WORDS}px`;
+      p.words.style.top = `${L.sill - ROW_HEAD + 2}px`;
+      const c = p.g.canvas;
+      [c.width, c.height] = [Math.round(ARCH.w * L.s * L.kx * res), Math.round(ARCH.h * L.s * res)];
+      c.style.cssText = `left:${(L.cell - L.w) / 2}px;top:${-ARCH_OFF * L.s}px;width:${L.w}px;height:${ARCH.h * L.s}px`;
+      p.win = null;
+      p.shown = -1;
+    });
+    const mine = ++drawing;
+    void drawWindows(panes.map((p) => p.kind), L.s * res, L.kx, () => open && mine === drawing, (kind, win) => {
+      panes.find((p) => p.kind === kind)!.win = win;
+      kick();
+    });
+  };
+  say(null);
+  layPage();
+  let was = `${menu.body.clientWidth} ${menu.body.clientHeight}`;
+  const resized = () => {
+    const now = `${menu.body.clientWidth} ${menu.body.clientHeight}`;
+    if (now !== was) (was = now), layPage();
+  };
+  window.addEventListener('resize', resized);
+
   return new Promise((done) => {
     go!.addEventListener('click', () => {
-      if (chosen < 0 || !pickStarter(meta, chosen)) return;
+      if (!pickStarter(meta, offerLit(meta.starter, lit))) return;
       saveMeta(meta);
+      open = false;
+      cancelAnimationFrame(raf);
       window.removeEventListener('keydown', holdEscape, true);
+      window.removeEventListener('resize', resized);
       hideQuip();
       menu.close();
       done();
