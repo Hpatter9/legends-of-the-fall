@@ -20,6 +20,9 @@ export type Crop = [x: number, y: number, w: number, h: number];
  *  move it (`x`, `y`, in shares of the painting's width). Keyed as `WINDOW_DATA`, with `:tall` for the full-height window. */
 export const CROP_FIX: Readonly<Record<string, { z?: number; x?: number; y?: number }>> = {};
 
+/** How near a window's side a face's middle may come (a share of the window's width). */
+const FACE_SIDE = 0.27;
+
 /** The part of a painting a window shows, in shares of its width and height. A small window is the head and shoulders; a tall one most of
  *  the figure. The face sits in the middle across, above the middle down, clear of the point of the arch. */
 export function cropOf(key: string, face: FaceBox, tall: boolean): Crop {
@@ -28,11 +31,24 @@ export function cropOf(key: string, face: FaceBox, tall: boolean): Crop {
   const fix = CROP_FIX[tall ? `${key}:tall` : key] ?? {};
   // (a face's square runs from 0.16 to 0.55 of the width, by how it was framed: held to a sensible head)
   const head = Math.min(0.42, Math.max(0.21, face[2]));
-  const w = (tall ? Math.min(1.12, Math.max(head * 2.7, 0.86)) : head * 2.0) * (fix.z ?? 1);
-  const h = w * HOLE_ASPECT;
+  let w = (tall ? Math.min(1.12, Math.max(head * 2.7, 0.86)) : head * 2.0) * (fix.z ?? 1);
   const cx = face[0] + (fix.x ?? 0);
   const cy = (face[1] * H) / W + (fix.y ?? 0);
-  const c: Crop = [cx - w / 2, ((cy - h * (tall ? 0.3 : 0.42)) * W) / H, w, (h * W) / H];
+  let x = cx - w / 2;
+  // (a side where the painting itself cuts the figure off is kept behind the stone: the view moved in from it, and drawn closer where that
+  //  would leave the face too near the window's side)
+  const [l, r] = [d.box[0] + 0.015, d.box[2] - 0.015];
+  if (d.cut.includes('r') && x + w > r) {
+    w = Math.min(w, (r - cx) / FACE_SIDE);
+    x = Math.min(cx - w / 2, r - w);
+  } else if (d.cut.includes('l') && x < l) {
+    w = Math.min(w, (cx - l) / FACE_SIDE);
+    x = Math.max(cx - w / 2, l);
+  }
+  const h = w * HOLE_ASPECT;
+  // (a figure whole in its painting stands at the window's foot, never in the air: a tall one's foot is a little over its hero's card)
+  const y = Math.min(cy - h * (tall ? 0.3 : 0.42), (d.box[3] * H) / W - h * (tall ? 0.88 : 0.98));
+  const c: Crop = [x, (y * W) / H, w, (h * W) / H];
   if (!d.whole) return c;
   // (a painting that fills its frame fills the window: the view kept inside it)
   const k = Math.min(1, 1 / c[2], 1 / c[3]);

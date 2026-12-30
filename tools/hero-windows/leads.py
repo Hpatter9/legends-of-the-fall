@@ -1,5 +1,5 @@
 # HERO-WINDOWS (docs/notes/hero-windows.md): the leading of every hero's window, made from the painting the game already ships.
-#   python3 tools/hero-windows/leads.py [kinds...]        (needs opencv, numpy, scipy, scikit-image)
+#   python3 tools/hero-windows/leads.py [--marks] [kinds...]        (needs opencv, numpy, scipy, scikit-image)
 # For each hero's two paintings (`heroes/<kind>-portrait.webp` and `heroes/awakened-<kind>.webp`):
 #   - the figure is cut into panes along its own edges of colour (a cloak, a plate of armour, a sleeve), as a glazier would cut it. The face is
 #     always one whole pane, so no lead crosses an eye or a mouth (checked here, and by test/hero-windows.test.ts from the data written);
@@ -13,6 +13,8 @@ from concurrent.futures import ProcessPoolExecutor
 from scipy import ndimage as ndi
 from skimage.segmentation import slic
 
+# (`--marks`: only the colours and places in the data again, the leading left as it is)
+MARKS = '--marks' in sys.argv
 OUT = 'src/art/hero-windows'
 DATA = 'src/heroWindowsData.ts'
 SCALE = .5          # the lead picture's size against its painting
@@ -65,6 +67,31 @@ def join(seg, L, pane):
         near[j] = set()
     return to[seg]
 
+def marks(p, a, rgb, cx, cy, face, cls):
+    """What a window needs to know of a painting beside its leading: its light, its glass, and where its figure ends (its box, in shares of the
+    painting, and the sides where the painting itself cuts it off: a straight run down the figure's edge, never to be seen in a window)."""
+    H, W = a.shape; yy, xx = np.mgrid[0:H, 0:W]
+    # The figure's light (its mean brightness), and its glass: the class's colour, moved where the hero's own rim of colour melts into it
+    f = rgb[a].astype('float32') / 255; lum = float(np.percentile(f.max(1), 60))
+    near = a & (ndi.distance_transform_edt(a) < W * .09) & (yy < (cy + face[2] * 2.2) * W) & (np.abs(xx - cx * W) < face[2] * 1.5 * W)
+    c = rgb[near].astype('float32') / 255; c = c[(c.max(1) > .22)]
+    if len(c) < 50: c = f
+    cl = lab(np.clip(c[:: max(1, len(c) // 3000)] * 1.15, 0, 1)); h, s, v = GLASS[cls]; bestc = None
+    for dh in (0, -9, 9, -16, 16):
+        for tone, (ks, kv, cost0) in dict(own=(1, 1, 0), pale=(.50, 0, .07), deep=(1.06, .52, .05)).items():
+            # (a yellow gone green, or a yellow gone dark, is olive: never glass here)
+            if 48 < h + dh < 100: continue
+            g = (h + dh - (8 if tone == 'deep' and 30 < h < 60 else 0), s * ks, v * kv if kv else .93); rgbg = hsv(*g); dE = np.linalg.norm((cl - lab(rgbg)) * (.9, 1, 1), axis=1)
+            melt = float((dE < 34).mean()); cost = melt + abs(dh) * .006 + cost0
+            if bestc is None or cost < bestc[0]: bestc = (cost, melt, dh, tone, g)
+    _, melt, dh, dv, (h, s, v) = bestc
+    heart, mid, rim = hsv(h - 6 if 30 < h < 200 else h + 6, s * .42, min(1, v * 1.35 + .12)), hsv(h, s, v), hsv(h - 12 if 20 < h < 60 else h + 6, min(1, s * 1.15 + .04), v * (.46 if dv != 'deep' else .6))
+    ys, xs = np.where(a); cut = ''
+    for side, at in (('l', a.argmax(1)), ('r', W - 1 - a[:, ::-1].argmax(1))):
+        if np.bincount(at[a.any(1)] // 2).max() > H * .14 and a.shape == p.shape[:2]: cut += side
+    box = [round(float(x), 3) for x in (xs.min() / W, ys.min() / H, (xs.max() + 1) / W, (ys.max() + 1) / H)]
+    return dict(glass=[hexs(heart), hexs(mid), hexs(rim)], lum=round(lum, 2), melt=round(melt, 2)), box, cut, (dh, dv)
+
 def one(job):
     kind, awake, face, cls = job
     name = kind + ('-awakened' if awake else '')
@@ -80,12 +107,15 @@ def one(job):
     rgb = p[:, :, :3][:, :, ::-1].copy(); sm = p[:, :, :3].copy()
     for _ in range(3): sm = cv2.bilateralFilter(sm, 9, 45, 8)
     L = cv2.cvtColor(sm.astype('float32') / 255, cv2.COLOR_BGR2LAB)
+    cx, cy, rx, ry = FACE.get(name) or (face[0], face[1] * H / W, face[2] * .33, face[2] * .39)
+    if MARKS:
+        m, box, cut, mv = marks(p, a, rgb, cx, cy, face, cls)
+        return name, dict(m, face=[round(float(x), 3) for x in (cx, cy, rx, ry)], size=[W, H], whole=whole, box=box, cut='' if whole else cut), 0, os.path.getsize(f'{OUT}/{name}.webp'), mv
     pane = max(34., W * min(.42, max(.21, face[2])) * .27)            # the least pane, a quarter of the head across
     if whole: pane *= 1.2
     seg = slic(L, n_segments=max(20, int(a.sum() / pane ** 2)), compactness=5, mask=a, start_label=1, channel_axis=2, convert2lab=False, enforce_connectivity=True)
     seg = join(seg, L, pane)
     # (the face, one pane: every piece mostly inside its oval, and the oval itself)
-    cx, cy, rx, ry = FACE.get(name) or (face[0], face[1] * H / W, face[2] * .33, face[2] * .39)
     yy, xx = np.mgrid[0:H, 0:W]; q = np.hypot((xx - cx * W) / (rx * W), (yy - cy * W) / (ry * W)); oval = q < 1
     ids = np.arange(1, seg.max() + 1); share = ndi.mean(q < 1.12, seg, ids); seg[np.isin(seg, ids[share > .62])] = 1; seg[oval & a] = 1
     # (borders drawn smooth, as cut glass is: each pane's softened mask, the strongest wins)
@@ -106,25 +136,13 @@ def one(job):
     A = cv2.resize(np.clip(dist / REACH, 0, 1).astype('float32'), (w2, h2), interpolation=cv2.INTER_AREA)
     B = cv2.resize(shade[lab2].astype('float32'), (w2, h2), interpolation=cv2.INTER_AREA)
     cv2.imwrite(f'{OUT}/{name}.webp', (np.hstack([A, B]) * 255).astype('uint8'), [cv2.IMWRITE_WEBP_QUALITY, QUALITY])
-    # The figure's light (its mean brightness), and its glass: the class's colour, moved where the hero's own rim of colour melts into it
-    f = rgb[a].astype('float32') / 255; lum = float(np.percentile(f.max(1), 60))
-    near = a & (ndi.distance_transform_edt(a) < W * .09) & (yy < (cy + face[2] * 2.2) * W) & (np.abs(xx - cx * W) < face[2] * 1.5 * W)
-    c = rgb[near].astype('float32') / 255; c = c[(c.max(1) > .22)]
-    if len(c) < 50: c = f
-    cl = lab(np.clip(c[:: max(1, len(c) // 3000)] * 1.15, 0, 1)); h, s, v = GLASS[cls]; bestc = None
-    for dh in (0, -9, 9, -16, 16):
-        for tone, (ks, kv, cost0) in dict(own=(1, 1, 0), pale=(.50, 0, .07), deep=(1.06, .52, .05)).items():
-            g = (h + dh, s * ks, v * kv if kv else .93); rgbg = hsv(*g); dE = np.linalg.norm((cl - lab(rgbg)) * (.9, 1, 1), axis=1)
-            melt = float((dE < 34).mean()); cost = melt + abs(dh) * .006 + cost0
-            if bestc is None or cost < bestc[0]: bestc = (cost, melt, dh, tone, g)
-    _, melt, dh, dv, (h, s, v) = bestc
-    heart, mid, rim = hsv(h - 6 if 30 < h < 200 else h + 6, s * .42, min(1, v * 1.35 + .12)), hsv(h, s, v), hsv(h + 6, min(1, s * 1.15 + .04), v * (.46 if dv != 'deep' else .6))
-    return name, dict(glass=[hexs(heart), hexs(mid), hexs(rim)], lum=round(lum, 2), melt=round(melt, 2), face=[round(float(x), 3) for x in (cx, cy, rx, ry)], size=[W, H], whole=whole), cross, os.path.getsize(f'{OUT}/{name}.webp'), (dh, dv)
+    m, box, cut, mv = marks(p, a, rgb, cx, cy, face, cls)
+    return name, dict(m, face=[round(float(x), 3) for x in (cx, cy, rx, ry)], size=[W, H], whole=whole, box=box, cut='' if whole else cut), cross, os.path.getsize(f'{OUT}/{name}.webp'), mv
 
 if __name__ == '__main__':
     F = faces()
     cls = json.loads(subprocess.check_output(['node', 'tools/hero-windows/classes.mjs']))
-    want = sys.argv[1:] or list(cls)
+    want = [a for a in sys.argv[1:] if a != '--marks'] or list(cls)
     os.makedirs(OUT, exist_ok=True)
     old = {}
     if os.path.exists(DATA): old = json.loads(re.search(r'= (\{.*\});', open(DATA).read(), re.S).group(1))
@@ -133,5 +151,5 @@ if __name__ == '__main__':
         old[n] = d
         if cross or d['melt'] > .25: print(n, 'lead px in the face', cross, 'melt', d['melt'], mv)
     lines = ',\n'.join(f'  {json.dumps(k)}: {json.dumps(old[k])}' for k in sorted(old))
-    open(DATA, 'w').write("// HERO-WINDOWS: written by tools/hero-windows/leads.py from the heroes' paintings; do not edit by hand. For each painting ('<kind>', and\n// '<kind>-awakened'): its glass (the heart of the light, the middle panes, the rim), how bright the figure is, how much of its rim still sits\n// near the glass's colour, its face's pane (its middle and half sizes, in shares of the painting's width), the painting's size, and whether\n// the painting fills its frame (the five old legends: the whole picture is the glass).\nexport const WINDOW_DATA: Record<string, { glass: string[]; lum: number; melt: number; face: number[]; size: number[]; whole: boolean }> = {\n" + lines + '\n};\n')
+    open(DATA, 'w').write("// HERO-WINDOWS: written by tools/hero-windows/leads.py from the heroes' paintings; do not edit by hand. For each painting ('<kind>', and\n// '<kind>-awakened'): its glass (the heart of the light, the middle panes, the rim), how bright the figure is, how much of its rim still sits\n// near the glass's colour, its face's pane (its middle and half sizes, in shares of the painting's width), the painting's size, and whether\n// the painting fills its frame (the five old legends: the whole picture is the glass), its figure's box (left, top, right, bottom, in shares of the painting), and the\n// sides ('l', 'r') where the painting itself cuts the figure off.\nexport const WINDOW_DATA: Record<string, { glass: string[]; lum: number; melt: number; face: number[]; size: number[]; whole: boolean; box: number[]; cut: string }> = {\n" + lines + '\n};\n')
     print(len(got), 'windows', sum(g[3] for g in got) // 1024, 'KB')
