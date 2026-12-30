@@ -2415,12 +2415,12 @@ export class Fx {
     }
     if (!at.length) return;
     const [x, y] = [at.reduce((n, p) => n + p[0], 0) / at.length, at.reduce((n, p) => n + p[1], 0) / at.length];
-    this.shineAt(el, () => [x, y - 10], size >= 1 ? 330 : 150, size >= 1 ? 1500 : 500, size >= 1 ? 1.5 : 0.9, false, 0, true);
+    this.shineAt(el, () => [x, y - 10], size >= 1 ? 330 : 150, size >= 1 ? 1500 : 500, size >= 1 ? 0.8 : 0.7, false, 0, true);
     if (size < 1) return;
     const ring = brushFrames('wave');
     const { ms, hold } = BRUSH_TIME.wave;
     if (ring.length) for (const [i, scale] of (this.reduced ? [2] : [1.7, 2.5]).entries())
-      this.moment.spawn({ frames: this.reduced ? [ring[hold]] : ring, frameMs: ((ms * 1.5) / ring.length), life: ms * 1.5, delay: i * 130, x, y: y + 2, scale: BRUSH_SCALE * scale, tint: ULT_TINT[el], prio: true, must: true, add: true, alpha: 0.55 });
+      this.moment.spawn({ frames: this.reduced ? [ring[hold]] : ring, frameMs: ((ms * 1.5) / ring.length), life: ms * 1.5, delay: i * 130, x, y: y + 2, scale: BRUSH_SCALE * scale, tint: ULT_TINT[el], prio: true, must: true, add: true, alpha: 0.38 });
     if (this.calm()) return;
     for (let i = 0; i < bits(26, saverOn() ? 0.4 : 1); i++) {
       const a = Math.random() * Math.PI * 2;
@@ -2462,7 +2462,7 @@ export class Fx {
   /** BATTLE-SENSE: the struck lights up and is pressed by the blow, the harder the more it took. */
   private told(e: Extract<BattleEvent, { kind: 'hit' }>, to: UnitSprite, target: Unit, stuff: Element | undefined, way: number): void {
     const share = e.dmg / target.maxHp;
-    if (stuff) this.shineAt(stuff, () => [to.x, to.y - 6], 58 + 60 * Math.min(1, share * 2), 420, 0.75);
+    if (stuff) this.shineAt(stuff, () => [to.x, to.y - 6], 84 + 70 * Math.min(1, share * 2), 480);
     // (a killing blow's is what its fall leaves: ash, ice, a scorch; a shell cracks the ground)
     if (marks(share, e.killed)) this.mark(target.u, target.v, stuff === 'fire' && e.killed ? 'ash' : stuff, e.killed ? 1 : 0.8);
     if (!feels('react') || e.killed || !target.alive) return;

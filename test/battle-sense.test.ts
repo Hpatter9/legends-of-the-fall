@@ -1,7 +1,8 @@
 // BATTLE-SENSE (docs/notes/battle-sense.md): the plain numbers behind how a blow feels.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AIL_STUFF, blend, FALL_MS, fallPose, fellBy, FLASH_MS, flashAt, force, holdMs, HOLD_EASE_MS, paceAfter, softOut, squash, SQUASH_MS, swell, type Fell } from '../src/render/feelRules';
+import { DECAL_NAMES } from '../src/render/boardLifeRules';
+import { AIL_STUFF, blend, FALL_MS, fallPose, fellBy, FLASH_MS, flashAt, force, holdMs, HOLD_EASE_MS, growAt, hop, HOP_MS, lightAt, LIGHTS, MARKS, marks, SHINE, shareOf, paceAfter, softOut, squash, SQUASH_MS, swell, type Fell } from '../src/render/feelRules';
 
 const KINDS = Object.keys(FALL_MS) as Fell[];
 const steps = (n: number) => Array.from({ length: n + 1 }, (_, i) => i / n);
@@ -67,4 +68,28 @@ test('every fall ends with nothing left, and reduced motion keeps the body where
       assert.deepEqual([p.sx, p.sy, p.dx, p.lift, p.rot, p.glow], [1, 1, 0, 0, 0, 0], how);
     }
   }
+});
+
+test('a landing great enough leaves a mark the land has a picture for, and a scratch leaves none', () => {
+  assert.equal(marks(0.05, false), false);
+  assert.ok(marks(0.05, true) && marks(0.3, false));
+  for (const [what, look] of Object.entries(MARKS)) assert.ok(DECAL_NAMES.includes(look.name), what);
+  // (frost and holy light lie as light; what is burnt or broken does not)
+  assert.ok(MARKS.ice?.add && MARKS.light?.add && !MARKS.fire?.add && !MARKS.shell?.add);
+});
+
+test('light comes up quickly, goes slowly, and falls off with distance', () => {
+  assert.equal(lightAt(0), 0);
+  assert.equal(lightAt(1), 0);
+  assert.ok(lightAt(0.12) > 0.95 && lightAt(0.3) > lightAt(0.7));
+  assert.ok(shareOf(0, 0, 100) === 1 && shareOf(100, 0, 100) === 0 && shareOf(20, 0, 100) > shareOf(60, 0, 100));
+  assert.ok(growAt(0.8) > growAt(0.3) && growAt(1) === 0);
+  assert.ok(Object.values(SHINE).every((k) => k > 0 && k <= 1) && LIGHTS.SAVER < LIGHTS.MOST);
+  assert.equal(SHINE.wind, undefined);
+});
+
+test('one thrown off its feet comes down again', () => {
+  assert.equal(hop(0), 0);
+  assert.equal(hop(HOP_MS), 0);
+  assert.ok(Math.max(...steps(20).map((k) => hop(k * HOP_MS))) > 0.95);
 });
