@@ -6355,14 +6355,14 @@ class Game {
     return new Map(this.run.roster.map((h) => [h.id, shotOfUnit(previewUnit(this.b, h.kind, this.boostFor(h), h.id))]));
   }
 
-  /** HERO-RISE: the plates over the run's heroes `ids` that rose since `before`: over the hero on the board, or its card on the bench. */
+  /** HERO-RISE, MERGE-CARD: the merge cards over the run's heroes `ids` that rose since `before`: over the hero on the board, or its card on the bench. */
   private showRisen(ids: readonly number[], before: Map<number, RiseShot>): void {
     const items = [...new Set(ids)].flatMap((id) => {
       const h = heroOf(this.run, id);
       const was = before.get(id);
       if (!h || !was) return [];
       const lines = riseOf(was, shotOfUnit(previewUnit(this.b, h.kind, this.boostFor(h), h.id)));
-      return [{ kind: h.kind, lines, at: () => this.riseAnchor(id) }];
+      return [{ kind: h.kind, lines, merge: true, at: () => this.riseAnchor(id) }];
     });
     // (two frames on, so a hero set down afresh has been drawn where it stands)
     requestAnimationFrame(() => requestAnimationFrame(() => showRises(items)));
