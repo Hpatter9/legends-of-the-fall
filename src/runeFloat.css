@@ -100,6 +100,26 @@ body[data-phase='deploy'] #traitLine #satchelBtn::before { content: ''; width: 3
 #satchelBtn[hidden] { display: none !important; }
 body[data-phase='deploy'] #traitLine #satchelBtn:focus-visible { outline: 2px solid #ffe4a5; outline-offset: 2px; }
 
+/* ONE-RUNE (docs/notes/one-rune.md): the rune chosen by a tap, ringed and lifted; the mark over each hero (the rune it would give up, or
+   Give); and the words at the panel's top edge, over the traits, so no hero on the board is covered */
+.rfRune.chosen { z-index: 5; }
+.rfRune.chosen::before { inset: -3px; border-radius: 50%; border: 2px solid #ffe4a5; background: radial-gradient(closest-side, color-mix(in srgb, var(--flame) 45%, transparent), transparent); box-shadow: 0 0 12px var(--flame); }
+.rfMark {
+  position: fixed; left: 0; top: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 46px; height: 28px; min-height: 0; padding: 0 8px; box-sizing: border-box;
+  border: 1px solid #b9822e; border-radius: 14px; background: rgb(10 12 10 / .9); color: #ffe4a5; font: 700 14px/1 var(--body); white-space: nowrap;
+}
+.rfMark[hidden], .rfSay[hidden] { display: none; }
+.rfMark.free { border-color: #6fae5a; color: #b9f0a2; }
+.rfMark .rnStone.rn-small { width: 20px; height: 20px; margin: 0; }
+.rfSay {
+  position: absolute; left: 0; right: 0; top: calc(100% + 18px); z-index: 6; pointer-events: auto; padding: 8px 12px; box-sizing: border-box; text-align: center;
+  border: 1px solid #b9822e; border-radius: 8px; background: #0d120e; color: #e9dcc0; font: 500 14px/1.3 var(--body);
+}
+/* (what its words lie over steps aside, so no half of a line shows from under them) */
+body.runeSay #traits, body.runeChosen #traitLine { visibility: hidden; }
+.rfSay b { display: block; color: #ffe4a5; font-weight: 700; }
+.rfSay span { display: block; margin-top: 2px; }
+
 /* the rune's card (kept from the rune bench) */
 .omWell.rbInfo { display: flex; align-items: center; gap: 12px; }
 .omWell.rbInfo p { margin: 0; }
