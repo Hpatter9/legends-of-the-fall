@@ -4346,15 +4346,10 @@ class Game {
     this.inspect = new HeroLivePanel({
       back: '‹ Back',
       equipmentStep: (kind) => awakenedOf(this.meta, kind),
-      // (the Rune sockets card, from the panel's Runes heading: a tap on a worn stone opens the panel now)
       // (RUN-TALLY: a worn rune taken off from the panel, back to the bag, as RUNE-FLOAT's drag-off does)
       onTakeOff: (id) => {
         const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
         if (h) this.runeFloat.takeOff(h.kind, id);
-      },
-      onSockets: () => {
-        const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
-        if (h) this.runeFloat.openSockets(h.kind);
       },
       // (the same question as a hero dropped on the recycle medallion)
       onRecycle: () => this.chosen !== null && this.recycleDropped(this.chosen),
@@ -5989,6 +5984,17 @@ class Game {
       return this.endDrag();
     }
     if (this.b.phase !== 'deploy' || (d.pan && d.moved)) return this.endDrag();
+    // (ONE-RUNE: with a rune chosen, a tap on a hero, its tile or its card gives it; a tap on the empty board only puts it back down)
+    if (this.runeFloat.choosing && !d.moved && (!d.fromBoard || (e.target as HTMLElement) === this.app.canvas)) {
+      const tile = d.fromBoard && !d.id ? this.tileAtScreen(e.clientX, e.clientY) : null;
+      const tag = d.id ? Number(d.id) : tile ? unitAt(this.b, tile[0], tile[1])?.tag : undefined;
+      const h = tag !== undefined ? heroOf(this.run, tag) : undefined;
+      const kind = h && !h.guest ? h.kind : undefined;
+      if (d.fromBoard) this.runeFloat.giveAt(e.clientX, e.clientY, kind);
+      else if (kind) this.runeFloat.giveTo(kind);
+      else this.runeFloat.letGo();
+      return this.endDrag();
+    }
     if (d.moved && d.id) {
       // dropped: on a tile of the heroes' rows, or back on the bench
       const tile = this.tileAtScreen(e.clientX, e.clientY - HOLD_LIFT);
@@ -6608,6 +6614,22 @@ class Game {
         return true;
       },
       kinds: () => this.runeKinds(),
+      // (ONE-RUNE: where each hero stands on the screen, for the marks over them while a rune is chosen)
+      over: (kind) => {
+        const u = this.b.units.find((x) => x.side === 'hero' && x.alive && x.owner === undefined && x.tag !== undefined && heroOf(this.run, x.tag)?.kind === kind);
+        const sp = u && this.sprites.get(u.id);
+        if (!sp || !sp.root.visible) return null;
+        const box = this.canvasBox();
+        const k = box.width / (this.app.renderer.screen.width || box.width);
+        const [foot, head] = [this.world.toGlobal({ x: sp.x, y: sp.y }), this.world.toGlobal({ x: sp.x, y: sp.y - sp.tall })];
+        return { x: box.left + foot.x * k, top: box.top + head.y * k, foot: box.top + foot.y * k };
+      },
+      chose: () => {
+        if (this.chosen === null) return;
+        this.chosen = null;
+        this.lightChosen();
+        this.syncInspect(true);
+      },
       heroAt: (x, y) => {
         // (only where the board shows: the field runs on under the panel, where a point is over the bar, not a hero)
         if (document.elementFromPoint(x, y) !== this.app.canvas) return undefined;

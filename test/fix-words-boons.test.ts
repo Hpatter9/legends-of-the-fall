@@ -14,7 +14,7 @@ import { EMBER_START, HOURGLASS_MS, LANTERN_LIVES, SHADE_UNDEAD, WOVEN_MAX, WOVE
 import { LIVES, REVIVE_HP, REVIVE_MS } from '../src/sim/lives';
 import { WEAK_MULT } from '../src/sim/armyWeakness';
 import { ARMIES } from '../src/sim/armies';
-import { BAG_MAX, canMerge, FLOURISH_S, RETIRED_KINDS, RUNE_EVERY, RUNE_FLOURISH, RUNE_KINDS, RUNE_LEVEL, RUNE_SIGNATURE, RUNE_STATS, runeText, SOCKETS, waveGivesRune, type Rune } from '../src/sim/runes';
+import { BAG_MAX, canMerge, FLOURISH_S, RETIRED_KINDS, RUNE_EVERY, RUNE_FLOURISH, RUNE_KINDS, RUNE_LEVEL, RUNE_SIGNATURE, RUNE_STATS, runeText, newRunes, slotsOf, waveGivesRune, type Rune } from '../src/sim/runes';
 import { ABILITIES } from '../src/sim/equipBases';
 import { describeAbility, nth } from '../src/sim/equipment';
 import { LOW_SHARE } from '../src/sim/equipFx';
@@ -193,10 +193,10 @@ test("the king's kept relics: each rule's fixed numbers are the fight's own", ()
   assert.ok(ROAD_PRIZES[10].some((p) => p.id === 'karnokHourglass') && KEPT.karnokHourglass.feat!.includes('tenth waystone (stage 100)'));
 });
 
-test('runes: six kinds, a bag of six, three sockets, one every eighth wave, and only twins merge', () => {
+test('runes: six kinds, a bag of six, one a hero, one every eighth wave, and only twins merge', () => {
   assert.equal(RUNE_KINDS.length, 6);
   assert.equal(BAG_MAX, 6);
-  assert.equal(SOCKETS, 3);
+  assert.equal(slotsOf(newRunes()), 1);
   assert.equal(RUNE_EVERY, 8);
   assert.ok(waveGivesRune(1, 20) && waveGivesRune(8, 20) && waveGivesRune(20, 20) && !waveGivesRune(4, 20));
   for (const k of Object.keys(RETIRED_KINDS)) assert.ok(!(RUNE_KINDS as readonly string[]).includes(k), k);
