@@ -34,10 +34,10 @@ const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const SCENES = {};
 /** The listing's eight, in order (the first two are what a store page shows before a swipe): the scene, and the frame of it chosen by eye. */
 const PICKS = [
-  ['combat', 'combat-c'],
+  ['combat', 'combat-f'],
   ['eidolon', 'eidolon-film-75'],
-  ['rookery', 'rookery-out'],
   ['heroes', 'heroes'],
+  ['rookery', 'rookery-out'],
   ['ultimate', 'ultimate-0600'],
   ['camp', 'camp'],
   ['warroom', 'warroom'],
@@ -146,8 +146,8 @@ async function fightOf(page, army, stage, party, tier = 0) {
 // 1. An Eidolon's call: Askel's film, at six places through it, then his fire landing on the board. The film is set to the call's own clock and
 // waited for, as `tools/askel-shadow-call/clip.mjs` does it, so each frame is the same on every run
 SCENES.eidolon = async () => {
-  const { ctx, page } = await open({ party: ['knight', 'paladin', 'archer', 'wizard', 'cleric'], eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true, seen: [] } });
-  await fightOf(page, 'golems', 12, ['knight', 'paladin', 'archer', 'wizard', 'cleric'], 2);
+  const { ctx, page } = await open({ party: ['knight', 'archer', 'wizard', 'cleric'], eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true, seen: [] } });
+  await fightOf(page, 'golems', 12, ['knight', 'archer', 'wizard', 'cleric'], 2);
   await page.evaluate(() => window.__step(3500));
   await page.evaluate(async () => { for (let i = 0; i < 80 && !(await window.__game.eid.warmShadow('askel')); i++) await new Promise((ok) => setTimeout(ok, 100)); });
   await page.evaluate(() => document.querySelector('.ehFight').click());
@@ -166,12 +166,15 @@ SCENES.eidolon = async () => {
   for (const [name, at] of [...[0.15, 0.3, 0.45, 0.6, 0.75, 0.9].map((k) => [`film-${Math.round(k * 100)}`, m.EXIT + span * k]), ['blow-300', m.STRIKE + 300], ['blow-700', m.STRIKE + 700]]) {
     await page.evaluate(async (at) => {
       const g = window.__game;
-      // (a busy machine: the film is given the time to load, which the page's own clock would not wait for before giving it up)
-      for (let f = document.querySelector('.ecFilm:not([data-gone])'), i = 0; f && f.readyState < 2 && i < 400; i++) await new Promise((ok) => setTimeout(ok, 25));
-      while (g.eid.p && g.eid.p.t < at) window.__step(32);
+      while (g.eid.p && g.eid.p.t < at) {
+        // (a busy machine: the film is given the time to load, which the call's own clock would not wait for before giving it up)
+        for (let f = document.querySelector('.ecFilm:not([data-gone])'), i = 0; f && f.readyState < 2 && i < 800; i++) await new Promise((ok) => setTimeout(ok, 25));
+        window.__step(32);
+      }
       const v = document.querySelector('.ecFilm:not([data-gone])');
       const p = g.eid.p;
-      if (!p || p.t >= p.m.STRIKE) return;
+      if (at >= (p?.m.STRIKE ?? 0)) return;
+      if (p.t >= p.m.STRIKE) throw new Error('the call gave its film up and went straight to the strike');
       if (!v) throw new Error('the film was let go before its end');
       v.pause();
       const done = new Promise((ok) => v.addEventListener('seeked', ok, { once: true }));
@@ -184,7 +187,7 @@ SCENES.eidolon = async () => {
   await ctx.close();
 };
 
-// 1b. STORE-SHOT-1 (docs/notes/store-readiness.md, section 5): a real fight mid-wave, the first picture a stranger sees: five strong
+// 1b. STORE-SHOT-1 (docs/notes/store-readiness.md, section 5): a real fight mid-wave, the first picture a stranger sees: four strong
 // heroes and a full band of foes clashing in the middle of a lit, painted land, the health bars and the fight's HUD showing, and one
 // flourish at most (the king's Chain Lightning arcing through the foes, or simply the heroes' blows and numbers). Each candidate is a
 // land, a party and a moment: the fight is stepped until the two sides are locked together (enough heroes beside a foe), then on a
@@ -192,12 +195,12 @@ SCENES.eidolon = async () => {
 const COMBAT = [
   // [name, army, stage, tier, party, chain lightning?, ms after the clash, ms after the cast] (Elite, a late wave: a full band of foes,
   // strong enough to stand while the sides meet)
-  ['a', 'wildwood', 12, 2, ['knight', 'samurai', 'wizard', 'ranger', 'cleric'], true, 300, 260],
-  ['b', 'wildwood', 12, 2, ['knight', 'samurai', 'wizard', 'ranger', 'cleric'], false, 700, 0],
-  ['c', 'ogres', 12, 2, ['paladin', 'barbarian', 'wizard', 'archer', 'priestess'], true, 300, 220],
-  ['d', 'ogres', 12, 2, ['paladin', 'barbarian', 'wizard', 'archer', 'priestess'], false, 700, 0],
-  ['e', 'orcs', 12, 2, ['knight', 'samurai', 'lancer', 'archer', 'cleric'], true, 300, 260],
-  ['f', 'beasts', 12, 2, ['knight', 'samurai', 'wizard', 'archer', 'paladin'], false, 500, 0],
+  ['a', 'wildwood', 12, 2, ['knight', 'samurai', 'wizard', 'cleric'], true, 300, 260],
+  ['b', 'wildwood', 12, 2, ['knight', 'samurai', 'wizard', 'cleric'], false, 700, 0],
+  ['c', 'ogres', 12, 2, ['paladin', 'wizard', 'archer', 'priestess'], true, 300, 220],
+  ['d', 'ogres', 12, 2, ['paladin', 'wizard', 'archer', 'priestess'], false, 700, 0],
+  ['e', 'orcs', 12, 2, ['knight', 'samurai', 'archer', 'cleric'], true, 300, 260],
+  ['f', 'beasts', 12, 2, ['knight', 'samurai', 'wizard', 'archer'], false, 500, 0],
 ];
 for (const [name, army, stage, tier, party, chain, after, cast] of COMBAT) {
   SCENES[`combat-${name}`] = async () => {
@@ -243,7 +246,7 @@ for (const [name, army, stage, tier, party, chain, after, cast] of COMBAT) {
 
 // 2. A hero's ultimate, mid-fight: the heroes' meters filled, the first one's ultimate fired by hand
 SCENES.ultimate = async () => {
-  const party = ['samurai', 'knight', 'wizard', 'archer', 'priestess'];
+  const party = ['samurai', 'knight', 'wizard', 'priestess'];
   const { ctx, page } = await open({ party });
   await fightOf(page, 'golems', 12, party, 2);
   await page.evaluate(() => window.__step(3000));
