@@ -39,7 +39,7 @@ unchanged, one rune costs little, as a run finds few runes: the runes worn are w
 | Legendary | 6.21 | 6.03 |
 | Mythic | 3.13 | 3.21 |
 
-The numbers are settled once the party of four is in, by `RUNE_SCALE` or `RUNE_STATS` alone.
+The differences are within the noise of 72 runs a cell, so the numbers stand as they are. They are measured again once the party of four is in, and any gap is made up by `RUNE_SCALE` or `RUNE_STATS` alone.
 
 ## Checks
 
