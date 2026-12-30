@@ -14,9 +14,11 @@ import { ALL_HEROES } from './sim/units';
 import { heroEpithet, heroName } from './sim/heroNames';
 import { levelOfKind } from './sim/levels';
 import { heroFigures, kindPower } from './sim/power';
-import { markReady, upgradeOf, upgradeReady } from './sim/upgradesReady';
+import { markReady, talentPointsReady, upgradeOf, upgradeReady } from './sim/upgradesReady';
 import { classOf } from './sim/armyWeakness';
 import { traitById } from './sim/traits';
+import { TREES } from './sim/talents';
+import { count } from './sim/numWords';
 import { isSecret } from './sim/secretHeroes';
 import { isMythic } from './sim/mythicRules';
 import { faceBox, faceUrl } from './heroFaceRules';
@@ -25,7 +27,7 @@ import {
   ARCH, ARCH_OFF, BRIGHTEN_MS, COLS, HEAD_PX, HOLE, LIGHT, PIPS_PX, SORTS, SORT_WORDS, cropOf, fillOrder, hash, lightAt, pageLay, panesOf, rankLook,
   rgbOf, tallScale, windowOrder, type PageLay, type RankLook, type WindowShow, type WindowSort,
 } from './heroWindowRules';
-import { candleFlame, glowOf, layWindow, type Pic } from './windowPaint';
+import { candleFlame, glowOf, holePath, layWindow, type Pic } from './windowPaint';
 import { GlassGl } from './render/glassGl';
 import { SwipePager } from './swipePager';
 import { ARRIVALS_KEY, circling, horizonOrder, horizonWords, revealsDue, secretKind, type HorizonWords } from './heroHorizonRules';
@@ -59,6 +61,8 @@ export interface WindowHooks {
   onPick(kind: string): void;
   /** Its next step: a Rank up or an Awakening, or its talents. */
   onRise(kind: string): void;
+  /** Its talents. */
+  onTalents(kind: string): void;
   /** The Rookery, where the ravens are sent. */
   onRecruit(): void;
 }
@@ -133,6 +137,16 @@ async function decoded(url: string): Promise<ImageBitmap | HTMLImageElement> {
     }
   }
   return loadImage(url);
+}
+/** Keep what is drawn next inside a window's opening. */
+function clipHole(g: CanvasRenderingContext2D, x: number, y: number, s: number, kx: number): void {
+  const was = g.getTransform();
+  g.translate(x, y);
+  g.scale(kx, 1);
+  g.beginPath();
+  holePath(g, 0, 0, s, -1);
+  g.setTransform(was);
+  g.clip();
 }
 const letGo = (im: ImageBitmap | HTMLImageElement): void => void ('close' in im && im.close());
 
@@ -314,7 +328,7 @@ export class HeroWindows {
     const n = this.pages.count;
     this.pips.replaceChildren(
       ...(n < 2 ? [] : Array.from({ length: n }, (_, i) => {
-        const b = button(i === this.pages.at ? 'on' : '', '', () => this.pages.go(i));
+        const b = button(`hwPip${i === this.pages.at ? ' on' : ''}`, '', () => this.pages.go(i));
         b.setAttribute('aria-label', `Page ${i + 1} of ${n}`);
         if (i === this.pages.at) b.setAttribute('aria-current', 'page');
         return b;
@@ -491,16 +505,23 @@ export class HeroWindows {
     stat(awake ? `Awakened ${awake}` : `Rank ${rank}`, marks);
     const up = upgradeOf(m, kind);
     const can = upgradeReady(m, kind);
-    const talents = !can && markReady(m, kind);
     const have = m.shards[kind] ?? 0;
     const short = rank < MAX_RANK ? RANK_SHARDS[rank] - have : 0;
-    const next = el('p', `hwNext${can || talents ? ' can' : ''}`);
-    if (can || talents) next.append(upMark());
-    next.append(el('span', '', can ? (up!.what === 'awaken' ? 'An awakening is ready' : `Oath renewed: rank ${up!.to} is ready`) : talents ? 'Talent points to spend' : short > 0 ? `Rank ${rank + 1} needs ${short} more renewed ${short === 1 ? 'oath' : 'oaths'}` : awake ? 'Its window can shine no brighter for now' : 'The top rank is reached'));
+    // (the next step: a button while there is something to do about it, taking the rank or sending for the oaths it wants)
+    const says = can ? (up!.what === 'awaken' ? 'Awaken: all is ready' : `Rank up: rank ${up!.to} is ready`) : short > 0 ? `Rank ${rank + 1} needs ${short} more renewed ${short === 1 ? 'oath' : 'oaths'} ›` : up ? 'Its awakening waits for ores' : awake ? 'Its window can shine no brighter for now' : 'The top rank is reached';
+    const next = can || short > 0 ? button(`hwNext${can ? ' can' : ''}`, '', () => (can ? this.hooks.onRise(kind) : this.hooks.onRecruit())) : el('p', 'hwNext');
+    if (can) next.append(upMark());
+    next.append(el('span', '', says));
     const foot = el('div', 'omFoot');
     foot.append(button('omBack', 'Open hero', () => this.hooks.onPick(kind)));
-    if (can || talents) foot.append(button('omPrimary', can ? (up!.what === 'awaken' ? 'Awaken' : 'Rank up') : 'Talents', () => this.hooks.onRise(kind)));
-    else if (short > 0) foot.append(button('omPrimary', 'To the Rookery', () => this.hooks.onRecruit()));
+    // (the owner's ask: an obvious way to the talents, alight while there are points to spend)
+    if (TREES[kind]) {
+      const points = talentPointsReady(m, kind);
+      const b = button(`omPrimary hwTalents${points ? ' lit' : ''}`, 'Talents', () => this.hooks.onTalents(kind));
+      if (points) b.append(el('span', 'hwPoints', String(points)));
+      b.setAttribute('aria-label', points ? `Talents: ${count(points, 'point')} to spend` : 'Talents');
+      foot.append(b);
+    }
     card.append(el('h3', 'omTitle', heroName(kind)), el('p', 'hwEpithet', heroEpithet(kind)), line, stats, next, foot);
     return card;
   }
@@ -732,7 +753,7 @@ export class HeroWindows {
     if (!this.glass.has(cell.want)) return;
     this.rose.shift();
     if (cell.shows === cell.want) return;
-    this.play = { what: 'rise', kind, start: this.now, cell, before: null, after: this.pictureOf(cell, cell.want), order: null, rung: false };
+    this.play = { what: 'rise', kind, start: this.now, cell, before: this.pictureOf(cell, cell.shows), after: this.pictureOf(cell, cell.want), order: null, rung: false };
   }
   /** Ask for a window's picture as it is about to be (lit), beside the one it shows. */
   private askFor(cell: Cell, sig: string): void {
@@ -749,8 +770,9 @@ export class HeroWindows {
     if (p.what === 'rise') {
       const k = Math.min(1, ms / BRIGHTEN_MS);
       if (!p.rung) play('sparkle'), (p.rung = true);
-      // (laid over and over a little, it comes up from the old to the new; the last is whole)
-      c.g.globalAlpha = k < 1 ? 0.02 + 0.2 * k * k : 1;
+      // (the new comes up over the old, the same at any frame rate)
+      c.g.drawImage(p.before!, c.x, c.y);
+      c.g.globalAlpha = k * k * (3 - 2 * k);
       c.g.drawImage(p.after!, c.x, c.y);
       c.g.globalAlpha = 1;
       if (k >= 1) this.endPlay(true);
@@ -800,16 +822,14 @@ export class HeroWindows {
     c.g.drawImage(p.before!, c.x, c.y);
     c.g.globalAlpha = at.k * at.k;
     c.g.drawImage(p.after!, c.x, c.y);
-    // (its glass, not yet filled, stays dark under that)
+    // (its glass, not yet filled, stays dark under that; none of the filling is outside the arch's opening)
     c.g.globalAlpha = 1;
+    c.g.save();
+    clipHole(c.g, c.x, c.y, c.s, c.kx);
     c.g.drawImage(p.before!, hole[0], hole[1], hole[2], hole[3], c.x + hole[0], c.y + hole[1], hole[2], hole[3]);
     c.g.drawImage(t, c.x, c.y);
     mg.putImageData(flare, 0, 0);
-    c.g.save();
     c.g.globalCompositeOperation = 'lighter';
-    c.g.beginPath();
-    c.g.rect(c.x + hole[0], c.y + hole[1], hole[2], hole[3]);
-    c.g.clip();
     c.g.drawImage(mask, c.x + hole[0], c.y + hole[1], hole[2], hole[3]);
     c.g.restore();
   }
@@ -824,7 +844,8 @@ export class HeroWindows {
     this.last.set(`${p.kind}${p.cell.tall}`, lit);
     p.cell.shows = '';
     if (!draw) return;
-    this.paintCell(p.cell);
+    // (its other window too, the small one behind a tall one, which waited as it was)
+    for (const c of this.cells) if (c.kind === p.kind) this.paintCell(c);
     if (p.what === 'light' && this.meta) {
       this.built = '';
       this.update(this.meta);
@@ -910,7 +931,7 @@ export class HeroWindows {
 
   /* ------------------------------------------------------------ the chapel's life: light, motes, candles, ravens */
 
-  private kit: { beam: HTMLCanvasElement; mote: HTMLCanvasElement } | null = null;
+  private kit: { beam: HTMLCanvasElement; band: HTMLCanvasElement; mote: HTMLCanvasElement } | null = null;
   private sprites(): NonNullable<HeroWindows['kit']> {
     if (this.kit) return this.kit;
     const beam = el('canvas');
@@ -920,6 +941,10 @@ export class HeroWindows {
     ['#ffe9c000', '#ffe9c0', '#ffe9c000'].forEach((c, i) => across.addColorStop(i / 2, c));
     g.fillStyle = across;
     g.fillRect(0, 0, 64, 128);
+    // (whole from top to foot: the band a rank taken sends over the glass)
+    const band = el('canvas');
+    [band.width, band.height] = [64, 4];
+    band.getContext('2d')!.drawImage(beam, 0, 0);
     g.globalCompositeOperation = 'destination-in';
     const down = g.createLinearGradient(0, 0, 0, 128);
     ['#0000', '#000', '#0008', '#0000'].forEach((c, i) => down.addColorStop([0, 0.25, 0.65, 1][i], c));
@@ -934,7 +959,7 @@ export class HeroWindows {
     f.addColorStop(1, '#ffe9b000');
     h.fillStyle = f;
     h.fillRect(0, 0, 16, 16);
-    return (this.kit = { beam, mote });
+    return (this.kit = { beam, band, mote });
   }
 
   private drawLife(): void {
@@ -977,10 +1002,7 @@ export class HeroWindows {
           g.drawImage(glow, x - w * 0.1, y - w * 0.06, w * 1.2, ARCH.foot * s * 1.1);
         }
         if (playing) {
-          const k = Math.min(1, (this.now - playing.start) / BRIGHTEN_MS);
-          g.globalAlpha = 0.95 * Math.sin(Math.PI * Math.min(1, k * 1.05));
-          g.drawImage(glow, x - w * 0.2, y - w * 0.12, w * 1.4, ARCH.h * s * 1.16);
-          g.drawImage(beam, x + w * (k * 1.3 - 0.3), y, w * 0.4, ARCH.foot * s);
+          this.drawRise(g, c, x, y, s, w, playing, glow);
         }
         g.globalCompositeOperation = 'source-over';
         g.globalAlpha = 1;
@@ -1011,6 +1033,47 @@ export class HeroWindows {
     this.drawCandles(g, p, top, t);
   }
 
+  /** A rank taken: a slanting band of light passes over the glass, the metal round it flares, and its colours swell on the stone; none of it
+   *  over the hero's card. (With motion reduced the new window only comes up.) */
+  private drawRise(g: CanvasRenderingContext2D, c: Cell, x: number, y: number, s: number, w: number, p: Play, glow: HTMLCanvasElement): void {
+    if (this.reduced) return;
+    const k = Math.min(1, (this.now - p.start) / BRIGHTEN_MS);
+    const swell = Math.sin(Math.PI * k);
+    const h = ARCH.foot * s;
+    g.save();
+    if (c.tall) {
+      g.beginPath();
+      g.rect(0, 0, this.vw, this.candleFoot(c.page));
+      g.clip();
+    }
+    g.globalAlpha = 0.4 * swell;
+    g.drawImage(glow, x - w * 0.15, y - w * 0.08, w * 1.3, ARCH.h * s * 1.12);
+    // the metal's flare
+    g.save();
+    g.translate(x, y);
+    g.scale(c.kx, 1);
+    for (const [wide, a] of [[26, 0.12], [15, 0.2], [6, 0.55]]) {
+      g.beginPath();
+      holePath(g, 0, 0, s, -5);
+      g.lineWidth = wide * s;
+      g.globalAlpha = a * swell;
+      g.strokeStyle = '#ffe6a0';
+      g.stroke();
+    }
+    g.restore();
+    // the band of light, in the glass alone
+    const base = g.getTransform();
+    clipHole(g, x, y, s, c.kx);
+    g.setTransform(base);
+    g.transform(1, 0, -0.35, 1, x + w * (k * 2.1 - 0.35) + h * 0.12, y);
+    g.globalAlpha = 0.62 * swell;
+    const { band } = this.sprites();
+    g.drawImage(band, -w * 0.16, 0, w * 0.32, h);
+    g.globalAlpha = 0.5 * swell;
+    g.drawImage(band, w * 0.22, 0, w * 0.07, h);
+    g.restore();
+  }
+
   /** Two candles a page: by the piers of the lowest row, or on the tall window's sill. */
   private drawCandles(g: CanvasRenderingContext2D, p: SwipePager, top: number, t: number): void {
     if (!this.candle) return;
@@ -1020,7 +1083,9 @@ export class HeroWindows {
       if (Math.abs(ox) >= this.vw) continue;
       const s = this.tallOn ? tallScale(this.vw) : L.s;
       const w = this.tallOn ? 50 : 25;
-      const base = this.tallOn ? this.candleFoot() : top + (L.rows - 1) * L.row + (ARCH.foot - ARCH_OFF) * s + 4;
+      // (the lowest row with a window in it: a short page's candles stand by its windows, not on the bare wall)
+      const rows = Math.ceil(Math.min(L.per, this.list.length - i * L.per) / COLS);
+      const base = this.tallOn ? this.candleFoot(i) : top + (rows - 1) * L.row + (ARCH.foot - ARCH_OFF) * s + 4;
       for (const [j, at] of (this.tallOn ? [0.085, 0.915] : [1 / 3, 2 / 3]).entries()) {
         const x = ox + this.vw * at;
         const h = (w * 380) / 318;
@@ -1030,8 +1095,8 @@ export class HeroWindows {
     }
   }
   /** Where the tall window's candles stand: on the top of the hero's card. */
-  private candleFoot(): number {
-    const card = this.tall.pages().get(this.tall.at)?.querySelector<HTMLElement>('.hwCard');
+  private candleFoot(page: number): number {
+    const card = this.tall.pages().get(page)?.querySelector<HTMLElement>('.hwCard');
     return card ? card.offsetTop + 5 : this.vh * 0.62;
   }
 
@@ -1039,6 +1104,8 @@ export class HeroWindows {
   private drawRaven(g: CanvasRenderingContext2D, c: Cell, x: number, y: number, s: number, w: number, foot: number, t: number, playing: Play | null): void {
     const secret = isSecret(this.meta!, c.kind);
     const size = (c.tall ? 150 : 128) * s;
+    // (its feet on the sill, clear of the name under it; a tall window's sill is the top of its hero's card)
+    const sill = c.tall ? this.candleFoot(c.page) - 1 : foot - 8 * s;
     if (secret || playing) {
       if (!this.ravenFly) return;
       const cel = Math.floor(t / 90) % 8;
@@ -1060,7 +1127,7 @@ export class HeroWindows {
         if (k >= 1) return;
         g.globalAlpha = 1 - Math.max(0, k - 0.7) / 0.3;
         const Z = size * (1 + k * 0.7);
-        g.drawImage(this.ravenFly, cel * S, 0, S, S, x + w * 0.5 - Z / 2 + k * w * 0.9, foot - Z * 0.75 - k * k * w * 1.5 - k * w * 0.25, Z, Z);
+        g.drawImage(this.ravenFly, cel * S, 0, S, S, x + w * 0.5 - Z / 2 + k * w * 0.9, sill - Z * 0.8 - k * k * w * 1.5 - k * w * 0.25, Z, Z);
         g.globalAlpha = 1;
         return;
       }
@@ -1073,7 +1140,7 @@ export class HeroWindows {
     const cel = hash(c.kind, beat) < 0.2 ? 1 + Math.floor(hash(c.kind, beat + 5000) * 3) : 0;
     const left = hash(c.kind, 11) < 0.5;
     g.save();
-    g.translate(x + w * (left ? 0.36 : 0.64), foot + 7 * s);
+    g.translate(x + w * (left ? 0.34 : 0.66), sill);
     g.scale(left ? 1 : -1, 1);
     g.drawImage(this.raven, cel * S, 0, S, S, -size / 2, -size * 0.85, size, size);
     g.restore();

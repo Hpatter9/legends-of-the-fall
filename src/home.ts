@@ -248,6 +248,7 @@ export class Home {
           if (t.what === 'awaken') tellAwakened(kind, t.n);
           this.refresh();
         }),
+      onTalents: (kind) => this.openSheet(kind, 'talents'),
       onRecruit: () => this.show('recruit'),
     });
     // (the tavern leads to the Heroes tab, the chapel to the Spells tab and the signpost to the battle screen; the six upgrades open their cards)

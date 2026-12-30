@@ -30,9 +30,9 @@
 .hwRoot .hwRise { position: absolute; width: 44px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; display: grid; place-items: center; }
 .hwRise .upMark { position: static; width: 27px; height: 27px; }
 .hwPips { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; display: flex; justify-content: center; background: linear-gradient(#0a0c1200, #0a0c12c0); }
-.hwRoot .hwPips button::before, .hwRoot .hwPips button::after { content: none; }
-.hwRoot .hwPips button { width: 26px; height: 20px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-image: none; background: radial-gradient(circle, #0c0f16 0 2.6px, #a28a58 3.2px 4.2px, #0000 4.8px); box-shadow: none; }
-.hwRoot .hwPips button.on { background: radial-gradient(circle, #ffe9a8 0 3px, #e2a932 4.4px, #e2a93266 5.2px, #0000 8px); }
+.hwRoot .hwPips .hwPip::before, .hwRoot .hwPips .hwPip::after { content: none; }
+.hwRoot .hwPips .hwPip { width: 26px; height: 20px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-image: none; background: radial-gradient(circle, #0c0f16 0 2.6px, #a28a58 3.2px 4.2px, #0000 4.8px); box-shadow: none; }
+.hwRoot .hwPips .hwPip.on { background: radial-gradient(circle, #ffe9a8 0 3px, #e2a932 4.4px, #e2a93266 5.2px, #0000 8px); }
 .hwLife { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: auto; }
 
 /* one hero, the window at the page's full height, and its card (the standard card's rim, title and foot) */
@@ -51,11 +51,18 @@
 .hwStats dt { font: 400 13px/1.2 var(--body); color: #cfc6ae; }
 .hwStats dd { margin: 0; min-height: 21px; font: 700 16.5px/21px var(--body); color: #fff4d6; }
 .hwStars .swIco { width: 18px; height: 18px; vertical-align: -3px; }
-.hwNext { display: flex; align-items: center; gap: 7px; min-height: 22px; font: 700 14px/1.25 var(--body); color: #d8cfb6; }
-.hwNext.can { color: #ffe08c; }
+.hwRoot .hwNext { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 22px; margin: 0; padding: 0 16px; background: none; border: 0; box-shadow: none; font: 700 14px/1.25 var(--body); color: #e2d9c0; text-shadow: none; }
+.hwRoot button.hwNext { min-height: 44px; }
+.hwRoot button.hwNext.can { border: 1px solid transparent; border-image: url(ui/buttons/chip-lit.webp) var(--chip-slice) / 8px 11px / 0 stretch; color: #fff3cf; }
 .hwNext .upMark { position: static; width: 21px; height: 21px; }
 .hwCard .omFoot { align-self: stretch; padding: 8px 12px 12px; }
 .hwCard .omFoot button { flex: 1 1 0; min-width: 0; }
+/* (points to spend: the button alight, breathing, its count on a gold seal; still and lit with motion reduced) */
+.hwCard .omFoot .hwTalents { position: relative; overflow: visible; }
+.hwCard .omFoot .hwTalents.lit { color: #fff8dc; filter: brightness(1.18) drop-shadow(0 0 5px #ffb03ae6) drop-shadow(0 0 9px #ff9a2099); animation: hwTalents 1.8s ease-in-out infinite; }
+.hwPoints { position: absolute; right: 3px; top: -8px; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 5px; border: 2px solid #5e3c08; border-radius: 12px; background: radial-gradient(circle at 40% 30%, #fff0b4, #e2a932); color: #2a1a02; font: 700 14px/20px var(--body); letter-spacing: 0; text-shadow: none; }
+@keyframes hwTalents { 50% { filter: brightness(1.34) drop-shadow(0 0 8px #ffc04a) drop-shadow(0 0 16px #ffa02acc); } }
+@media (prefers-reduced-motion: reduce) { .hwCard .omFoot .hwTalents.lit { animation: none; } }
 .hwProg { font: 700 14px/1.3 var(--body); color: #dfe5fb; }
 .hwBar { width: 62%; height: 8px; margin: 3px 0 5px; border-radius: 4px; background: rgb(0 0 0 / 0.45); box-shadow: inset 0 0 0 1px #a28a5866; overflow: hidden; }
 .hwBar i { display: block; height: 100%; background: linear-gradient(#f0cf7a, #c0902f); }

@@ -1,21 +1,21 @@
 // HERO-WINDOWS (docs/notes/hero-windows.md): the Heroes page at the upright phones, from the built game, with its checks. After `npm run web`:
 //   node tools/hero-windows/shots.mjs [DIR] [--sizes 393x852,360x780,412x915]
 import { mkdirSync } from 'node:fs';
-import { serve, openGame, toField, playwright, chromiumPath, midSave, heroKinds } from '../hero-field/lib.mjs';
+import { serve, openGame, toField, playwright, chromiumPath, midSave } from '../hero-field/lib.mjs';
 const dir = process.argv[2]?.startsWith('--') || !process.argv[2] ? 'docs/samples/hero-windows' : process.argv[2];
 const i = process.argv.indexOf('--sizes');
 const sizes = (i > 0 ? process.argv[i + 1] : '393x852,360x780,412x915').split(',').map((s) => s.split('x').map(Number));
-mkdirSync(dir, { recursive: true });
 let bad = 0, n = 0;
 const check = (what, ok, more = '') => { n++; if (!ok) { bad++; console.log('FAIL', what, more); } };
-const server = serve();
-const browser = await playwright.chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const main = process.argv[1].endsWith('hero-windows/shots.mjs');
+const server = main && serve();
+const browser = main && await playwright.chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 export const richSave = () => {
   const s = midSave(), o = s.unlocked;
   s.stars = {}; s.shards = {}; s.ranked = {};
   // (every rank among the first page: 4 awakened, 4, 3, 2, 1 and none; and a few with a step ready)
   o.forEach((k, j) => { const r = [4, 4, 3, 2, 1, 3, 2, 1, 0, 0, 1, 2][j] ?? 0; s.ranked[k] = r; s.shards[k] = [10, 10, 6, 6, 1, 6, 3, 1, 1, 0, 1, 3][j] ?? 0; });
-  s.awakened = { knight: 1 };
+  s.shards.knight = 90; s.awakened = { knight: 1 };
   s.unlock = { lightningMage: 11, gorgon: 9, sage: 4, dragoon: 2 };
   return s;
 };
@@ -57,9 +57,9 @@ const run = async ([width, height]) => {
   check(`no errors ${at}`, !errors.length, errors.join());
   await context.close();
 };
-if (process.argv[1].endsWith('shots.mjs')) {
+if (main) {
+  mkdirSync(dir, { recursive: true });
   await Promise.all(sizes.map(run));
   await browser.close(); server.close();
   console.log(`${n - bad} of ${n} checks pass`); process.exit(bad ? 1 : 0);
 }
-void heroKinds;
