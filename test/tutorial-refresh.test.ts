@@ -87,10 +87,11 @@ describe('TUTORIAL-REFRESH: the tutorials as the game stands', () => {
     assert.equal(t.open(m), false);
   });
 
-  it('the Hero Field and the Chapel say what they are now', () => {
+  it('the Heroes page and the Chapel say what they are now', () => {
     const field = TUTORIALS.find((x) => x.id === 'tavern')!;
-    assert.match(field.lines.join(' '), /field|plain/i);
-    assert.match(field.lines.join(' '), /still to unlock/);
+    assert.match(field.lines.join(' '), /window/i);
+    assert.match(field.lines.join(' '), /still to answer/);
+    assert.doesNotMatch(field.lines.join(' '), /field|plain|campfire/i);
     const chapel = TUTORIALS.find((x) => x.id === 'chapel')!;
     assert.doesNotMatch(chapel.lines.join(' '), /Spells tab opens/);
   });

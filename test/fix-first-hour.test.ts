@@ -71,14 +71,14 @@ describe('FIX-FIRST-HOUR: the raven paintings', () => {
     assert.deepEqual(ravenArtToLoad([]), {});
   });
   it('each found is asked for by its served path', () => {
-    assert.deepEqual(ravenArtToLoad(['raven-fly', 'campfire-far', 'something-else']), { fly: 'ravens/raven-fly.webp', fire: 'ravens/campfire-far.webp' });
-    assert.equal(Object.keys(ravenArtToLoad(Object.values(RAVEN_ART))).length, 6);
+    assert.deepEqual(ravenArtToLoad(['raven-fly', 'campfire-far', 'something-else']), { fly: 'ravens/raven-fly.webp' });
+    assert.equal(Object.keys(ravenArtToLoad(Object.values(RAVEN_ART))).length, 2);
   });
   it('the build tells the page which are in, copies them and lists them for offline play', () => {
     const build = readFileSync('build.mjs', 'utf8');
     assert.match(build, /__RAVEN_ART__: JSON\.stringify\(RAVEN_ART\)/);
     assert.match(build, /UI_FILES\.push\(`ravens\/\$\{f\}\.webp`\)/);
-    assert.doesNotMatch(readFileSync('src/heroField.ts', 'utf8'), /loadImage\('ravens\//, 'no painting asked for by a fixed name');
+    assert.doesNotMatch(readFileSync('src/heroWindows.ts', 'utf8'), /loadImage\('ravens\//, 'no painting asked for by a fixed name');
   });
 });
 
