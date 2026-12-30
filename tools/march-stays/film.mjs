@@ -192,6 +192,8 @@ await page.evaluate(([party, army, stage, duel, daily]) => {
   if (daily) Object.assign(r, { mode: { kind: 'daily', date: '2026-11-12' }, stage: 1 });
   if (duel) r.nemesis = { members: [{ id: 1, base: duel, name: 'Thornback', epithet: 'the Filmed', rank: 'lieutenant', might: 3, scars: 0, traits: ['scarred'], weak: ['vain'], army }], waves: { [String(stage + 1)]: [1] } };
   document.getElementById('home').hidden = true;
+  // (WAVE-START: and the camp's own drawing stopped, as the game does when it is left: it ran on under every frame measured)
+  g.home.camp?.stop();
   g.startRun(r);
 }, [OWNED.slice(0, 5), ARMY, STAGE, DUEL ? opt('--duel-base', 'groveSatyr1') : '', DAILY]);
 if (QUEST) {

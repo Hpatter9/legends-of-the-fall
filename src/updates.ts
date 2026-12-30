@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.823.0',
+    date: '2026-12-30',
+    title: 'The Night Another King Fell',
+    notes: ['A new game opens on the last keep but one: three waves beside another king, on the night his walls gave way.', 'It is meant to be lost. Skip leaves it at any time, and Settings, Gameplay plays it again.', 'The start of each wave is smoother, with a much shorter pause as the heroes take their places.', 'A run carried on from its middle opens sooner: the road behind is drawn piece by piece while you play.'],
+  },
+  {
     version: '0.822.0',
     date: '2026-12-24',
     title: 'How They Fall',
