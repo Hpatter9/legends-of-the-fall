@@ -17,7 +17,7 @@ RAMPS['powder'] = [rgb(c) for c in ('2a2322', '584c48', '8f827a', 'c6b9aa', 'f2e
 # name: cell w, h, frames, anchor x, y (shares of the cell)
 CELLS = {
     'cannonFlash': (320, 208, 7, .14, .5), 'cannonball': (256, 96, 3, .82, .5), 'cannonHit': (320, 256, 9, .5, .8),
-    'longFlash': (288, 208, 5, .2, .5), 'longBall': (176, 56, 2, .84, .5), 'longLine': (512, 64, 6, .0, .5), 'longHit': (320, 208, 7, .32, .5),
+    'longFlash': (288, 208, 5, .2, .5), 'longBall': (200, 88, 2, .78, .5), 'longLine': (512, 64, 6, .0, .5), 'longHit': (320, 208, 7, .32, .5),
     'comet': (320, 160, 4, .8, .5), 'cometCast': (208, 208, 6, .5, .5), 'cometHit': (304, 288, 9, .5, .8),
 }
 
@@ -80,20 +80,21 @@ def painted(k, i, n, cell):
         if i < 3: g.stroke([[-3, 0], [26 * z, 0], [110 * z, 0]], [13 * z, 11 * z, .5], 'gold', 2.4, 0, 2, waver=0); g.glow(rgb('ffc65a'), 8, .55)
         r = np.random.default_rng(5); puffs(g, r, [(26 + 26 * j * (.6 + t * .7), r.uniform(-7, 7) - 12 * t, (7 + 8 * t) * (1 - j * .1)) for j in range(5)], 'powder', clamp(.25 + t * .8), i, lit=.2) if i > 1 else None
     elif k == 'longBall':
-        # (the ball itself: a needle of white with the air split round its point)
-        for sd in (-1, 1): g.stroke([[20, 0], [-6, sd * 9], [-40 - 8 * i, sd * 19]], [1, 3.4, .3], 'gold', 1.1, .05, 3 + i, waver=0)
-        g.stroke([[-140, 0], [-60, 0], [2, 0], [27, 0]], [.4, 6, 9.5, .5], 'gold', 1.9, 0, i, waver=0); g.glow(rgb('ffb640'), 7, .55)
+        # (the ball itself: a short white-hot slug in a sheath of fire, the air split round its point)
+        for sd in (-1, 1): g.stroke([[24, 0], [-8, sd * 12], [-50 - 10 * i, sd * 23]], [1, 3.2, .3], 'ember', 1.1, .1, 3 + i, waver=0)
+        for m, (y, L) in enumerate(((-5, 92), (5, 104), (0, 138))): g.stroke([[-L, y * .3 + (3 if (m + i) % 2 else -3)], [-L * .4, y], [6, y * .4]], [.3, 4.6, 7.5], 'fire', 1.05, .05, m + i, waver=3)
+        g.stroke([[-30, 0], [0, 0], [27, 0]], [2.5, 7.5, .8], 'gold', 2.4, 0, i, waver=0); g.glow(rgb('ff8a26'), 8, .7)
     elif k == 'longLine':
         # (the way the ball went, held in the air a moment: a white wire with a gold edge, then it frays and the smoke of it curls off)
         # (thin at the muzzle, thickest behind the ball: a thing going, not a beam standing)
         x = np.linspace(0, 512, 120); wv = [0, .6, 2, 4.5, 8, 12][i]; ph = i * .8; y = wv * np.sin(x / 41 + ph) * np.sin(x / 97 + 1); far = (x / 512) ** 1.3
-        g.stroke(np.stack([x, y], -1), .6 + far * [8, 8, 7.5, 7, 6.4, 5.6][i], 'powder', .8, [.5, .5, .5, .6, .7, .84][i], 2, .3, waver=4)
-        if i < 4: g.stroke(np.stack([x, y * .4], -1), .4 + far * [5, 4.4, 3, 1.9][i], 'gold', [2., 1.8, 1.4, 1.][i], [.05, .1, .25, .5][i], 1, .3, waver=0)
-        if i < 2: g.glow(rgb('ffb640'), 4, .3)
+        g.stroke(np.stack([x, y], -1), 1.5 + far * [6, 6.5, 7, 7, 6.4, 5.6][i], 'powder', .7, [.6, .55, .5, .55, .68, .84][i], 2, .3, waver=5)
+        if i < 4: g.stroke(np.stack([x, y * .4], -1), .7 + far * [2.6, 2.3, 1.8, 1.2][i], 'ember', [1.7, 1.5, 1.1, .8][i], [0, .05, .3, .6][i], 1, .2, waver=0)
+        if i < 2: g.glow(rgb('ff8a26'), 5, .45)
     elif k == 'longHit':
         # (it goes in one side and out the other: a ring struck round the hole, and everything it carries thrown on along its way)
         r = np.random.default_rng(8); q = ease(.3 + t); dry = clamp((t - .3) / .7)
-        a = np.linspace(0, 2 * math.pi, 48); R = 22 + 62 * ease(.1 + t * 1.2); g.stroke(np.stack([np.cos(a) * R * .3, np.sin(a) * R], -1), 6.5 * (1 - t) + .6, 'gold', 1.25, dry, 4, waver=1) if i < 6 else None
+        a = np.linspace(0, 2 * math.pi, 48); R = 22 + 62 * ease(.1 + t * 1.2); g.stroke(np.stack([np.cos(a) * R * .3, np.sin(a) * R], -1), 6.5 * (1 - t) + .6, 'gold', 1.25, min(1, dry * 1.8), 4, waver=1) if i < 4 else None
         for m in range(15):
             an = (m / 14 - .5) * 1.05 + r.uniform(-.05, .05); L = r.uniform(95, 205) * (1 - abs(an) * .55) * q; b = clamp(t * 1.15 - .12); u = rot([1, 0], an); g.stroke([u * L * b, u * L * (b * .5 + .4), u * L], [2, r.uniform(5, 10) * (1 - t * .7), .3], 'fire' if m % 3 else 'gold', 1.25, dry * .9, m, waver=0)
         for an, L, wd in ((math.pi, 78, 8), (math.pi / 2, 60, 7), (-math.pi / 2, 60, 7), (2.4, 38, 4.5), (-2.4, 38, 4.5)): u = rot([1, 0], an); z = [.8, 1, .85, .6, .4, .2, .1][i]; h0 = 26 * t; g.stroke([u * h0, u * (h0 + 9), u * (h0 + L * z)], [2, wd * (1 - t * .6), .3], 'gold', 1.4, dry * .8, 3, waver=0)

@@ -1198,7 +1198,7 @@ export class Fx {
     const way = from ? Math.atan2(middle - (from.y - from.tall * 0.5), to.x - from.x) : 0;
     const size = h.land.size * (crit ? 1.25 : 1);
     if (!this.brushPlay(h.land.clip, to.x, h.land.at === 'feet' ? to.y + 3 : middle, { size, ...(h.land.at === 'through' ? { turn: way } : {}) })) return false;
-    if (h.also) this.brushPlay(h.also.clip, to.x, h.also.at === 'feet' ? to.y + 3 : middle, { size: h.also.size, soft: true, ground: h.also.clip === 'wave', tint: h.also.tint });
+    if (h.also) this.brushPlay(h.also.clip, to.x, h.also.at === 'feet' ? to.y + 3 : middle, { size: h.also.size, soft: true, tint: h.also.tint });
     if (!this.calm()) {
       to.nudge(Math.cos(way) * h.knock, Math.sin(way) * h.knock * 0.5);
       this.stopLeft = Math.max(this.stopLeft, h.stop);
