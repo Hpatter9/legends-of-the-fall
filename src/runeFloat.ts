@@ -4,14 +4,16 @@
 // with a preview, as a hero does), onto a hero on the field to set it; let go anywhere else and it floats back. A worn rune circles its
 // hero (`render/runeOrbit.ts`); the page hands a press on one of its stones here (`pressWorn`), so it can be dragged back over the bar to
 // come off, onto another hero, or onto a rune to merge. A finger resting on a rune opens its card; a tap on a worn stone opens the hero's
-// sockets. The rules of runes are `sim/runes.ts`; this only draws them and passes the moves on.
+// stats. ONE-RUNE (docs/notes/one-rune.md): a tap on a rune over the bar chooses it (what it gives is told, each hero marked with the rune it
+// would give up), and a tap on a hero gives it. The rules of runes are `sim/runes.ts`; this only draws them and passes the moves on.
 
-import { BAG_MAX, bagNear, BREAK_GOLD, dropRune, mergeAll, runeName, runeTargets, runeText, whereRune, RUNE_FLOURISH, RUNE_NAMES, SOCKETS, type Rune, type RuneState } from './sim/runes';
+import { BAG_MAX, bagNear, BREAK_GOLD, dropRune, mergeAll, runeName, runeTargets, runeText, slotsOf, whereRune, RUNE_FLOURISH, RUNE_NAMES, type Rune, type RuneState } from './sim/runes';
 import { heroName } from './sim/heroNames';
 import {
   ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, dropHangAt, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
   type DropAt,
 } from './runeFloatRules';
+import { chosenWords, gaveWords, giveMark, heroTapped, layMarks, socketBlock, tapOf } from './runeFloatRules';
 import { winH, winW } from './viewport';
 import { HOLD_LIFT, SNAP_PAD, snapTarget, type DropBody } from './mergeDropRules';
 import { RUNE_ATLAS, RUNE_COLS, RUNE_ROWS, runeRow } from './render/runeArt';
@@ -43,6 +45,10 @@ export interface RuneFloatHooks {
   /** DEPLOY-INSPECT: a tap on a stone circling a hero, handed to the page to open that hero's stats (which list its runes); false leaves it
    *  to the sockets card. */
   tapWorn?(kind: string): boolean;
+  /** ONE-RUNE: where a hero on the field stands on the screen now (client px: its middle, the top of its head, its feet), or null. */
+  over?(kind: string): { x: number; top: number; foot: number } | null;
+  /** ONE-RUNE: a rune has been chosen by a tap: the page lets go of any hero it had chosen. */
+  chose?(): void;
   /** DROP-VIEW: what covers the board just now (the top bar, the wave's card, the panel), client px: a hanging drop keeps clear of them. */
   covers?(): { l: number; t: number; r: number; b: number }[];
 }
@@ -253,6 +259,8 @@ export class RuneFloat {
   sync(force = false): void {
     const s = this.hooks.runes();
     const shown = !!s && this.hooks.canEdit();
+    if (this.held !== null && (!shown || !s!.bag.some((r) => r.id === this.held))) this.letGo();
+    if (!shown) this.say(null);
     this.band.hidden = !shown;
     document.body.classList.toggle('hasRunes', shown && !!s?.bag.length);
     if (!s) {
@@ -469,6 +477,7 @@ export class RuneFloat {
       }
     }
     this.drawDrips(drips, flares);
+    if (this.held !== null) this.layMarks();
     const g = this.ghost;
     if (g) drawStones(g.stones, g.rune.kind, g.rune.lv, 46, t, still, g.rune.id);
   }
@@ -572,6 +581,7 @@ export class RuneFloat {
     const timer = setTimeout(() => {
       if (!this.press || this.press.moved) return;
       this.press.held = true;
+      this.letGo();
       this.openRune(id);
     }, HOLD_MS);
     this.press = { id, x: e.clientX, y: e.clientY, pid: e.pointerId, moved: false, held: false, worn, timer };
@@ -586,6 +596,7 @@ export class RuneFloat {
     if (!p.moved) {
       p.moved = true;
       clearTimeout(p.timer);
+      this.letGo();
       if (!this.pickUp(s, p.id)) return;
     }
     const g = this.ghost;
@@ -617,11 +628,12 @@ export class RuneFloat {
     const s = this.hooks.runes();
     if (!s || !this.hooks.canEdit()) return this.putDown();
     if (!p.moved) {
-      // (a tap: a worn stone opens its hero's stats (DEPLOY-INSPECT; the sockets card from there), else its sockets; a rune over the bar,
-      // its card)
+      // (a tap: a worn stone opens its hero's stats (DEPLOY-INSPECT), else its sockets; ONE-RUNE: with a rune chosen the stone is its
+      // hero, who is given it; a rune over the bar is chosen, and its card opens to a finger resting on it)
       const at = whereRune(s, p.id);
+      if (at?.kind && this.held !== null) return void this.giveTo(at.kind);
       if (at?.kind && this.hooks.tapWorn?.(at.kind)) return this.putDown();
-      return at?.kind ? this.openSockets(at.kind) : this.openRune(p.id);
+      return at?.kind ? this.openSockets(at.kind) : this.tapRune(s, p.id);
     }
     const g = this.ghost;
     const to: DropAt = {};
@@ -637,14 +649,161 @@ export class RuneFloat {
     const before = this.wornKey(s);
     const done = d.do === 'merge' ? dropRune(s, p.id, { rune: d.onto, anyKind: true }) : d.do === 'set' ? dropRune(s, p.id, { kind: d.kind }) : dropRune(s, p.id, { bag: true });
     this.putDown(false);
-    if (done === 'merged') {
-      if (d.do === 'merge') this.fresh.add(d.onto);
-      play('runeMerge');
-      // (RUNE-MERGE-FLARE: a short chime as the new rune flares)
-      setTimeout(() => play('sparkle'), 110);
-    } else if (done === 'set') play('runeSet');
+    if (done === 'merged') this.mergedAt(d.do === 'merge' ? d.onto : p.id);
+    else if (done === 'set') play('runeSet');
     else if (done === 'off') play('tap');
     this.after(before);
+  }
+
+  // ---- ONE-RUNE: tap a rune, then tap a hero ----
+
+  /** The rune chosen by a tap, waiting for a hero. */
+  private held: number | null = null;
+  private hint: HTMLElement | null = null;
+  private hintTimer: ReturnType<typeof setTimeout> | undefined;
+  private marks = new Map<string, HTMLButtonElement>();
+
+  /** Whether a rune is chosen, waiting for a hero to be tapped. */
+  get choosing(): boolean {
+    return this.held !== null;
+  }
+
+  private tapRune(s: RuneState, id: number): void {
+    const what = tapOf(s, this.held, id);
+    if (what === 'down') {
+      play('tap');
+      return this.letGo();
+    }
+    if (what === 'merge') {
+      const from = this.held!;
+      const before = this.wornKey(s);
+      this.letGo();
+      if (dropRune(s, from, { rune: id }) !== 'merged') return;
+      this.mergedAt(id);
+      return this.after(before);
+    }
+    this.letGo();
+    this.held = id;
+    this.hooks.chose?.();
+    play('tap');
+    const kinds = this.hooks.kinds();
+    const merge = new Set(runeTargets(s, id, kinds).merge);
+    for (const c of this.clusters.values()) {
+      c.el.classList.toggle('chosen', c.id === id);
+      c.el.classList.toggle('mergeCan', merge.has(c.id));
+    }
+    this.clusters.get(id)?.el.setAttribute('aria-pressed', 'true');
+    this.hooks.light(socketKinds(s, id, kinds));
+    for (const kind of kinds) {
+      if (!this.hooks.over?.(kind)) continue;
+      const m = giveMark(s, id, kind);
+      const b = el('button', `rfMark${m.old ? '' : ' free'}`);
+      b.type = 'button';
+      if (m.old) b.append(runeStone(m.old, false, 'small'), el('span', '', m.merge ? `→ ${ROMAN[m.merge]}` : '⇄'));
+      else b.textContent = 'Give';
+      b.setAttribute('aria-label', m.merge ? `Merge into ${heroName(kind)}'s ${runeName(m.old!)}` : m.old ? `Give to ${heroName(kind)}, in place of ${runeName(m.old)}` : `Give to ${heroName(kind)}`);
+      b.addEventListener('click', () => this.giveTo(kind));
+      document.body.append(b);
+      this.marks.set(kind, b);
+    }
+    this.markSize.clear();
+    // (the page's bars, read once as the rune is chosen: they do not move while it is; nor may a mark lie over the row of runes)
+    const covers = this.hooks.covers?.() ?? [];
+    const mid = winH() / 2;
+    this.markIn = {
+      lo: Math.max(4, ...covers.filter((c) => c.t <= 4 && c.b < mid).map((c) => c.b + 4)),
+      hi: Math.min(winH(), ...covers.filter((c) => c.t > mid).map((c) => c.t - 4)) - this.bandBox.h - 14,
+    };
+    this.layMarks();
+    this.say(chosenWords(s, id));
+    document.body.classList.add('runeChosen');
+  }
+
+  /** A tap on the board with a rune chosen: the hero under it is given it (`also`: the hero whose tile it is, when it is on no body); on
+   *  nobody, the rune is put back down. */
+  giveAt(x: number, y: number, also?: string): void {
+    const list = this.hooks.kinds().flatMap((kind) => {
+      const at = this.hooks.over?.(kind);
+      return at ? [{ kind, ...at }] : [];
+    });
+    const kind = heroTapped(x, y, list) ?? also;
+    if (kind) this.giveTo(kind);
+    else this.letGo();
+  }
+
+  /** Give the chosen rune to hero `kind`: its old rune comes back (or goes to the hero this one came from), its twin merges. */
+  giveTo(kind: string): void {
+    const s = this.hooks.runes();
+    const id = this.held;
+    if (!s || id === null || !this.hooks.canEdit()) return this.letGo();
+    const why = socketBlock(s, id, kind, this.hooks.kinds());
+    if (why) {
+      play('miss');
+      this.letGo();
+      return this.say({ head: why, line: '' }, 2600);
+    }
+    const before = this.wornKey(s);
+    const words = gaveWords(s, id, kind);
+    this.letGo();
+    const done = dropRune(s, id, { kind });
+    if (!done) return;
+    play(done === 'merged' ? 'runeMerge' : 'runeSet');
+    this.after(before);
+    this.say({ head: words, line: '' }, 2600);
+  }
+
+  /** The chosen rune is put back down: the marks, the lights and its words go. */
+  letGo(): void {
+    if (this.held === null) return;
+    this.clusters.get(this.held)?.el.removeAttribute('aria-pressed');
+    this.held = null;
+    document.body.classList.remove('runeChosen');
+    for (const c of this.clusters.values()) c.el.classList.remove('chosen', 'mergeCan');
+    for (const m of this.marks.values()) m.remove();
+    this.marks.clear();
+    this.hooks.light(null);
+    this.say(null);
+  }
+
+  /** The marks kept over their heroes as the board pans, none over another nor under the page's own bars. */
+  private markSize = new Map<string, { w: number; h: number }>();
+  private markIn = { lo: 4, hi: 400 };
+  private layMarks(): void {
+    const list = [...this.marks].map(([kind, b]) => ({ b, kind, at: this.hooks.over?.(kind) ?? null }));
+    for (const x of list) x.b.hidden = !x.at;
+    const on = list.filter((x) => x.at).sort((a, c) => c.at!.top - a.at!.top);
+    // (each measured once, as it is made: a frame reads nothing back from the page)
+    for (const x of on) if (!this.markSize.has(x.kind)) this.markSize.set(x.kind, { w: x.b.offsetWidth, h: x.b.offsetHeight });
+    const at = layMarks(on.map((x) => ({ ...x.at!, ...this.markSize.get(x.kind)! })), winW(), this.markIn.lo, this.markIn.hi);
+    on.forEach((x, i) => put(x.b, 'transform', `translate(${at[i].left}px, ${at[i].top}px)`));
+  }
+
+  /** The words at the panel's top edge, under the row: what the chosen rune gives, or what was just done (gone after `ms`). */
+  private say(words: { head: string; line: string } | null, ms = 0): void {
+    clearTimeout(this.hintTimer);
+    if (!words) {
+      if (this.hint) this.hint.hidden = true;
+      document.body.classList.remove('runeSay');
+      return;
+    }
+    if (!this.hint) {
+      this.hint = el('div', 'rfSay');
+      this.hint.setAttribute('role', 'status');
+      this.hint.addEventListener('click', () => (this.letGo(), this.say(null)));
+      (this.band.parentElement ?? document.body).append(this.hint);
+    }
+    this.hint.replaceChildren(el('b', '', words.head), ...(words.line ? [el('span', '', words.line)] : []));
+    this.hint.hidden = false;
+    document.body.classList.add('runeSay');
+    if (ms) this.hintTimer = setTimeout(() => this.say(null), ms);
+  }
+
+  /** The chime and the flare of a merge just made in rune `id`. */
+  private mergedAt(id: number): void {
+    this.fresh.add(id);
+    play('runeMerge');
+    // (RUNE-MERGE-FLARE: a short chime as the new rune flares)
+    setTimeout(() => play('sparkle'), 110);
   }
 
   private cancel(): void {
@@ -657,6 +816,7 @@ export class RuneFloat {
   mergeTwins(): Rune[] {
     const s = this.hooks.runes();
     if (!s || !this.hooks.canEdit()) return [];
+    this.letGo();
     const before = this.wornKey(s);
     const made = mergeAll(s);
     for (const r of made) this.fresh.add(r.id);
@@ -779,7 +939,7 @@ export class RuneFloat {
     well.classList.add('rbInfo');
     well.append(runeStone(r), el('p', '', runeText(r)));
     if (r.lv < 5) {
-      menuNote(menu.body, `Drag another ${RUNE_NAMES[r.kind]} rune of level ${ROMAN[r.lv]} onto it to make ${RUNE_NAMES[r.kind]} ${ROMAN[r.lv + 1]}: only two runes of one colour and level merge. Drag it onto a hero to set it.`);
+      menuNote(menu.body, `Tap it, then a hero to give it. Tap it, then another ${RUNE_NAMES[r.kind]} rune of level ${ROMAN[r.lv]} to make ${RUNE_NAMES[r.kind]} ${ROMAN[r.lv + 1]}: only two runes of one colour and level merge.`);
       menuNote(menu.body, `Its signature grows with its level; at level V it adds ${RUNE_FLOURISH[r.kind]!.name.split(': ')[1]}.`);
     } else if (RUNE_FLOURISH[r.kind]) menuNote(menu.body, `The top level: ${RUNE_FLOURISH[r.kind]!.name}.`);
     menuFoot(menu, { back: { word: 'close' } });
@@ -797,18 +957,18 @@ export class RuneFloat {
     return true;
   }
 
-  /** A hero's three sockets, each worn rune with a tap to take it off into the bag. */
+  /** A hero's sockets, each worn rune with a tap to take it off into the bag. */
   openSockets(kind: string): void {
     const s = this.hooks.runes();
     if (!s) return;
     this.putDown(false);
     const menu = ornateMenu({ asked: true, id: 'runeSockets', title: heroName(kind), eyebrow: 'Rune sockets', kind: 'card' });
-    const grid = menuSection(menu.body, 'Sockets', `${s.worn[kind]?.length ?? 0} of ${SOCKETS}`, 2);
+    const grid = menuSection(menu.body, 'Sockets', `${s.worn[kind]?.length ?? 0} of ${slotsOf(s)}`, 2);
     const worn = s.worn[kind] ?? [];
-    for (let i = 0; i < SOCKETS; i++) {
+    for (let i = 0; i < slotsOf(s); i++) {
       const r = worn[i];
       if (!r) {
-        menuChoice(grid, { title: 'Empty socket', lines: ['Drag a rune from over the bar onto the hero'], disabled: true });
+        menuChoice(grid, { title: 'Empty socket', lines: ['Tap a rune over the bar, then the hero'], disabled: true });
         continue;
       }
       const b = menuChoice(grid, {

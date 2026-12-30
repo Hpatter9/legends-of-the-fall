@@ -545,8 +545,6 @@ scene('runes', 'late', () => ({ extra: rich() }), async (page) => {
     say('rune-live', await cutOf(page, '#deployLive'));
     const stone = page.locator('#deployLive .fhlWornStone').first();
     if (await stone.count()) { await stone.click(); await wait(page, 400); await snap(page, 'rune-live-tip'); say('rune-live-tip', await cutOf(page, '#deployLive')); }
-    const so = page.locator('#deployLive .fhlSockets').first();
-    if (await so.count()) { await so.click(); await wait(page, 800); await shotBoth(page, 'rune-sockets', '#runeSockets .omBody'); say('rune-sockets', await cutOf(page, '#runeSockets')); await shut(page); }
   });
   // (the Satchel: every hero's runes, each hero's line of what its runes add up to)
   await step('satchel', async () => {

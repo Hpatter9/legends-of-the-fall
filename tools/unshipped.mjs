@@ -11,5 +11,7 @@ export const UNSHIPPED = [
   // (the Calamity's rift; Hester's stall sign)
   /^eidolons\/eid-rift\.webp$/,
   /^shop\/hester-sign\.webp$/,
+  // (the Hero Field's far campfires and silhouettes: HERO-WINDOWS)
+  /^ravens\/(campfire-far|silhouettes)\.webp$/,
 ];
 export const ships = (path) => !UNSHIPPED.some((re) => re.test(path));

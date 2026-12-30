@@ -225,15 +225,17 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'credits', title: 'Credits', hint: 'The artists and composers, and the licences their work is under' },
 ];
 
-/** DEV-PAGE (docs/notes/dev-page.md, the owner's call): the Developer page (free crowns, shards and stones, Unlock all Eidolons), in every
- *  build while this is on: the web's, the GitHub app's and the Play build's alike. The owner turns it off before the Play Store's release
- *  with this one line (`false`), which takes the page and its row out of every build. */
+/** DEV-PAGE (docs/notes/dev-page.md, the owner's call): the Developer page (free crowns, shards and stones, Unlock all Eidolons), for the
+ *  owner's own testing. `false` takes the page and its row out of every build. */
 export const DEV_PAGE = true;
 
-/** The submenus a build lists, in order: every build the same (RELEASE-TRIM, docs/notes/release-trim.md); the Developer page only while
- *  `DEV_PAGE` is on (DEV-PAGE: it was gone from every build from RELEASE-TRIM until the owner asked for it back). */
-export function settingsPages(_store: string, dev = DEV_PAGE): readonly (typeof PAGES)[number][] {
-  return dev ? PAGES : PAGES.filter((p) => p.id !== 'dev');
+/** PLAY-LISTING (docs/notes/play-listing.md, the owner's ask): the Developer page is on the web and in the GitHub release's app alone, never in
+ *  a store's build (`__STORE__`, `node build.mjs --store play`). */
+export const devPageOn = (store: string, dev = DEV_PAGE): boolean => dev && !store;
+
+/** The submenus a build lists, in order: every build the same but for the Developer page (`devPageOn`). */
+export function settingsPages(store: string, dev = DEV_PAGE): readonly (typeof PAGES)[number][] {
+  return devPageOn(store, dev) ? PAGES : PAGES.filter((p) => p.id !== 'dev');
 }
 
 /** The submenu showing, or null for the top list. */
@@ -332,7 +334,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
     case 'data':
       return [saveCodeRow('copy'), saveCodeRow('load'), startOverRow()];
     case 'dev':
-      return DEV_PAGE ? devRows() : [];
+      return devPageOn(STORE) ? devRows() : [];
     case 'diag':
       return diagRows();
     case 'updates':

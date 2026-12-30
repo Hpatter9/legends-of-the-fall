@@ -68,7 +68,7 @@ export function overmatchAdvice(m: Meta, a: Army, tier: number, date?: number): 
   const lv = partyLevel(m);
   const meant = young ? Math.max(grownAt(m), a.level) : a.level;
   if (tier === 0 && lv < meant) tips.push({ kind: 'level', text: `Level your heroes: this army is ${young ? 'a fair fight from about' : 'meant for'} level ${meant}, and your party averages ${lv}` });
-  else tips.push({ kind: 'level', text: 'Level your heroes, or bring stronger ones from the Hero Field' });
+  else tips.push({ kind: 'level', text: 'Level your heroes, or bring stronger ones from the Heroes tab' });
   return { warn: `You are likely to lose: ${midArmy(a.name)} is far stronger than your party (Overmatched).`, tips };
 }
 

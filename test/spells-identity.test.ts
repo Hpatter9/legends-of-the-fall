@@ -114,6 +114,7 @@ import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
 import { FOES_TIRE } from '../src/sim/foesTire';
 import { RUNE_FLOOR } from '../src/sim/runGear';
+import { ONE_RUNE } from '../src/sim/runes';
 import { RUN_EVENTS } from '../src/sim/events';
 import { FOUR } from '../src/sim/levels';
 import { PARTY } from '../src/sim/run';
@@ -142,6 +143,8 @@ ARMY_WEAKNESS.on = false;
 // (RUNE-FLOOR: nor did a wave drop a rune at least and a boss two, `runGear.ts`: off here, as the greedy player wears what it finds, so more
 //  runes make its later waves other fights (`army` and `calamity` move with it on). The floor is held by its own test, `rune-floor`.)
 RUNE_FLOOR.on = false;
+// (ONE-RUNE: the recorded fights' heroes wear three runes)
+ONE_RUNE.on = false;
 // (FIX-PAID 2: nor was every quickening of a hero's step counted whole, `MOVE_EVEN` in `battle.ts`: off here, so a hasted or fleet-footed
 //  hero steps on the tick as it did and every fight plays as recorded. The rule is held by its own test, `fix-paid-moves`.)
 MOVE_EVEN.on = false;

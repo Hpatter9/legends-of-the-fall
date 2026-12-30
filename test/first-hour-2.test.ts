@@ -84,7 +84,7 @@ describe('FIRST-HOUR-2: one card a fight in the first runs', () => {
     assert.equal(rune.at, 'deploy');
     assert.equal(rune.open(fresh()), false);
     assert.equal(rune.open({ ...fresh(), runeMet: true }), true);
-    assert.match(rune.lines.join(' '), /Drag it onto a hero/);
+    assert.match(rune.lines.join(' '), /Tap it, then tap a hero/);
     // (a page's cards wait for a hero's reveal, showing or queued, to close)
     const view = readFileSync('src/tutorialView.ts', 'utf8');
     assert.match(view, /if \(revealing\(\)\) \{\n\s*setTimeout\(\(\) => offerPageTutorials\(page\), 1000\);/);

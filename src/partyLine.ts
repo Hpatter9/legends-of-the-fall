@@ -16,6 +16,7 @@ import { FOES } from './sim/foes';
 import { TRAIT_COLOURS } from './traitColours';
 import { BANNER, bannerFrame, cellOf, settled, facesRight, frameOf, glowSpot, layPlates, LINE, linkLabels, markOf, moving, poseBob, poseGlow, poseOf, raiseAll, readyBeat, stepActor, syncLine, traitLinks, type Actor, type Pose } from './partyLineRules';
 import { breath, idleFrameAt } from './render/calmIdleRules';
+import { bodyUp } from './render/bodySize';
 
 /** The stage's height (CSS px) and a hero's figure on it. */
 const STAGE_H = 128;
@@ -345,7 +346,7 @@ export class PartyLine {
       const s = sheetInfo(this.sheetOf(a.kind));
       if (!s) continue;
       const mark = markOf(this.army, a.kind);
-      const k = FIGURE / s.figure;
+      const k = (FIGURE * bodyUp(a.kind)) / s.figure;
       const pose = poseOf(a.kind);
       const sheet = this.sheetOf(a.kind);
       const shown = frameOf(a, s.counts, now, pose.hold);

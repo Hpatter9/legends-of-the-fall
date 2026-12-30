@@ -4,8 +4,15 @@ import { armyOfRun, type Run } from './sim/run';
 import { theArmy } from './sim/armies';
 import { livesAgain } from './sim/lastWave';
 import { count } from './sim/numWords';
+import { ravens } from './ravenWords';
 
 export const AGAIN_WORD = 'Fight the last wave again';
+/** The button's second line: its price and what the player has. */
+export const againPrice = (cost: number, have: number): string => `${ravens(cost)} · you have ${have.toLocaleString('en-GB')}`;
+/** The button with too few ravens. */
+export const againShortWord = (short: number): string => `${short} more ${short === 1 ? 'raven' : 'ravens'} needed`;
+/** The card's second sentence with too few ravens: the run is not lost while they are found. */
+export const AGAIN_WAITS = 'The run will wait at the camp while you find more ravens.';
 export const END_WORD = 'End the run';
 
 /** The loss card's line while the choice stands. */

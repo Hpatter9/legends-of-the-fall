@@ -148,7 +148,7 @@ test('the quiet moments have their sounds, and a finger on a painted map ticks a
     ['kingPick', /cue: 'greatHorn', gain: 0\.5/],
     ['warTableView', /if \(hit\) mapTick\(\)/],
     ['keepMapView', /mapTick\(\)/],
-    ['heroField', /mapTick\(\)/],
+    ['heroWindows', /mapTick\(\)/],
     ['roadMapView', /if \(hit\) mapTick\(\)/],
   ];
   for (const [f, what] of has) assert.match(readFileSync(`src/${f}.ts`, 'utf8'), what, f);

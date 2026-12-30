@@ -27,6 +27,8 @@ export interface Film {
   chain?: string;
   part?: FilmPart;
   fallback?: Film;
+  /** ARMY-FILMS: played from here (seconds) to its end: the short version of a film is its own last part, so it costs no file of its own. */
+  from?: number;
 }
 
 /** A film by its file's name, whatever it is, if its file is among `have`. */

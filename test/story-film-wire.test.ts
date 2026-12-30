@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { ARMIES } from '../src/sim/armies';
 import { FILM_CUT_WAIT_MS, FILM_NAMES, FILM_START_MS, filmDeadline, filmNamed, filmOfBattle, filmPlan } from '../src/eidolonFilmRules';
 import {
-  STORY_FILM_NAMES, armyBrokenFilm, endingDue, endingFilm, filmOffer, filmPlayed, introFilm, keepGrowsFilm, kingFilm, keepStage, markFilm, roadFilm, settleKeepFilm,
+  SHORT_FROM, STORY_FILM_NAMES, armyBrokenFilm, armyFilm, armyFilmShort, shortMark, endingDue, endingFilm, filmOffer, filmPlayed, introFilm, keepGrowsFilm, kingFilm, keepStage, markFilm, roadFilm, settleKeepFilm,
   storyFilmsOn, warlordArmy, warlordFilm,
 } from '../src/storyFilmRules';
 import { castleTopRank } from '../src/sim/keepMap';
@@ -45,6 +45,29 @@ test('the warlord\u2019s film: an army\u2019s last boss met the first time, not 
   markFilm(m, 'orcs-warlord');
   assert.equal(meet('orcWarlord'), undefined, 'played once');
   assert.ok(meet('lichKing'), 'another army\u2019s still to come');
+});
+
+test('an army\u2019s film: whole the first time its page is opened, its end as the first run starts, each once', () => {
+  for (const a of ARMIES) {
+    const m: { films?: string[] } = {};
+    assert.equal(armyFilm(a.id, m, ALL)?.name, `${a.id}-warlord`);
+    assert.equal(armyFilm(a.id, m, ALL)?.from, undefined);
+    markFilm(m, `${a.id}-warlord`);
+    assert.equal(armyFilm(a.id, m, ALL), undefined, 'once');
+    const short = armyFilmShort(a.id, m, ALL)!;
+    assert.equal(short.url, `films/${a.id}-warlord.mp4`, 'the same file, so nothing more to fetch');
+    assert.ok(short.from! === SHORT_FROM[a.id] && short.from! >= 9 && short.from! <= 11.5, 'three to five seconds of a film of fourteen or fifteen');
+    markFilm(m, shortMark(a.id));
+    assert.equal(armyFilmShort(a.id, m, ALL), undefined, 'once');
+  }
+  assert.equal(armyFilm('nobody', {}, ALL), undefined);
+  assert.equal(armyFilm('orcs', {}, []), undefined, 'no file');
+  // (an old save: an army beaten, or its warlord met, is not introduced; one only fought has its film but no short one)
+  assert.equal(armyFilm('orcs', { armies: { orcs: { best: 15, clears: 1 } } }, ALL), undefined);
+  assert.equal(armyFilm('orcs', { entrances: ['orcWarlord'] }, ALL), undefined);
+  assert.equal(armyFilmShort('orcs', { entrances: ['orcWarlord'] }, ALL), undefined);
+  assert.ok(armyFilm('orcs', { armies: { orcs: { best: 6, clears: 0 } } }, ALL));
+  assert.equal(armyFilmShort('orcs', { armies: { orcs: { best: 6, clears: 0 } } }, ALL), undefined);
 });
 
 test('the army\u2019s fall plays in place of its first-clear scene', () => {

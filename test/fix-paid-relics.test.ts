@@ -1104,6 +1104,8 @@ test('runes: two of a kind and level make one of the next with exactly that leve
 
 test('runes: a wearer who falls keeps its runes: nothing while it is down, everything again when a life raises it, and into the next wave', () => {
   const wear = (r: Run): void => {
+    // (a run begun before ONE-RUNE, three runes on one hero, so every one of them is seen to come back)
+    delete r.runes!.slots;
     wearNew(r, WEARER, 'bulwark', 3);
     wearNew(r, WEARER, 'wellspring', 2);
     wearNew(r, WEARER, 'ember', 2);
@@ -1171,6 +1173,8 @@ test('runes: the bag holds six; a seventh merges with a twin in the bag, else th
   assert.ok(s.bag.some((r) => r.kind === 'hawk' && r.lv === 4));
   // (a rune taken off a hero with the bag full is kept: the bag holds a seventh, nothing is broken)
   ({ run, s } = full());
+  // (a run begun before ONE-RUNE: three sockets to empty at once)
+  delete s.slots;
   for (let i = 0; i < SOCKETS; i++) setRune(s, WEARER, s.bag[0].id);
   for (let i = 0; i < SOCKETS; i++) addRune(s, { id: s.next++, kind: 'gale', lv: 4 });
   assert.equal(s.bag.length, BAG_MAX);

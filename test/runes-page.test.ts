@@ -7,7 +7,8 @@ import { RUNE_SCALE, RUNE_STATS, dropRune, mergesReady, newRunes, runeTargets, r
 
 const rune = (id: number, kind: Rune['kind'], lv: Rune['lv']): Rune => ({ id, kind, lv });
 const state = () => {
-  const st = newRunes();
+  // (a run begun before ONE-RUNE: three runes a hero)
+  const st = { ...newRunes(), slots: 3 };
   st.bag.push(rune(1, 'ember', 1), rune(2, 'bulwark', 2), rune(3, 'gale', 1));
   st.worn.knight = [rune(4, 'ember', 1), rune(5, 'bulwark', 2)];
   st.next = 6;

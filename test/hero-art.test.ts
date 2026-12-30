@@ -1,3 +1,4 @@
+import { BODY_SHARE } from '../src/render/bodySize';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -41,7 +42,8 @@ test('every hero stands in one of three height bands (small 42, medium 50, large
     const d = UNITS[id];
     if (d.summon) continue;
     // (the figure box also counts a tall tip: the Archer's arrow makes her sheet's figure taller than her body)
-    const fig = LAYOUT[d.sheet].figure * d.scale;
+    // (HERO-SIZES, the owner's ask: a hero under a standard or a scythe is held to its body, `test/hero-sizes.test.ts`)
+    const fig = LAYOUT[d.sheet].figure * d.scale * (BODY_SHARE[id] ?? 1);
     const near = bands.find((b) => Math.abs(fig - b) <= 4);
     if (near !== undefined) seen.add(near);
     else assert.equal(id, 'archer', `${id} ${fig}`);
