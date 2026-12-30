@@ -1807,3 +1807,9 @@ dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--or
 #lastWave[hidden] { display: none; }
 .lastWaveFoot .omPrimary { order: -1; flex: 1 1 100%; }
 .lastWaveFoot .omBack, #resultCard .omFoot > #next.omBack { flex: 1 1 100%; }
+/* (its price in ravens and what the player has, a second line on the button) */
+.om .lwAgain { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px; }
+.om .lwAgain .lwPrice { display: inline-flex; align-items: center; gap: 4px; font: 400 var(--om-small)/1.2 var(--body); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
+.om .lwAgain .lwPrice img { width: 20px; height: 20px; object-fit: contain; }
+.om .lwAgain[hidden] { display: none; }
+.om .lwAgain.lwShort { filter: saturate(0.45) brightness(0.85); }

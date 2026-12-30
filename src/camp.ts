@@ -1,3 +1,4 @@
+import { bodyUp } from './render/bodySize';
 import { landOf } from './sim/board';
 // The Battle tab: the company scouts its current enemy army from a cliffside command post.
 // All troop ranks, animation and atmosphere are decorative; they never step the battle.
@@ -303,7 +304,7 @@ export class CampScene {
    *  its own side view where not), and drawn a little bigger or smaller by its depth in the ring. */
   private cutHero(meta: Meta, kind: string, rig: NonNullable<ReturnType<typeof heroRig>>, spot: RingSpot): Small {
     const rear = spot.view === 'back' ? sheetInfo(rearView(heroSheet(meta, kind))) : null;
-    return sizeSmall(shrinkRig(rear ?? rig, 46), spot.scale);
+    return sizeSmall(shrinkRig(rear ?? rig, Math.round(46 * bodyUp(kind))), spot.scale);
   }
 
   /** Start drawing (the tab is showing). */

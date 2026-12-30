@@ -83,6 +83,35 @@ export function warlordFilm(b: WarlordMeeting, m: { films?: string[] }, have: re
   return filmNamed(`${army}-warlord`, have);
 }
 
+/** ARMY-FILMS: where each army's film begins its short version (seconds): as its warlord comes, his name under him. Read off the films. */
+export const SHORT_FROM: Readonly<Record<string, number>> = {
+  orcs: 11.1, undead: 10.2, beasts: 10.9, wildwood: 10.4, labyrinth: 10.4, ogres: 10.5, infernal: 9.8, yokai: 10.2, golems: 10.2,
+};
+/** The mark (among `Meta.films`) that an army's short film has had its turn. */
+export const shortMark = (army: string): string => `${army}-warlord-short`;
+/** What the save knows of an army, for its film. */
+type ArmyFilmMeta = { films?: string[]; entrances?: string[]; armies?: Partial<Record<string, { best: number; clears: number }>> };
+/** Whether the save has met an army's warlord (or beaten the army): its film would introduce someone it knows. */
+function warlordKnown(army: string, m: ArmyFilmMeta): boolean {
+  const waves = ARMIES.find((a) => a.id === army)?.waves;
+  const boss = waves?.[waves.length - 1].foes[0];
+  return !!m.armies?.[army]?.clears || (!!boss && !!m.entrances?.includes(boss));
+}
+
+/** The whole film, the first time a save opens an army's page (the owner: "An army's film plays the first time I select it"). It is the same film, with the
+ *  same one turn, that a warlord met with it unseen still has (`warlordFilm`). */
+export function armyFilm(army: string, m: ArmyFilmMeta, have: readonly string[] = FILMS_HAD): Film | undefined {
+  const name = `${army}-warlord`;
+  return !ARMIES.some((a) => a.id === army) || filmPlayed(m, name) || warlordKnown(army, m) ? undefined : filmNamed(name, have);
+}
+
+/** Its short version, as the first run against the army starts ("then a short version when my first run against it starts"): none for an army fought before. */
+export function armyFilmShort(army: string, m: ArmyFilmMeta, have: readonly string[] = FILMS_HAD): Film | undefined {
+  if (filmPlayed(m, shortMark(army)) || (m.armies?.[army]?.best ?? 0) > 0 || warlordKnown(army, m)) return undefined;
+  const film = filmNamed(`${army}-warlord`, have);
+  return film && SHORT_FROM[army] ? { ...film, from: SHORT_FROM[army] } : undefined;
+}
+
 /** The film that plays in place of an army's first-clear scene (`clear:<army>`), if its file is in. The scene's being seen is its once. */
 export function armyBrokenFilm(sceneId: string, have: readonly string[] = FILMS_HAD): Film | undefined {
   const army = /^clear:(\w+)$/.exec(sceneId)?.[1];
@@ -144,7 +173,7 @@ export interface FilmOffer {
 export function filmOffer(film: Film): FilmOffer {
   const n = film.name;
   const army = ARMIES.find((a) => n === `${a.id}-warlord` || n === `army-broken-${a.id}`);
-  if (army && n.endsWith('-warlord')) return { eyebrow: 'A warlord comes', title: army.name, lines: ['Their warlord takes the field.'], button: 'To the field' };
+  if (army && n.endsWith('-warlord')) return { eyebrow: 'A warlord comes', title: army.name, lines: ['Their warlord takes the field.'], button: 'Continue' };
   if (army) return { eyebrow: 'Army defeated', title: army.name, lines: ['Their warlord has fallen and their banner is down.'], button: 'Continue' };
   const keep = /^keep-grows-(\d)$/.exec(n);
   if (keep) return { eyebrow: 'The keep grows', title: `The keep, stage ${'I II III IV V VI'.split(' ')[+keep[1]]}`, lines: ['New stone rises over the old.'], button: 'Continue' };

@@ -71,8 +71,9 @@ import { cardStay, END_WAIT_MS, endWaitMs, MARCH_RATE, waitingOnBench, waitingWo
 import { showCopyCode } from './saveCodeView';
 import { stopForNewerSave } from './newerSave';
 import { showFallen } from './fallenCard';
-import { fightAgain, keepLastWave, mayFightAgain } from './sim/lastWave';
-import { AGAIN_WORD, againLine, END_WORD } from './lastWaveRules';
+import { againShort, fightAgain, keepLastWave, mayFightAgain, payAgain } from './sim/lastWave';
+import { AGAIN_WAITS, AGAIN_WORD, againLine, END_WORD } from './lastWaveRules';
+import { drawAgain } from './lastWaveView';
 import { keepFall, keepLives, keptKey, owedBy, settleFallen } from './sim/livesKept';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
@@ -133,8 +134,8 @@ import { Notices } from './notices';
 import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
 import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweFound, oweRoad, oweSpells, oweWaystone, spellsOfMine, stillNews, builtLine, tiersOf } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
-import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
-import { offerFilm, playStory, warmIntro } from './storyFilm';
+import { armyBrokenFilm, armyFilmShort, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, shortMark, storyFilmsOn, warlordFilm } from './storyFilmRules';
+import { armyFilmsOn, offerFilm, playStory, warmIntro } from './storyFilm';
 import { playFilm } from './eidolonFilm';
 import { castleRank, castleTopRank, sitesToPlace } from './sim/keepMap';
 import { showSpellTier } from './spellTierCard';
@@ -159,8 +160,8 @@ import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { medal } from './paintedButton';
-import { beginStamina, chargeWave, forgiveFirstLoss, oweAgain, roadCost, runCost, slotOf } from './sim/stamina';
-import { costMark, staminaAllows } from './staminaView';
+import { beginStamina, chargeWave, forgiveFirstLoss, roadCost, runCost, slotOf } from './sim/stamina';
+import { staminaAllows } from './staminaView';
 import { guidedFree, countRunBegun, easyStartFor, fightCardCap } from './firstHourRules';
 import { dueAtDeploy, markTutorialSeen, settleTutorials, TUTORIALS, tutorialSeen } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
@@ -1205,6 +1206,7 @@ class Game {
     this.loadCard.remove();
     this.booted = true;
     gameIsUp();
+    if (firstSession) this.marchFilm();
     this.loadRest();
     if (falls) this.showFall();
     toolHook('__game', this);
@@ -1458,6 +1460,7 @@ class Game {
     this.takeSpots();
     if (f.first) saveRun(this.run);
     this.setSpeed(settings().speed as 1 | 2 | 3);
+    this.setsOut = f.first;
     this.newBattle();
     if (!f.first) {
       this.home.open();
@@ -1726,7 +1729,11 @@ class Game {
     // (a fight's cinematics come before the boss's own card: an army's first march, Mythic opened, the daily's boss ...)
     const due = this.setupMoments().filter((m) => this.scenesOn() && dueScene(this.meta, m));
     if (due.length) void Promise.all(due.map((m) => this.queueScene(m))).then(() => this.startIntro(true));
-    else this.startIntro();
+    else {
+      if (this.setsOut) this.marchFilm();
+      this.startIntro();
+    }
+    this.setsOut = false;
     this.queueTaunts();
     this.queueDuel();
   }
@@ -4590,7 +4597,11 @@ class Game {
       if (this.passing) this.passOn();
     });
     $('qbLeave').addEventListener('click', () => this.leaveQuest());
-    $('lastWave').addEventListener('click', () => this.takeLastWave(this.run));
+    $('lastWave').addEventListener('click', () => {
+      // (too few ravens: the card is put away, and the run waits at the camp while they are found)
+      if (againShort(this.meta) > 0 && this.resultMenu) return this.resultMenu.close();
+      this.takeLastWave(this.run);
+    });
     $('next').addEventListener('click', () => {
       // (LAST-WAVE RETRY: the run is ended: its loss is settled now, and its recap follows)
       if (this.lossHeld(true)) {
@@ -5406,7 +5417,22 @@ class Game {
     this.placed.clear();
     saveMeta(this.meta);
     saveRun(run);
+    this.setsOut = true;
     this.newBattle();
+  }
+
+  /** ARMY-FILMS: the first run against an army begins on the last few seconds of its film, its warlord come. Marked as it starts; the deploy waits under it.
+   *  `setsOut`: a run is beginning, and its first board (which may wait for its pictures) is the one it plays over. None where an opening scene plays there already. */
+  private setsOut = false;
+  private marchFilm(): void {
+    const army = this.run.mode?.kind === 'army' && this.run.stage === 1 ? this.run.mode.army : undefined;
+    if (!army || !armyFilmsOn(!!this.auto) || reducedMotion()) return;
+    const film = armyFilmShort(army, this.meta);
+    if (!film) return;
+    markFilm(this.meta, shortMark(army));
+    saveMeta(this.meta);
+    this.sceneHold++;
+    this.sceneChain = this.sceneChain.then(() => playStory(film)).catch(() => undefined).then(() => void this.sceneHold--);
   }
 
   /** The deploy line's count: "4 of 5 placed", and "+ guest" when the run's guest stands on the field too (GUEST-HERO). */
@@ -6875,28 +6901,26 @@ class Game {
     const army = armyOfRun(this.run)!;
     $('banner').textContent = waveHeadline(this.run.stage, army.waves.length, false);
     $('banner').className = 'lost';
-    $('summary').textContent = againLine(this.run);
+    $('summary').textContent = this.againWords(this.run);
     $('result').classList.add('short');
     $('joke').hidden = true;
-    go.textContent = AGAIN_WORD;
-    this.markAgain(go);
+    drawAgain(go, this.meta);
     $('next').textContent = END_WORD;
   }
-  /** What the try costs, on its button: a wave's stamina, as any wave of a run that pays. */
-  private markAgain(button: HTMLElement): void {
-    if (this.meta.stamina?.runs?.army?.seed === this.run.seed) costMark(button, runCost({ kind: 'army', army: '' }, 1));
+  /** The card's words, and with too few ravens that the run waits. */
+  private againWords(run: Run): string {
+    return againShort(this.meta) > 0 ? `${againLine(run)} ${AGAIN_WAITS}` : againLine(run);
   }
 
   /** The last wave again: the run as that wave's deploy opened, saved before anything else, so a page closed now comes back to the try taken. */
   private takeLastWave(from: Run): void {
-    if (!mayFightAgain(from)) return;
+    if (!mayFightAgain(from) || !payAgain(this.meta)) return;
     this.closeResult();
     this.run = fightAgain(from);
     this.takeSpots();
     saveRun(this.run);
     // (read back as a saved run is: it may have been kept by an older version)
     this.run = loadRun() ?? this.run;
-    oweAgain(this.meta, slotOf(this.run.mode), this.run.seed, roadStageOf(this.run));
     saveMeta(this.meta);
     this.syncPool();
     this.newBattle();
@@ -6908,10 +6932,11 @@ class Game {
     this.home.open();
     const army = armyOfRun(run)!;
     const menu = ornateMenu({ id: 'lastWaveCard', title: waveHeadline(run.stage, army.waves.length, false), label: 'The run’s last wave', asked: true });
-    menuNote(menu.body, againLine(run));
+    menuNote(menu.body, this.againWords(run));
     const foot = menuFoot(menu, {
       primary: { label: AGAIN_WORD, onClick: () => {
         menu.close();
+        if (againShort(this.meta) > 0) return;
         this.home.leave(() => this.takeLastWave(run));
       } },
       back: { word: END_WORD, onClick: () => {
@@ -6926,7 +6951,7 @@ class Game {
       e.preventDefault();
       menu.close();
     });
-    if (this.meta.stamina?.runs?.army?.seed === run.seed && foot.primary) costMark(foot.primary, runCost({ kind: 'army', army: '' }, 1));
+    if (foot.primary) drawAgain(foot.primary, this.meta);
   }
 
   /** A run left waiting on its choice is ended as its loss would have ended it (declined at the camp, or another run begun in its place). */
