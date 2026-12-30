@@ -36,9 +36,6 @@ export const FLAMES: readonly Spot[] = [[0.1436, 0.6885], [0.8595, 0.729]];
 export const SCONCES: readonly Spot[] = [[0.129, 0.597], [0.875, 0.597]];
 /** The desk's painting: the foot of the room, from here down. */
 export const DESK_TOP = 1036 / 1536;
-/** ROOKERY-SUMMONER: where the Summoner stands on the tab: right of the window's middle, clear of the moon and the raven on the sill, the
- *  robe's foot behind the desk. (The picture is 470 x 800.) */
-export const SUMMONER_BOX = { x: 0.447, y: 0.257, w: 0.395, h: (0.395 * 800) / 470 / 1.5 } as const;
 /** The hung cage's painting: its height over its width, and how low it may hang (over the topmost raven at the right). */
 export const CAGE_TALL = 312 / 224;
 export const CAGE_FOOT = 0.205;

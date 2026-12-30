@@ -9,7 +9,6 @@ import { TowerRoom } from './rookeryTowerView';
 import { ALL_HEROES } from './sim/units';
 import { stoneCost, stonesOf, type Meta } from './sim/meta';
 import { ICONS, icon } from './menuArt';
-import { summoner } from './summoner';
 import { chainsShown, hallPlaque } from './sim/eidolonChains';
 import { toolHook } from './toolHooks';
 import { sweepImg } from './sweepIcons';
@@ -104,7 +103,6 @@ export class SummoningHall {
   private title = el('h2', 'hlTitle', 'The Rookery');
   private ledger = el('div', 'hlLedger');
   private low = el('div', 'hlLow');
-  private actor = summoner();
   private count = el('div', 'hlCount');
   private shop = el('button', 'hlShop');
   /** EIDOLON-CHAINS: the Summoner's plaque over the shards' scroll, and the Pact Gallery beside the chest shop. */
@@ -150,7 +148,6 @@ export class SummoningHall {
     this.gallery.replaceChildren(el('i'), el('span', '', 'Pacts'));
     low.append(this.chain, bar);
     this.room.root.classList.add('hlRoom');
-    this.room.atWindow(this.actor);
     this.root.append(this.room.root, head, low);
     this.root.classList.add('resting');
     this.pull1.addEventListener('click', () => this.hooks.onSummon(1));
