@@ -111,8 +111,9 @@ import { flicker } from './cinematicRules';
 import { coverAlpha, overFighter } from './overFighter';
 import { brushBolt, brushFrames, loadBrushFx } from './brushFx';
 import { BRUSH_CELLS } from './brushFxData';
+import { heavyShot, type HeavyShot } from './heavyShotRules';
 import { deedMost, deedOf, DEED_FLY_MS, DEED_ON, deedSize, deedTint, thrownAs } from './skillDeeds';
-import { boltCut, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, BURST_STANDS, MISSILE_SIZE, SHIELD_SHOWN, thrownOf, tickClip, burstOver, strokeWith, brushFrame, brushIce, brushLanding, brushMissile, gatherOf, GATHER_TINT, type BrushClip, type GroundBrush } from './brushFxRules';
+import { boltCut, CLIP_CELLS, BRUSH_BURN, BRUSH_SCALE, BRUSH_TIME, brushBlow, brushBurst, brushFall, BURST_STANDS, MISSILE_SIZE, SHIELD_SHOWN, thrownOf, tickClip, burstOver, strokeWith, brushFrame, brushIce, brushLanding, brushMissile, gatherOf, GATHER_TINT, type BrushClip, type GroundBrush } from './brushFxRules';
 import { BODY_COVER } from './bodyCover';
 import { overAlpha, PAINT_OVER, UNDER, rowsUnder, behindRow, rowCut, ROW_PAINT, amongPicture, throughAlpha } from './onFighterRules';
 import { BossFx } from './bossFx';
@@ -746,7 +747,7 @@ export class Fx {
           const way = Math.atan2((to.y - to.tall * 0.45) - (byS.y - byS.tall * 0.45), to.x - byS.x);
           wayAngle = way;
           const n = nudgeOf(share);
-          to.nudge(Math.cos(way) * n, Math.sin(way) * n * 0.5);
+          if (n > (told && by && e.src === 'blow' ? (heavyShot(by.def, defOf(by).shot)?.knock ?? 0) : 0)) to.nudge(Math.cos(way) * n, Math.sin(way) * n * 0.5);
         }
         const backstab = by && target ? isBackstab(by.facing, target.facing, byS ? wayTo(by, target) : undefined) : false;
         const lethalBackstab = backstab && e.killed;
@@ -984,7 +985,7 @@ export class Fx {
   private brushThrow(clip: BrushClip, [x0, y0]: [number, number], to: () => [number, number], size: number, delay = 0): void {
     const frames = brushFrames(clip);
     if (!frames.length) return;
-    const c = BRUSH_CELLS[clip];
+    const c = CLIP_CELLS[clip];
     const sp = new Sprite(frames[0]);
     sp.anchor.set(c.ax, c.ay);
     sp.visible = false;
@@ -1013,10 +1014,13 @@ export class Fx {
     const frames = brushFrames(clip);
     if (!frames.length) return false;
     const { ms, hold } = BRUSH_TIME[clip];
-    const c = BRUSH_CELLS[clip];
+    const c = CLIP_CELLS[clip];
     const scale = BRUSH_SCALE * (o.size ?? 1);
     const per = ms / frames.length;
-    const at = { x: x + (0.5 - c.ax) * c.w * scale, y: y + (0.5 - c.ay) * c.h * scale };
+    // (its middle, from its anchor: turned with it, and flipped with it)
+    const [dx, dy] = [(0.5 - c.ax) * c.w * scale * (o.stretch ?? 1) * (o.mirror ? -1 : 1), (0.5 - c.ay) * c.h * scale];
+    const [cos, sin] = o.turn ? [Math.cos(o.turn), Math.sin(o.turn)] : [1, 0];
+    const at = { x: x + dx * cos - dy * sin, y: y + dx * sin + dy * cos };
     const pose = { ...at, scale, half: c.h * scale * 0.4, prio: true, must: true, ...(o.turn ? { rotation: o.turn } : {}), ...(o.mirror || o.stretch ? { stretchX: (o.mirror ? -1 : 1) * (o.stretch ?? 1) } : {}), ...(o.tint !== undefined ? { tint: o.tint } : {}) };
     if (o.ground) {
       // (flat on the ground: laid on every row of tiles it covers, under all who stand there, and nowhere else)
@@ -1064,6 +1068,8 @@ export class Fx {
     const land = shot ? brushLanding(missileOf(shot, defOf(by).name)) : undefined;
     if (!land) return false;
     const from = this.sprites.get(e.by);
+    const great = shot && !e.splash ? heavyShot(by.def, shot) : undefined;
+    if (great && this.greatLanding(great, from, to, !!e.crit)) return true;
     const size = land.size * (e.crit ? 1.3 : 1);
     if (land.clip === 'bite') return this.brushPlay('bite', to.x, middle, { size, turn: from ? Math.atan2(middle - (from.y - from.tall * 0.5), to.x - from.x) : 0 });
     return this.brushPlay(land.clip, to.x, BURST_STANDS.has(land.clip) ? to.y - (land.clip === 'fire' ? 4 : -2) : middle, { size });
@@ -1098,7 +1104,7 @@ export class Fx {
 
   /** A painted missile: along its arc, its tail no longer than the way it has come. */
   private brushShot(clip: BrushClip, frames: Texture[], to: UnitSprite, x0: number, y0: number, m: Missile, ms: number): void {
-    const c = BRUSH_CELLS[clip];
+    const c = CLIP_CELLS[clip];
     const sp = new Sprite(frames[0]);
     sp.anchor.set(c.ax, c.ay);
     this.root.addChild(sp);
@@ -1125,12 +1131,87 @@ export class Fx {
     });
   }
 
+  /** HEAVY-SHOTS (docs/notes/heavy-shots.md): a hero's great shot. Its own burst where it leaves, the shooter driven back, its missile along
+   *  its arc shedding smoke or embers (or drawing its line through the air behind it). Its landing is `brushHit`'s. */
+  private greatShot(h: HeavyShot, kind: Shot, by: UnitSprite, to: UnitSprite, ms: number): void {
+    const { clip } = h.fly;
+    const frames = brushFrames(clip);
+    const c = CLIP_CELLS[clip];
+    const [x0, y0] = this.emitOf(by, 0.55);
+    const end = (): [number, number] => [to.x, to.y - to.tall * 0.45];
+    const place = (f: number): [number, number] => {
+      const [x1, y1] = end();
+      return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f - Math.sin(Math.PI * f) * Math.hypot(x1 - x0, y1 - y0) * h.arc];
+    };
+    const [fx, fy] = place(0.08);
+    const aim = Math.atan2(fy - y0, fx - x0);
+    if (!h.cast) play(this.particles, packKey(missileOf(kind, defOf(by.unit).name).el, 'hit'), x0 + Math.cos(aim) * 8, y0 + Math.sin(aim) * 4, { scale: 1.1, frameMs: 40 });
+    else this.brushPlay(h.cast.clip, x0, y0, { size: h.cast.size, turn: aim, whole: true });
+    if (!this.calm()) by.nudge(-Math.cos(aim) * h.kick, -Math.sin(aim) * h.kick * 0.5);
+    const view = new Container();
+    const lines = h.line ? brushFrames('longLine') : [];
+    const line = lines.length ? new Sprite(lines[0]) : undefined;
+    if (line) {
+      line.anchor.set(0, 0.5);
+      line.position.set(x0, y0);
+      view.addChild(line);
+    }
+    const sp = new Sprite(frames[0]);
+    sp.anchor.set(c.ax, c.ay);
+    view.addChild(sp);
+    this.root.addChild(view);
+    const scale = BRUSH_SCALE * h.fly.size;
+    const over = line ? BRUSH_TIME.longLine.ms : 0;
+    let t = 0;
+    let shedAt = 0;
+    this.items.push({
+      view,
+      step: (dt) => {
+        t += dt;
+        const f = Math.min(1, t / ms);
+        const [x, y] = place(f);
+        const [px, py] = place(Math.max(0, f - 0.05));
+        const [nx, ny] = place(Math.min(1, f + 0.05));
+        sp.visible = f < 1;
+        sp.position.set(x, y);
+        sp.rotation = Math.atan2(ny - py, nx - px);
+        sp.scale.set(scale * tailShare(Math.hypot(x - x0, y - y0), c.ax * c.w * scale), scale);
+        sp.texture = frames[this.reduced ? 0 : Math.floor((t / BRUSH_TIME[clip].ms) * frames.length) % frames.length];
+        if (line && f < 1) {
+          // (the line runs from the muzzle to the ball: white at first, and once the ball is in, it frays away)
+          line.texture = lines[1];
+          line.rotation = Math.atan2(y - y0, x - x0);
+          line.scale.set(Math.hypot(x - x0, y - y0) / CLIP_CELLS.longLine.w, scale);
+        } else if (line) line.texture = lines[this.reduced ? 1 : Math.min(lines.length - 1, 1 + Math.floor(((t - ms) / over) * (lines.length - 1)))];
+        if (h.shed && f < 0.94 && t - shedAt >= h.shed.every && !this.reduced && this.particles.rate(1)) {
+          shedAt = t;
+          this.brushPlay(h.shed.clip, px + jitter(3), py + jitter(3), { size: h.shed.size, soft: true });
+        }
+        return t < ms + over;
+      },
+    });
+  }
+
+  /** Where a great shot lands: its burst, the struck thrown back, and the shortest stop. */
+  private greatLanding(h: HeavyShot, from: UnitSprite | undefined, to: UnitSprite, crit: boolean): boolean {
+    const middle = to.y - to.tall * 0.45;
+    const way = from ? Math.atan2(middle - (from.y - from.tall * 0.5), to.x - from.x) : 0;
+    const size = h.land.size * (crit ? 1.25 : 1);
+    if (!this.brushPlay(h.land.clip, to.x, h.land.at === 'feet' ? to.y + 3 : middle, { size, ...(h.land.at === 'through' ? { turn: way } : {}) })) return false;
+    if (h.also) this.brushPlay(h.also.clip, to.x, h.also.at === 'feet' ? to.y + 3 : middle, { size: h.also.size, soft: true, tint: h.also.tint });
+    if (!this.calm()) {
+      to.nudge(Math.cos(way) * h.knock, Math.sin(way) * h.knock * 0.5);
+      this.stopLeft = Math.max(this.stopLeft, h.stop);
+    }
+    return true;
+  }
+
   /** One of the painted clips standing on a tile's own ground, under whoever stands there and nearer: ice breaking out of it, stones, or
    *  (`live`) fire that burns on. */
   private brushStand(b: Battle, clip: BrushClip, u: number, v: number, o: { size: number; delay: number; tint?: number; lift?: number; live?: () => boolean }): void {
     const frames = brushFrames(clip);
     if (!tileAt(b.board, u, v) || !frames.length) return;
-    const c = BRUSH_CELLS[clip];
+    const c = CLIP_CELLS[clip];
     const [x, y] = this.tilePos(b, u, v);
     const sp = new Sprite(frames[0]);
     sp.anchor.set(c.ax, c.ay);
@@ -2095,7 +2176,7 @@ export class Fx {
     this.brushPlay(clip, x, feet, { size, whole: true });
     // (a tall one is whole where the fighter fell; the living it stands over are drawn again over it once the brief flash is past)
     if (clip !== 'death' && clip !== 'bones') {
-      const c = BRUSH_CELLS[clip], [w, h] = [c.w * BRUSH_SCALE * size, c.h * BRUSH_SCALE * size];
+      const c = CLIP_CELLS[clip], [w, h] = [c.w * BRUSH_SCALE * size, c.h * BRUSH_SCALE * size];
       this.showThrough([x - w * c.ax, feet - h * c.ay, x + w * (1 - c.ax), feet + h * (1 - c.ay)], BRUSH_TIME[clip].ms, 0, true);
     }
     if (kind === 'thud') this.trauma = Math.min(1, this.trauma + 0.2);
@@ -2106,7 +2187,7 @@ export class Fx {
     const clip = tickClip(ail);
     const frames = clip && brushFrames(clip);
     if (!clip || !frames?.length || !this.particles.rate(1)) return;
-    const c = BRUSH_CELLS[clip];
+    const c = CLIP_CELLS[clip];
     const { ms, hold } = BRUSH_TIME[clip];
     const side = (this.tickSide = -this.tickSide);
     const scale = BRUSH_SCALE * 1.25 * Math.max(0.8, Math.min(1.3, s.tall / 48));
@@ -4383,7 +4464,7 @@ export class Fx {
     const [du, dv] = DIRS[facing];
     // (half a tile along the way it faces, on its own tile's height)
     const [x1, y1] = at(u + du, v + dv, tileAt(b.board, u, v)?.h ?? 0);
-    const c = BRUSH_CELLS[clip];
+    const c = CLIP_CELLS[clip];
     const k = s.root.scale.x || 1;
     const { ms, hold } = BRUSH_TIME[clip];
     const scale = (BRUSH_SCALE * size) / k;
@@ -5081,6 +5162,8 @@ export class Fx {
     const to = this.sprites.get(toId);
     if (!by || !to) return;
     const m: Missile = missileOf(kind, defOf(by.unit).name);
+    const great = heavyShot(by.unit.def, kind);
+    if (great && brushFrames(great.fly.clip).length) return this.greatShot(great, kind, by, to, ms);
     // (EMIT-POINTS: from the muzzle, the bow hand, the staff's head on the shooter's own picture; a share of its height where it has none)
     const [x0, y0] = this.emitOf(by, 0.55);
     const real = !!by.emitPoint();

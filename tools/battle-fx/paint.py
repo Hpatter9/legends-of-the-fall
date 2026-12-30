@@ -717,10 +717,10 @@ def beam(i):
     return g.done()
 
 # ------------------------------------------------------------------ the sheets
-def sheet():
+def sheet(cells=CELLS, painted=painted):
     """Every frame cut to what is painted of it and laid close, tallest first, in rows."""
     cut = []
-    for k, c in CELLS.items():
+    for k, c in cells.items():
         for i in range(c[2]):
             f = painted(k, i, c[2], c); on = np.argwhere(f[..., 3] > .06)
             if not len(on): cut.append((k, i, np.zeros((2, 2, 4)), 0, 0)); continue
@@ -741,19 +741,25 @@ picture = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint
 def save(im, path):
     import os
     im.save(path, quality=88, alpha_quality=92, method=6); print(path, im.size, os.path.getsize(path) // 1024, 'KB')
+def contact(im, cells, at, out):
+    """Every clip's frames in a row, on the green of a field, to look at."""
+    big = np.zeros((sum(c[1] for c in cells.values()), max(c[0] * c[2] for c in cells.values()), 4)); y = 0; src = np.asarray(im) / 255.
+    for k, c in cells.items():
+        for i in range(c[2]): x, yy, w, h, ox, oy = at[(k, i)]; big[y + oy:y + oy + h, i * c[0] + ox:i * c[0] + ox + w] = src[yy:yy + h, x:x + w]
+        y += c[1]
+    p = picture(big); bg = Image.new('RGB', p.size, (86, 98, 62)); bg.paste(p, (0, 0), p); bg.save(out, quality=90)
+CELL_TYPE = 'export interface BrushCell {\n  w: number;\n  h: number;\n  ax: number;\n  ay: number;\n  n: number;\n  at: readonly (readonly [number, number, number, number, number, number])[];\n}\n\n'
+def write_cells(path, name, cells, at, head):
+    with open(path, 'w') as f:
+        f.write(f'{head}export const {name} = {{\n')
+        for k, c in cells.items(): f.write(f"  {k}: {{ w: {c[0]}, h: {c[1]}, ax: {c[3]:g}, ay: {c[4]:g}, n: {c[2]}, at: [{', '.join('[' + ', '.join(str(int(v)) for v in at[(k, i)]) + ']' for i in range(c[2]))}] }},\n")
+        f.write('} satisfies Record<string, BrushCell>;\n')
 if __name__ == '__main__':
     args = sys.argv[1:]; im, at = sheet(); save(im, 'src/art/fx/brush/brush.webp'); save(im.convert('RGBa').resize((im.width // 2, im.height // 2), Image.Resampling.LANCZOS).convert('RGBA'), 'src/art/fx/brush/half.webp')   # (the half for a phone short of memory)
     pieces = picture(np.vstack([np.hstack([piece(k, i) for i in range(8)]) for k in PIECES])); beams = picture(np.hstack([beam(i) for i in range(5)]))
     save(pieces, 'src/art/fx/king-casts/elements.webp'); save(beams, 'src/art/fx/king-casts/beams.webp')
     if '--sheet' in args:
         out = args[args.index('--sheet') + 1]
-        big = np.zeros((sum(c[1] for c in CELLS.values()), max(c[0] * c[2] for c in CELLS.values()), 4)); y = 0; src = np.asarray(im) / 255.
-        for k, c in CELLS.items():
-            for i in range(c[2]): x, yy, w, h, ox, oy = at[(k, i)]; big[y + oy:y + oy + h, i * c[0] + ox:i * c[0] + ox + w] = src[yy:yy + h, x:x + w]
-            y += c[1]
-        for name, p in (('', picture(big)), ('-king', pieces), ('-beams', beams)): bg = Image.new('RGB', p.size, (86, 98, 62)); bg.paste(p, (0, 0), p); bg.save(out.replace('.jpg', f'{name}.jpg'), quality=90)
-    with open('src/render/brushFxData.ts', 'w') as f:
-        f.write("// Where each frame of the painted battle effects lies on their sheet (written by tools/battle-fx/paint.py; do not edit). A clip's cell is\n// `w` by `h` with its anchor at (`ax`, `ay`) of it; a frame is [x, y, w, h] on the sheet and [x, y] in its cell.\n\n")
-        f.write('export interface BrushCell {\n  w: number;\n  h: number;\n  ax: number;\n  ay: number;\n  n: number;\n  at: readonly (readonly [number, number, number, number, number, number])[];\n}\n\nexport const BRUSH_CELLS = {\n')
-        for k, c in CELLS.items(): f.write(f"  {k}: {{ w: {c[0]}, h: {c[1]}, ax: {c[3]:g}, ay: {c[4]:g}, n: {c[2]}, at: [{', '.join('[' + ', '.join(str(int(v)) for v in at[(k, i)]) + ']' for i in range(c[2]))}] }},\n")
-        f.write('} satisfies Record<string, BrushCell>;\n')
+        contact(im, CELLS, at, out)
+        for name, p in (('-king', pieces), ('-beams', beams)): bg = Image.new('RGB', p.size, (86, 98, 62)); bg.paste(p, (0, 0), p); bg.save(out.replace('.jpg', f'{name}.jpg'), quality=90)
+    write_cells('src/render/brushFxData.ts', 'BRUSH_CELLS', CELLS, at, "// Where each frame of the painted battle effects lies on their sheet (written by tools/battle-fx/paint.py; do not edit). A clip's cell is\n// `w` by `h` with its anchor at (`ax`, `ay`) of it; a frame is [x, y, w, h] on the sheet and [x, y] in its cell.\n\n" + CELL_TYPE)
