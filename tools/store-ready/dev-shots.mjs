@@ -6,6 +6,7 @@
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync } from 'node:fs';
 import { serve, HEROES, saveScript } from '../audit/lib.mjs';
+import { settled } from '../lib/settledSave.mjs';
 import { chromiumPath } from '../lib/browser.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -22,7 +23,7 @@ for (const [build, root] of [['web', 'out/web'], ['play', 'out/web-play']]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${build} ${w}: ${e.message}`));
-    await page.addInitScript(saveScript(), [HEROES, {}]);
+    await page.addInitScript(saveScript(), [HEROES, settled({})]);
     await page.goto(base);
     await page.waitForTimeout(3000);
     await page.locator('#hmGear').click();

@@ -4,21 +4,19 @@ The owner's ask: "in the developer menu in settings, add an unlock all eidolons 
 had taken the Developer page out of every build; the owner wants it back, with its old cheats, in every build for now, and will take it
 out themselves before the Play Store.
 
-## Turning it off
+**Out of the Play build since PLAY-LISTING ([play-listing.md](play-listing.md)):** the owner asked for it to go from the Play version
+only. The web and the GitHub release's app keep it.
 
-One line, in `src/settings.ts`:
+## Where it is
 
-```ts
-export const DEV_PAGE = true;   // set to false before the Play Store's release
-```
-
-`false` takes the page out of every build: its row goes from the Settings list (`settingsPages`), and the page draws nothing should
-anything ask for it (`pageRows('dev')`). The grants' rules (`src/sim/devGrant.ts`) stay in the code but nothing reaches them.
+`devPageOn(store)` in `src/settings.ts`: on with no store (`__STORE__` empty), never in a store's build (`node build.mjs --store play`),
+where its row is not listed and the page draws nothing should anything ask for it. `DEV_PAGE = false` beside it takes the page out of
+every build. The grants' rules (`src/sim/devGrant.ts`) stay in the code but nothing reaches them.
 
 ## The page
 
 Settings, Developer, between Save and data and Diagnostics: the standard Settings sub-page (the ornate rows and buttons the other
-sub-pages use, one "‹ Back"), in every build while `DEV_PAGE` is on: the web's, the GitHub app's and the Play build's alike.
+sub-pages use, one "‹ Back").
 
 - **Crowns**, **Hero shards** and **Summoning stones**: +100 or +1000 a tap, the old developer grant (STORE-DEV,
   [store-dev-page.md](store-dev-page.md)) as it was: shards go to every hero, rank shards for one owned and unlock shards for one not (so

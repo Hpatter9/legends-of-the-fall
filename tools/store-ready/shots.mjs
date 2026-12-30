@@ -1,11 +1,13 @@
 // STORE-READY / STORE-KIT / PLAY-LISTING (docs/notes/play-listing.md): the Google Play listing's pictures from the built game, all of them in one
 // go, so the set can be taken again whenever the game's look changes: phone screenshots at 1080x1920 (a 432x768 page at 2.5x: Play takes 9:16
-// to 2:1, 320 to 3840 px, and asks 1080 px or more of a game's screenshots to show them large), with the version line hidden; and the
-// 512x512 icon, checked. Every scene's frames go to out/store-shots/ (never kept), with contact.jpg, all of them on one sheet, to choose by
-// eye; the eight chosen (`PICKS`) are copied to docs/store/phone-1-<scene>.png to phone-8-<scene>.png only with `--write`. Three scenes are
-// taken at a time (`JOBS=1` for one), and a scene is asked for by its name or the start of it (`combat`). Fails on a page error, a scene that fails, or a picture that shows what it should not.
+// to 2:1, 320 to 3840 px, and asks 1080 px or more of a game's screenshots to show them large), with the version line hidden; the 1024x500
+// feature graphic; and the 512x512 icon, checked. With no name given it takes the eight and the feature graphic (`--all`: the spares too);
+// a scene is asked for by its name or the start of it (`combat`). Every frame goes to out/store-shots/ (never kept), with contact.jpg, all
+// of them on one sheet, to choose by eye; with `--write` the eight chosen (`PICKS`) go to docs/store/ as phone-1-<scene>.jpg to
+// phone-8-<scene>.jpg, the feature graphic beside them. Three scenes are taken at a time (`JOBS=1` for one). Fails on a page error or a
+// scene that fails, and then writes nothing to docs/store/.
 //
-//   npm run web && node tools/store-ready/shots.mjs [--write] [scene ...]
+//   npm run web && node tools/store-ready/shots.mjs [--write] [--all] [scene ...]
 import * as esbuild from 'esbuild';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -26,20 +28,23 @@ const srv = serve('out/web');
 const base = `http://localhost:${srv.address().port}/`;
 const errors = [];
 const write = process.argv.includes('--write');
+const all = process.argv.includes('--all');
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 /** The scenes, by name: each opens its own page, so they can be taken side by side. */
 const SCENES = {};
 /** The listing's eight, in order (the first two are what a store page shows before a swipe): the scene, and the frame of it chosen by eye. */
 const PICKS = [
   ['combat', 'combat-c'],
-  ['eidolon', 'eidolon-film-60'],
-  ['rookery', 'rookery-home'],
+  ['eidolon', 'eidolon-film-75'],
+  ['rookery', 'rookery-out'],
   ['heroes', 'heroes'],
   ['ultimate', 'ultimate-0600'],
-  ['road', 'road'],
+  ['camp', 'camp'],
   ['warroom', 'warroom'],
   ['keep', 'keep'],
 ];
+/** The feature graphic's moment of the intro film (s), and how far down its 720x1280 picture the 500 px shown begin. */
+const FEATURE = { at: 31.5, top: 455 };
 /** A Wednesday morning in Denver (the Daily's and the week's clocks read it). */
 const WEEK = new Date(Date.UTC(2026, 9, 21, 16, 0));
 
@@ -339,15 +344,45 @@ SCENES.hero = async () => {
   await ctx.close();
 };
 
-// 10. The Battle Overlook, the party round its fire (a spare)
+// 10. The Battle Overlook, the party round its fire 
 SCENES.camp = async () => {
   const { ctx, page } = await open();
   await shot(page, 'camp');
   await ctx.close();
 };
 
+// 11. The feature graphic, 1024x500: the legends before the rose window, from the game's own intro film at its own size, the name in the game's
+// title letters on the dark beside it (a painted one can take its place: docs/notes/store-art-prompt.md)
+SCENES.feature = async () => {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 500 } });
+  await page.goto(`${base}privacy.html`); // (any page of the game's own address, so its film and letters can be read)
+  await page.setContent(`<style>
+    @font-face { font-family: T; font-weight: 900; src: url(${base}fonts/cinzel-decorative-latin-900-normal.woff2) format('woff2'); }
+    body { margin: 0; background: #000; overflow: hidden; }
+    div.film { position: absolute; right: 0; top: 0; width: 720px; height: 500px; overflow: hidden; }
+    video { position: absolute; left: 0; top: ${-FEATURE.top}px; width: 720px; }
+    div.film::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #000 0, #000a 14%, #0000 32%); }
+    h1 { position: absolute; left: 44px; top: 50%; transform: translateY(-50%); margin: 0; font: 900 84px/1.02 T; color: #f3cf83; text-shadow: 0 2px 0 #7a4a18, 0 0 18px #000, 0 0 30px #000; }
+    h1 small { display: block; font-size: 35px; margin-bottom: 6px; }
+  </style><div class="film"><video muted></video></div><h1><small>Legends of the</small>Last<br>Keep</h1>`);
+  await page.evaluate(async ([at, film]) => {
+    const v = document.querySelector('video');
+    // (whole in hand, so that it can be set to a moment: the tool's server sends no part of a file)
+    v.src = URL.createObjectURL(await (await fetch(film)).blob());
+    await new Promise((ok, no) => { v.addEventListener('loadeddata', ok, { once: true }); v.addEventListener('error', () => no(new Error('the intro film did not load')), { once: true }); v.load(); });
+    await new Promise((ok) => { v.addEventListener('seeked', ok, { once: true }); v.currentTime = at; });
+    await document.fonts.load('900 84px T');
+  }, [FEATURE.at, `${base}films/intro.mp4`]);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${dir}/feature.png` });
+  console.log(`${dir}/feature.png`);
+  await page.close();
+};
+
 // Every scene asked for, a few at a time; one that fails is told and does not stop the rest
-const names = Object.keys(SCENES).filter((n) => !only.length || only.some((o) => n === o || n.startsWith(`${o}-`)));
+const names = Object.keys(SCENES).filter((n) =>
+  only.length ? only.some((o) => n === o || n.startsWith(`${o}-`)) : all || n === 'feature' || PICKS.some(([, from]) => from === n || from.startsWith(`${n}-`)),
+);
 if (!names.length) throw new Error(`No such scene. The scenes: ${Object.keys(SCENES).join(', ')}`);
 if (!only.length) for (const f of readdirSync(dir)) rmSync(`${dir}/${f}`);
 const queue = [...names];
@@ -382,11 +417,15 @@ console.log(`icon-512.png: ${info.w}x${info.h}, ${info.clear} pixels not fully o
 
 // The listing's eight, numbered, once every scene came out well (a pick not taken this time keeps its old picture)
 if (write && !errors.length) {
-  PICKS.forEach(([n, from], i) => {
-    if (!existsSync(`${dir}/${from}.png`)) return;
+  if (existsSync(`${dir}/feature.png`)) copyFileSync(`${dir}/feature.png`, `${listing}/feature-graphic.png`);
+  await sheet.setViewportSize({ width: 1080, height: 1920 });
+  for (const [i, [n, from]] of PICKS.entries()) {
+    if (!existsSync(`${dir}/${from}.png`)) continue;
     for (const f of readdirSync(listing)) if (f.startsWith(`phone-${i + 1}-`)) rmSync(`${listing}/${f}`);
-    copyFileSync(`${dir}/${from}.png`, `${listing}/phone-${i + 1}-${n}.png`);
-  });
+    // (a JPEG, which Play takes too: a fifth of the PNG's size in the repository)
+    await sheet.setContent(`<body style="margin:0"><img width="1080" height="1920" style="display:block" src="data:image/png;base64,${readFileSync(`${dir}/${from}.png`).toString('base64')}">`);
+    await sheet.screenshot({ path: `${listing}/phone-${i + 1}-${n}.jpg`, quality: 92 });
+  }
 }
 await browser.close();
 srv.close();
