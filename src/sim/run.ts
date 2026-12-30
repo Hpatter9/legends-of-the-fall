@@ -53,7 +53,12 @@ import { readClearLog, type WaveFacts } from './clearLog';
 
 /** The top grade (rank): 1+1 make 2, 2+2 make 3, 3+3 make 4 (MERGE-TWO; it was three of a kind up to 3). */
 export const MAX_GRADE = 4;
-export const SQUAD = 5;
+/** PARTY-FOUR (docs/notes/party-four.md, the owner's ask): how many heroes a run fields. */
+export const SQUAD = 4;
+/** The size a new run is given (`SQUAD`; the measuring tool plays fives beside fours, `tools/party-four`). */
+export const PARTY = { size: SQUAD };
+/** How many a run begun before PARTY-FOUR fields, to its end (`Run.field` unset). */
+export const OLD_SQUAD = 5;
 export const START_GOLD = 70;
 export const SUMMON_BASE = 30;
 export const SUMMON_STEP = 5;
@@ -154,7 +159,10 @@ export interface Run {
   easyStart?: boolean;
   roster: Owned[];
   nextId: number;
-  /** Heroes chosen to fight (roster ids), at most `SQUAD`. */
+  /** PARTY-FOUR: how many heroes the run fields, fixed as it began. Unset in a run saved before it, which finishes with its five
+   *  (`squadLimit`), at the strength heroes had then (`Stage.oldFive`). */
+  field?: number;
+  /** Heroes chosen to fight (roster ids), at most `squadLimit`. */
   squad: number[];
   over: boolean;
   /** The stage reached when it ended. */
@@ -274,7 +282,7 @@ export type QuestMode = { kind: 'quest'; quest: string; cast: string[]; practice
 
 /** A new run drawing from `party` (the hero kinds its summons and starting heroes come from). */
 export function newRun(seed: number, party: readonly string[] = HEROES, castle: Castle = newCastle(), free = 2, gold = START_GOLD): Run {
-  const run: Run = { seed, gold: gold + bonusGold(castle), stage: 1, summons: 0, roster: [], nextId: 1, squad: [], over: false, best: 1, pool: [...party], castle: { ...castle }, real: true, runes: newRunes() };
+  const run: Run = { seed, gold: gold + bonusGold(castle), stage: 1, summons: 0, roster: [], nextId: 1, squad: [], field: PARTY.size, over: false, best: 1, pool: [...party], castle: { ...castle }, real: true, runes: newRunes() };
   // (an ordinary run gets) two grade-1 heroes, drawn from the same stream as every summon but free
   // (a second of a kind waits on the bench: one of each hero on the field, ONE-OF-EACH)
   for (let i = 0; i < free; i++) {
@@ -373,8 +381,8 @@ export const isBossRun = (run: Run, stage = run.stage): boolean => {
 /** How many waves the run's army has (0 for any other run). */
 export const wavesOf = (run: Run): number => waveArmyOf(run)?.waves.length ?? 0;
 
-/** How many heroes the run fields: five. */
-export const squadLimit = (_run: Run): number => SQUAD;
+/** How many heroes the run fields: four, or the five it began with (PARTY-FOUR). */
+export const squadLimit = (run: Pick<Run, 'field'>): number => run.field ?? OLD_SQUAD;
 
 /** Hire a particular grade-1 hero for `paid` gold; it waits to be merged like any hire. */
 export const recruit = (run: Run, kind: string, paid = SUMMON_BASE): Owned => add(run, kind, paid);
@@ -646,6 +654,8 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
     mana: manaRate(run.castle) * (mana ?? 1),
     // (KING-FIRST 1: the Mage Tower's top levels start the fight with more mana; unset below level 5, so those fights play as before)
     ...(towerMana(run.castle) ? { manaStart: towerMana(run.castle) } : {}),
+    // (PARTY-FOUR: a run begun with five fights at the strength heroes had then)
+    ...(run.field === undefined ? { oldFive: true } : {}),
     move: moveRate(run.castle) * (run.buff?.speed ?? 1),
     relics,
     // (KEPT-RELICS: the king's relics the run carries, `keptFight.ts`)

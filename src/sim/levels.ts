@@ -107,11 +107,21 @@ const lastingSteps = (level: number): number =>
   steps(Math.min(level, LATE_LEVEL)) + LATE_SHARE * Math.max(0, Math.min(level, OLD_MAX_LEVEL) - LATE_LEVEL) + DEEP_SHARE * Math.max(0, level - OLD_MAX_LEVEL);
 const milestone = (level: number, key: 'hp' | 'atk'): number => MILESTONES.reduce((n, m) => (level >= m.level ? n + m[key] : n), 0);
 
-/** Hp and attack multipliers of a hero kind's lasting level (x1 at level 1): `levelBoost`, but the late levels pay more and the milestones add a lump. */
-export const lastingBoost = (level: number): { hp: number; atk: number } => ({
+/** What a lasting level gave before PARTY-FOUR: `levelBoost`, but the late levels pay more and the milestones add a lump. */
+export const plainBoost = (level: number): { hp: number; atk: number } => ({
   hp: 1 + LEVEL_HP * lastingSteps(level) + milestone(level, 'hp'),
   atk: 1 + LEVEL_ATK * lastingSteps(level) + milestone(level, 'atk'),
 });
+
+/** PARTY-FOUR (docs/notes/party-four.md): how much stronger a hero is, health and attack alike, now that four do what five did. */
+export const FOUR: { lift: (level: number) => number } = { lift: () => 1 };
+
+/** Hp and attack multipliers of a hero kind's lasting level: `plainBoost` with PARTY-FOUR's lift. */
+export const lastingBoost = (level: number): { hp: number; atk: number } => {
+  const b = plainBoost(level);
+  const k = FOUR.lift(level);
+  return { hp: b.hp * k, atk: b.atk * k };
+};
 
 /** The percentages of hp and attack (of the base) that the levels from `from` to `to` add, in whole numbers. `lasting` is a hero kind's level, not a run's own. */
 export function levelGain(from: number, to: number, lasting = true): { hp: number; atk: number } {

@@ -236,10 +236,10 @@ export function playWaves(meta: Meta, run: Run, castle: Castle = run.castle ?? n
  * (when `hearts`, as the page plays it: TEN-LIVES) or without them (a lost wave ends it). Returns the waves won, whether the boss
  * of the day fell, the party's falls (what burnt a heart) and the bonus stars of the clear.
  */
-export function playDaily(meta: Meta, date: number, hearts = true, gear = true): { won: number; cleared: boolean; hearts: number; bonus: number; stars: boolean[]; ms: number; lost: number; bossFell: number; bossLost: number } {
+export function playDaily(meta: Meta, date: number, hearts = true, gear = true, scale = 1): { won: number; cleared: boolean; hearts: number; bonus: number; stars: boolean[]; ms: number; lost: number; bossFell: number; bossLost: number } {
   const was = LIVES_RULE.on;
   LIVES_RULE.on = hearts;
-  const run: Run = dailyRun(date);
+  const run: Run = dailyRun(date, false, scale);
   let won = 0;
   while (!run.over) {
     autoRound(run, meta, gear);

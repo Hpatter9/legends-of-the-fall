@@ -17,7 +17,7 @@ import { dailyBossName, dailyChestSeed, dailyWaveCrowns, DAILY_WAVES } from './d
 import { kindPower, powerOf } from './power';
 import { levelOfKind } from './levels';
 import { ULT_LEVEL } from './abilities';
-import { gradeBoost, partyFalls, runTheme, waveArmyOf, bandFor, isBossRun, isBossStage, tierOfRun, START_GOLD, type Run } from './run';
+import { gradeBoost, partyFalls, runTheme, waveArmyOf, bandFor, isBossRun, isBossStage, tierOfRun, PARTY, START_GOLD, type Run } from './run';
 import { armyStars, ARMIES } from './armies';
 import { FIRST_CLEAR_CHEST, TENTH_STAR } from './armyStars';
 import { mixSeed } from './rng';
@@ -55,6 +55,7 @@ export function dailyRun(date: number, practice = false, scale = 1): Run {
     roster: [],
     nextId: 1,
     squad: [],
+    field: PARTY.size,
     over: false,
     best: 1,
     pool: theme ? themePool(theme) : [...HEROES],
