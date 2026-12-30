@@ -17,6 +17,8 @@ if (what === 'sizes') {
   const PARTIES = { a: ['banneret', 'knight', 'reaper', 'kunoichi', 'cleric'], b: ['lightningMage', 'karasu', 'samurai', 'peasant', 'siegeBot'] };
   await Promise.all(Object.entries(PARTIES).map(async ([name, party]) => {
     const p = await open(browser, port, { save: richSave({ extra: { party, films: ['intro', 'the-ending'] } }) });
+    // (a long-played save is owed a card or two: put away as they come)
+    await p.page.evaluate(() => setInterval(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))), 60));
     const shot = (n) => p.page.screenshot({ path: `${out}/${n}-${name}.png` });
     await p.page.waitForTimeout(1500);
     await shot('camp');
