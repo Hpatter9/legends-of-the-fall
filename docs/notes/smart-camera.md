@@ -9,7 +9,7 @@ screen's width, wherever the fighters stood.
 | A fight spread out | 14.8% | as close as holds them all, never wider than 14.8% |
 | Before the lines meet | everyone alive, as far out as 7% | the party and the nearest foes, no wider than 10% |
 | Two fights far apart | the middle of them, often bare ground | the hotter one, kept until the other is plainly hotter |
-| The wave's boss | only while a hero was near it | in the picture whenever it fits |
+| The wave's boss, and a hero shooting from the back | only by chance | in the picture whenever it fits |
 | A fight near the board's far edge | pinned under the top bar, half the picture empty | no more than a tenth of the room above the middle |
 
 The rules are in `src/render/followCamRules.ts` (`SMART`, `smartRange`, `approach`, `fightThatFits`, `steadyZoom`), asked by `follow` in `src/main.ts`:

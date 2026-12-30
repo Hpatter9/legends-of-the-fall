@@ -154,6 +154,8 @@ export const SMART = {
   HERO: 1.35,
   BOSS: 1.6,
   KEPT: 1.5,
+  /** The heat of a hero standing back from the fight: kept in the picture while it fits, with little say in where the camera looks. */
+  BACK: 1,
   /** The camera closes in only by this much or more, and only once it has been wanted this long (ms); it widens at once. */
   CLOSER: 0.08,
   CLOSER_MS: 700,
@@ -168,9 +170,10 @@ export function smartRange(met: boolean, zoomOf: (tile: number) => number): [num
   return [zoomOf(met ? SMART.WIDE : SMART.OPENING), zoomOf(met ? SMART.CLOSE : SMART.WIDE)];
 }
 
-/** SMART-CAMERA: a fighter with the side it is on, for the approach, and whether it is the wave's boss. */
+/** SMART-CAMERA: a fighter with the side it is on, for the approach, whether it is one of the party (no summon), and whether it is the wave's boss. */
 export interface SideSpot extends HotSpot {
   foe: boolean;
+  own?: boolean;
   boss?: boolean;
 }
 

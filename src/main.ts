@@ -3695,7 +3695,7 @@ class Game {
         if (isBoss(u.def)) heat *= SMART.BOSS;
         if (seen && Math.abs(s.x - seen.cx) < hw && Math.abs(s.y - seen.cy) < hh) heat *= SMART.KEPT;
       }
-      spots.push({ x: s.x, y: s.y, tall: s.tall, engaged, heat, foe: u.side === 'foe', boss: u.side === 'foe' && isBoss(u.def) });
+      spots.push({ x: s.x, y: s.y, tall: s.tall, engaged, heat, foe: u.side === 'foe', own: u.side === 'hero' && u.owner === undefined, boss: u.side === 'foe' && isBoss(u.def) });
     }
     // (DUEL-SHOW: the crowd round the ring kept in the picture, each too light to pull the middle off the two)
     if (b.duel) for (const c of this.duelShow.spots()) spots.push({ ...c, engaged: true, heat: 0.01, foe: true });
@@ -3708,8 +3708,14 @@ class Game {
     // (SMART-CAMERA: fitted to the fight, close when it is close, and to the coming lines before they meet; a duel keeps its own fit, the two and the
     //  crowd round the ring (DUEL-SHOW), and THE FALL its one near zoom)
     const met = linesMet(spots);
-    // (a boss is part of any fight in its wave, near or far: it is let go only if it will not fit)
-    if (met && !near) for (const s of spots) if (s.boss && s.heat < FOLLOW.ENGAGED) Object.assign(s, { engaged: true, heat: FOLLOW.ENGAGED * SMART.BOSS });
+    // (a hero shooting from the back and the wave's boss are part of the fight too, near or far: let go only if they will not fit)
+    if (met && !near && !b.duel) {
+      for (const s of spots) {
+        if (s.engaged || s.heat >= FOLLOW.ENGAGED) continue;
+        if (s.boss) Object.assign(s, { engaged: true, heat: FOLLOW.ENGAGED * SMART.BOSS });
+        else if (s.own) Object.assign(s, { engaged: true, heat: SMART.BACK });
+      }
+    }
     const [zlo, zhi] = b.duel ? [lo, hi] : near ? [zoomOf(NEAR_TILE), zoomOf(NEAR_TILE)] : smartRange(met, zoomOf);
     const k = this.scale * zlo;
     const of = b.duel || near ? spots : (met ? fightThatFits : approach)(spots, this.safe.w / k, this.safe.h / k);
