@@ -72,6 +72,9 @@ async function release() {
   git('fetch', '-q', 'origin', 'main');
   const main = git('rev-parse', 'origin/main');
   if (spawnSync('git', ['merge-base', '--is-ancestor', main, 'HEAD']).status !== 0) stop('main has moved: merge it into the branch first');
+  // (asked before the long checks, not after them: a branch used again after its release still holds that release's commits on GitHub)
+  const push = spawnSync('git', ['push', '--dry-run', '-q', 'origin', branch], { encoding: 'utf8' });
+  if (push.status !== 0) stop(`GitHub would refuse the push of ${branch}: ${push.stderr.trim().split('\n').slice(0, 3).join(' ')}`);
   const repo = git('remote', 'get-url', 'origin').replace(/\.git$/, '').split(/[/:]/).slice(-2).join('/');
   const mainVersion = JSON.parse(git('show', 'origin/main:package.json')).version;
   const pkg = readFileSync('package.json', 'utf8');
