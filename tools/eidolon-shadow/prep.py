@@ -208,7 +208,7 @@ save(Image.alpha_composite(grey, lit), 'askel-jaws-light')
 strip('askel-inhale', E + 'inhale.png', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], 4)
 
 # ---- the cast ----
-s = src('src/art/hall/summoner-active.png').convert('RGBA')
+s = src('art-source/rookery-tower/summoner.png').convert('RGBA')
 for i, n in enumerate(('rest', 'reach', 'shield')):
     c = s.crop((i * 512, 0, (i + 1) * 512, 1024))
     a = c.getchannel('A')

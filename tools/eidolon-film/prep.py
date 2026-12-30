@@ -67,7 +67,7 @@ def _gear(key, scale):
 def _summoner():
     # (the Summoner's sheet holds three poses side by side: the third, her hand raised, trimmed to her; the middle pose's outstretched hand
     #  reaches into its crop and is cleared)
-    im = Image.open(os.path.join(ROOT, 'src/art/hall/summoner-active.png')).convert('RGBA')
+    im = Image.open(os.path.join(ROOT, 'art-source/rookery-tower/summoner.png')).convert('RGBA')
     w = im.width // 3
     return _trim(_largest(im.crop((2 * w, 0, 3 * w, im.height))))
 
