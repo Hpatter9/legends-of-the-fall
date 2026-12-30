@@ -1133,7 +1133,7 @@ export class Fx {
 
   /** HEAVY-SHOTS (docs/notes/heavy-shots.md): a hero's great shot. Its own burst where it leaves, the shooter driven back, its missile along
    *  its arc shedding smoke or embers (or drawing its line through the air behind it). Its landing is `brushHit`'s. */
-  private greatShot(h: HeavyShot, by: UnitSprite, to: UnitSprite, ms: number): void {
+  private greatShot(h: HeavyShot, kind: Shot, by: UnitSprite, to: UnitSprite, ms: number): void {
     const { clip } = h.fly;
     const frames = brushFrames(clip);
     const c = CLIP_CELLS[clip];
@@ -1145,7 +1145,8 @@ export class Fx {
     };
     const [fx, fy] = place(0.08);
     const aim = Math.atan2(fy - y0, fx - x0);
-    if (h.cast) this.brushPlay(h.cast.clip, x0, y0, { size: h.cast.size, turn: aim, whole: true });
+    if (!h.cast) play(this.particles, packKey(missileOf(kind, defOf(by.unit).name).el, 'hit'), x0 + Math.cos(aim) * 8, y0 + Math.sin(aim) * 4, { scale: 1.1, frameMs: 40 });
+    else this.brushPlay(h.cast.clip, x0, y0, { size: h.cast.size, turn: aim, whole: true });
     if (!this.calm()) by.nudge(-Math.cos(aim) * h.kick, -Math.sin(aim) * h.kick * 0.5);
     const view = new Container();
     const lines = h.line ? brushFrames('longLine') : [];
@@ -1180,7 +1181,7 @@ export class Fx {
           // (the line runs from the muzzle to the ball: white at first, and once the ball is in, it frays away)
           line.texture = lines[1];
           line.rotation = Math.atan2(y - y0, x - x0);
-          line.scale.set(Math.hypot(x - x0, y - y0) / CLIP_CELLS.longLine.w, scale * 0.8);
+          line.scale.set(Math.hypot(x - x0, y - y0) / CLIP_CELLS.longLine.w, scale);
         } else if (line) line.texture = lines[this.reduced ? 1 : Math.min(lines.length - 1, 1 + Math.floor(((t - ms) / over) * (lines.length - 1)))];
         if (h.shed && f < 0.94 && t - shedAt >= h.shed.every && !this.reduced && this.particles.rate(1)) {
           shedAt = t;
@@ -1197,7 +1198,7 @@ export class Fx {
     const way = from ? Math.atan2(middle - (from.y - from.tall * 0.5), to.x - from.x) : 0;
     const size = h.land.size * (crit ? 1.25 : 1);
     if (!this.brushPlay(h.land.clip, to.x, h.land.at === 'feet' ? to.y + 3 : middle, { size, ...(h.land.at === 'through' ? { turn: way } : {}) })) return false;
-    if (h.also) this.brushPlay(h.also.clip, to.x, h.also.at === 'feet' ? to.y + 3 : middle, { size: h.also.size, soft: true });
+    if (h.also) this.brushPlay(h.also.clip, to.x, h.also.at === 'feet' ? to.y + 3 : middle, { size: h.also.size, soft: true, ground: h.also.clip === 'wave', tint: h.also.tint });
     if (!this.calm()) {
       to.nudge(Math.cos(way) * h.knock, Math.sin(way) * h.knock * 0.5);
       this.stopLeft = Math.max(this.stopLeft, h.stop);
@@ -5162,7 +5163,7 @@ export class Fx {
     if (!by || !to) return;
     const m: Missile = missileOf(kind, defOf(by.unit).name);
     const great = heavyShot(by.unit.def, kind);
-    if (great && brushFrames(great.fly.clip).length) return this.greatShot(great, by, to, ms);
+    if (great && brushFrames(great.fly.clip).length) return this.greatShot(great, kind, by, to, ms);
     // (EMIT-POINTS: from the muzzle, the bow hand, the staff's head on the shooter's own picture; a share of its height where it has none)
     const [x0, y0] = this.emitOf(by, 0.55);
     const real = !!by.emitPoint();

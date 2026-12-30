@@ -3,13 +3,16 @@
 // touched. The pictures are the battle effects' own hand (`tools/battle-fx/heavy.py`, `paint.py`). Pure rules: no Pixi, no DOM.
 
 import { UNITS, type Shot } from '../sim/units';
-import type { BrushClip } from './brushFxRules';
+import { GATHER_TINT, type BrushClip } from './brushFxRules';
+import type { Element } from './fxRules';
 import type { Cue } from './soundRules';
 
 type At = 'feet' | 'middle' | 'through';
 interface Piece {
   clip: BrushClip;
   size: number;
+  /** The colour a pale piece is painted in. */
+  tint?: number;
 }
 export interface HeavyShot {
   /** The burst where it leaves, turned to its way. */
@@ -28,10 +31,15 @@ export interface HeavyShot {
   kick: number;
   knock: number;
   stop: number;
-  /** What is heard as it leaves and as it lands. */
-  leaves: readonly { cue: Cue; gain?: number; delay?: number }[];
-  lands: readonly { cue: Cue; gain?: number; delay?: number }[];
+  /** What is heard as it leaves and as it lands (none: its kind's own). */
+  leaves?: readonly { cue: Cue; gain?: number; delay?: number }[];
+  lands?: readonly { cue: Cue; gain?: number; delay?: number }[];
 }
+
+/** A spell thrown by a caster: its element's own missile and burst, larger than anyone else's, with a ring struck out over the ground. */
+const magic = (fly: BrushClip, size: number, land: BrushClip, big: number, at: At, ring: Element): HeavyShot => ({
+  fly: { clip: fly, size }, arc: 0.05, land: { clip: land, size: big, at }, also: { clip: 'wave', size: 0.42, at: 'feet', tint: GATHER_TINT[ring] }, kick: 3, knock: 5, stop: 0,
+});
 
 const HEAVY: Readonly<Record<string, HeavyShot>> = {
   // a real cannon: fire and powder smoke at the barrel, an iron ball as large as a head, the ground thrown up where it lands
@@ -49,6 +57,28 @@ const HEAVY: Readonly<Record<string, HeavyShot>> = {
     cast: { clip: 'cometCast', size: 0.62 }, fly: { clip: 'comet', size: 0.72 }, arc: 0.06, shed: { clip: 'tickBurn', size: 0.8, every: 75 }, land: { clip: 'cometHit', size: 0.68, at: 'feet' },
     kick: 4, knock: 7, stop: 34, leaves: [{ cue: 'fireWhoosh', gain: 1.1 }], lands: [{ cue: 'fireBoom', gain: 0.85 }],
   },
+  // ---- the other guns, each its own size: a lobbed bomb, a pistol, a rifle's quick rounds
+  bombardier: { cast: { clip: 'cannonFlash', size: 0.55 }, fly: { clip: 'shell', size: 1.2 }, arc: 0.42, land: { clip: 'blast', size: 0.72, at: 'feet' }, kick: 5, knock: 7, stop: 0, leaves: [{ cue: 'gun' }], lands: [{ cue: 'boom', gain: 0.5 }] },
+  corsairSurgeon: { cast: { clip: 'cannonFlash', size: 0.4 }, fly: { clip: 'longBall', size: 0.6 }, arc: 0, land: { clip: 'longHit', size: 0.5, at: 'through' }, kick: 4, knock: 5, stop: 0 },
+  rifleBot: { cast: { clip: 'longFlash', size: 0.45 }, fly: { clip: 'longBall', size: 0.65 }, arc: 0, land: { clip: 'longHit', size: 0.45, at: 'through' }, kick: 2, knock: 3, stop: 0 },
+  // ---- the other casters
+  astrax: { ...magic('comet', 0.62, 'cometHit', 0.55, 'feet', 'fire'), shed: { clip: 'tickBurn', size: 0.7, every: 90 } },
+  sage: magic('comet', 0.55, 'cometHit', 0.48, 'feet', 'fire'),
+  wanderer: magic('ball', 1.05, 'fire', 0.85, 'feet', 'fire'),
+  astrologer: magic('ball', 1.1, 'light', 0.85, 'middle', 'light'),
+  // (the sky answers him: a bolt comes down where his lands)
+  lightningMage: { ...magic('dart', 1.25, 'spark', 1.1, 'middle', 'lightning'), also: { clip: 'strike', size: 0.42, at: 'feet' } },
+  timeWitch: magic('dart', 1.15, 'spark', 1, 'middle', 'lightning'),
+  gorgon: magic('spit', 1.5, 'poison', 0.8, 'middle', 'poison'),
+  druid: magic('leaf', 1.55, 'forest', 0.85, 'feet', 'forest'),
+  warlock: magic('shade', 1.3, 'dark', 0.88, 'middle', 'dark'),
+  nyxara: magic('shade', 1.35, 'dark', 0.92, 'middle', 'dark'),
+  hemomancer: magic('shade', 1.2, 'blood', 0.95, 'middle', 'blood'),
+  plagueDoctor: magic('spit', 1.4, 'poison', 0.85, 'middle', 'poison'),
+  priestess: magic('ray', 1.3, 'light', 0.82, 'middle', 'light'),
+  inquisitor: magic('ray', 1.45, 'light', 0.88, 'middle', 'light'),
+  astralSphinx: magic('ray', 1.45, 'light', 0.88, 'middle', 'light'),
+  wolfBard: magic('ray', 1.15, 'light', 0.75, 'middle', 'light'),
 };
 
 /** The great shot a hero's own shot is drawn as, or none: a shot of another kind (a borrowed one, an ultimate's) keeps its own look. */

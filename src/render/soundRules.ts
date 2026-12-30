@@ -258,7 +258,7 @@ const DEATH = { bones: 'deathBones', burn: 'deathBurn', thud: 'deathThud', stone
  *  throw one too (the Queen Dragoon's), and a hero with no shot of its own broke the sound and froze the fight. */
 function leaving(unit: Unit, shot: Shot): Cued[] {
   const great = heavyShot(unit.def, shot);
-  if (great) return [...great.leaves];
+  if (great?.leaves) return [...great.leaves];
   const m = missileOf(shot, defOf(unit).name);
   if (m.look === 'arrow') return [{ cue: 'bow' }, { cue: 'arrowFly', delay: 40 }];
   if (m.look === 'bone') return [{ cue: 'throwBone' }];
@@ -355,7 +355,7 @@ export function cuesFor(b: Battle, e: BattleEvent, casts?: ReadonlyMap<number, s
         const m = missileOf(defOf(by).shot!, defOf(by).name);
         const el = impactElement(m);
         const great = heavyShot(by.def, defOf(by).shot);
-        if (great) out.push(...great.lands);
+        if (great?.lands) out.push(...great.lands);
         else if (m.look === 'arrow') out.push({ cue: 'arrowHit' });
         else if (m.look === 'bone') out.push({ cue: 'boneClatter', gain: 0.6 });
         else if (m.look === 'tracer') out.push({ cue: 'bulletHit' });

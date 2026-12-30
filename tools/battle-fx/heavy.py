@@ -85,10 +85,11 @@ def painted(k, i, n, cell):
         g.stroke([[-140, 0], [-60, 0], [2, 0], [27, 0]], [.4, 6, 9.5, .5], 'gold', 1.9, 0, i, waver=0); g.glow(rgb('ffb640'), 7, .55)
     elif k == 'longLine':
         # (the way the ball went, held in the air a moment: a white wire with a gold edge, then it frays and the smoke of it curls off)
-        x = np.linspace(-8, 520, 120); wv = [0, .6, 2, 4.5, 8, 12][i]; ph = i * .8; y = wv * np.sin(x / 41 + ph) * np.sin(x / 97 + 1)
-        g.stroke(np.stack([x, y], -1), [13, 12, 10, 8, 7, 6][i], 'powder', .9, [.3, .3, .35, .5, .66, .84][i], 2, waver=4)
-        if i < 4: g.stroke(np.stack([x, y * .4], -1), [9, 7, 4.6, 2.6][i], 'gold', [2.2, 1.9, 1.5, 1.1][i], [0, 0, .1, .4][i], 1, waver=0)
-        if i < 2: g.glow(rgb('ffb640'), 6, .5)
+        # (thin at the muzzle, thickest behind the ball: a thing going, not a beam standing)
+        x = np.linspace(0, 512, 120); wv = [0, .6, 2, 4.5, 8, 12][i]; ph = i * .8; y = wv * np.sin(x / 41 + ph) * np.sin(x / 97 + 1); far = (x / 512) ** 1.3
+        g.stroke(np.stack([x, y], -1), .6 + far * [8, 8, 7.5, 7, 6.4, 5.6][i], 'powder', .8, [.5, .5, .5, .6, .7, .84][i], 2, .3, waver=4)
+        if i < 4: g.stroke(np.stack([x, y * .4], -1), .4 + far * [5, 4.4, 3, 1.9][i], 'gold', [2., 1.8, 1.4, 1.][i], [.05, .1, .25, .5][i], 1, .3, waver=0)
+        if i < 2: g.glow(rgb('ffb640'), 4, .3)
     elif k == 'longHit':
         # (it goes in one side and out the other: a ring struck round the hole, and everything it carries thrown on along its way)
         r = np.random.default_rng(8); q = ease(.3 + t); dry = clamp((t - .3) / .7)
@@ -111,17 +112,16 @@ def painted(k, i, n, cell):
         for m in range(7): a = m * 2 * math.pi / 7 + t * 1.3; s = np.linspace(0, 1, 16); R = (14 + 70 * s) * z; g.stroke(np.stack([np.cos(a + s * 1.25) * R, np.sin(a + s * 1.25) * R], -1), 10.5 * np.sin(np.pi * (.12 + .86 * s)) * (1 - t * .55), 'fire', 1.15, dry, m, .2, waver=2)
         if i < 3: g.stroke([[-3, 0], [3, 0]], [25, 21, 12][i], 'fire', 2.4, 0, 1, waver=6); g.glow(rgb('ff7a1e'), 8, .45)
     elif k == 'cometHit':
-        # (it opens like a flower where it lands: a crown of flame curling outwards off the ground, its heart white, sparks let go above)
-        r = np.random.default_rng(14); q = [.42, .82, 1, 1.06, 1.08, 1.08, 1.06, 1.03, 1.][i]; dry = clamp((t - .32) / .68); up = 30 * clamp((t - .35) / .65)
+        # (one great mass of flame thrown up off the ground, its heart white, a ring of fire running out from under it, burning gobbets flung wide)
+        r = np.random.default_rng(14); dry = clamp((t - .32) / .68); Z = 1.42; X, Y = g.x / Z, g.y / Z
         a = np.linspace(0, 2 * math.pi, 60); R = 36 + 108 * ease(t * 1.5)
         if i < 7: g.stroke(np.stack([np.cos(a) * R, np.sin(a) * R * .34 + 4], -1), 9 * (1 - t) + 1, 'fire', 1.1, dry, 2, waver=5)
-        for back in (1, 0):
-            for m in range(8 - back):
-                x = ((m + .5) / (8 - back) - .5) * 2; H = (212 - 104 * abs(x) ** 1.3 - (0 if back else 58)) * q * r.uniform(.86, 1.08); s = np.linspace(0, 1, 18); curl = x * (74 + 34 * t) * s ** 1.7 + 8 * np.sin(s * 5 + i * 1.1 + m) * s; b = clamp(t * 1.2 - .42)
-                P = np.stack([x * 42 * (.6 + .5 * q) + curl, 8 - H * s + 30 * abs(x) * s ** 3 - up], -1); wd = (24 if back else 20) * np.sin(np.pi * (.14 + .85 * s) ** .7) * (1 - t * .62); g.stroke(P[int(b * 17):], wd[int(b * 17):], 'fire', (.78 if back else 1.08) - .22 * t, dry * .92, m + 9 * back, .2, waver=5)
-        if i < 5: g.stroke([[-20, -8], [0, -20], [20, -8]], np.array([26, 36, 26]) * [.9, 1, .82, .5, .2][i], 'fire', 2.3, [0, 0, 0, .15, .4][i], 1, waver=10)
-        for m in range(14):
-            if i: x = r.uniform(-96, 96) * (.6 + .6 * ease(t)); y = -40 - r.uniform(20, 130) * ease(t * 1.15) - 14; g.stroke([[x, y], [x * 1.04, y - 13 * (1 - t) - 2]], [3.6 * (1 - t * .7), .4], 'fire', 1.25, max(0, t - .75), m, waver=0)
+        streak = noise(64, scale=(34, 4))[((Y * 2 + 400 + i * 40).astype(int)) % 1024, ((X + 8 * np.sin(Y / 18)) * 2 + 500).astype(int) % 1024] - .5
+        g.field(paint.flame(X, Y, i, n) * Z, streak, 'fire', [30, 34, 38, 44, 52, 62, 70, 78, 84][i], clamp((t - .3) / .7))
+        if i < 5: g.stroke([[-22, -10], [0, -26], [22, -10]], np.array([27, 38, 27]) * [1, 1.1, .85, .5, .2][i], 'fire', 2.3, [0, 0, 0, .15, .4][i], 1, waver=14)
+        for m in range(11):
+            an = -math.pi * (.06 + .88 * (m + .5) / 11); f = r.uniform(96, 150) * ease(.12 + t * 1.15); c = np.array([math.cos(an) * f, math.sin(an) * f * .92 + 120 * t * t - 10]); u = np.array([math.cos(an), math.sin(an) + 1.5 * t]); L = r.uniform(20, 36) * (1 - t * .5)
+            if 0 < i < 8: g.stroke([c - u * L, c - u * L * .3, c + u * 5], [.4, 4.2 * (1 - t * .6), 6.5 * (1 - t * .6)], 'fire', 1.25, max(0, t - .6), m, waver=2)
         if i < 6: g.glow(rgb('ff5a14'), 10, .45 * (1 - t))
     return g.done()
 
