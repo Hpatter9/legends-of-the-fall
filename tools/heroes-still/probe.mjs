@@ -1,5 +1,5 @@
 // HEROES-STILL: what moves on the Heroes tab's screens. After `npm run web`: node tools/heroes-still/probe.mjs
-// For each screen (the Hero Field, a hero page's four tabs, the Hall of Heroes): every running animation (its CSS name and what it
+// For each screen (the Heroes windows, a hero page's four tabs, the Hall of Heroes): every running animation (its CSS name and what it
 // runs on), every canvas and its size, and how many frames the page asks for a second while the screen sits still.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';

@@ -1,5 +1,7 @@
 # HERO-FIELD 2: the button row gone, the locked heroes as blobs, two or three rows that span
 
+**The field is gone: the Heroes tab is a chapel of stained-glass windows now (`hero-windows.md`). Kept for its history; the war table's quest bundle still stands as told here.**
+
 The owner liked the Hero Field ([hero-field.md](hero-field.md)) and asked for four changes, given by the director:
 
 1. **The button row is gone** (Roster, Hall, Upgrade, Trophies, Gwen, Shop). The owner: "they're not needed now". No new button took

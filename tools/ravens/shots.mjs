@@ -3,7 +3,7 @@
 //   rookery-<w>    the Rookery tab (once Recruit, the Summoning Sanctum): "Send 1 raven", "Send 10 ravens", the ravens held, the odds
 //   odds-<w>       the odds sheet: "Raven odds", "A raven", "A lucky raven", "One plea or renewed oath"
 //   results-<w>    a ten-raven draw, every card turned: "The ravens return", "Replies received", pleas and renewed oaths
-//   pleas-<w>      a hero still to answer, its card on the Hero Field: "Pleas received", "To the Rookery"
+//   pleas-<w>      a hero still to answer, its window opened (HERO-WINDOWS): "Pleas received", "To the Rookery"
 //   oaths-<w>      a hero you have, its sheet: its rank by renewed oaths
 // It fails on an old word on any of these screens (summoning stone, a hero's shards, the Sanctum, the Recruit tab), a missing new word,
 // or a page error. Run after `npm run web`:  node tools/ravens/shots.mjs
@@ -74,16 +74,15 @@ for (const [w, h] of sizes) {
   await page.waitForTimeout(1500);
   await check(page, w, 'the results', [/Replies received|ravens return/, /pleas?|renewed oaths?/]);
   await page.screenshot({ path: `${OUT}/results-${w}.jpg`, quality: 85 });
-  // (a hero still to answer: its card on the Hero Field)
+  // (a hero still to answer: its window opened)
   await page.evaluate(() => window.__game.home.open());
   await shut(page);
   await toField(page);
   const kind = await page.evaluate(() => {
     const f = window.__game.home.tavern;
-    const st = f.statues.find((s) => !s.words.secret && s.words.now > 0) ?? f.statues.find((s) => !s.words.secret);
-    if (!st) return null;
-    f.openStatue(st.words);
-    return st.kind;
+    const kind = f.waiting[0];
+    if (kind) f.openOne(kind);
+    return kind ?? null;
   });
   if (!kind) problems.push(`${w}: no hero still to answer`);
   await page.waitForTimeout(800);

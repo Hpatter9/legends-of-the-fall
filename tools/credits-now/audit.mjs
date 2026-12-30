@@ -47,7 +47,7 @@ if (unused) {
   const COPIED = [
     'src/art/icon-{192,512}.png', 'src/art/icon-maskable-512.png', 'src/art/backdrop/m1_?.png', 'src/art/areas/*/bg?.png',
     'src/art/crown-terrace/*.webp', 'src/art/ui/*.{png,webp}', 'src/art/ui/{buttons,sweep,release,rune-bench}/*.webp', 'src/art/ui/tactics/*.png',
-    'src/art/{castle-remake,keep-map,hero-field,quest-board,war-table,long-road}/*.webp', 'src/art/king-field/*.{webp,png}',
+    'src/art/{castle-remake,keep-map,hero-windows,quest-board,war-table,long-road}/*.webp', 'src/art/king-field/*.{webp,png}',
     'src/art/fx/{king-disc,king-casts,spells,spells/half,blender,summon}/*.webp', 'src/art/awakened/*.png',
     'src/art/{heroes,party-faces,vista,foe-faces,eidolons,gear,shop,relics}/*.webp', 'src/art/eidolons/fx/*.{webp,png}',
     'src/art/assault/*/*.webp', 'src/art/loading/{shattered-crown.webp,crown-mask.png,crown-clouds.webp}',
