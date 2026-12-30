@@ -5,7 +5,7 @@ The owner's ask: release the game to the app store soon, without running into ma
 0.590.0 (branch `claude/store-ready`), 14 November 2026. Each item is **pass**, **fail** or **owner action**. "Fixed" marks what this
 branch changed.
 
-**Brought up to date for 0.826 by PLAY-LISTING ([play-listing.md](play-listing.md)):** the listing's words are files to copy from,
+**Brought up to date for 0.827 by PLAY-LISTING ([play-listing.md](play-listing.md)):** the listing's words are files to copy from,
 `docs/store/listing/`; the pictures are taken in one go by `node tools/store-ready/shots.mjs --write`; the Play build has no Developer
 page; and what to answer in Play Console while the Shop is off is in that note. Where this note's older parts differ, that one is right.
 The owner uploads the first build once everything planned is in, so no 0.771 or 0.822 bundle goes up: read "today's AAB" below as that release's.
@@ -67,8 +67,7 @@ release):
     for launch, then widened once the closed test's vitals are clean (section 8).
 13. **During the 14 days: on a phone from the test track.** The checks in section 6 (cold start, airplane mode, home and back, swipe
     away mid-fight, Back on each screen, backup and restore), and watch Android vitals.
-14. **Once the new battle effects are in: the fight pictures again**
-    (`node tools/store-ready/shots.mjs --write combat eidolon ultimate`).
+14. **When the game's look changes again: new screenshots** (`docs/notes/play-listing.md`). The set in `docs/store/` is of 0.827.
 15. **After the 14 days: apply for production** (Publishing overview); answer Play's questions about the test, then release to
     production.
 

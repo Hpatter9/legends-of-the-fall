@@ -24,7 +24,7 @@ and 0.823.0 bundles still have the page, so neither should go to Play.
 `npm run web && node tools/store-ready/shots.mjs --write` takes them all. The eight, in order (a store page shows the first two or three
 before a swipe):
 
-1. `combat`: a real fight mid-wave, on the Beast Packs' autumn land, the king on his disc behind
+1. `combat`: a real fight mid-wave, the Beast Packs closing on the party in their autumn land, the king on his disc behind
 2. `eidolon`: Askel's film, the Cinderhound over the host, black on stained glass
 3. `heroes`: the Heroes tab, every hero a stained-glass window
 4. `rookery`: the ravens leaving with the king's letter
@@ -37,8 +37,9 @@ before a swipe):
 Spares taken with `--all`: the Long Road's page, a hero's page and five other fights. To choose another frame, look at
 `out/store-shots/contact.jpg` and change `PICKS`.
 
-**These are of 0.826** (the closer camera, the stained-glass Heroes screen, parties of four). The three with a fight in them are to be
-taken again once the new battle effects are released: `node tools/store-ready/shots.mjs --write combat eidolon ultimate`.
+**These are of 0.827**: the three with a fight in them (`combat`, `eidolon`, `ultimate`) taken with its battle effects, the other five at
+0.826 and unchanged since. A fight does not play the same twice in the tool, so take its frames, choose, then keep those very ones:
+`node tools/store-ready/shots.mjs combat-f`, then `--write --last`.
 
 ## Play Console while the Shop is off
 
@@ -72,4 +73,5 @@ needs no change.
 - 0.823: `npm run typecheck`, the related tests, both builds, and `node tools/store-ready/dev-shots.mjs` on both at the three phone sizes.
 - 0.826: `node tools/store-ready/shots.mjs --write`, no page errors, the eight looked over by eye; `npm run typecheck`; `npm test --
   store-listing store-kit store-ready store-dev terms-page`.
+- 0.827: the fight scenes taken again, no page errors, looked over by eye; the listing's tests.
 - Not run: anything on Android; nothing was uploaded.
