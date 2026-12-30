@@ -75,6 +75,7 @@ test('never with fewer lives than one for each hero', () => {
   const five = lost(10);
   delete five.field;
   delete five.lastWave!.field;
+  five.lastWave!.roster.push({ id: 199, kind: 'warlock', grade: 1 });
   assert.equal(livesAgain(five), 5);
 });
 

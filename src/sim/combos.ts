@@ -83,7 +83,7 @@ export const COMBOS: readonly Combo[] = [
   },
   {
     id: 'shadowClan', heroes: ['samurai', 'kunoichi', 'ninjaMonk', 'karasu', 'mercenary'], name: 'The Shadow Clan', move: 'Thousand Cuts', tone: 'shadow',
-    text: 'The five flash through the field: every foe takes a storm of cuts and bleeds for 4s, and every ally is hastened for 5s',
+    text: 'They flash through the field: every foe takes a storm of cuts and bleeds for 4s, and every ally is hastened for 5s',
     beats: [{ k: 'hurt', mult: 0.77 }, { k: 'burn', mult: 0.055, ms: 4000, kind: 'bleed' }, { k: 'haste', ms: 5000 }],
   },
   {
@@ -113,7 +113,7 @@ export const COMBOS: readonly Combo[] = [
   },
   {
     id: 'bloodCourt', heroes: ['vampireLord', 'hemomancer', 'nightstalker', 'bloodGargoyle', 'dhampir'], name: 'The Night Kin', move: 'Blood Moon', tone: 'blood',
-    text: 'A blood moon rises over the field: every foe is struck and bleeds for 4s, while the five drink back a tenth of their health and every ally is hastened for 4s',
+    text: 'A blood moon rises over the field: every foe is struck and bleeds for 4s, while they drink back a tenth of their health and every ally is hastened for 4s',
     beats: [{ k: 'hurt', mult: 0.65 }, { k: 'burn', mult: 0.055, ms: 4000, kind: 'bleed' }, { k: 'mendFive', share: 0.1 }, { k: 'haste', ms: 4000 }],
   },
 ];

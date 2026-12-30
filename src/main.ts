@@ -6594,7 +6594,7 @@ class Game {
       if (ready.has(h.id)) markReady(card, () => this.tapMerge(h.id));
       if (castHero) card.append(Object.assign(document.createElement('span'), { className: 'questLock', title: `${heroName(h.kind)} must fight in this quest`, innerHTML: QUEST_LOCK }));
       // (GUEST-HERO: a guest wears a GUEST badge, and is not the party's to recycle)
-      if (h.guest) card.append(Object.assign(document.createElement('span'), { className: 'guestMark', textContent: 'Guest', title: `${heroName(h.kind)} is a guest: a sixth hero for this run only` }));
+      if (h.guest) card.append(Object.assign(document.createElement('span'), { className: 'guestMark', textContent: 'Guest', title: `${heroName(h.kind)} is a guest: one hero more, for this run only` }));
       // (FIX-EYES: a screen reader comes to it as a button, by the hero's name)
       card.setAttribute('role', 'button');
       card.tabIndex = 0;

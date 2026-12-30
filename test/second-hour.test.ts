@@ -76,8 +76,8 @@ describe('SECOND-HOUR: the Daily\'s card says whose heroes fight', () => {
     j.unlocked = ['paladin', 'cleric', 'inquisitor'];
     j.firstSteps = { done: [], ran: true };
     for (const k of dailyTheme(date)!.four) j.xp[k] = 500;
-    j.stones = 200;
-    for (let i = 0; i < 200 && !dailyTheme(date)!.four.some((k) => j.unlocked.includes(k)); i++) pullOnce(j);
+    j.stones = 600;
+    for (let i = 0; i < 600 && !dailyTheme(date)!.four.some((k) => j.unlocked.includes(k)); i++) pullOnce(j);
     const joined = dailyTheme(date)!.four.find((k) => j.unlocked.includes(k));
     assert.ok(joined, 'one of them joined');
     assert.equal(j.xp[joined!], 500);

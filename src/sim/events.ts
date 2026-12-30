@@ -242,7 +242,7 @@ export function chooseOption(run: Run, i: number): string | null {
         return 'The party has a guest already: one at a time.';
       }
       noteHired(run);
-      line = `${heroName(fx.kind)} climbs down off the cart and joins you as a guest: a sixth hero on the field, for this run only.`;
+      line = `${heroName(fx.kind)} climbs down off the cart and joins you as a guest: one hero more on the field, for this run only.`;
       break;
     case 'reroll': {
       // (the unsold wares go back under the cloth and others come out; what was bought stays sold)

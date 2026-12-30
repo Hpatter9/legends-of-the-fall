@@ -113,8 +113,11 @@ export const plainBoost = (level: number): { hp: number; atk: number } => ({
   atk: 1 + LEVEL_ATK * lastingSteps(level) + milestone(level, 'atk'),
 });
 
-/** PARTY-FOUR (docs/notes/party-four.md): how much stronger a hero is, health and attack alike, now that four do what five did. */
-export const FOUR: { lift: (level: number) => number } = { lift: () => 1 };
+/** PARTY-FOUR (docs/notes/party-four.md): how much stronger a hero is, health and attack alike, now that four do what five did: 5% by level 10
+ *  (four hire fewer kinds, so they merge sooner, and that makes up most of the fifth), 10% from level 80, where the merges count for less. */
+export const FOUR: { lift: (level: number) => number } = {
+  lift: (level) => 1 + 0.05 * Math.min(1, (level - 1) / 9) + 0.05 * Math.max(0, Math.min(1, (level - 45) / 35)),
+};
 
 /** Hp and attack multipliers of a hero kind's lasting level: `plainBoost` with PARTY-FOUR's lift. */
 export const lastingBoost = (level: number): { hp: number; atk: number } => {

@@ -59,9 +59,11 @@ export const SQUAD = 4;
 export const PARTY = { size: SQUAD };
 /** How many a run begun before PARTY-FOUR fields, to its end (`Run.field` unset). */
 export const OLD_SQUAD = 5;
-/** The Daily's own share of PARTY-FOUR: its four fight this much stronger, since most saves bring them at level 1, where `FOUR` gives nothing, and
- *  the day's foes were set against five (`docs/notes/party-four.md`). */
-export const DAILY_FOUR = { lift: 1.1 };
+/** The Daily's own share of PARTY-FOUR: its four fight this much stronger, for the day's foes were set against five and `FOUR` gives nothing at
+ *  level 1. `lift` until their ultimates open, falling to `late` once they all have: the day's foes answer the heroes' power (`dailyScale`), by about 3
+ *  before the ultimates and 5.4 with them (`docs/notes/party-four.md`). */
+export const DAILY_FOUR = { lift: 1.13, late: 1.04, from: 3, to: 5.4 };
+export const dailyLift = (scale = 1): number => DAILY_FOUR.lift + (DAILY_FOUR.late - DAILY_FOUR.lift) * Math.max(0, Math.min(1, (scale - DAILY_FOUR.from) / (DAILY_FOUR.to - DAILY_FOUR.from)));
 export const START_GOLD = 70;
 export const SUMMON_BASE = 30;
 export const SUMMON_STEP = 5;
@@ -621,7 +623,7 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
   // (the daily's foes answer the squad's lasting power, `dailyScale`)
   const ans = run.mode?.kind === 'daily' && run.mode.scale ? { hp: run.mode.scale, atk: run.mode.scale } : undefined;
   // (PARTY-FOUR: and its four are stronger for the fifth that is gone; a Daily begun with five fights as it did)
-  const day = run.mode?.kind === 'daily' && run.field !== undefined ? DAILY_FOUR.lift : 1;
+  const day = run.mode?.kind === 'daily' && run.field !== undefined ? dailyLift(run.mode.scale) : 1;
   const { atk, hp, mana, relics } = fightRelics(rl);
   const section = chainOf(run)?.[run.stage - 1];
   // (a themed daily: its twist on every wave, its featured trait, and a swarm's thin foes)

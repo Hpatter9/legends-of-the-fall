@@ -20,7 +20,7 @@ const arg = (n: string): string | undefined => (process.argv.includes(n) ? proce
 const GAMES = Number(arg('--games') ?? 60);
 const [part, parts] = (arg('--part') ?? '0/1').split('/').map(Number);
 if (arg('--size')) PARTY.size = Number(arg('--size'));
-if (arg('--day')) DAILY_FOUR.lift = Number(arg('--day'));
+if (arg('--day')) DAILY_FOUR.lift = DAILY_FOUR.late = Number(arg('--day'));
 if (arg('--lift')) FOUR.lift = () => Number(arg('--lift'));
 
 function castleAt(level: number): Castle {

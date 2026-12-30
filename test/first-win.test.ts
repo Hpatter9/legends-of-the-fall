@@ -59,7 +59,7 @@ describe('FIRST-WIN: the fight after the first win', () => {
   it('the camp says it in one line, with one way to grow', () => {
     const m = winner();
     m.stones = 0;
-    assert.match(firstWinLine(m, fair, false)!, /^Next: the Daily, against the .+: you can win it with the day's five\. Your own heroes grow on the Orc Warband\.$/);
+    assert.match(firstWinLine(m, fair, false)!, /^Next: the Daily, against the .+: you can win it with the day's four\. Your own heroes grow on the Orc Warband\.$/);
     assert.match(firstWinLine(m, hard, true)!, /^Next: the Orc Warband again: you can win it/);
     m.stones = 2;
     m.castle.sanctum = 1;
