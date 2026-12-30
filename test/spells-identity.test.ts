@@ -115,6 +115,8 @@ import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
 import { FOES_TIRE } from '../src/sim/foesTire';
 import { RUNE_FLOOR } from '../src/sim/runGear';
 import { RUN_EVENTS } from '../src/sim/events';
+import { FOUR } from '../src/sim/levels';
+import { PARTY } from '../src/sim/run';
 
 // (the events between a run's waves are off in the game (OWNER-LIST B, `RUN_EVENTS`); this file keeps their rules (and the fights recorded with them), run with them on, for their return)
 before(() => void (RUN_EVENTS.on = true));
@@ -150,6 +152,10 @@ ARCANA_SHARE.on = false;
 // (FOES-TIRE: nor did the foes' healing fade as a fight went on, `foesTire.ts`: off here, so a long fight against a foe that heals plays as
 // recorded; the rule has its own tests in `foes-tire.test.ts`.)
 FOES_TIRE.on = false;
+// (PARTY-FOUR: nor did a run field four heroes, each a little stronger, `docs/notes/party-four.md`: the size and the lift are put back here, so
+//  every fight plays as recorded. The rule is held by its own test, `party-four`.)
+FOUR.lift = () => 1;
+PARTY.size = 5;
 
 // (ONE-OF-EACH, the owner's rule of one unit of a hero on the field, docs/notes/one-of-each.md, re-recorded `army` and `daily`: the greedy player
 // fields one of each kind, where it fielded two of a kind before; `daily` again for its foes' new start, `DAILY_START` 0.565; every other
@@ -214,6 +220,8 @@ function recordedStrengths<T>(fn: () => T): T {
 // (TRUE-SPEED, the owner's yes, docs/notes/fix-paid-moves.md, re-recorded field1, field30, armyFoes, spells, lands, daily, heroes1, heroes10, heroes30, field1Others, field30Others, heroes1Others, heroes10Others, heroes30Others:
 // speed bonuses give their full amount now, which moved none of these, but with it the Fire Wizard's base attack went from 33 to 35 and the
 // Tyrant's base health from 262 to 248, and these are the scenarios that field one or the other; bosses and army kept their hashes)
+// (PARTY-FOUR, the owner's ask for a party of four, docs/notes/party-four.md, re-recorded `daily` alone: its four start the day a hero short and
+// stronger; with the size and the lift put back every other scenario keeps its hash)
 test('every mode, and every hero at level 1, 10 and 30, plays as recorded; and with the healers left out, exactly as on main', () => {
   BOSS_BIG.on = false;
   // (DEPTH-BUILD: and the bosses' weaknesses, which came after these were recorded, `weakness.ts`)

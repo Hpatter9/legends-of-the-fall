@@ -33,7 +33,7 @@ import { startQuestBattle } from '../src/sim/questRun';
 import { saveFigures } from '../src/sim/rankStep';
 import { rankUp } from '../src/sim/rankUp';
 import { startRoad } from '../src/sim/road';
-import { armyRun, boostOf, recruit, startStage, type Owned, type Run } from '../src/sim/run';
+import { armyRun, boostOf, dailyLift, recruit, startStage, type Owned, type Run } from '../src/sim/run';
 import { runKitStats } from '../src/sim/runGear';
 import { LEVEL_STEPS, LV5_POW, MAX_USE, SUMMON_BEAST, USE_AT, direShare, levelSlot, levelSteps, settleSkillUse, skillLevelOf, useShare, MAX_LEVEL as MAX_SKILL_LEVEL } from '../src/sim/skillLevels';
 import { TOME_WARES, bookPrice, buyWare, stockOf } from '../src/sim/stall';
@@ -165,8 +165,10 @@ test('levels: every level is paid in the fight, the first and the last, in every
   for (const mode of MODES) {
     const x = inFight(mode, m, 'knight');
     assert.equal(x.u.level, 37, `${mode}: level 37`);
-    assert.equal(x.hp, army.hp, `${mode}: the level's health`);
-    assert.ok(Math.abs(x.atk - army.atk) < 1e-9, `${mode}: the level's attack`);
+    // (PARTY-FOUR: but the Daily's four are stronger by its own lift, for the fifth its foes were set against)
+    const day = mode === 'daily' ? dailyLift() : 1;
+    assert.ok(Math.abs(x.hp - army.hp * day) <= 1, `${mode}: the level's health`);
+    assert.ok(Math.abs(x.atk - army.atk * day) < 1e-9, `${mode}: the level's attack`);
   }
 });
 

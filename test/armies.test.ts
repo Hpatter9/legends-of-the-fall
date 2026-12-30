@@ -49,9 +49,11 @@ const store = () => {
 };
 
 /** How many of `n` attempts at an army, from wave 1, with the starting five all at `level`, beat the last boss. */
+/** The starting heroes a party of four takes (PARTY-FOUR). */
+const FOUR_KINDS = HEROES.slice(0, 4);
 function clearRate(army: string, level: number, n = 8, from = 0): number {
   let wins = 0;
-  for (let i = from; i < from + n; i++) if (playArmy(savedAt(level, HEROES, i + 1), army, 900 + i, HEROES).cleared) wins++;
+  for (let i = from; i < from + n; i++) if (playArmy(savedAt(level, FOUR_KINDS, i + 1), army, 900 + i, FOUR_KINDS).cleared) wins++;
   return wins / n;
 }
 

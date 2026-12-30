@@ -40,7 +40,7 @@ test('the sweep itself crosses the New Year, 28 February 2027 into March, and 29
   assert.equal(SPAN[SPAN.indexOf(20280229) + 1], 20280301);
 });
 
-test('every day has a daily: a theme, its five heroes, ten waves and a boss with a name; never the same host army or land two days running, no theme back within the gap', () => {
+test('every day has a daily: a theme, its four heroes, ten waves and a boss with a name; never the same host army or land two days running, no theme back within the gap', () => {
   const last = new Map<string, number>();
   let before: ReturnType<typeof dailyTheme> = null;
   for (const date of SPAN) {
@@ -51,7 +51,7 @@ test('every day has a daily: a theme, its five heroes, ten waves and a boss with
     assert.equal(army.waves.length, DAILY_WAVES);
     assert.ok(dailyBossName(date).length > 0);
     const run = dailyRun(date);
-    assert.equal(run.squad.length, 5);
+    assert.equal(run.squad.length, 4);
     assert.ok(Number.isFinite(run.seed));
     if (before) {
       assert.notEqual(t.host, before.host, `${date} has yesterday's host army`);

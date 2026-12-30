@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readyBattle } from './helpers';
 import { fight, playOut, stepBattle, heroesPlaced, type Battle } from '../src/sim/battle';
 import { DUCHESS_KIT, DUCHESS_LEVEL, DUCHESS_ODDS, duchessDue, duchessIn, duchessModeOk, duchessRolls, joinDuchess } from '../src/sim/duchessFight';
-import { lastingBoost } from '../src/sim/levels';
+import { plainBoost } from '../src/sim/levels';
 import { ratingOf } from '../src/sim/stars';
 import { fightXp } from '../src/sim/levels';
 import { armyRun, startStage } from '../src/sim/run';
@@ -40,7 +40,7 @@ test('a fight told to bring her has her join as it begins, at level 100, beside 
   assert.ok(me, 'she has joined');
   assert.equal(me.level, DUCHESS_LEVEL);
   assert.equal(me.side, 'hero');
-  assert.equal(me.maxHp, Math.round(UNITS.duchess.hp * lastingBoost(DUCHESS_LEVEL).hp));
+  assert.equal(me.maxHp, Math.round(UNITS.duchess.hp * plainBoost(DUCHESS_LEVEL).hp));
   assert.ok(me.v >= b.board.d - 3, 'on the heroes\' rows');
   assert.equal(heroesPlaced(b), placed, 'she is not one of the placed heroes');
   assert.ok(stepBattle(b).some((e) => e.kind === 'duchess'), 'the page is told');

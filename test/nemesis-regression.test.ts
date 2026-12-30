@@ -10,7 +10,8 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { ARCANA_SHARE } from '../src/sim/abilities';
 import { fight, playOut, BLOW_EVEN, MOVE_EVEN } from '../src/sim/battle';
-import { armyRun, finish, noteFight, startStage } from '../src/sim/run';
+import { FOUR } from '../src/sim/levels';
+import { armyRun, finish, noteFight, PARTY, startStage } from '../src/sim/run';
 import { autoDeploy, autoRound } from '../src/sim/autoplay';
 import { maybeSpells, savedAt } from '../tools/autoplay';
 import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
@@ -57,6 +58,10 @@ ARCANA_SHARE.on = false;
 // (FOES-TIRE: nor did the foes' healing fade as a fight went on, `foesTire.ts`: off here, so a long fight against a foe that heals plays as
 // recorded; the rule has its own tests in `foes-tire.test.ts`.)
 FOES_TIRE.on = false;
+// (PARTY-FOUR: nor did a run field four heroes, each a little stronger, `docs/notes/party-four.md`: the size and the lift are put back here, so
+//  every fight plays as recorded. The rule is held by its own test, `party-four`.)
+FOUR.lift = () => 1;
+PARTY.size = 5;
 
 const party = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
 

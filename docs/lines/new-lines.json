@@ -16241,7 +16241,7 @@
  },
  "duchess_shoe": {
   "deed": "Clear an army with 5 lives or fewer left",
-  "hint": "It is not won by the strong. Go out with fewer than five heroes, and come home."
+  "hint": "It is not won by the strong. Go out with less left than you would like, and come home."
  },
  "duchess_road": {
   "lost": [

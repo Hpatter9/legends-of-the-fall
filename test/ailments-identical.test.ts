@@ -61,6 +61,8 @@ import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
 import { FOES_TIRE } from '../src/sim/foesTire';
 import { RUNE_FLOOR } from '../src/sim/runGear';
 import { RUN_EVENTS } from '../src/sim/events';
+import { FOUR } from '../src/sim/levels';
+import { PARTY } from '../src/sim/run';
 
 // (the events between a run's waves are off in the game (OWNER-LIST B, `RUN_EVENTS`); this file keeps their rules (and the fights recorded with them), run with them on, for their return)
 before(() => void (RUN_EVENTS.on = true));
@@ -96,6 +98,10 @@ ARCANA_SHARE.on = false;
 // (FOES-TIRE: nor did the foes' healing fade as a fight went on, `foesTire.ts`: off here, so a long fight against a foe that heals plays as
 // recorded; the rule has its own tests in `foes-tire.test.ts`.)
 FOES_TIRE.on = false;
+// (PARTY-FOUR: nor did a run field four heroes, each a little stronger, `docs/notes/party-four.md`: the size and the lift are put back here, so
+//  every fight plays as recorded. The rule is held by its own test, `party-four`.)
+FOUR.lift = () => 1;
+PARTY.size = 5;
 
 // (MERGE-TWO, the owner's change to merging, re-recorded the three scenarios that hire and merge: `army`, `daily` and `tower` (two of a kind merge,
 // by the greedy player's Auto merge, and the spire's foes grow faster); every other scenario's hash is the one recorded on main)
@@ -180,6 +186,8 @@ FOES_TIRE.on = false;
 // (TRUE-SPEED, the owner's yes, docs/notes/fix-paid-moves.md, re-recorded field1, field30, armyFoes, spells, lands, daily:
 // speed bonuses give their full amount now, which moved none of these, but with it the Fire Wizard's base attack went from 33 to 35 and the
 // Tyrant's base health from 262 to 248, and these are the scenarios that field one or the other; bosses and army kept their hashes)
+// (PARTY-FOUR, the owner's ask for a party of four, docs/notes/party-four.md, re-recorded `daily` alone: its four start the day a hero short and
+// stronger; with the size and the lift put back every other scenario keeps its hash)
 test('with the new ailments off, every mode plays as it did before the ailment model', () => {
   const was = AILMENT_SWITCH.on;
   const infernal = ARMIES.find((a) => a.id === 'infernal') as unknown as { start: number };

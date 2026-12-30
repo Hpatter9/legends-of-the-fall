@@ -62,7 +62,7 @@ const save = (): Meta => {
   for (const k of HEROES) m.xp[k] = xpFor(10);
   return m;
 };
-/** A quest battle the starting five may fight, with no rules of its own: its quest taken, as the board takes one. */
+/** A quest battle the first four may fight, with no rules of its own: its quest taken, as the board takes one. */
 const QUEST = (() => {
   for (const q of QUESTS) {
     if (q.goal?.kind !== 'battle') continue;
@@ -71,9 +71,9 @@ const QUEST = (() => {
     const m = save();
     m.quests = blankQuests();
     m.quests.active.push({ id: q.id, progress: 0, took: DAY });
-    if (startQuestBattle(m, qb.id, HEROES)) return { quest: q.id, battle: qb.id };
+    if (startQuestBattle(m, qb.id, HEROES.slice(0, 4))) return { quest: q.id, battle: qb.id };
   }
-  throw new Error('no plain quest battle for the starting five');
+  throw new Error('no plain quest battle for the first four');
 })();
 
 /** A run of a mode at its first wave, its warband hired by the game's own Auto (gold enough for a whole party). */
@@ -85,7 +85,7 @@ function runOf(mode: Mode, m: Meta): Run {
   else {
     m.quests = blankQuests();
     m.quests.active.push({ id: QUEST.quest, progress: 0, took: DAY });
-    run = startQuestBattle(m, QUEST.battle, HEROES)!;
+    run = startQuestBattle(m, QUEST.battle, HEROES.slice(0, 4))!;
   }
   run.gold += 3000;
   autoRound(run, m, false);
