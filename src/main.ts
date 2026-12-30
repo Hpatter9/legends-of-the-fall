@@ -282,7 +282,7 @@ import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './
 import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, hushMoment, listenForTaps, play, playAll, playEvents, setScene, setup, startFight } from './render/sound';
 import { endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
-import { colLeft, viewH, viewW } from './viewport';
+import { colLeft, viewH, viewW, winH, winW } from './viewport';
 import { installTapGuard } from './tapGuard';
 import { guardRuns, installPopupGuard } from './popupGuard';
 import { CHAINS } from './sim/eidolonChainData';
@@ -496,7 +496,7 @@ class Game {
   private livesShown = -1;
   /** A won wave with more to come (WAVE-RECAP): its short card rides over the march, see-through, and goes by itself once the party has arrived. `wait` counts the ms since
    *  nothing held it (the march, a cinematic, the home screen), `marched` whether a march was seen. Null otherwise. */
-  private passing: { wait: number; marched: boolean; shown: number; read: number } | null = null;
+  private passing: { wait: number; marched: boolean; shown: number; read: number; going?: boolean } | null = null;
   /** The settled wave's short card (WAVE-RECAP): its number, its count of waves, and the moments worth a line; null for a card that keeps the full report. */
   private waveCard: (WaveMoments & { wave: number; of: number | null; title?: string }) | null = null;
   /** JRPG-RECAP: the results screen's data once a fight is settled, and its player once the card is up. */
@@ -1655,6 +1655,9 @@ class Game {
     this.walking.clear();
     // (MARCH-STAYS: the party marched here: the picture on the screen now, for the camera to ease from, below)
     const marchView = this.marchedFrom && this.marchedFrom === this.b && !reducedMotion() ? { k: this.scale * this.zoom, baseX: this.baseX, baseY: this.baseY } : null;
+    // (WAVE-START: and after a march the page is measured now, before anything of the deploy is written to it: measured where the deploy
+    //  is laid out, below, everything written since had the whole page laid out afresh in the middle of this frame)
+    const seen = marchView ? this.measurePage() : undefined;
     // (Duchess the goat may join one fight in a thousand: the test page's `?duchess=1` always brings her, `duchessFight.ts`)
     diagMark('the next board built');
     // (LAST-WAVE RETRY: an army's last wave opens: the run is kept with itself as it stands, for the one more try)
@@ -1710,7 +1713,7 @@ class Game {
     // eases in on the placement rows, DEPLOY-ZOOM)
     this.manualCam = false;
     this.zoom = this.tzoom = 1;
-    diagTimed('the page laid out', () => this.layout());
+    diagTimed('the page laid out', () => this.layout(seen));
     // (MARCH-STAYS: the deploy's layout cut the camera to its own framing in one frame (the bench and the Fight button take the lower
     // page, the board is fitted afresh): after a march the camera starts instead from the very picture that was on the screen, and
     // the deploy's own eases carry it to the placement rows. No work is added: three numbers. Reduced motion keeps the cut)
@@ -1722,7 +1725,12 @@ class Game {
       this.place();
     }
     this.revealDestination();
-    diagTimed('the page refreshed (bench, portraits)', () => this.refresh());
+    this.openingDeploy = !!marchView;
+    try {
+      diagTimed('the page refreshed (bench, portraits)', () => this.refresh());
+    } finally {
+      this.openingDeploy = false;
+    }
     // (a fight's cinematics come before the boss's own card: an army's first march, Mythic opened, the daily's boss ...)
     const due = this.setupMoments().filter((m) => this.scenesOn() && dueScene(this.meta, m));
     if (due.length) void Promise.all(due.map((m) => this.queueScene(m))).then(() => this.startIntro(true));
@@ -3038,6 +3046,12 @@ class Game {
       this.app.ticker.stop();
       return;
     }
+    // (WAVE-START: the bench of a deploy that opened on the last frame)
+    if (this.oweBench)
+      this.guard('the deploy\'s bench', () => {
+        this.drawBench();
+        this.lightChosen();
+      });
     // (WAVE-DELAY: a gap of half a second or more since the last frame is kept for the Diagnostics page: `diag.ts`)
     diagFrame(b.phase);
     // (KING-FIRST 8: the king behind the rows, through the deploy and the fight; not in a duel or on the march)
@@ -3074,7 +3088,9 @@ class Game {
       keptNeed(this.keptPredicted());
     }
     // (EIDOLON-JOIN: nor under a show: a wave won on an Eidolon's strike is no fight any more, and its blow is still on the screen)
-    readyStep(this.app.renderer, b.phase === 'fight' || this.eid.playing || !!this.ultm.queue.current, true, quiet(this.stillFrames), this.eid.covered || ((b.phase === 'fight' || (b.phase === 'deploy' && !this.chain.active)) && !this.eid.playing && !this.ultm.queue.current));
+    readyStep(this.app.renderer, b.phase === 'fight' || this.eid.playing || !!this.ultm.queue.current, true, quiet(this.stillFrames), this.eid.covered || ((b.phase === 'fight' || ((b.phase === 'deploy' || b.phase === 'won') && !this.chain.active)) && !this.eid.playing && !this.ultm.queue.current));
+    // (WAVE-START: and as the party stands on its tiles before the deploy: the next foes' sheets, already decoded, went up in the deploy's
+    //  first frame when the stand had too few still ones)
     // (SWING-READY: the eased frames of the first swings, a sheet at a time and never under a march or a show, but for a call's film,
     //  which covers the board)
     if (this.eid.covered || (!this.chain.active && !this.eid.playing && !this.ultm.queue.current)) easeNext(this.swingers);
@@ -3833,9 +3849,9 @@ class Game {
   }
 
   /** Fit the board into the room the bench and the top bar leave: it is zoomed in and panned. */
-  private layout(): void {
+  /** What the page's parts leave of the screen for the board, measured (`layout`): its top and its foot. The camera's room is measured with it. */
+  private measurePage(): { head: number; foot: number } {
     this.box = null;
-    this.weather.resize(this.app.screen.width, this.app.screen.height);
     const panel = $('panel').getBoundingClientRect();
     const { below, barBottom } = this.placeTopHud();
     const bar = $('bossBar');
@@ -3844,6 +3860,15 @@ class Game {
     // through it below)
     const hover = $('runeBand').hidden ? null : $('runeHover').getBoundingClientRect();
     const foot = hover && hover.height ? Math.min(panel.top, hover.top) : panel.top;
+    this.measureSafeRect(true);
+    this.canvasBox();
+    return { head, foot };
+  }
+
+  /** `seen`: the page as it was measured earlier in this frame; what has changed since is told by the browser (`watchTopHud`). */
+  private layout(seen = this.measurePage()): void {
+    this.weather.resize(this.app.screen.width, this.app.screen.height);
+    const { head, foot } = seen;
     const area = { x: 0, y: head, w: viewW(), h: foot - head };
     const b = this.b.board;
     let x0 = Infinity;
@@ -3871,7 +3896,6 @@ class Game {
     this.world.scale.set(k);
     this.ghost.scale.set(k);
     this.area = area;
-    this.measureSafeRect(true);
     // (BATTLE-VISTA: where the board's middle rests on the screen, which the depth's plateau is laid under)
     setVistaRest((this.safe.y + this.safe.h / 2) / viewH());
     const scenic = landmarkBounds(b, { rot: chainOf(this.run)?.[this.run.stage - 1]?.rot ?? 0, ou: 0, ov: 0, w: b.w, d: b.d });
@@ -5491,6 +5515,7 @@ class Game {
   private stepPassing(dt: number): void {
     const p = this.passing;
     const card = $('result');
+    if (p?.going) return this.goOn();
     if (!p || card.hidden) return;
     p.shown += dt;
     if (document.body.dataset.move) p.marched = true;
@@ -5590,9 +5615,14 @@ class Game {
     $('result').classList.remove('jr');
   }
 
-  /** The short card is done: the next wave. */
+  /** The short card is done: it is closed now, and the next wave's deploy opens on the next frame (WAVE-START: the page has been laid out
+   *  without the card by then, so the deploy can measure it for nothing). */
   private passOn(): void {
     if (!this.passing) return;
+    this.passing.going = true;
+    this.closeResult();
+  }
+  private goOn(): void {
     this.passing = null;
     // (the card's own look is dropped here)
     $('result').classList.remove('passing', 'leaving');
@@ -6621,7 +6651,7 @@ class Game {
       },
       changed: (kinds) => this.refitRunes(kinds),
       // (the drop's show: a rune that floated up from a foe comes back up from the bottom of the screen to its place)
-      arriveFrom: () => ({ x: innerWidth / 2, y: innerHeight + 40 }),
+      arriveFrom: () => ({ x: winW() / 2, y: winH() + 40 }),
       holding: (id) => this.runeOrbit.hold(id),
     });
     $('satchelBtn').addEventListener('click', () => this.openSatchel());
@@ -6702,13 +6732,13 @@ class Game {
     // came into the bag some other way (taken off a hero, handed back), which would hang as a drop with nowhere to rise)
     const got = dropsShown(this.run.dropped ?? [], before, runes.bag);
     if (!got.length) return;
-    const at = this.lastFoeAt ?? { x: innerWidth / 2, y: innerHeight * 0.4 };
+    const at = this.lastFoeAt ?? { x: winW() / 2, y: winH() * 0.4 };
     // (RUNE-FLOAT 2: anchored in the world: where the foe's tile is on the screen now, until that board is taken down)
     const world = this.lastFoeAt?.world;
     const anchor = world
       ? () => {
           if (world.layer.destroyed || !world.layer.parent) return null;
-          const box = this.app.canvas.getBoundingClientRect();
+          const box = this.canvasBox();
           const k = box.width / (this.app.renderer.screen.width || box.width);
           const g = world.layer.toGlobal({ x: world.x, y: world.y });
           return { x: box.left + g.x * k, y: box.top + g.y * k };
@@ -7318,10 +7348,10 @@ class Game {
     if (!result.hidden) this.drawHeld(held);
     this.frameResult();
     this.refreshAuto();
-    this.buildBench();
     this.markTiles();
-    this.refreshBench();
-    this.refreshTraits();
+    // (WAVE-START: as a deploy opens after a march, the bench's cards, the runes' row and the synergies are made on the next frame)
+    this.oweBench = this.openingDeploy;
+    if (!this.oweBench) this.drawBench();
     this.events.drawStrip(run);
     // (THUMB-HUD: a chosen hero's matches lit, on the board and the bench as it now stands; none once the fight is on)
     this.lightChosen();
@@ -7448,6 +7478,16 @@ class Game {
           : counts.length
             ? 'Different heroes of a trait wake its perks: tap a trait for its three'
             : '';
+  }
+
+  /** WAVE-START: the deploy is opening after a march, in this frame; and the bench is still to be drawn, on the next. */
+  private openingDeploy = false;
+  private oweBench = false;
+  private drawBench(): void {
+    this.oweBench = false;
+    this.buildBench();
+    this.refreshBench();
+    this.refreshTraits();
   }
 
   private refreshBench(): void {
