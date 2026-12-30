@@ -36,6 +36,8 @@ export const FALL_EVE: Scene = {
     },
     {
       cam: wide(250, 215),
+      // (under a roof: the graveyard's rain stays outside)
+      weather: 'none',
       ...shoot('wide', undefined, 'still', 'dissolve'),
       acts: [
         { who: 'king', enter: 350, from: 430 },
@@ -54,6 +56,7 @@ export const FALL_EVE: Scene = {
     },
     {
       cam: { on: 'gabriela' },
+      weather: 'none',
       ...shoot('close', 'gabriela', 'pushIn'),
       fx: ['rumble'],
       cue: 'earthRumble',
@@ -61,6 +64,7 @@ export const FALL_EVE: Scene = {
     },
     {
       cam: wide(250, 215),
+      weather: 'none',
       ...shoot('wide', undefined, 'still'),
       fx: ['rumble'],
       lines: [
