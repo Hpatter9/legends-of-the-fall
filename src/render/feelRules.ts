@@ -2,6 +2,7 @@
 // to the next, how long the fight holds on a great blow, how the struck squash and light up, and how a foe falls by what felled it.
 // Looks only: nothing here is read by the fight's own rules. No Pixi and no DOM, so the tests can read it.
 
+import type { DecalName } from './boardLifeRules';
 import type { Element } from './fxRules';
 
 /** Each part, on or off. (The film tool lays one part beside its absence by naming those to leave out: `window.__feelOff`.) */
@@ -131,3 +132,47 @@ export function fallPose(how: Fell, ms: number, still = false): FallPose {
 }
 /** When, of its fall, the frozen body breaks. */
 export const SHATTER_AT = 0.45;
+
+/* ------------------------------------------------------------------ marks left behind */
+
+/** What a landing leaves on its tile: a decal of the land's sheet, its colour, whether it is laid as light (frost, holy light), and the glow it
+ *  has at first, which cools in `GLOW_MS`. */
+export interface MarkLook { name: DecalName; tint: number; add?: true; glow?: number; smoke?: true }
+export const MARK_GLOW_MS = 3000;
+export const MARKS: Partial<Record<Element | 'shell' | 'ash', MarkLook>> = {
+  fire: { name: 'embers', tint: 0x6e6460, glow: 0xff7a24, smoke: true },
+  ash: { name: 'ashPatch', tint: 0xa8a4a0, glow: 0xff6a18, smoke: true },
+  ice: { name: 'ashPatch', tint: 0x8fd4ff, add: true, glow: 0xb0e8ff },
+  lightning: { name: 'scorch', tint: 0x74747e, glow: 0x88b0ff, smoke: true },
+  dark: { name: 'scorch', tint: 0x6a3ab0, glow: 0x8a40ff },
+  poison: { name: 'mudSplash', tint: 0x9be04a, glow: 0x6aa020 },
+  forest: { name: 'mudSplash', tint: 0x86c04a },
+  light: { name: 'scorch', tint: 0xffe08a, add: true, glow: 0xffe9a0 },
+  earth: { name: 'cracks', tint: 0xffffff },
+  shell: { name: 'cracks', tint: 0xc8b8a8, glow: 0xff8a30, smoke: true },
+};
+/** The king's spells that strike the ground, by their id. */
+export const SPELL_MARKS: ReadonlySet<string> = new Set(['frost', 'deepfreeze', 'smite', 'inferno', 'lance', 'chain']);
+/** Whether a landing is great enough to leave one: a scratch leaves nothing, and what fells always does. */
+export const marks = (share: number, killed: boolean): boolean => killed || share >= 0.14;
+
+/* ------------------------------------------------------------------ light from spells */
+
+/** How strongly each stuff lights what is round it (a blade and an arrow give none; poison and leaves a little). */
+export const SHINE: Partial<Record<Element, number>> = { fire: 1, lightning: 1, light: 0.95, ice: 0.75, dark: 0.7, poison: 0.5, forest: 0.4 };
+/** Most lights at once, on a phone and with the battery saver. */
+export const LIGHTS = { MOST: 8, SAVER: 3, FLOOR: 0.72 } as const;
+
+/** How bright a light is, `k` of its life: up quickly, then slowly away. */
+export const lightAt = (k: number): number => (k <= 0 || k >= 1 ? 0 : k < 0.12 ? ease(k / 0.12) : (1 - (k - 0.12) / 0.88) ** 1.6);
+
+/** How much of a light `r` wide falls on a fighter (dx, dy) from its middle, the ground lying at half its depth. */
+export function shareOf(dx: number, dy: number, r: number): number {
+  const d = Math.hypot(dx, dy * 1.7) / r;
+  return d >= 1 ? 0 : (1 - d) ** 1.3;
+}
+/** A gathering light: slow, then swift, and out at once with the blow. */
+export const growAt = (k: number): number => (k <= 0 || k >= 1 ? 0 : k < 0.87 ? (k / 0.87) ** 1.7 : 1 - ease((k - 0.87) / 0.13));
+/** How high one thrown off its feet stands `ms` after, of the `high` it is thrown. */
+export const HOP_MS = 420;
+export const hop = (ms: number): number => (ms <= 0 || ms >= HOP_MS ? 0 : Math.sin(Math.PI * (ms / HOP_MS) ** 0.8));

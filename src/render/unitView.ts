@@ -35,7 +35,7 @@ import { heroLook, rearView, formScale } from './heroFacing';
 import { breathes, emitOffset, emitWorld, reachOffset, ultEmitOffset } from './emitRules';
 import { VFX } from './vfxArt';
 import { paintSprite } from './cinematicArt';
-import { FALL_MS, FLASH_MS, fallPose, flashAt, SQUASH_MS, squash, type Fell } from './feelRules';
+import { FALL_MS, FLASH_MS, fallPose, flashAt, HOP_MS, hop, SQUASH_MS, squash, type Fell } from './feelRules';
 import { deathKind, maxStatuses, statusesOf } from './fxRules';
 import { saverOn } from '../settings';
 import { badgeOf } from '../sim/levels';
@@ -648,6 +648,11 @@ export class UnitSprite {
       this.body.y -= fallen.lift;
       this.body.rotation += fallen.rot * this.felled!.way;
     }
+    if (this.thrownUp) {
+      const ms = Date.now() - this.thrownUp.real;
+      if (ms >= HOP_MS) this.thrownUp = null;
+      else this.body.y -= this.thrownUp.high * hop(ms);
+    }
     if (this.thrown) this.body.x += this.thrown.x;
     this.body.visible = !this.thrown?.hid;
     if (this.plainAura) {
@@ -727,7 +732,10 @@ export class UnitSprite {
       if (kind === 'burn') this.body.tint = mixTint(0xffffff, 0x2a1008, k);
       else if (kind === 'stone') this.body.tint = mixTint(0xffffff, 0x8e9488, k);
     }
-    this.lightUp(fallen ? fallen.glow : this.hit && !this.reduced?.matches ? flashAt(since, this.hit.f) : 0, fallen ? fallen.glowTint : this.hit?.tint ?? 0xffffff);
+    const flash = fallen ? fallen.glow : this.hit && !this.reduced?.matches ? flashAt(since, this.hit.f) : 0;
+    // (a spell going off near it: its own picture added over itself in that colour, no filter)
+    if (flash <= 0.12 && this.shine > 0.02) this.lightUp(this.shine, this.shineTint, true);
+    else this.lightUp(flash, fallen ? fallen.glowTint : this.hit?.tint ?? 0xffffff);
     this.flash = Math.max(0, this.flash - 0.2);
     this.drawStatuses(u, t, dx);
     this.kx *= 0.8;
@@ -925,7 +933,8 @@ export class UnitSprite {
     this.barKey = '';
     this.kx = this.ky = this.flash = 0;
     this.popAt = this.burstAt = -1;
-    this.hit = this.felled = null;
+    this.hit = this.felled = this.thrownUp = null;
+    this.shine = 0;
     this.lightUp(0, 0xffffff);
     this.root.alpha = 1;
     this.root.visible = true;
@@ -935,6 +944,13 @@ export class UnitSprite {
   }
 
   /** A blow pushes it a little way along (dx, dy), and it eases back. */
+  /** BATTLE-SENSE: an ultimate has struck it: lit, pressed, and thrown `high` px off its feet (by the page's clock: the fight is held). */
+  hurlUp(high: number, tint: number, way: number): void {
+    this.struck(1, tint, way);
+    this.thrownUp = { high, real: Date.now() };
+  }
+  private thrownUp: { high: number; real: number } | null = null;
+
   /** BATTLE-SENSE: a blow has landed: how hard (0 to 1), the colour it lights the body in, and the way it came (1 rightward, -1 left). */
   struck(f: number, tint: number, way: number): void {
     // (a small blow does not cut a great one's short)
@@ -963,7 +979,11 @@ export class UnitSprite {
   }
 
   /** The light laid over the body: a blow's, or its fall's. */
-  private lightUp(strength: number, tint: number): void {
+  /** BATTLE-SENSE: how strongly a spell nearby lights it now, and in what colour (`Fx.stepLights`, each frame; 0: not at all). */
+  shine = 0;
+  shineTint = 0xffffff;
+
+  private lightUp(strength: number, tint: number, soft = false): void {
     if (strength <= 0.01) {
       if (this.lit) this.lit.visible = false;
       this.unlight();
@@ -981,7 +1001,8 @@ export class UnitSprite {
     l.position.copyFrom(this.body.position);
     l.scale.copyFrom(this.body.scale);
     l.rotation = this.body.rotation;
-    if (!this.litFlat && litNow < (saverOn() ? 1 : LIT_MOST)) {
+    if (soft) this.unlight();
+    else if (!this.litFlat && litNow < (saverOn() ? 1 : LIT_MOST)) {
       litNow++;
       this.litFlat = true;
     }

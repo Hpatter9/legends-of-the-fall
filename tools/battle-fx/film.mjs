@@ -145,6 +145,7 @@ else {
   enc = new Promise((ok) => ff.on('close', ok));
 }
 const MS = 1000 / FPS;
+let ULT = opt('--ult', '') ? opt('--ult', '').split('@') : null;
 // (`--spells`: for looking at the king's spells: each on the foe nearest the heroes, the fighters hard to fell, and where each landed in the log)
 if (has('--spells')) await page.evaluate(() => { window.__near = true; for (const u of window.__game.b.units) { u.maxHp *= u.side === 'foe' ? 30 : 6; u.hp = u.side === 'foe' ? u.maxHp : Math.round(u.maxHp * 0.5); } });
 // (`--frail 0.3`: the foes at that share of their health and the heroes at six times theirs, for looking at the falls)
@@ -181,6 +182,11 @@ for (let t = 0; t < SECS * 1000; t += MS) {
     const tiles = [[0, 0], [2, 0], [0, 2], [2, 2]].map(([du, dv]) => ({ u: mid.u - 1 + du, v: mid.v - 1 - dv })).filter((q) => q.u >= 0 && q.u < w && q.v >= 0);
     g.fx.show(b, what.startsWith('trap:') ? tiles.map((q) => ({ kind: 'fieldTrap', what: what.slice(5), ...q })) : [{ kind: 'hazard', phase: 'go', what, ms: 0, tiles: tiles.map((q) => q.v * w + q.u) }]);
   }, [PARADE[Math.floor(t / GAP)], PARTY[0]]);
+  // (`--ult wizard@1000`: that hero's ultimate fired by hand, ms into the film)
+  if (ULT && t >= Number(ULT[1])) {
+    await page.evaluate((def) => { const u = window.__game.b.units.find((h) => h.def === def && h.alive); if (!u) return; u.charge2 = 100; document.querySelector(`.fhRow[data-unit="${u.id}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, ULT[0]);
+    ULT = null;
+  }
   await tick(MS);
   if (has('--cost')) {
     // (the middle of seven drawings of this very moment, waited for to the last pixel)
