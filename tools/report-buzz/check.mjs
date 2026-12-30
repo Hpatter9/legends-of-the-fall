@@ -129,7 +129,35 @@ async function fight(on) {
   await ctx.close();
 }
 
-const jobs = [() => report(393, 852), () => report(360, 780), () => report(412, 915), iphone, () => fight(true), () => fight(false)];
+/** The Android app: its share screen is Capacitor's plugin, over a stand-in for the app's bridge. */
+async function app() {
+  const { ctx, page } = await open(393, 852);
+  await page.addInitScript(() => {
+    window.androidBridge = { postMessage() {} };
+    window.Capacitor = {
+      isNativePlatform: () => true,
+      PluginHeaders: [{ name: 'Share', methods: [{ name: 'share', rtype: 'promise' }] }],
+      nativePromise: async (plugin, method, o) => { if (window.__shareSays) throw new Error(window.__shareSays); window.__shared.push(o); return {}; },
+    };
+  });
+  await page.reload();
+  await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 60000 });
+  await page.waitForTimeout(1500);
+  await page.locator('#hmGear').click();
+  await page.locator('.setMenu[data-page="report"]').click();
+  await page.locator('#report .omPrimary').click({ timeout: 5000 });
+  await page.waitForTimeout(300);
+  must(await page.evaluate(() => window.__shared[0]?.text === document.querySelector('.reportText').textContent), 'app: the plugin is handed the report');
+  for (const [says, told] of [['Share canceled', false], ['no app', true]]) {
+    await page.evaluate((s) => (window.__shareSays = s), says);
+    await page.locator('#report .omPrimary').click({ timeout: 5000 });
+    await page.waitForTimeout(300);
+    must(!!(await page.locator('#report [role=status]').textContent()) === told, `app: "${says}" ${told ? 'is told of' : 'says nothing'}`);
+  }
+  await ctx.close();
+}
+
+const jobs = [app, () => report(393, 852), () => report(360, 780), () => report(412, 915), iphone, () => fight(true), () => fight(false)];
 // (two at a time: the pictures are drawn by the processor here)
 const next = async () => { for (let j; (j = jobs.shift()); ) await j().catch((e) => fails.push(String(e).slice(0, 400))); };
 await Promise.all([next(), next()]);

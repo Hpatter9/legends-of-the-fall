@@ -18,9 +18,12 @@ nothing to go on: Diagnostics keeps the game's stops only.
 
 ## The game sends nothing
 
-No server and no address: the player picks who it goes to. That keeps Google Play's "No data collected" answer, and
-`test/report-buzz.test.ts` checks the files hold neither. A report that posted itself would change the answer. The privacy policy says what a
-report holds and what it is used for. With no address, testers must be told where to send it; a fixed one is the owner's to decide.
+No server: the player sends it themselves. That keeps Google Play's "No data collected" answer, and
+`test/report-buzz.test.ts` checks for one. A report that posted itself would change the answer. The privacy policy says what a
+report holds and what it is used for. 
+**The address.** Reports are to go to a support address of the owner's own. Until there is one `REPORT_TO` (`src/reportRules.ts`) is empty and
+Send opens the share screen. Fill that one line in and Send opens a mail to it instead (the player still sends it), and the card says where
+it goes.
 
 ## Checks
 

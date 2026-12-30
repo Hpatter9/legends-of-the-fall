@@ -71,6 +71,7 @@ import { cardStay, END_WAIT_MS, endWaitMs, MARCH_RATE, waitingOnBench, waitingWo
 import { showCopyCode } from './saveCodeView';
 import { buzz } from './buzz';
 import { fightBuzz, mergeBuzz } from './buzzRules';
+import { startReminders } from './reminders';
 import { noteFault, onReportPlace, watchFaults } from './report';
 import { stopForNewerSave } from './newerSave';
 import { showFallen } from './fallenCard';
@@ -1237,6 +1238,8 @@ class Game {
         else openSettings();
       },
     });
+    // (REMINDERS: not of the borrowed keep of a new game's first fight)
+    startReminders(() => (this.fall ? null : this.meta));
     // (REPORT: where a problem report says the player is)
     onReportPlace(() => {
       if (this.fall) return `the first fight of a new game, wave ${this.run.stage}, ${this.b.phase}`;

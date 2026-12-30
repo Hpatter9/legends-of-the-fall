@@ -2,6 +2,9 @@
 // no DOM, so the tests read it; `report.ts` is the page's part, `reportView.ts` the card. The player reads the whole of it and sends it
 // themselves: the game sends nothing.
 
+/** The support address reports go to, or '' for none (the player picks who gets it). This line is all there is to change. */
+export const REPORT_TO: string = '';
+
 export const FAULTS = {
   /** How many different faults are kept (the newest). */
   KEEP: 10,
@@ -107,10 +110,10 @@ export function reportText(p: ReportParts): string {
   ].join('\n\n');
 }
 
-/** A mail with the report in it and no address, for a browser with no share screen. A link that is too long is refused by some mail apps,
+/** A mail with the report in it, to `to` (none: the player fills it in). A link that is too long is refused by some mail apps,
  *  so the end of a long report is cut there, and says so. */
-export function mailLink(text: string, most = 1800): string {
-  const link = (t: string): string => `mailto:?subject=${encodeURIComponent(REPORT_WORDS.subject)}&body=${encodeURIComponent(t)}`;
+export function mailLink(text: string, to = REPORT_TO, most = 1800): string {
+  const link = (t: string): string => `mailto:${to}?subject=${encodeURIComponent(REPORT_WORDS.subject)}&body=${encodeURIComponent(t)}`;
   if (link(text).length <= most) return link(text);
   // (by whole characters: half of a pair cannot be encoded)
   const chars = [...text];
@@ -131,6 +134,8 @@ export const REPORT_WORDS = {
   ask: 'What went wrong, and what were you doing?',
   hint: 'Write it here',
   shown: 'This is the whole report. Nothing is sent until you send it, and your save is not in it.',
+  /** With an address, the card says where it goes: Send opens a mail, which the player sends. */
+  goesTo: (to: string): string => `Send opens a mail to ${to}. If none opens, copy the report and send it there.`,
   send: 'Send',
   copy: 'Copy',
   copyLine: 'To paste into a message yourself',
