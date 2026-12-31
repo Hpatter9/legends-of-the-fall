@@ -11,7 +11,7 @@
 
 import { filmLevel, filmOverMusic, holdSound } from './render/sound';
 import { FILMS_OVER_MUSIC, filmGain } from './filmGainRules';
-import { FILM_CLEAR_MS, FILM_CUT_WAIT_MS, FILM_HUSH_MS, filmDeadline, type Film, type FilmEnd } from './eidolonFilmRules';
+import { CLEAR_POSTER, FILM_CLEAR_MS, FILM_CUT_WAIT_MS, FILM_HUSH_MS, filmDeadline, type Film, type FilmEnd } from './eidolonFilmRules';
 
 const CSS = `
 #filmHost, .filmClear { position: fixed; inset: 0; z-index: 130; background: #000; display: grid; place-items: center; touch-action: none; }
@@ -127,6 +127,7 @@ async function run(film: Film, { still, clear }: FilmEdges): Promise<FilmEnd> {
   host.id = 'filmHost';
   host.dataset.film = film.name;
   const video = document.createElement('video');
+  video.poster = CLEAR_POSTER;
   video.playsInline = true;
   video.setAttribute('playsinline', '');
   video.preload = 'auto';

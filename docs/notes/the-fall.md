@@ -37,12 +37,24 @@ The owner, of the opening: "I dont like the music changing in the opening like t
 deployment's, the battle's, a film's own under Aurelan's call, the boss's, the defeat's sting, then four pieces inside the intro film and the deployment's again at the king's pick.
 
 Now the Lament the talk always had (`OPENING_TRACK`, `src/render/battleMusic.ts`; it loops after more than two minutes) plays from the first tap on the title through
-the talk, all three waves, the intro film, the king's pick and the dark chapel, and gives way over 3 s when the player's own first board is up. `steadyMusic` (`src/render/sound.ts`)
+the talk, all three waves, the intro film, the king's pick, the dark chapel and the talk after it, and gives way over 3 s to the player's own camp. `steadyMusic` (`src/render/sound.ts`)
 holds it: while anyone does, no place's track, battle's, boss's, scene's or film's score plays, no sting rings, and the music is never silenced or
 muffled, only dipped a little under a card, the talk or a show. The effects are as they were. Played again from Settings it is the same, and the camp's music comes back after it.
 
 - The intro film's file holds its sounds alone, and the page's piece plays on under it, wherever the film is played (`FILMS_OVER_MUSIC`, `src/filmGainRules.ts`).
 - `test/one-score.test.ts`; `play.mjs` also lists every track heard, and fails on any but the one.
+
+## Their own keep (KEEP-EVE)
+
+The owner, on the phone, of the first army's film and fight coming straight after the choosing: "it goes right into the video with the orcs and their fight", and they did
+not want that. They picked "Short talk, then your camp" of two ways shown. After the dark chapel: the ruler and the three just called in the hall (`src/sim/keepScene.ts`, about
+35 s, Skip at the top; each of the nine has a line of their own, and Karim, last up at the other keep, speaks of it), then the camp, the orcs in sight below it. The first run is
+laid and waits (`Meta.firstMarch`): the camp's one button says "March out", with no Continue beside it, and a tap sets out on the orcs' short film as any first march does.
+
+- A game closed in the talk or at the camp opens at the camp, the run still waiting. Any other run begun from there ends the waiting.
+- A save closed at the king's pick has the same on its next load (`start`, `arrives`).
+- Under automation only `?fall=1` arrives at the camp; the older tools' new saves go straight to the board as before.
+- `test/keep-eve.test.ts`; the words are in `docs/lines/new-lines.json`, `keep_eve`.
 
 ## The three waves
 

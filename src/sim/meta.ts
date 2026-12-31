@@ -272,6 +272,8 @@ export interface Meta {
   tutorials?: string[];
   /** THE FALL (`theFall.ts`): the wave a new save's first fight is at, and whether it has been seen through (or skipped). */
   fall?: { wave?: number; done?: boolean; did?: string[] };
+  /** KEEP-EVE: a new save's first run is laid and waits at the camp for the player's word ("March out"); gone once any run sets out. */
+  firstMarch?: boolean;
   /** BOSS-ENTRANCE (`bossEntranceRules.ts`): the bosses this save has met on their wave (`entranceKey`): the first meeting walks in full,
    *  later ones are short. A save from before has met none. */
   entrances?: string[];
