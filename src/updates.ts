@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.829.0',
+    date: '2026-12-31',
+    title: 'One Lament',
+    notes: ['The opening of a new game keeps to one piece of music, from the title to your own first board.', 'Report a problem now opens a mail to our support address, with your report already in it.'],
+  },
+  {
     version: '0.828.0',
     date: '2026-12-30',
     title: 'Two Keeps Left',
