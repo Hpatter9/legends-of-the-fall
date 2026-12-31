@@ -1,9 +1,9 @@
 // REPORT and BUZZ (docs/notes/report-problem.md, docs/notes/buzz.md): on the built game, at the three phones: the report card opens from
-// Settings, fits, shows an error the page met, and hands the phone's share screen the very text it shows (a stand-in here, and one that
-// fails: the report is copied). Then a real fight: a merge, an ultimate and a boss's fall each buzz (`navigator.vibrate`, recorded), and
+// Settings, fits, shows an error the page met, and Send opens a mail to the support
+// address holding the very text it shows (kept here, not opened). Then a real fight: a merge, an ultimate and a boss's fall each buzz (`navigator.vibrate`, recorded), and
 // none does with the switch off. Shots into docs/samples/report-buzz/.
 //   npm run web && node tools/report-buzz/check.mjs
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { settled } from '../lib/settledSave.mjs';
 import { serve, launch } from '../audit/lib.mjs';
 
@@ -14,6 +14,9 @@ const base = `http://localhost:${srv.address().port}/`;
 const browser = await launch();
 const fails = [];
 const must = (ok, what) => { if (!ok) fails.push(what); console.log(ok ? 'ok  ' : 'FAIL', what); };
+const TO = /REPORT_TO: string = '([^']+)'/.exec(readFileSync('src/reportRules.ts', 'utf8'))[1];
+/** The last mail opened: who to, and its words. */
+const mailed = (page) => page.evaluate(() => { const l = window.__mails.at(-1); if (!l) return null; const u = new URL(l); return { to: u.pathname, body: new URLSearchParams(u.search.replaceAll('+', '%2B')).get('body') }; });
 const PARTY = ['knight', 'paladin', 'archer', 'wizard', 'cleric'];
 
 async function open(w, h, vibrates = true) {
@@ -21,10 +24,11 @@ async function open(w, h, vibrates = true) {
   const page = await ctx.newPage();
   await page.addInitScript(([owned, parts, vibrates]) => {
     window.__buzzes = [];
-    window.__shared = [];
+    window.__mails = [];
     if (vibrates) navigator.vibrate = (p) => (window.__buzzes.push(p), true);
     else delete Navigator.prototype.vibrate;
-    navigator.share = async (d) => { if (window.__shareFails) throw new Error('no share screen'); window.__shared.push(d); };
+    // (a mail link's tap is kept here, not opened)
+    addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="mailto:"]'); if (a) { e.preventDefault(); window.__mails.push(a.href); } }, true);
     if (sessionStorage.getItem('set')) return;
     sessionStorage.setItem('set', '1');
     localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned, xp: Object.fromEntries(owned.map((k) => [k, 119040])), bestStage: 30, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'castle'], shards: {}, stars: {}, ...parts }));
@@ -62,11 +66,9 @@ async function report(w, h) {
   if (w === 393) console.log(at.text);
   await page.locator('#report .omPrimary').click();
   await page.waitForTimeout(200);
-  must((await page.evaluate(() => window.__shared[0]?.text)) === at.text, `${w}: what is shared is what is shown`);
-  await page.evaluate(() => (window.__shareFails = true));
-  await page.locator('#report .omPrimary').click();
-  await page.waitForTimeout(300);
-  must((await page.locator('#report [role=status]').textContent()).length > 10, `${w}: a share screen that fails is told of`);
+  const mail = await mailed(page);
+  must(mail?.to === TO && mail.body === at.text, `${w}: Send opens a mail to ${mail?.to}, holding what is shown`);
+  must((await page.locator('#report .omBody').innerText()).includes(TO), `${w}: the card says where it goes`);
   await page.locator('#report .omBack').click();
   await page.waitForTimeout(200);
   must(await page.evaluate(() => !document.querySelector('#report') && !document.querySelector('#settings').hidden), `${w}: Close goes back to Settings`);
@@ -129,17 +131,10 @@ async function fight(on) {
   await ctx.close();
 }
 
-/** The Android app: its share screen is Capacitor's plugin, over a stand-in for the app's bridge. */
+/** The Android app: Send opens the same mail there (Capacitor hands a mail link to the phone). */
 async function app() {
   const { ctx, page } = await open(393, 852);
-  await page.addInitScript(() => {
-    window.androidBridge = { postMessage() {} };
-    window.Capacitor = {
-      isNativePlatform: () => true,
-      PluginHeaders: [{ name: 'Share', methods: [{ name: 'share', rtype: 'promise' }] }],
-      nativePromise: async (plugin, method, o) => { if (window.__shareSays) throw new Error(window.__shareSays); window.__shared.push(o); return {}; },
-    };
-  });
+  await page.addInitScript(() => (window.Capacitor = { isNativePlatform: () => true }));
   await page.reload();
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 60000 });
   await page.waitForTimeout(1500);
@@ -147,13 +142,7 @@ async function app() {
   await page.locator('.setMenu[data-page="report"]').click();
   await page.locator('#report .omPrimary').click({ timeout: 5000 });
   await page.waitForTimeout(300);
-  must(await page.evaluate(() => window.__shared[0]?.text === document.querySelector('.reportText').textContent), 'app: the plugin is handed the report');
-  for (const [says, told] of [['Share canceled', false], ['no app', true]]) {
-    await page.evaluate((s) => (window.__shareSays = s), says);
-    await page.locator('#report .omPrimary').click({ timeout: 5000 });
-    await page.waitForTimeout(300);
-    must(!!(await page.locator('#report [role=status]').textContent()) === told, `app: "${says}" ${told ? 'is told of' : 'says nothing'}`);
-  }
+  must((await mailed(page))?.body === (await page.locator('.reportText').textContent()), 'app: Send opens a mail with the report');
   await ctx.close();
 }
 

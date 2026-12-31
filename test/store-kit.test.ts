@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { REPORT_TO } from '../src/reportRules';
 import { PRIVACY_URL } from '../src/storeLinks';
 
 const policy = readFileSync('docs/store/privacy-policy.html', 'utf8');
@@ -15,7 +16,8 @@ test('the privacy policy is copied into the site as privacy.html, at the address
 });
 
 test('the policy names the owner’s contact, its date, and the Shop’s Google Play and RevenueCat as the game has them', () => {
-  assert.match(text, /hpatter9@gmail\.com/);
+  // (the report button, the policy and the terms give the one support address)
+  for (const f of ['privacy-policy', 'terms']) assert.deepEqual([...new Set(readFileSync(`docs/store/${f}.html`, 'utf8').match(/[\w.+-]+@[\w-]+\.\w+/g))], [REPORT_TO], f);
   assert.match(text, /last updated \d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d/);
   for (const w of ['Google Play', 'RevenueCat', 'cosmetic', 'offline', 'no advertising']) assert.ok(text.toLowerCase().includes(w.toLowerCase()), w);
   // (what is gone from the game is not in it)

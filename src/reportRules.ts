@@ -2,8 +2,11 @@
 // no DOM, so the tests read it; `report.ts` is the page's part, `reportView.ts` the card. The player reads the whole of it and sends it
 // themselves: the game sends nothing.
 
-/** The support address reports go to, or '' for none (the player picks who gets it). This line is all there is to change. */
-export const REPORT_TO: string = '';
+/** The support address reports go to, or '' for none (the player picks who gets it). The same address stands in
+ *  the privacy policy and the terms (`docs/store/`), and `test/store-kit.test.ts` holds the three together. */
+export const REPORT_TO: string = 'zombiegoatstudiossupport@gmail.com';
+/** The longest a mail's link may be: a phone's mail apps take a long one, a desktop's may not. */
+export const MAIL_MOST = { phone: 8000, desktop: 1800 } as const;
 
 export const FAULTS = {
   /** How many different faults are kept (the newest). */
@@ -112,7 +115,7 @@ export function reportText(p: ReportParts): string {
 
 /** A mail with the report in it, to `to` (none: the player fills it in). A link that is too long is refused by some mail apps,
  *  so the end of a long report is cut there, and says so. */
-export function mailLink(text: string, to = REPORT_TO, most = 1800): string {
+export function mailLink(text: string, to = REPORT_TO, most: number = MAIL_MOST.desktop): string {
   const link = (t: string): string => `mailto:${to}?subject=${encodeURIComponent(REPORT_WORDS.subject)}&body=${encodeURIComponent(t)}`;
   if (link(text).length <= most) return link(text);
   // (by whole characters: half of a pair cannot be encoded)
