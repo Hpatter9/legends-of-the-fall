@@ -80,6 +80,7 @@ import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
 import { isBoss } from './sim/foes';
+import { CLEAR_POSTER } from './eidolonFilmRules';
 import { BLOWS, blowOf, hasHands, quakeAt, type BlowSpec, type LaneOnPage } from './eidolonBlowRules';
 import { hideDuchessCard } from './duchessFightView';
 import { hideQuip } from './quipView';
@@ -140,6 +141,7 @@ const pictureOf = (v: HTMLVideoElement): HTMLCanvasElement => {
 const lastPicture = (url: string): Promise<HTMLCanvasElement | null> =>
   new Promise((ok) => {
     const v = el('video');
+    v.poster = CLEAR_POSTER;
     v.muted = true;
     v.playsInline = true;
     v.preload = 'auto';
@@ -1160,6 +1162,7 @@ export class EidolonCall {
   /** ASKEL-SHADOW-CALL: the film's element, loaded now behind the horn; it stays unseen until its cut and its first picture are there. */
   private filmFor(file: string): HTMLVideoElement {
     const v = el('video', 'ecFilm');
+    v.poster = CLEAR_POSTER;
     v.muted = true;
     v.playsInline = true;
     v.setAttribute('playsinline', '');

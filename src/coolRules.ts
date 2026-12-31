@@ -31,6 +31,8 @@ export const stageRes = (dpr: number, saver: boolean): number => {
 export interface StageAsk {
   /** The page is hidden (the phone locked, another app): nothing is drawn at all. */
   hidden: boolean;
+  /** PHONE-PACE: a page nothing shows through stands over the whole board (a new game's king's pick, its chapel): nothing is drawn. */
+  behind?: boolean;
   /** The fight is paused: it stands still, so a few frames are plenty. */
   paused: boolean;
   /** The board is covered by a screen of its own and nothing on it moves (not in a fight). */
@@ -41,7 +43,7 @@ export interface StageAsk {
 
 /** The frames a second the main board is drawn at (0: not drawn). */
 export function stageFps(a: StageAsk): number {
-  if (a.hidden) return 0;
+  if (a.hidden || a.behind) return 0;
   if (a.paused) return FPS.paused;
   if (a.still) return FPS.still;
   return a.saver ? FPS.saver : FPS.full;

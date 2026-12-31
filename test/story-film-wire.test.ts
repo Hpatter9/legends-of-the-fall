@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { ARMIES } from '../src/sim/armies';
 import { FILM_CUT_WAIT_MS, FILM_NAMES, FILM_START_MS, filmDeadline, filmNamed, filmOfBattle, filmPlan } from '../src/eidolonFilmRules';
 import {
@@ -241,4 +241,11 @@ test('the build: the rulers\u2019 cuts for the web build alone, unlisted; the re
   assert.match(build, /__ENDING_CUTS__: JSON\.stringify\(ENDING_CUTS\)/);
   const copy = build.slice(build.indexOf('for (const r of ENDING_CUTS)'));
   assert.doesNotMatch(copy.slice(0, copy.indexOf('\n')), /AUDIO_FILES/, 'never in the service worker\u2019s FILES');
+});
+
+test('every video the game makes has a clear poster, so Android draws no grey play mark before its first frame', () => {
+  const made = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts')).flatMap((f) => [...readFileSync(`src/${f}`, 'utf8').matchAll(/(?:createElement|\bel)\('video'[^\n]*\n([^\n]*)/g)].map((m) => [f, m[1]]));
+  assert.equal(made.length, 3);
+  for (const [f, next] of made) assert.match(next, /^\s*\w+\.poster = CLEAR_POSTER;$/, f);
+  assert.doesNotMatch(readFileSync('src/index.html', 'utf8'), /<video/);
 });

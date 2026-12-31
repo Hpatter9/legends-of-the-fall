@@ -212,7 +212,7 @@ import { heroArtUrl, UltMoments } from './ultMoment';
 import { BossMoments } from './bossMoment';
 import { fullScene, waveEndStuck } from './ultMomentRules';
 import { CTX, ctxReload } from './contextRules';
-import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
+import { momentSpeed, noteSeen, paceOf, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
 import { resultShown } from './screenRules';
 import { focusAfterClear, pointedArmy, pointedFight } from './nextFightRules';
@@ -294,6 +294,7 @@ import { CHAINS } from './sim/eidolonChainData';
 import { readMs } from './popupGuardRules';
 import { markReady, playMergeThread } from './mergeMark';
 import { tapMerge } from './mergeMarkRules';
+import { keepEve } from './sim/keepScene';
 import { GATE_U, FALL_EIDOLON, FALL_KING, FALL_PARTY, FALL_SPELL, FALL_TWIN, FALL_WAVES, isFall } from './sim/theFall';
 import { FALL_EVE } from './sim/fallScene';
 import { FALL_OPENS, fallDid, fallDue, fallOver, fallHorn, fallMeta, fallRun, fallTwin, fallWave } from './sim/theFallRun';
@@ -722,6 +723,9 @@ class Game {
       // (FALL-EVE: the talk in the hall before it: a new player has just had it, as the page loaded; none for one who closed the game in a later wave)
       if (!title && fallWave(this.fall!.kept) === 1) await this.fallEve();
     } else firstSession = await this.choose(seed, !!title);
+    // (KEEP-EVE: a new save arrives at its own keep: the talk, then the camp, where its first run waits. The tools' new saves go straight to the board as before)
+    const arrives = firstSession && (!toolsOn() || query.has('fall'));
+    if (arrives) await this.keepEve();
     // (KING-FIRST: the Spell Lectern's refund, told once)
     if (this.meta.lecternPaid) {
       toastLines([lecternLine(this.meta.lecternPaid)]);
@@ -1046,8 +1050,9 @@ class Game {
     // (FREEZE-FIX: a page loaded again after its graphics context was lost goes straight back to where the player was: the run's wave)
     const resume = sessionStorage.getItem(CTX_RESUME);
     sessionStorage.removeItem(CTX_RESUME);
-    if (firstSession) saveRun(this.run);
-    else if (!falls && !seed && !(resume === 'run' && loadRun())) this.home.open(closed ?? undefined);
+    // (KEEP-EVE: closed before its first run was written, a save that waits for the word to march has that run still)
+    if (firstSession || (this.meta.firstMarch && !savedRun && !falls && !seed)) saveRun(this.run);
+    if (!(firstSession && !arrives) && !falls && !seed && !(resume === 'run' && loadRun())) this.home.open(closed ?? undefined);
     for (const r of fallen) this.notices.owe((q) => oweFallen(q, campRunLabel(r)));
     // (a fault in one frame's drawing or sound is logged and the next frame goes on: Pixi's ticker stops for good when a
     // listener throws, which froze fights mid-way)
@@ -1141,6 +1146,12 @@ class Game {
     const tick = this.app.ticker.update.bind(this.app.ticker);
     this.app.ticker.update = (now = performance.now()) => {
       const fps = this.stageRate();
+      // (PHONE-PACE: none at all behind a new game's king's pick and chapel: the lost battle's last board was drawn there unseen, sixty times a second)
+      //  (the loop is at rest, not stopped: the watch that starts a dead loop again, and in the end the page, must see it turn)
+      if (!fps) {
+        this.loop.frameAt = now;
+        return void this.gate.reset();
+      }
       if (!this.gate.pass(now, fps)) return;
       this.coolCount(now, fps);
       tick(now);
@@ -1226,7 +1237,7 @@ class Game {
     this.loadCard.remove();
     this.booted = true;
     gameIsUp();
-    if (firstSession) this.marchFilm();
+    if (firstSession && !arrives) this.marchFilm();
     this.loadRest();
     if (falls) this.showFall();
     toolHook('__game', this);
@@ -1370,6 +1381,14 @@ class Game {
     await this.scenes.play(FALL_EVE, { party: FALL_PARTY }).catch(() => undefined);
   }
 
+  /** KEEP-EVE: the ruler and the three just called, at their own keep (`sim/keepScene.ts`). Marked first, so a game closed in it opens at the camp with the
+   *  first run still waiting. */
+  private async keepEve(): Promise<void> {
+    this.meta.firstMarch = true;
+    saveMeta(this.meta);
+    await this.scenes.play(keepEve(this.meta.party), this.players()).catch(() => undefined);
+  }
+
   /** INTRO-AFTER: the intro film, if a save has yet to see it: it follows the Fall. */
   private introAfter(m: Meta): ReturnType<typeof introFilm> {
     return storyFilmsOn(false) ? introFilm(m) : undefined;
@@ -1422,6 +1441,12 @@ class Game {
     if (this.fallBeat <= 0) return 1;
     this.fallBeat -= dt;
     return 0.28;
+  }
+  /** QUICK-PACE: the lost first fight runs at ×1's pace but where it was timed to be read: while a deed is asked of the player, and in its last
+   *  stand, it keeps the fight's own clock. (The share of the speed it runs at.) */
+  private fallCalm(): number {
+    const s = this.b.fall;
+    return s && (s.ask || s.risen !== undefined) ? 1 / paceOf(1) : 1;
   }
   private fallMoments(b: Battle, events: readonly BattleEvent[]): void {
     const s = b.fall!;
@@ -1506,18 +1531,19 @@ class Game {
     } else this.run = f.run!;
     this.syncPool();
     this.takeSpots();
-    if (f.first) saveRun(this.run);
+    if (f.first) {
+      saveRun(this.run);
+      await this.keepEve();
+    }
     this.setSpeed(settings().speed as 1 | 2 | 3);
-    this.setsOut = f.first;
     // (the Fall is on until its lost board is gone: put off sooner, that board was settled under the king's pick as the player's own loss, with pay)
     this.fall = null;
     this.sceneHold--;
     this.newBattle();
-    if (!f.first) {
-      this.home.open();
-      end.clear();
-    }
-    // (ONE-SCORE: the one piece plays through the film and the first choices, and gives way as the player's own board is up)
+    // (KEEP-EVE: the player's own camp, their first run waiting in it: nothing marches until they say so)
+    this.home.open();
+    if (!f.first) end.clear();
+    // (ONE-SCORE: the one piece plays through the film, the first choices and the talk, and gives way to the camp's own)
     steadyMusic(false, 'fall');
   }
 
@@ -2837,8 +2863,11 @@ class Game {
 
   /** The frames a second the board is drawn at now (`coolRules.ts`). */
   private stageRate(): number {
-    const still = this.b.phase !== 'fight' && openScreens().length > 0 && !document.body.hasAttribute('data-move');
-    return stageFps({ hidden: document.hidden, paused: !!this.paused, still, saver: saverOn() });
+    // (PHONE-PACE: a scene covers the whole of it too, a fight's own while it holds the fight: two full pictures were drawn a frame through every talk)
+    const scene = !(document.getElementById('cutscene')?.hidden ?? true) && (this.b.phase !== 'fight' || this.sceneHold > 0);
+    const still = scene || (this.b.phase !== 'fight' && openScreens().length > 0 && !document.body.hasAttribute('data-move'));
+    const behind = !!(document.getElementById('kingPick') ?? document.getElementById('starter'));
+    return stageFps({ hidden: document.hidden, behind, paused: !!this.paused, still, saver: saverOn() });
   }
 
   /** Each second of frames drawn at the full rate goes to the cool watch (`cool.ts`): a phone held long under it runs cooler. */
@@ -3193,7 +3222,7 @@ class Game {
     const showing = b.phase === 'fight' && (!!this.ultm.queue.current || this.eid.long);
     if (showing !== this.speedShown) {
       this.speedShown = showing;
-      $('speed').textContent = `×${momentSpeed(this.speed, showing)}`;
+      $('speed').textContent = `×${showing ? 1 : this.speed}`;
       if (showing) $('speed').dataset.show = '1';
       else delete $('speed').dataset.show;
     }
@@ -3236,7 +3265,7 @@ class Game {
       // (CASTLE-GATES: the king's seal's card holds the fight the same way)
       const inspecting = inspectPaused(b.phase, this.hud.picked, this.fan.aiming || !!this.spell, this.seal.isOpen);
       this.showInspectPause(inspecting);
-      this.acc += inspecting ? 0 : Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale() * this.aimPace * this.fallPace(dt);
+      this.acc += inspecting ? 0 : Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale() * this.aimPace * this.fallPace(dt) * this.fallCalm();
       // (EIDOLONS: the strike's one tick, let through on the cinematic's first blow)
       if (this.eid.wantsTick) this.acc = Math.max(this.acc, TICK_MS);
       this.setAutoOn(b);
@@ -3275,7 +3304,7 @@ class Game {
         this.keepWave(b);
         // (a fighter a skill called up mid-fight has no sprite yet: make it, with its entrance)
         if (b.units.length !== this.sprites.size) this.syncSprites();
-        playEvents(b, events, this.speed);
+        playEvents(b, events, this.speed, paceOf(this.speed) * this.fallCalm());
         // (BUZZ: a hero's ultimate and a boss's fall, not in a fight still running behind the home screen)
         const felt = fightBuzz(events, b.units, this.bossesDown(b));
         if (felt && !this.homeUp) buzz(felt);
@@ -3327,7 +3356,8 @@ class Game {
       if (b.units.length !== this.sprites.size) this.hud.build(b);
       this.hud.refresh(b);
       // (BATTLE-POLISH: at x1 while an ultimate's full moment plays, and slowed through its slow beat)
-      this.fx.step(Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current) * this.ultm.queue.rate * this.aimPace);
+      this.fx.beatPace = this.ultm.queue.current ? 1 : (paceOf(this.speed) / this.speed) * this.fallCalm();
+      this.fx.step(Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current) * this.ultm.queue.rate * this.aimPace * this.fallCalm());
       // (written when it changes: once a second, not once a frame)
       const clockNow = clock(b.t);
       if (clockNow !== this.clockShown) $('clock').textContent = this.clockShown = clockNow;
@@ -4761,10 +4791,10 @@ class Game {
     return maxSpeed(this.meta, armyOfRun(this.run)?.id, tierOfRun(this.run), !!this.auto);
   }
 
-  /** The fight's speed (×1, ×2 or, where allowed, ×3), shown on the top bar's button. */
+  /** The fight's speed (×1, ×2 or, where allowed, ×3; how fast each plays is `paceOf`), shown on the top bar's button. */
   private setSpeed(n: 1 | 2 | 3): void {
     this.speed = Math.min(n, this.fastest()) as 1 | 2 | 3;
-    $('speed').textContent = `×${momentSpeed(this.speed, this.speedShown)}`;
+    $('speed').textContent = `×${this.speedShown ? 1 : this.speed}`;
     // (PAINTED-BUTTONS: the painted chevrons, one, two or three, by the CSS from this; the words for a reader)
     $('speed').dataset.speed = String(this.speed);
     // (SPEED-LOCK: shut, the medallion wears the painted lock, and says so to a reader)
@@ -5521,6 +5551,7 @@ class Game {
     this.run = run;
     this.syncPool();
     this.placed.clear();
+    delete this.meta.firstMarch;
     saveMeta(this.meta);
     saveRun(run);
     this.setsOut = true;
@@ -5560,6 +5591,12 @@ class Game {
   /** Carry on with the saved run (a run saved between an event's card and the next fight picks its card up again). */
   private resume(): void {
     const r = loadRun();
+    // (KEEP-EVE: the word is given: the first run sets out, on its army's film)
+    if (this.meta.firstMarch) {
+      delete this.meta.firstMarch;
+      saveMeta(this.meta);
+      this.setsOut = true;
+    }
     // (LAST-WAVE RETRY: a run closed on its choice asks it again)
     if (r?.fell && mayFightAgain(r)) return this.askLastWave(r);
     // (FIX-SAVES: only a run whose board can be laid is taken up)

@@ -1,6 +1,7 @@
 // The fighters drawn: an animated sprite from the unit's sheet, mirrored to face the way it's going, a shadow under it
 // and a health bar over its head. A step is drawn as a glide between the two tiles with a hop (higher for a climb).
 
+import { LOOK, lookOf, wear } from './lookSprite';
 import { AIM_HOW_COLOUR, AIM_HOW_SHAPE, type AimHow } from '../spellAimRules';
 import { flairFrame, type FlairPose } from '../mergeFlairRules';
 import { markFrame, perkMark, perkTint, type PerkMark } from './perkLookRules';
@@ -73,43 +74,15 @@ const BURST_MS = 800;
 /** How long a fallen hero takes to get up when a life raises it (its dead row played backwards, FIGHT-FIXES). */
 export const RISE_MS = 720;
 
-/** The colour grade of a hero above the first: richer tones; grade 3 lifts red and green together and trims blue, so
- *  highlights go warm gold without turning grey armour pink. Built once per sprite. */
-function gradeFilter(grade: number): ColorMatrixFilter {
-  const f = new ColorMatrixFilter();
-  f.saturate(grade > 2 ? 0.2 : 0.4, false);
-  if (grade > 2) {
-    const m = f.matrix;
-    for (const r of [0, 1, 2]) {
-      m[r] *= 1.07;
-      m[5 + r] *= 1.07;
-      m[10 + r] *= 0.84;
-    }
-    m[4] += 0.03;
-    m[9] += 0.025;
-  }
-  return f;
-}
-
 /** EASY-MERGE: the gold of the outline round a merge target (the bench's merge gold). */
 const MERGE_RIM = 0xffcf4a;
 /** SPELL-AIM: how long a cast's flash on a fighter lasts (ms). */
 export const AIM_FLASH_MS = 650;
 
-/** A flat-colour filter for the rim copies of the sprite. */
-function flatFilter(color: number): ColorMatrixFilter {
-  const f = new ColorMatrixFilter();
-  // prettier-ignore
-  f.matrix = [0, 0, 0, 0, ((color >> 16) & 255) / 255, 0, 0, 0, 0, ((color >> 8) & 255) / 255, 0, 0, 0, 0, (color & 255) / 255, 0, 0, 0, 1, 0];
-  return f;
-}
-
-/** BATTLE-SENSE: a body lit up is its own shape in one flat colour laid over it, a filter for each, so only so many are lit so at once; the
- *  rest of a crowd have their picture added over themselves, which costs nothing and shows less. */
+/** BATTLE-SENSE: a body lit up is its own shape in one flat colour laid over it, and only so many are lit so at once; the
+ *  rest of a crowd have their picture added over themselves, which shows less. */
 const LIT_MOST = 4;
 let litNow = 0;
-const LIT = new Map<number, ColorMatrixFilter>();
-const litFilter = (tint: number): ColorMatrixFilter => LIT.get(tint) ?? LIT.set(tint, flatFilter(tint)).get(tint)!;
 
 /** The Nemesis War (`sim/nemesis.ts`): each rank's colour, for its name plate and the rim round its body (a steady tint, never a pulse). */
 export const NEM_COLOURS: Readonly<Record<string, number>> = { lieutenant: 0xc0443a, captain: 0x9a55d0, warchief: 0xe0a830 };
@@ -291,11 +264,12 @@ export class UnitSprite {
         const r = new Sprite();
         r.anchor.set(0.5, 1);
         r.position.set(dx, dy);
+        r.tint = this.grade > 3 ? GRADE4_RIM : col;
+        wear(r, LOOK.flat);
         this.rim.addChild(r);
       }
-      this.rim.filters = [flatFilter(this.grade > 3 ? GRADE4_RIM : col)];
-      const tone = this.grade > 1 ? [gradeFilter(this.grade)] : [];
-      if (tone.length) this.body.filters = tone;
+      // (PHONE-PACE: its richer tones, and the flat colour of its rim, without a filter: `lookSprite.ts`)
+      wear(this.body, this.grade > 2 ? LOOK.third : LOOK.second);
     }
     this.shadow.ellipse(0, 0, 13, 5).fill({ color: 0x000000, alpha: 0.32 });
     // (AURAS-BLENDER: what was drawn in code round a fighter is rendered now, from the aura atlas's plain strips, each in its colour:
@@ -321,9 +295,10 @@ export class UnitSprite {
     for (let i = 0; i < 8; i++) {
       const r = new Sprite();
       r.anchor.set(0.5, 1);
+      r.tint = MERGE_RIM;
+      wear(r, LOOK.flat);
       this.mergeRim.addChild(r);
     }
-    this.mergeRim.filters = [flatFilter(MERGE_RIM)];
     this.mergeRim.visible = false;
     this.drawPickRing();
     this.drawUltGlow();
@@ -347,9 +322,10 @@ export class UnitSprite {
         const r = new Sprite();
         r.anchor.set(0.5, 1);
         r.position.set(dx, dy);
+        wear(r, LOOK.flat);
         this.rim.addChild(r);
       }
-    this.rim.filters = [flatFilter(col)];
+    for (const r of this.rim.children as Sprite[]) r.tint = col;
     this.body.filters = [...(this.body.filters ?? []), nemFilter()];
     const plate = new Container();
     const words = new Text({ text: name, style: { fontFamily: "'Alegreya Sans', 'Trebuchet MS', sans-serif", fontWeight: 'bold', fontSize: 8, fill: 0xfbe9d0, stroke: { color: 0x1a1008, width: 2 } }, resolution: 3 });
@@ -1009,9 +985,9 @@ export class UnitSprite {
     const key = this.litFlat ? tint : -1 - tint;
     if (key !== this.litKey) {
       this.litKey = key;
-      l.filters = this.litFlat ? [litFilter(tint)] : [];
+      wear(l, this.litFlat ? LOOK.flat : LOOK.plain);
       l.blendMode = this.litFlat ? 'normal' : 'add';
-      l.tint = this.litFlat ? 0xffffff : tint;
+      l.tint = tint;
     }
     l.alpha = strength;
   }
@@ -1069,8 +1045,8 @@ export class UnitSprite {
     return emitWorld(this.root.x + this.body.x * k.x, this.root.y + this.body.y * k.y, at, this.body.scale.x * k.x, this.body.scale.y * k.y);
   }
 
-  /** SHOW-THROUGH: pose `sp` as this fighter's body is posed now, in the world's space (its picture, where it stands, its size, tint
-   *  and filters): a copy of the body to be drawn over an effect that stands over the fighter, so the fighter is seen through it. */
+  /** SHOW-THROUGH: pose `sp` as this fighter's body is posed now, in the world's space (its picture, where it stands, its size, tint,
+   *  tones and filters): a copy of the body to be drawn over an effect that stands over the fighter, so the fighter is seen through it. */
   mirrorBody(sp: Sprite): void {
     const k = this.root.scale;
     sp.texture = this.body.texture;
@@ -1079,6 +1055,8 @@ export class UnitSprite {
     sp.position.set(this.root.x + this.body.x * k.x, this.root.y + this.body.y * k.y);
     sp.tint = this.body.tint;
     sp.filters = this.body.filters ? [...this.body.filters] : null;
+    const look = lookOf(this.body);
+    if (look !== undefined) wear(sp, look);
     sp.zIndex = this.root.zIndex;
     sp.visible = this.root.visible && this.body.visible;
   }

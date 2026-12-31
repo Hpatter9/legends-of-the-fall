@@ -1141,13 +1141,15 @@ export class Home {
     battle.id = 'hmBattle';
     // (FIRST-HOUR-3: while a new save's camp waits for the Sanctum, the battle button stays usable but quiet: the glow is the Sanctum's call)
     battle.classList.toggle('hmQuiet', sanctumFirst(m) || gateHeld(m));
-    battle.append(el('span', '', 'Choose your battle'));
-    battle.setAttribute('aria-label', ARMIES.some((a) => armyIsNew(m, a.id)) ? 'Battle! A new army marches. Choose an army' : 'Battle! Choose an army');
+    // (KEEP-EVE: a new save's first run waits here for the player's word: one button, and no Continue beside it)
+    const waits = has && !!m.firstMarch;
+    battle.append(el('span', '', waits ? 'March out' : 'Choose your battle'));
+    battle.setAttribute('aria-label', waits ? 'March out against the Orc Warband' : ARMIES.some((a) => armyIsNew(m, a.id)) ? 'Battle! A new army marches. Choose an army' : 'Battle! Choose an army');
     // (UX-FIXES: the main Battle button carries no badge)
-    battle.addEventListener('click', () => this.openArmies());
+    battle.addEventListener('click', () => (waits ? this.go(this.hooks.onContinue) : this.openArmies()));
     // (the owner's call: no Party button here: the party screen comes up as a run starts, and the war table's plate opens it too)
     go.append(battle);
-    if (has) {
+    if (has && !waits) {
       const cont = el('button', 'hmLink hmSide hmCont');
       // (LIVES-KEPT: closing the page gives no life back, so the way back in says how many are left)
       cont.append(el('b', '', 'Continue'), el('small', '', `${army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label : 'run'}${info?.lost ? ' lost · once more?' : info?.lives !== undefined ? ` · ${livesLine(info.lives)}` : ''}`));

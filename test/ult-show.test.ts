@@ -38,7 +38,9 @@ test('the settings: Shorter ultimates is off by default; an old save\'s "every N
 test('the x1 rule: a full moment or call plays at x1, the short versions keep the speed', () => {
   assert.equal(momentSpeed(2, true), 1);
   assert.equal(momentSpeed(3, true), 1);
-  assert.equal(momentSpeed(2, false), 2);
+  // (QUICK-PACE: each setting plays half a step faster than its name)
+  assert.equal(momentSpeed(2, false), 2.5);
+  assert.equal(momentSpeed(1, true), 1);
 });
 
 test('a showcase holds the battle and the effects after the opening, and its blow lands as it ends', () => {

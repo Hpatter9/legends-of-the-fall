@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.830.0',
+    date: '2026-12-31',
+    title: 'March Out',
+    notes: ['Fights play faster at every speed: ×1, ×2 and ×3 are each half a step quicker.', 'After you choose your first heroes, you talk with them, arrive at your own keep, and march out when you are ready.', 'Choosing your king and first heroes responds at once, and fights ask less of your phone.', 'Merged heroes look sharp in battle, where they were blurred.', 'Films no longer flash a grey play button as they start.'],
+  },
+  {
     version: '0.829.0',
     date: '2026-12-31',
     title: 'One Lament',

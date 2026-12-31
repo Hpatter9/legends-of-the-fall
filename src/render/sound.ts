@@ -385,8 +385,8 @@ export function endVictory(): void {
   syncMusic();
 }
 
-/** Sounds for one tick's battle events (`speed` is the fight's: quieter at ×2). Each is panned by where on the board it happens. Call after stepping the battle `b`. */
-export function playEvents(b: Battle, events: BattleEvent[], speed = 1): void {
+/** Sounds for one tick's battle events (`speed` is the button's: quieter at ×2; `pace` how fast the fight really runs, for sounds timed to a look). Each is panned by where on the board it happens. Call after stepping the battle `b`. */
+export function playEvents(b: Battle, events: BattleEvent[], speed = 1, pace = speed): void {
   // (a king's spell plays its own rendered cast and effect once they are decoded, and the plain cues they stand in for are
   // left out: `spellSfx.ts`)
   // (FIX-SOUND: a fight still running behind the home screen is not heard there, as its music is not)
@@ -398,7 +398,7 @@ export function playEvents(b: Battle, events: BattleEvent[], speed = 1): void {
   for (const e of events) {
     // (the fight's end has its sound in `endWave`, which knows whether a fanfare rings)
     if (e.kind === 'end') continue;
-    if (covered && e.kind === 'spell') playSpell(b, e, events, speed);
+    if (covered && e.kind === 'spell') playSpell(b, e, events, speed, false, pace);
     if (covered && (e.kind === 'spell' || covered.has(e))) continue;
     const cues = cuesFor(b, e, casts);
     if (cues.length) {
@@ -491,9 +491,9 @@ function warmSpells(): void {
 /** A king's spell's own sounds (`spellParts`): each takes its place in the mix (always heard: the player's big moment), is timed
  *  to the spell's look at the fight's speed, panned to where it lands, and falls back to its synthesised cues if its file is
  *  missing. Not hushed at ×2, as a hero's blows are. */
-function playSpell(b: Battle, e: Extract<BattleEvent, { kind: 'spell' }>, events: BattleEvent[], speed: number, wide = false): void {
+function playSpell(b: Battle, e: Extract<BattleEvent, { kind: 'spell' }>, events: BattleEvent[], speed: number, wide = false, at = speed): void {
   if (!engine || !spellBank || engine.core.context.state !== 'running' || muted) return;
-  const pace = Math.max(1, speed);
+  const pace = Math.max(1, at);
   for (const part of spellParts(b, e, events)) {
     const p = wide ? { ...part, pan: 0 } : part;
     const delay = p.delay / pace;

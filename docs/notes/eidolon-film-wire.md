@@ -125,3 +125,9 @@ The WebM copies stay in `docs/samples/eidolon-film/` for review and are not ship
 - **The other four chains' films:** made by the builders on `claude/eidolon-film-<name>`; each lands by its three files.
 - **A chain's battle after its win** still plays no film, as under EIDOLON-CINE-OFF (the page goes on to the piece or the binding).
 - **Store builds:** they carry the same MP4s. The App Store's and Play's size limits are far above the cost.
+
+## No grey play mark (NO-PLAY-MARK)
+
+The owner, on the phone: "each video has a fraction of a second clip of a grey screen with a black play button". It is Android's: its web view draws a picture of its own on
+any video that has no `poster`, until the first frame. A browser does not, so it was never seen in the tools. Each of the three places that make a video
+(`eidolonFilm.ts`, and two in `eidolonCall.ts`) gives it a clear one (`CLEAR_POSTER`); a test counts them. Not yet seen on a real phone.
