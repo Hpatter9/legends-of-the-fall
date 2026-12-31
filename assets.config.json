@@ -1,0 +1,8 @@
+{
+  "library": "https://github.com/hpatter9/chronos-assets.git",
+  "local": "../chronos-assets",
+  "version": "v1.0.0",
+  "dest": "src/art/shared",
+  "assets": [],
+  "folders": []
+}

@@ -30,3 +30,16 @@ npm run dev         # serves out/web on http://localhost:8000 and rebuilds on ch
 **Publish the phone version** by hand from the Actions tab. The Android app is built the same way, once a day, and
 attached to a release (`.github/workflows/android.yml`; download it from the repo's Releases page; see
 `docs/notes/android-app.md`).
+
+## Shared assets
+
+Art and sound shared between the games live in `hpatter9/chronos-assets`, a private library of our own work only. This game
+takes what it uses from there, at the version named in `assets.config.json`:
+
+- **Find:** `node tools/assets-sync.mjs --find "dragon walk"`, or open the library's `browse.html`.
+- **Add:** put the id in `assets` (or a folder in `folders`) in `assets.config.json`, run `npm run assets:sync`, and commit what
+  it copies into `src/art/shared/`. The game then builds without the library.
+- **New shared art goes into the library first**, then here by the sync, never straight into the game. Art only this game
+  will ever use stays here as before. How to add to the library: its README.
+
+Don't edit files in `src/art/shared/`: the sync owns them, and `node tools/assets-sync.mjs --check` finds changed ones.

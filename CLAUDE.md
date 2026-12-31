@@ -38,9 +38,9 @@ Chronos later, so keep its conventions.
 - **Visual effects.** Flashy effects, glows, pulses, flicker and flourishes are all allowed; there is no "no flashing"
   rule (the owner withdrew it, 2026-11-08). Preserve reduced-motion support.
 - **Upright phone only.** The game is played upright only (the owner's call): design and check every change at 393x852 (and 360x780, 412x915). There is no sideways layout to keep: a phone held sideways is asked to turn upright (`#turnUp`), and the manifest asks for portrait.
-- **Use the asset packs, not code-drawn art**, wherever a pack has the thing. The packs are in the private repo
-  `hpatter9/chronos-assets` (clone it next to this one). Copy only the sprites used into `src/art/`, credit them in
-  `CREDITS.md`, and never change the assets repo. Chronos's cut sheets (`src/renderer/art/creatures/packs/` and
+- **Use the asset packs, not code-drawn art**, wherever a pack has the thing. The packs are in the history of the
+  private repo `hpatter9/chronos-assets` ("Shared assets" below). Copy only the sprites used into `src/art/`, credit them
+  in `CREDITS.md`, and never put a pack back into the library. Chronos's cut sheets (`src/renderer/art/creatures/packs/` and
   `packs.json` there) can be copied as they are.
 - **New art gets a ChatGPT prompt.** Whenever a change needs art that the packs and `src/art/` don't have, write a ChatGPT image
   prompt for it (in `docs/notes/<topic>-art-prompts.md`: one fenced prompt per image or sheet, naming the repo, an `art/<topic>`
@@ -63,6 +63,20 @@ Chronos later, so keep its conventions.
   - a button that asks "Sure?" uses `src/sureRules.ts`; a full-screen show of a fight is named in `src/pauseTips.css`.
 - **No new pop-ups** (the owner: "our popups feel like distractions more than useful"): only what a player cannot go on without, told once.
 - **When unsure what the owner wants, ask.**
+
+## Shared assets
+
+Art and sound shared between games live in `hpatter9/chronos-assets` (our own work only; clone it beside this repo).
+
+- Before making or asking for new art, search it: `node tools/assets-sync.mjs --find "<words>"`.
+- To use something: add its id to `assets.config.json`, run `npm run assets:sync`, commit `src/art/shared/`. Never edit files there.
+- **New art that another game could use goes into the library first, then here by the sync, never straight into this game.**
+  Only our own work may go in: no packs, nothing painted over or cut from one.
+- `tools/assets-sync.mjs` is a copy: change its master in the library.
+- This repository is public, so everything synced into it is published.
+- The first shared file needs a rule for `src/art/shared/**` in `credits-map.json` (page `original-art`) and a line in `CREDITS.md`.
+- The downloaded packs are no longer on the library's latest version; the art scripts that read them need a checkout of
+  its commit `9d51ec7f6` (`docs/notes/shared-assets.md`).
 
 ## Where things are
 
