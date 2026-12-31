@@ -16268,5 +16268,27 @@
    "Call these three"
   ],
   "first_step": "Gold hires heroes from the three you called. Tap Hire."
+ },
+ "keep_eve": {
+  "title": "The Last Keep",
+  "over": "The next evening",
+  "says": [
+   "The fires in the west have burned out. Now one keep still stands.",
+   "They held the night so that we could have this day. We will not waste it.",
+   "There are orcs camped below our wall. They saw one keep fall, and they want the other.",
+   "Rest by the fire. We march when I give the word."
+  ],
+  "heroes": {
+   "paladin": "I was at the other gate when it fell. I will be at this one when it holds.",
+   "minotaur": "I have had my fill of walls. Let me stand outside yours.",
+   "knight": "I kept this gate through one siege. I am not too old for another.",
+   "mercenary": "I was sold to a war at twelve. This one I chose.",
+   "beastmaster": "The pack would not lie down last night. They could smell the smoke.",
+   "banneret": "Give me the standard. People will stand where they can see it.",
+   "cleric": "The wounded came in at dawn. I have kept the lantern lit for them.",
+   "ranger": "I walked the north road before first light. It was black with tracks.",
+   "inquisitor": "I have weighed what was done at that keep. Someone will answer for it."
+  },
+  "button": "March out"
  }
 }
