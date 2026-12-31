@@ -40,8 +40,9 @@ release):
 
 1. **Today: create the app.** Play Console, Create app: name "Legends of the Last Keep", default language English (United Kingdom),
    Game, Free. Accept the declarations.
-2. **Today: Play App Signing.** When it asks, choose to **upload your existing release key** (the keystore the GitHub builds are
-   signed with). Do not let Google make a new one: then your installed app can update from Play and keep its save.
+2. **Today: Play App Signing.** Let Google make and keep the app signing key (the simple road, chosen 2026-12-30). The Play app
+   then can't install over the GitHub APK: copy the save code first, remove the APK, install from Play, paste the code. To have it update
+   in place instead, upload the existing release key; the choice can change until open testing or production.
 3. **Today: internal testing.** Testing, Internal testing, Create release: upload `legends-of-the-last-keep-0.771.0.aab` from the
    GitHub release, add yourself as a tester and install it from the link on your phone.
 4. **Today: start the closed test (the 14-day clock).** Testing, Closed testing: make a track, add **at least 12 testers** (a Google
@@ -123,7 +124,7 @@ both are signed by the same key and carry the same files); (3) the data URLs to 
 | App id | **pass**: `com.hpatter9.lastkeep`. It is permanent on Play once uploaded. |
 | versionCode | **pass**: `major*1000000 + minor*1000 + patch` (0.590.0 → 590000), always rising, far below Play's 2,100,000,000 cap. Each upload needs a new one; a daily build fits. |
 | Release signing | **pass**: the workflow's latest build (run 232, 0.579.0) logged "Signing with the release key": the four secrets are set. Since AAB-FIX the workflow names any of the three that is empty and stops, rather than failing in the bundle's signing (`docs/notes/aab-fix.md`). |
-| Play App Signing | **owner action**: new apps must use it. When enrolling, **choose to upload the existing release key** (Play Console offers a tool for exporting it) rather than letting Google make a new one: then the Play build and the GitHub APK carry the same signature, and the owner's installed app can be updated from Play without uninstalling (which would lose the save). Keep the keystore backed up. |
+| Play App Signing | **owner action**: new apps must use it. Google makes and keeps the app signing key; the GitHub release key is the upload key. The Play build and the GitHub APK then carry different signatures, so moving from one to the other means copying the save code and uninstalling first. Uploading the existing release key instead would avoid that, and can be chosen until open testing or production. Keep the keystore backed up. |
 | Permissions | **pass**: `INTERNET`; since 0.826 `VIBRATE` (vibration, with an off switch) and, for the reminders, `POST_NOTIFICATIONS` (asked only when the player turns them on), `RECEIVE_BOOT_COMPLETED` and `WAKE_LOCK`; no exact alarms (`test/store-ready.test.ts`). Read from the merged manifest of the 0.827.0 release's APK, which also has `ACCESS_NETWORK_STATE` (from a library; it asks the player nothing) and Android's own guard, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. The bundle's own manifest was not read; it is built from the same project. Since IAP `com.android.vending.BILLING` (Play Billing, brought in by the RevenueCat plugin; `docs/notes/iap.md`). The Play build talks only to Google Play and RevenueCat, for the Shop. |
 | Cleartext traffic | **pass**: not allowed (the default at target 28+; `allowMixedContent: false`). |
 | Backups | **pass (fixed)**: `allowBackup` was false, so a new phone or a reinstall lost the save. Now on, limited to the page's own storage (`app_webview/.../Local Storage/` and `IndexedDB/`) by `res/xml/data_extraction_rules.xml` (Android 12+) and `backup_rules.xml` (older). **To check on the phone**: `adb shell bmgr backupnow com.hpatter9.lastkeep`, uninstall, reinstall, and see the save come back. |
@@ -185,7 +186,7 @@ lands, nothing of the Nemesis War while it is off). On the day the Shop opens, t
 **Contains in-app purchases:** not until the Shop opens (Play adds the label once in-app products are set up).
 
 **Category:** Game, Strategy. **Tags:** Strategy, Auto battler, Tactics, Fantasy, Pixel art, Offline, Single player.
-Contact email and website: the owner's.
+Contact email: `zombiegoatstudiossupport@gmail.com` (the owner's support address). Website: the owner's.
 
 ## 6. Stability
 
