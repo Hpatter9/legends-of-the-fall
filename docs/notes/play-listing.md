@@ -75,3 +75,13 @@ needs no change.
   store-listing store-kit store-ready store-dev terms-page`.
 - 0.827: the fight scenes taken again, no page errors, looked over by eye; the listing's tests.
 - Not run: anything on Android; nothing was uploaded.
+
+## A short clip of the game (STORE-CLIP)
+
+`npm run web`, then `node tools/store-ready/clip.mjs [take ...]` films the takes (real fights, 1080x1920, with the sound the game makes) to
+`out/store-clip/`, and `node tools/store-ready/clip-cut.mjs [out.mp4]` cuts them into one upright clip of 19.8 s: Vaelkhar's call and its blow on
+the board, a fight, a samurai's ultimate, Askel's fire, and the title from the end of the intro film. The cuts are the list `CUTS` at the top. One
+process a take, four at a time, takes about seven minutes. `LOOK=1` takes only each take's first frame, to see that no card stands over it.
+
+The recorder lets the page's `disconnect(node)` through and holds back only the bare `disconnect()`: with both held back, the game's two
+limiters ran at once and doubled every sound a millisecond apart. `tools/eidolon-restage/film.mjs` still holds back both.
