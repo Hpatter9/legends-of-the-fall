@@ -8,7 +8,7 @@ import { ALL_HEROES } from '../src/sim/units';
 import { EIDOLONS } from '../src/sim/eidolons';
 import { fullScene, ULT_MOMENT, UltQueue, ultCues, type UltMoment, type UltShape } from '../src/ultMomentRules';
 import { ULT_EPIC } from '../src/ultEpicRules';
-import { momentSpeed, SHOWCASES, SHOW } from '../src/ultShowRules';
+import { momentSpeed, paceOf, SHOWCASES, SHOW } from '../src/ultShowRules';
 import { beatTimes, callMs, CHOREO, fullOf, momentOf, SHORT } from '../src/eidolonRules';
 import { FIGHT_DUCKS, DUCKS } from '../src/render/audioRules';
 import { EIDOLON_LIMITS, EIDOLON_MS, eidolonMs, eidolonStages, STAGE_ART, STAGE_NAMES, stageArt, stageAt, stageFrame, stagesFor, ULT_LIMITS, ULT_STAGES, ultStages, ultWeight, type Stages } from '../src/ultStageRules';
@@ -167,8 +167,9 @@ test('a flurry or a storm bursts again in beats through its strike; a single blo
 });
 
 test('the fight is at x1 for the whole show and at the set speed again however it ends: played out, skipped, the fight over, paused, a second one begun', () => {
-  const set = 3;
-  const speed = (q: UltQueue) => momentSpeed(set, !!q.current);
+  // (QUICK-PACE: the third setting plays at three and a half)
+  const set = paceOf(3);
+  const speed = (q: UltQueue) => momentSpeed(3, !!q.current);
   const m = (kind: string, shape: UltShape = 'instant'): UltMoment => ({ unit: 1, kind, name: 'X', shape, ms: shape === 'delayed' ? 900 : 0, stages: stagesFor(kind, { wait: shape === 'delayed' ? 900 : 0 }) });
   // (played out: x1 on every frame of it, the set speed on the first frame after)
   for (const shape of ['instant', 'lingering', 'delayed'] as const) {

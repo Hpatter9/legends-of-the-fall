@@ -34,6 +34,6 @@ drawn at a third of the sharpness of the rest. They are now as sharp as the firs
 ## Measuring again
 
 - `node tools/phone-pace/newgame.mjs [--own] [--cpu 4]`: a new game's parts, one after another (`--own` skips the lost battle). `ROOT=` another build.
-- `node tools/phone-pace/fightcost.mjs [--army orcs] [--stage 6] [--draw] [--off freeze,...]`: one fight's cost a frame, and how fast it runs.
+- `node tools/phone-pace/fightcost.mjs [--army orcs] [--stage 6] [--speed 1|2|3] [--draw] [--off freeze,...]`: one fight's cost a frame, and how fast it runs.
 
-Not changed: a new game's fights run at x1 until seven army stars are won (`speedLock.ts`), which may feel slow by itself; that is the owner's to decide.
+Since then the owner has made every speed quicker, ×1 included: `docs/notes/quick-pace.md`.

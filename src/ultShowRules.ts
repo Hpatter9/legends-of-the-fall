@@ -139,8 +139,13 @@ export function wantsShow(kind: string, o: { full: boolean; short: boolean }): b
   return o.full && !o.short && hasShowcase(kind);
 }
 
-/** The fight's speed while a moment plays (`moment`: an ultimate's full moment or showcase, or an Eidolon's full call, is on): x1 then. */
-export const momentSpeed = (speed: number, moment: boolean): number => (moment ? 1 : speed);
+/** QUICK-PACE (the owner: "lets make our x1 speed increase to 1.5 speed", then "x2 should be 2.5x and 3x should be 3.5 ... so they all feel a little
+ *  fast"): how fast each setting of the speed button plays the fight, as a share of the fight's own clock. The button keeps its names, ×1, ×2 and ×3.
+ *  The page's clock alone: a fight comes out the same at any of them. */
+export const PACES = [1.5, 2.5, 3.5] as const;
+export const paceOf = (speed: number): number => PACES[Math.max(1, Math.min(3, Math.round(speed))) - 1];
+/** The fight's speed while a moment plays (`moment`: an ultimate's full moment or showcase, or an Eidolon's full call, is on): the fight's own clock then. */
+export const momentSpeed = (speed: number, moment: boolean): number => (moment ? 1 : paceOf(speed));
 /* ------------------------------------------------------------------ what the cast did */
 
 export interface At {

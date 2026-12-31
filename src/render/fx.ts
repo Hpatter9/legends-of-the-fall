@@ -413,6 +413,8 @@ export class Fx {
     return this.stopLeft > 0 ? 0.02 : this.sinceHold < HOLD_EASE_MS ? Math.min(own, paceAfter(this.sinceHold)) : own;
   }
 
+  /** QUICK-PACE: how much quicker than the button's number `step` is given its time (the page sets it: ×1 plays at 1.5, `paceOf`). */
+  beatPace = 1;
   /** BATTLE-SENSE: ms since a long hold ended (the fight eases back to its own speed), and since the last one began. */
   private sinceHold = 1e9;
   private heldAgo = 1e9;
@@ -2714,10 +2716,12 @@ export class Fx {
     this.stepLights(dt);
     this.stepUnder(this.lows, dt);
     this.fightThroughs = this.stepThrough(this.fightThroughs, dt);
-    this.slowLeft = Math.max(0, this.slowLeft - dt);
-    this.heldAgo += dt;
-    if (this.stopLeft <= 0) this.sinceHold += dt;
-    this.stopLeft = Math.max(0, this.stopLeft - dt);
+    // (QUICK-PACE: the held beats and slow beats last as long to the eye as they did before the three speeds were raised)
+    const beat = dt / this.beatPace;
+    this.slowLeft = Math.max(0, this.slowLeft - beat);
+    this.heldAgo += beat;
+    if (this.stopLeft <= 0) this.sinceHold += beat;
+    this.stopLeft = Math.max(0, this.stopLeft - beat);
     this.dimLeft = Math.max(0, this.dimLeft - dt);
     this.dimLayer.visible = this.dimLeft > 0;
     if (this.dimLeft > 0) {
