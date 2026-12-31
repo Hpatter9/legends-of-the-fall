@@ -1,5 +1,5 @@
 // PHONE-PACE (docs/notes/phone-pace.md): what a new game's first ten minutes cost a sharp 120 Hz phone, part by part: the losing fight's waves, the
-// king's pick, the dark chapel at rest and as its windows are lit, and the player's own first deploy and fight.
+// king's pick, the dark chapel at rest and as its windows are lit, and the talk at the player's own keep and their camp.
 // For each part: the board's frames a second and its canvas's pixels, WebGL draws and passes a frame, the main thread's busy share, the frames' gaps.
 //   node tools/phone-pace/newgame.mjs [--cpu 4] [--hz 120] [--draw] [--profile <dir>]   ROOT=<another build>
 // Without --draw the WebGL draws are counted and not run (this machine has no graphics card), so the times are the game's own work.
@@ -95,14 +95,13 @@ await page.waitForTimeout(3000);
 await part('chapel at rest', 4000);
 await part('chapel windows lit', 5000, async () => { for (const i of [0, 4, 8]) { await page.locator('#starter .stWin').nth(i).tap(); await page.waitForTimeout(1400); } });
 await page.locator('#starter .stGo').tap();
-await until(() => window.__game?.b?.phase === 'deploy' && !window.__game.fall && window.__game.run.stage === 1 && !document.querySelector('#starter'), 300000, skip);
-await until(() => !document.querySelector('#filmHost') , 300000, skip);
-await page.waitForTimeout(6000);
-await part('own deploy', 4000);
-await fightOn();
-await page.waitForTimeout(1000);
-if (!(await page.evaluate(() => window.__game.b.phase === 'fight'))) { console.log('fight not begun', await page.evaluate(() => [...document.querySelectorAll('.omVeil,.coach')].map((e) => e.id + e.className).join())); await fightOn(); }
-await part('own wave 1', 8000);
+// (KEEP-EVE: the talk at the player's own keep, then the camp)
+await until(() => !document.getElementById('cutscene').hidden);
+await page.waitForTimeout(2500);
+await part('talk at the keep', 5000);
+await until(() => window.__game?.homeUp, 120000, skip);
+await page.waitForTimeout(3000);
+await part('own camp', 4000);
 console.log('errors', errs.slice(0, 3), ((Date.now() - t0) / 1000).toFixed(0), 's');
 if (opt('--shot', '')) await page.screenshot({ path: opt('--shot', '') });
 await browser.close();

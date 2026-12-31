@@ -57,6 +57,8 @@ test('the board never runs at the screen rate; paused, still and hidden draw lit
   assert.equal(stageFps({ ...ask, paused: true }), FPS.paused);
   assert.equal(stageFps({ ...ask, still: true }), FPS.still);
   assert.equal(stageFps({ ...ask, hidden: true, paused: true }), 0);
+  // (PHONE-PACE: nor behind a page nothing shows through, a fight going or not)
+  assert.equal(stageFps({ ...ask, behind: true }), 0);
   assert.equal(loopFps(false), 60);
   assert.equal(loopFps(true), 30);
 });

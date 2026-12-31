@@ -2857,7 +2857,9 @@ class Game {
 
   /** The frames a second the board is drawn at now (`coolRules.ts`). */
   private stageRate(): number {
-    const still = this.b.phase !== 'fight' && openScreens().length > 0 && !document.body.hasAttribute('data-move');
+    // (PHONE-PACE: a scene covers the whole of it too, a fight's own while it holds the fight: two full pictures were drawn a frame through every talk)
+    const scene = !(document.getElementById('cutscene')?.hidden ?? true) && (this.b.phase !== 'fight' || this.sceneHold > 0);
+    const still = scene || (this.b.phase !== 'fight' && openScreens().length > 0 && !document.body.hasAttribute('data-move'));
     const behind = !!(document.getElementById('kingPick') ?? document.getElementById('starter'));
     return stageFps({ hidden: document.hidden, behind, paused: !!this.paused, still, saver: saverOn() });
   }

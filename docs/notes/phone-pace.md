@@ -20,6 +20,7 @@ The six battle effects of 0.827.0. The same fights, stepped by hand (`tools/phon
 
 - **The unseen board** (`StageAsk.behind`, `coolRules.ts`; `stageRate` in `main.ts`). The lost battle's last board went on being drawn under both pages. The loop now rests
   there, and says so to the watch that restarts a dead loop (`loop.frameAt`): without that the watch loaded the page again after ten seconds or so.
+- **The board under a scene** (a talk, a cinematic: `#cutscene`) is drawn 12 times a second, as under any screen that covers it, and not 60 beside the scene's own 60.
 - **The chapel's glass** (`chapelGlass.ts`) is drawn by the Heroes page's worker (`glass.js`), not on the thread that answers taps. Where there is no worker, or it fails
   or falls silent for six seconds, the page draws the windows itself as before. A window being lit is put together on pictures kept from frame to frame.
 - **Merged heroes** (`lookSprite.ts`). The rim and the richer tones of a merged hero were two filters, and a blow's light a third. For each, the graphics card leaves the
