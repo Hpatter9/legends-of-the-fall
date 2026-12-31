@@ -20,7 +20,7 @@ import { DUCK_HOLD_S, DuckCounter, FIGHT_DUCKS, SCORE, WAKE_FADE_S, duckChange, 
 import type { Area } from '../sim/board';
 import { TRACK_OF_PLACE, loadScore, placeOf, sceneTrack, type MusicId, type StingId } from './epicMusic';
 import { FilmScore } from './filmScore';
-import { BOSS_TRACK, atPlace, crossfadeOf, endAt, musicOf, type BattleEnd, type MusicState } from './battleMusic';
+import { BOSS_TRACK, CROSSFADE_S, FIGHT_LEVEL, OPENING_OUT_S, OPENING_TRACK, atPlace, crossfadeOf, dipsUnderOpening, endAt, musicOf, type BattleEnd, type MusicState } from './battleMusic';
 import { bakeTrack } from './musicBake';
 import { Mixer, castsOf, cuesFor, type Cue } from './soundRules';
 import { SpellBank } from './spellBank';
@@ -61,6 +61,11 @@ let music: MusicState = { place: 'camp', battle: null, fighting: false, victory:
 let sceneMusic = false;
 /** The score of the cinematic playing (null: a track the tests asked for), so sound that starts or comes back under it takes it up. */
 let sceneScore: MusicId | null = null;
+/** ONE-SCORE: who holds the music to the opening's one piece (`steadyMusic`): the first battle of a new game, the intro film. While any does, nothing else
+ *  is played: no place's track, no battle's or boss's, no scene's score, no sting. */
+const steady = new Set<string>();
+/** A film with the page's music under it is up: the ambience waits. */
+let bedsOff = false;
 /** The game has started its sound (`setup`): before that a tap only counts as the player's, and starts nothing. */
 let ready = false;
 
@@ -93,7 +98,7 @@ function unlock(): void {
     });
     engine.mixer.params.master.value = muted ? 0 : 1;
     applyLevels();
-    if (ducks.ducked) engine.mixer.setDuck(duckOf(ducks.reasons));
+    if (ducks.ducked) engine.mixer.setDuck(duckOf(dips()));
     engine.beds.setScene(wantScene, wantLand);
     engine.mixer.stopReadback();
     // (a call or another app can take the sound away with the game still in sight, and nothing gave it back until a tap)
@@ -247,7 +252,7 @@ function applyLevels(): void {
   m.setLevel('ambience', AMBIENCE_LEVEL * musicLevel());
   // (Music at Off: no track is baked or playing at all, nor any bed under it, the effects carry on)
   engine.music.setEnabled(settings().music > 0);
-  engine.beds.setEnabled(settings().music > 0);
+  engine.beds.setEnabled(settings().music > 0 && !bedsOff);
   if (settings().music <= 0) score.stop();
   restOrRun();
 }
@@ -279,14 +284,42 @@ export function bindMute(button: HTMLElement): void {
 }
 
 /** Puts the music on the track the place, the battle or its victory wants (unless a cinematic's own score is playing). */
-function syncMusic(): void {
+function syncMusic(fadeS?: number): void {
+  if (steady.size) {
+    engine?.music.setTrack(OPENING_TRACK, FIGHT_LEVEL, CROSSFADE_S);
+    return;
+  }
   if (sceneMusic) {
     if (sceneScore && engine) engine.music.setTrack(sceneScore);
     return;
   }
   const want = musicOf(music, (p) => TRACK_OF_PLACE[p]);
   // (the boss track comes in quickly and gives the battle track back gently: `crossfadeOf`)
-  if (engine) engine.music.setTrack(want.track, want.level, crossfadeOf(engine.music.current, want.track));
+  if (engine) engine.music.setTrack(want.track, want.level, fadeS ?? crossfadeOf(engine.music.current, want.track));
+}
+
+/** The reasons holding the music down that count now. */
+const dips = (): Iterable<string> => (steady.size ? dipsUnderOpening(ducks.reasons) : ducks.reasons);
+
+/** ONE-SCORE: `who` holds the music to the opening's one piece, or lets it go. What the place and the fight would play is still kept count of, and is
+ *  faded in when the last of them lets go. May be called before the sound has started: then the first tap starts that piece and no other. */
+export function steadyMusic(on: boolean, who: string): void {
+  if (on === steady.has(who)) return;
+  if (on) steady.add(who);
+  else steady.delete(who);
+  if (on) {
+    engine?.music.stopSting();
+    score.stop();
+  }
+  syncMusic(steady.size ? undefined : OPENING_OUT_S);
+  engine?.mixer.setDuck(duckOf(dips()));
+}
+
+/** A film plays over the page's own music (`FILMS_OVER_MUSIC`), or is over: the ambience under the screens it covers is still. */
+export function filmOverMusic(on: boolean): void {
+  bedsOff = on;
+  engine?.beds.setEnabled(settings().music > 0 && !on);
+  steadyMusic(on, 'film');
 }
 
 /** A fight has begun, with its track (`trackOfRun` or `standTrack` in `battleMusic.ts`): the battle track, which every wave
@@ -299,6 +332,7 @@ export function startFight(track: MusicId): void {
   music = { ...music, battle: track, fighting: true, victory: false };
   if (was !== track) engine?.music.stopSting();
   syncMusic();
+  if (steady.size) return;
   // (the fanfare and the boss track are decoded while the battle plays, so either comes in the moment it is wanted)
   engine?.music.warmSting('victory');
   if (track !== BOSS_TRACK) engine?.music.warm(BOSS_TRACK);
@@ -324,6 +358,11 @@ export function endFight(): void {
  *  battle track playing on (back from the boss track after a boss's wave); or nothing (a fall a heart revives). */
 export function endWave(end: BattleEnd): void {
   releaseFightDucks();
+  // (ONE-SCORE: a wave won or the last lost rings nothing over the opening's piece: the gate and the fall have sounds of their own)
+  if (steady.size) {
+    music = endAt(music, end).state;
+    return syncMusic();
+  }
   // (FIX-SOUND: one ending, one sound: the fanfare or the defeat's piece where one rings, and the short stinger for every other end (a wave won
   //  with more to come, a duel lost) and for a player with the music off, who has no fanfare. The stinger used to ring with both)
   const rings = (end === 'victory' || end === 'defeat') && settings().music > 0;
@@ -492,6 +531,7 @@ export function playScene(id: string): void {
   sceneMusic = true;
   sceneScore = track;
   if (!engine) return;
+  if (steady.size) return syncMusic();
   // (a victory cinematic scores the same triumph the victory music plays: it carries on, its fanfare included, without a restart)
   if (track === engine.music.current) return engine.music.setTrack(track);
   engine.music.stopSting();
@@ -516,7 +556,7 @@ export function setScene(scene: Scene | null, land: Area | null = null): void {
   //  victory's results are behind)
   const left = music.place === 'deploy' && placeOf(scene) !== 'deploy';
   music = atPlace(music, placeOf(scene));
-  if (music.place === 'deploy' && !music.battle) engine?.music.warm('battle');
+  if (music.place === 'deploy' && !music.battle && !steady.size) engine?.music.warm('battle');
   syncMusic();
   // (FIX-FINGERS, the director's call: a sting still ringing as the board is left, a defeat's above all, fades out quickly once the camp is
   //  on show, and the camp's music, asked for just above, comes in)
@@ -527,13 +567,13 @@ export function setScene(scene: Scene | null, land: Area | null = null): void {
  *  a sheet, a card or a cinematic, far and muffled under the shows), or lets it up again. Counted by reason: the music comes back
  *  when every reason has been let go, and a reason raised twice needs two lets. A dip comes at once; a lift waits `DUCK_HOLD_S`. */
 export function duck(on: boolean, reason: string): void {
-  const before = ducks.reasons;
+  const before = [...dips()];
   ducks.set(reason, on);
-  const change = duckChange(before, ducks.reasons);
+  const change = duckChange(before, dips());
   if (!change) return;
   if (duckLift) clearTimeout(duckLift);
   duckLift = null;
-  const apply = () => engine?.mixer.setDuck(duckOf(ducks.reasons));
+  const apply = () => engine?.mixer.setDuck(duckOf(dips()));
   if (change === 'down') apply();
   else duckLift = setTimeout(() => {
     duckLift = null;
@@ -545,11 +585,12 @@ export function duck(on: boolean, reason: string): void {
 const score = new FilmScore(loadScore, (on) => duck(on, SCORE));
 /** Fetches a film's music ahead of its call (nothing with the music off). */
 export function warmScore(film: string): void {
-  if (settings().music > 0) void score.warm(film);
+  if (settings().music > 0 && !steady.size) void score.warm(film);
 }
 /** The film is up and `at` seconds in: its music keeps to it. Asked every frame; nothing is waited for. */
 export function scoreAt(film: string, at: number): void {
   if (!engine || engine.core.context.state !== 'running' || muted || settings().music <= 0) return score.stop();
+  if (steady.size) return score.stop();
   warmScore(film);
   score.at(engine.core.context, engine.mixer.bus('score'), film, at);
 }
@@ -559,9 +600,9 @@ export const scoreOff = (): void => score.stop();
 /** A fight begins or ends: an eidolon's call still holding the music down is let go, so the battle music can never be left held
  *  down by a call that began twice and ended once. */
 function releaseFightDucks(): void {
-  const before = ducks.reasons;
+  const before = [...dips()];
   for (const r of FIGHT_DUCKS) ducks.drop(r);
-  if (duckChange(before, ducks.reasons)) engine?.mixer.setDuck(duckOf(ducks.reasons));
+  if (duckChange(before, dips())) engine?.mixer.setDuck(duckOf(dips()));
 }
 
 /** Ducks while `el` is showing (not `hidden`), for `reason`: a screen's root element is enough. Checks it now and on every change. */
@@ -597,6 +638,7 @@ function debugState(): unknown {
     fighting: music.fighting,
     victory: music.victory,
     sceneMusic,
+    steady: [...steady],
     scene: engine.beds.scene,
     bed: engine.beds.bed,
     beds: engine.beds.live,

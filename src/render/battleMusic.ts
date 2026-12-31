@@ -12,6 +12,7 @@
 
 import { isBossRun, waveArmyOf, type Run } from '../sim/run';
 import { isFall } from '../sim/theFall';
+import { HUSH, SCORE } from './audioRules';
 import type { MusicId, Place } from './epicMusic';
 
 /** The one battle track, played in every battle (every army at every tier, the daily, a quest, a
@@ -30,6 +31,18 @@ export const FIGHT_MUSIC_DB = -1.5;
 export const FIGHT_LEVEL = 10 ** (FIGHT_MUSIC_DB / 20);
 /** How loud the triumph loop sits under the results, against a track's full level (about -4.4 dB): a bed, not a fanfare. */
 export const VICTORY_BED = 0.6;
+
+/** ONE-SCORE (the owner, of a new game's opening: "I dont like the music changing in the opening like that"): the one piece the whole opening plays,
+ *  from the title through the talk, the lost battle, the intro film and the first choices, until the player's own first board. It is the
+ *  Lament the talk always had: slow enough for the talk, with the weight for a last stand, and over two minutes long before it comes round. It sits where a fight's
+ *  music does, so nothing in it bobs. docs/notes/the-fall.md, "One piece of music". */
+export const OPENING_TRACK: MusicId = 'solemn';
+/** How gently it gives way to the player's own first board (seconds). */
+export const OPENING_OUT_S = 3;
+/** The reasons that hold the music down which are let be under it: a held silence, another film's own music, a boss's muffled drone. Only the plain dips
+ *  under a card, a talk or a show are left. */
+const CHANGES_IT: readonly string[] = [HUSH, SCORE, 'bossDrone'];
+export const dipsUnderOpening = (reasons: Iterable<string>): string[] => [...reasons].filter((r) => !CHANGES_IT.includes(r));
 
 /** The track the victory fanfare leads into, and the fanfare itself (a sting). */
 export const VICTORY_LOOP: MusicId = 'triumph';

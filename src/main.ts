@@ -284,7 +284,7 @@ import { deployBox, deployClear, deployFit, deployView, type Top } from './rende
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, hushMoment, listenForTaps, play, playAll, playEvents, setScene, setup, startFight } from './render/sound';
+import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, hushMoment, listenForTaps, play, playAll, playEvents, setScene, setup, startFight, steadyMusic } from './render/sound';
 import { endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW, winH, winW } from './viewport';
@@ -629,6 +629,8 @@ class Game {
     const begin = new Promise<void>((ok) => (begun = ok));
     // (INTRO-AFTER: where the Fall opens the game the intro follows it, and is fetched while it is fought: `showFall`)
     const fallFirst = fresh && (toolsOn() ? new URLSearchParams(location.search).has('fall') : FALL_OPENS.on);
+    // (ONE-SCORE: before the first tap, so that the opening's piece is the first music there is)
+    if (fallFirst) steadyMusic(true, 'fall');
     const filmIn = fresh && !fallFirst ? Promise.race([warmIntro(), begin, new Promise((ok) => setTimeout(ok, 8000))]) : Promise.resolve();
     // (FIX-SPEED 2, docs/notes/fix-speed.md: the fighters' sheets are no longer all waited for here: the worn ruler's alone, and below,
     //  once the save and its run are read, the sheets the first screens draw (`firstSheets`); the rest come behind)
@@ -711,6 +713,7 @@ class Game {
     // (THE FALL: before either, on a new save, the battle that opens the game: `theFall.ts`. The picks wait for its end, `endFall`)
     const falls = !seed && fallDue(this.meta) && (toolsOn() ? query.has('fall') : FALL_OPENS.on);
     let firstSession = false;
+    steadyMusic(falls, 'fall');
     if (falls) {
       // (INTRO-AFTER: the intro film is not here but at its end, `endFall`)
       if (!title) await titleBeat();
@@ -1514,12 +1517,15 @@ class Game {
       this.home.open();
       end.clear();
     }
+    // (ONE-SCORE: the one piece plays through the film and the first choices, and gives way as the player's own board is up)
+    steadyMusic(false, 'fall');
   }
 
   /** Played again from Settings, at the camp. */
   private fallAgain(): void {
     if (this.fall || !this.homeUp) return;
     this.wearFall(false);
+    steadyMusic(true, 'fall');
     this.run = fallRun(1);
     this.syncPool();
     this.placed.clear();

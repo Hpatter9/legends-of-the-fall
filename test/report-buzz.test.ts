@@ -63,7 +63,7 @@ test('the game sends nothing by itself: no server, and no stray address, in the 
   for (const f of ['report', 'reportRules', 'reportView']) assert.doesNotMatch(readFileSync(`src/${f}.ts`, 'utf8'), /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|https?:\/\/[a-z]/i, f);
   // (an address, if any, is the one line `REPORT_TO`)
   for (const f of ['report', 'reportView']) assert.doesNotMatch(readFileSync(`src/${f}.ts`, 'utf8'), /[\w.]+@[\w-]+\.\w+/, f);
-  assert.match(REPORT_TO, /^$|^[\w.+-]+@[\w.-]+\.\w+$/);
+  assert.match(REPORT_TO, /^[\w.+-]+@[\w.-]+\.\w+$/);
   for (const store of ['', 'play']) assert.ok(settingsPages(store).some((p) => p.id === 'report'), store || 'web');
 });
 

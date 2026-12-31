@@ -62,8 +62,8 @@ Since 0.826, none of these changes an answer:
 - **Vibration** and **reminders** happen on the phone alone. Look through Play Console's App content list at the first upload for any form
   about notifications; we know of none while no exact alarm is asked for.
 
-**The contact address.** Play shows one publicly on the listing. The privacy policy, the terms page and the report button should carry the
-same one; the owner is to make a support address, and until then the first two give the owner's own.
+**The contact address.** Play shows one publicly on the listing. It is the owner's support address,
+`zombiegoatstudiossupport@gmail.com`, and the privacy policy, the terms page and the report button must carry the same one.
 
 The forms must be changed **before** the first build with the Shop reaches any testers. The privacy policy already covers the Shop and
 needs no change.
