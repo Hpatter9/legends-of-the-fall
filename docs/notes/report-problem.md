@@ -13,17 +13,18 @@ nothing to go on: Diagnostics keeps the game's stops only.
 - **The errors** (`src/report.ts`): what nothing catches (`error`, `unhandledrejection`), and what the frame, the drawing, a guarded part of
   the fight, a saved run's board and the start catch. Kept in `legends.faults`; the same one again is counted. Page addresses are cut to the
   file's name. A full storage gives the list up for a save (`SPARE_KEYS`).
-- **Sending**: the Android app opens Android's share screen (`@capacitor/share`, since the web view has none); a browser opens its own; one
-  with none opens a mail with no address, cut to 1,800 characters. If none opens, the report is copied and the card says so.
+- **Sending**: a mail to the support address, in the Android app and a browser alike, cut only past 8,000 characters on a phone (1,800 on a
+  desktop, whose mail apps take less) and saying so. With no mail app nothing opens; the card tells the player to copy the report instead.
 
 ## The game sends nothing
 
 No server: the player sends it themselves. That keeps Google Play's "No data collected" answer, and
 `test/report-buzz.test.ts` checks for one. A report that posted itself would change the answer. The privacy policy says what a
 report holds and what it is used for. 
-**The address.** Reports are to go to a support address of the owner's own. Until there is one `REPORT_TO` (`src/reportRules.ts`) is empty and
-Send opens the share screen. Fill that one line in and Send opens a mail to it instead (the player still sends it), and the card says where
-it goes.
+**The address.** Reports go to the game's support address, `REPORT_TO` (`src/reportRules.ts`): Send opens a mail to it with the report in it,
+which the player sends, and the card says where it goes. The privacy policy and the terms (`docs/store/`) give the same address;
+`test/store-kit.test.ts` holds the three together, and Play's contact email should match. With `REPORT_TO` empty, Send opens the share
+screen instead, as it first did.
 
 ## Checks
 
