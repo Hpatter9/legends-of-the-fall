@@ -2,6 +2,7 @@
 // a frame by the page's own loop and costs two comparisons when nothing is wrong; `diagMark` is called where the page begins something
 // heavy; the log is written to storage only when a stop is added.
 import { inApp } from './appUpdate';
+import { nowDoing } from './pageDied';
 import { diagHead, diagText, doingIn, isStop, parseDiag, stepsText, stopLine, withStop, type DiagEnv, type DiagMark, type DiagStep, type DiagStop } from './diagRules';
 
 import { filmLines, paceNow, parseFilms, withFilm, type FilmLog, type FilmSeen, type PhonePace } from './render/shadowPaceRules';
@@ -25,6 +26,7 @@ function load(): DiagStop[] {
 
 /** The page has begun something that may take a while (a few words: "the next board built"). */
 export function diagMark(what: string): void {
+  nowDoing(what);
   marks.push({ t: performance.now(), what });
   if (marks.length > 40) marks = marks.slice(-20);
 }

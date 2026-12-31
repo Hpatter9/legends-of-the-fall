@@ -179,6 +179,7 @@ test('every key the game keeps on the device is either wiped by Start over or ke
     'legends.purchases': 'what was bought is the player’s, whatever the keep',
     'legends.fakeStore': 'the test store’s record of purchases',
     'legends.diag': 'the device’s log of stops, for a report',
+    'legends.alive': 'the page’s mark while it is in sight, so the next one knows if the phone closed it',
     'legends.faults': 'the device’s list of errors, for a problem report',
     'legends.films': 'how fast the device draws the shadow plays',
     'legends.probe': 'written and removed at once, to see whether the storage holds',

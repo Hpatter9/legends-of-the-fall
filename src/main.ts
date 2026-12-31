@@ -233,6 +233,8 @@ import { fighterSheets, predictKept } from './render/texReadyRules';
 import { KEPT_NEEDS } from './render/keptNeedsData';
 import { rearView } from './render/heroFacing';
 import { warmNow } from './render/boardWarmRules';
+import { lastDeath, nowDoing } from './pageDied';
+import { IN_TALK, deathLine } from './pageDiedRules';
 import { diagEvent, diagFrame, diagMark, diagRest, diagStep, diagTimed } from './diag';
 import { loopCure, reloadSafe } from './loopRules';
 import { WeatherView } from './render/weatherView';
@@ -674,6 +676,9 @@ class Game {
     // (GUARDED-SAVES: a save that fails from here on is caught and told once; a save that cannot be read is kept aside, and the player
     // told, before the Keep begins afresh: `saveNotice.ts`)
     watchSaves();
+    // (BEGIN-CRASH: the last page died under the player: written in the log that a problem report carries)
+    const died = lastDeath();
+    if (died) diagEvent('start', deathLine(died));
     let unreadable: string | null = null;
     this.meta = loadMeta((Date.now() % 100000) + 1, localStorage, (raw) => (unreadable = raw));
     this.herForm();
@@ -1378,7 +1383,11 @@ class Game {
   /** FALL-EVE: the king and his four in the hall, before the first wave: who they are and what is at the gate (`sim/fallScene.ts`). It is the
    *  fight's sense, so it plays whatever the Cinematics setting says (and, on a new player's first load, before there is a save to read); a scene that fails never keeps the fight from starting. */
   private async fallEve(): Promise<void> {
+    // (BEGIN-CRASH: a page that died in this talk goes straight to the fight the next time, or a phone that cannot play it would never get past it)
+    if (lastDeath()?.doing === IN_TALK) return;
+    nowDoing(IN_TALK);
     await this.scenes.play(FALL_EVE, { party: FALL_PARTY }).catch(() => undefined);
+    nowDoing('the first battle opening');
   }
 
   /** KEEP-EVE: the ruler and the three just called, at their own keep (`sim/keepScene.ts`). Marked first, so a game closed in it opens at the camp with the
