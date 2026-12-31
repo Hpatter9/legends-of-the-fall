@@ -12,7 +12,7 @@ import { hideQuip } from './quipView';
 import { menuFoot, ornateMenu } from './ornateMenu';
 import { ARCH, ARCH_OFF } from './heroWindowRules';
 import { ROW_HEAD, WIN_WORDS, callWords, chapelLay, chapelWords, lightStep, type ChapelLay } from './chapelRules';
-import { drawWindows, showWindow, type ChapelWindow } from './chapelGlass';
+import { drawWindows, endBench, showWindow, type ChapelWindow } from './chapelGlass';
 import { mapTick, play } from './render/sound';
 
 const CSS = `
@@ -193,6 +193,7 @@ export function chooseStarter(meta: Meta): Promise<void> {
       saveMeta(meta);
       open = false;
       cancelAnimationFrame(raf);
+      endBench();
       window.removeEventListener('keydown', holdEscape, true);
       window.removeEventListener('resize', resized);
       hideQuip();

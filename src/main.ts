@@ -1141,6 +1141,12 @@ class Game {
     const tick = this.app.ticker.update.bind(this.app.ticker);
     this.app.ticker.update = (now = performance.now()) => {
       const fps = this.stageRate();
+      // (PHONE-PACE: none at all behind a new game's king's pick and chapel: the lost battle's last board was drawn there unseen, sixty times a second)
+      //  (the loop is at rest, not stopped: the watch that starts a dead loop again, and in the end the page, must see it turn)
+      if (!fps) {
+        this.loop.frameAt = now;
+        return void this.gate.reset();
+      }
       if (!this.gate.pass(now, fps)) return;
       this.coolCount(now, fps);
       tick(now);
@@ -2838,7 +2844,8 @@ class Game {
   /** The frames a second the board is drawn at now (`coolRules.ts`). */
   private stageRate(): number {
     const still = this.b.phase !== 'fight' && openScreens().length > 0 && !document.body.hasAttribute('data-move');
-    return stageFps({ hidden: document.hidden, paused: !!this.paused, still, saver: saverOn() });
+    const behind = !!(document.getElementById('kingPick') ?? document.getElementById('starter'));
+    return stageFps({ hidden: document.hidden, behind, paused: !!this.paused, still, saver: saverOn() });
   }
 
   /** Each second of frames drawn at the full rate goes to the cool watch (`cool.ts`): a phone held long under it runs cooler. */
