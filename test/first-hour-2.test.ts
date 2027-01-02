@@ -115,7 +115,7 @@ describe('FIRST-HOUR-2: the coach card and the words on screen', () => {
     const main = readFileSync('src/main.ts', 'utf8');
     // (FILM-WIRE-2: the intro film, when it is in, plays between the title card's Begin and the king pick, and nothing else does)
 // (FIX-SPEED 2: a new player's film plays in the title's own step, while the pictures come; a save with no king has both here)
-    assert.match(main, /fontsIn\.then\(\(\) => titleBeat\(\)\)\.then\(film\)/);
+    assert.match(main, /fontsIn\.then\(studioOver\)\.then\(\(\) => titleBeat\(\)\)\.then\(film\)/);
     assert.match(main, /const film = async \(\)[^\n]*\n\s*begun\(\);\n\s*if \(!intro && !fallFirst\) return;\n(?:[^\n]*\n){3}\s*if \(fallFirst\) await this\.fallEve\(\);\n\s*else await playStory\(intro\);/);
     assert.match(main, /if \(!shown\) await titleBeat\(\);\n\s*const film = [^\n]*introFilm\(this\.meta\)[^\n]*\n\s*if \(!film\) return;\n\s*markFilm\(this\.meta, film\.name\);\n\s*saveMeta\(this\.meta\);\n\s*if \(!shown\) await playStory\(film\);/);
     assert.match(main, /if \(!fell\) await this\.opening\(titled\);\n\s*const picked = pickKing\(this\.meta\);/);

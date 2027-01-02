@@ -509,6 +509,9 @@ const LOADING_ART = {
   __LD_KEEP__: 'src/art/loading/shattered-crown.webp',
   __LD_CROWN_MASK__: 'src/art/loading/crown-mask.png',
   __LD_CLOUDS__: 'src/art/loading/crown-clouds.webp',
+  // (STUDIO-SCREEN: the studio's film, before anything of the game, and its still)
+  __ST_STILL__: 'src/art/studio/studio.webp',
+  __ST_FILM__: 'src/art/studio/studio.mp4',
 };
 // (LIGHT-CODE: as files, named by their content and asked for first of all (`preload`), where they were written into the page itself, which
 //  every release changes)
@@ -518,6 +521,9 @@ const LOADING_FILES = Object.fromEntries(Object.entries(LOADING_ART).map(([k, f]
   copyFileSync(f, `${out}/${name}`);
   return [k, name];
 }));
+// (STUDIO-SCREEN, docs/notes/studio-screen.md: the script that plays it is written into the page beside the loading card, so it runs before the icon
+//  packs and the game's code have come)
+const STUDIO_SCRIPT = esbuild.buildSync({ entryPoints: ['src/studioScreen.ts'], bundle: true, write: false, minify: true, format: 'iife', target: 'es2022', define: { __STUDIO_FILM__: JSON.stringify(LOADING_FILES.__ST_FILM__) } }).outputFiles[0].text.trim();
 const withLoadingArt = (html) => Object.entries(LOADING_FILES).reduce((h, [k, f]) => h.replaceAll(k, () => f), html);
 const packTags = () => PACK_FILES.map((f) => `<script src="${f}"></script>`).join('')
   // (a pack that did not come is asked for once more before the code runs)
@@ -554,7 +560,8 @@ const writeIndexHtml = () => {
             readFileSync('src/stall.css', 'utf8'),
         )
         .replace('/*__KEEP_KINGDOM_CSS__*/', () => readFileSync('src/keepKingdom.css', 'utf8') + readFileSync('src/battleCommand.css', 'utf8') + readFileSync('src/fightHud.css', 'utf8') + readFileSync('src/unitInfo.css', 'utf8') + readFileSync('src/battleReports.css', 'utf8') + readFileSync('src/jrpgRecap.css', 'utf8') + readFileSync('src/trophyWall.css', 'utf8') + readFileSync('src/heroArtwork.css', 'utf8') + readFileSync('src/settingsMenu.css', 'utf8') + readFileSync('src/bossBig.css', 'utf8') + readFileSync('src/questBattles.css', 'utf8') + readFileSync('src/oneEach.css', 'utf8') + readFileSync('src/easyMerge.css', 'utf8') + readFileSync('src/guest.css', 'utf8') + readFileSync('src/secret.css', 'utf8') + readFileSync('src/relicCard.css', 'utf8') + readFileSync('src/stats.css', 'utf8') + readFileSync('src/tactics.css', 'utf8') + readFileSync('src/ornateMenus.css', 'utf8') + readFileSync('src/shop.css', 'utf8') + readFileSync('src/nemesis.css', 'utf8') + readFileSync('src/paintedCombat.css', 'utf8') + readFileSync('src/paintedBattlePopups.css', 'utf8') + readFileSync('src/paintedBattleReports.css', 'utf8') + readFileSync('src/paintedDeployment.css', 'utf8') + readFileSync('src/heroWindows.css', 'utf8') + readFileSync('src/questBoard.css', 'utf8') + readFileSync('src/paintedSpells.css', 'utf8') + readFileSync('src/kingPage.css', 'utf8') + readFileSync('src/alive.css', 'utf8') + readFileSync('src/castleRemake.css', 'utf8') + readFileSync('src/duelShow.css', 'utf8') + readFileSync('src/warRoom.css', 'utf8') + readFileSync('src/paintedButtonsSlices.css', 'utf8') + readFileSync('src/pauseTips.css', 'utf8') + readFileSync('src/partyLine.css', 'utf8') + readFileSync('src/firstSteps.css', 'utf8') + readFileSync('src/spellFan.css', 'utf8') + readFileSync('src/combatKing.css', 'utf8') + readFileSync('src/runeFloat.css', 'utf8') + readFileSync('src/sweepIcons.css', 'utf8') + readFileSync('src/ultBar.css', 'utf8') + readFileSync('src/hornFan.css', 'utf8') + readFileSync('src/mergeMark.css', 'utf8') + readFileSync('src/vista.css', 'utf8') + readFileSync('src/summonFlip.css', 'utf8') + readFileSync('src/rookeryTower.css', 'utf8') + readFileSync('src/heroLift.css', 'utf8') + readFileSync('src/recycleSpot.css', 'utf8') + readFileSync('src/countMarks.css', 'utf8') + readFileSync('src/bossEntrance.css', 'utf8') + readFileSync('src/foeFace.css', 'utf8') + readFileSync('src/keptRelics.css', 'utf8') + readFileSync('src/stamina.css', 'utf8') + readFileSync('src/paintedButtons.css', 'utf8'))
-        .replace('<!--__PRELOAD__-->', () => Object.entries(LOADING_FILES).map(([k, f]) => `<link rel="preload" as="image" href="${f}" fetchpriority="high"${k.includes('MASK') ? ' crossorigin' : ''}>`).join(''))
+        .replace('<!--__PRELOAD__-->', () => Object.entries(LOADING_FILES).filter(([, f]) => !f.endsWith('.mp4')).map(([k, f]) => `<link rel="preload" as="image" href="${f}" fetchpriority="high"${k.includes('MASK') ? ' crossorigin' : ''}>`).join(''))
+        .replace('<!--__STUDIO__-->', () => `<script>${STUDIO_SCRIPT}</script>`)
         .replace('<script src="game.js"></script>', () => `${PACK_FILES.length ? packTags() : ''}<script src="game.js"></script>`)
         .replace('__VERSION__', version),
     ),

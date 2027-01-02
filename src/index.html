@@ -669,6 +669,14 @@
   @media (min-width: 600px) { .ldScene { left: calc(50% - 220px); right: calc(50% - 220px); } .ldScene::after { content: ''; position: absolute; inset: 0; box-shadow: inset 24px 0 28px -20px #171614, inset -24px 0 28px -20px #171614; } }
   @media (prefers-reduced-motion: reduce) { #loading *, #loading *::before, #loading *::after { animation: none !important; } .ldBar i { width: 35%; opacity: .65; } .ldBar::after, .ldGleam, .ldSnow, .ldClouds { display: none; } .ldCrownLight { opacity: .5; } }
 
+  /* STUDIO-SCREEN: the studio's film over the loading card (src/studioScreen.ts); its still is the background, up before the film */
+  #studio { position: fixed; inset: 0; z-index: 400; background: #0c171d url(__ST_STILL__) center / cover no-repeat; opacity: 1; transition: opacity .45s ease-out; touch-action: none; }
+  #studio video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+  #studio.stOn video { opacity: 1; }
+  #studio.stGone { opacity: 0; pointer-events: none; }
+  /* (a screen wider than an upright phone: the whole picture, its own dark at both sides) */
+  @media (min-aspect-ratio: 5/8) { #studio { background-size: contain; } #studio video { object-fit: contain; } }
+
   #version { position: fixed; right: 6px; bottom: 2px; font-size: 10px; color: rgb(var(--white-rgb) / 0.5); text-shadow: 0 1px 0 var(--black); pointer-events: none; }
   #version { bottom: auto; top: calc(env(safe-area-inset-top) + 34px); }
   /* The party screen (src/party.ts): four slots, the traits they wake, the heroes to pick from, and the button to start */
@@ -908,6 +916,7 @@
   <h1 class="ldTitle">Legends<small>of the Last Keep</small></h1>
   <div class="ldFooter"><p class="ldLine">Preparing the keep&hellip;</p><div class="ldBar" aria-hidden="true"><i></i></div><p class="ldTip">Your heroes are gathering. The keep awaits.</p></div>
 </div>
+<!--__STUDIO__-->
 <div id="mergeTag" hidden aria-hidden="true">Merge</div>
 <div id="turnUp"><div class="turnUpMedallion" aria-hidden="true"><div class="turnUpIcon"></div></div><b>Turn your phone upright</b><span>The keep is held standing. The game is played with the phone upright.</span></div>
 <div id="version">Version __VERSION__</div>

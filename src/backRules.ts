@@ -56,6 +56,7 @@ export interface BackLayer {
 
 export const BACK_LAYERS: readonly BackLayer[] = [
   // (the cinematics and cut-ins: a tap skips each, where a tap may)
+  { sel: '#studio:not(.stGone)', kind: 'cinematic', file: 'studioScreen.ts' },
   { sel: '#cutscene:not([hidden])', kind: 'cinematic', act: ['.csSkip'], file: 'render/sceneView.ts' },
   { sel: '.tcLayer:not([hidden])', kind: 'cinematic', file: 'tauntCut.ts' },
   { sel: '.umLayer.live:not([hidden])', kind: 'cinematic', file: 'ultMoment.ts' },

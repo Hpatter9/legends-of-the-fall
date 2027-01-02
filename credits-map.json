@@ -117,6 +117,7 @@
     { "files": "src/art/ui/buttons/*", "record": "### Painted buttons", "page": "original-art" },
 
     { "files": "src/art/icon-*.png", "record": "**The game's icon** (NEW-ICON", "page": "original-art" },
+    { "files": "src/art/studio/*", "record": "Zombie Goat Studios film", "page": "original-art" },
     { "files": "src/art/loading/*", "record": "Shattered Crown loading poster", "page": "original-art" },
     { "files": "src/art/first-hour/*", "record": "## ART-WIRE-7: the medals, the castle gates, the opening and the White Werewolf", "page": "original-art" },
     { "files": "src/art/release/*", "record": "**The release's art**", "page": "original-art" },

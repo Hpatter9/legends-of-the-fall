@@ -6,6 +6,7 @@ import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
 import { titleBeat } from './titleBeat';
+import { studioOver } from './studioRules';
 import { featureOpen, shutFeatures } from './featureGate';
 import { holdForGate, sanctumFirst, sanctumStones } from './sim/firstSummon';
 import { armKing, convertOld, kingCastList, kingFxOf } from './sim/kingTree';
@@ -649,7 +650,7 @@ class Game {
       if (fallFirst) await this.fallEve();
       else await playStory(intro);
     };
-    const title = fresh ? fontsIn.then(() => titleBeat()).then(film) : null;
+    const title = fresh ? fontsIn.then(studioOver).then(() => titleBeat()).then(film) : null;
     await Promise.all([art, fontsIn]);
     if (title) await title;
     this.world.sortableChildren = true;
@@ -714,6 +715,8 @@ class Game {
     // (THE FALL: before either, on a new save, the battle that opens the game: `theFall.ts`. The picks wait for its end, `endFall`)
     const falls = !seed && fallDue(this.meta) && (toolsOn() ? query.has('fall') : FALL_OPENS.on);
     let firstSession = false;
+    // (STUDIO-SCREEN: nothing a new player is asked comes up under the studio's film)
+    if (falls || needsKing(this.meta) || needsStarter(this.meta)) await studioOver();
     steadyMusic(falls, 'fall');
     if (falls) {
       // (INTRO-AFTER: the intro film is not here but at its end, `endFall`)
@@ -1233,6 +1236,8 @@ class Game {
     sync();
     // (the camp's pictures are in before the loading screen goes, so the first look at the home screen is never an empty field; a slow load gives up after a moment)
     if (this.home.isOpen) await Promise.race([campArtReady().then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))), new Promise((ok) => setTimeout(ok, 2500))]).catch(() => undefined);
+    // (STUDIO-SCREEN: the game has loaded on under the studio's film; it is up once that is over)
+    await studioOver();
     this.loadCard = $('loading');
     this.loadCard.remove();
     this.booted = true;
@@ -7805,6 +7810,11 @@ const gameUp = new Promise<void>((ok) => (gameIsUp = ok));
 // (FIX-SOUND: before the game is loaded: it was set up only once a new player had met the title, the film, the king's pick and the heroes', all
 //  of them silent to every tap)
 setup();
+// (STUDIO-SCREEN: the game's own sound waits for the studio's film, whose sound is its own)
+if (window.__studioOver) {
+  holdSound(true);
+  void studioOver().then(() => holdSound(false));
+}
 // (REPORT: the faults the page meets are kept from its start, for Settings' "Report a problem": `report.ts`)
 watchFaults();
 new Game().start().catch((err) => {
