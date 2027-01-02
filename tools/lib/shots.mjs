@@ -15,7 +15,7 @@ export function serve(root = 'out/web', port = 8139) {
     r.end(readFileSync(p));
   }).listen(port);
 }
-export const launch = () => chromium.launch({ executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+export const launch = (more = []) => chromium.launch({ executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...more] });
 /** A page at (w, h) with a rich started meta, on the home screen. */
 export async function openHome(browser, w, h, port = 8139, dpr = 2) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });

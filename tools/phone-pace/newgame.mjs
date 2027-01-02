@@ -43,7 +43,6 @@ await page.addInitScript(([hz, draw]) => {
 }, [HZ, args.includes('--draw')]);
 const t0 = Date.now();
 await page.goto(`http://localhost:${srv.port()}/?fall=1&nocool`, { timeout: 240000 });
-await page.locator('#titleBeat button').last().click({ timeout: 240000 });
 const skip = () => page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^Skip/.test(b.textContent ?? '') && !b.classList.contains('fallSkip'))?.click());
 const until = async (fn, ms = 300000, each = async () => undefined) => { const end = Date.now() + ms; for (;;) { if (await page.evaluate(fn).catch(() => false)) return; if (Date.now() > end) throw new Error(`waited too long: ${fn}`); await each(); await page.waitForTimeout(200); } };
 const rows = [];

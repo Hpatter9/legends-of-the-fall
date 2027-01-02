@@ -128,6 +128,9 @@ export function listenForTaps(): void {
   for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(type, unlock, { capture: true, passive: true });
 }
 
+/** NO-BEGIN: the page may sound without a tap (the studio's film just did): the audio starts now, not at the first tap. */
+export const soundAllowed = (): void => unlock();
+
 /** The clock started again if it should be running and is not (a call over, the game back in front). */
 function rouse(): void {
   if (!engine || !mayRun() || engine.core.context.state === 'running') return;

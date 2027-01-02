@@ -31,7 +31,6 @@ page.on('response', (r) => r.status() >= 400 && lost.push(`${r.status()} ${r.url
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(`${url}?fall=1`, { timeout: 120000 });
-await page.locator('#titleBeat button').last().click({ timeout: 120000 });
 const passFilm = () => page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^Skip/.test(b.textContent ?? '') && !b.classList.contains('fallSkip'))?.click());
 for (const from = Date.now(); !(await page.evaluate(() => !!document.querySelector('.fallRoot'))); ) {
   if (Date.now() - from > 90e3) {

@@ -38,7 +38,6 @@ await page.addInitScript((SECS) => {
   AudioNode.prototype.disconnect = function () {};
 }, MOST + 90);
 await page.goto(`http://localhost:${srv.address().port}/?fall=1`, { timeout: 240000 });
-await page.locator('#titleBeat button').last().click({ timeout: 240000 });
 while (!(await page.evaluate(() => !!document.querySelector('.fallRoot')))) {
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^Skip/.test(b.textContent ?? '') && !b.classList.contains('fallSkip'))?.click());
   await page.waitForTimeout(150);

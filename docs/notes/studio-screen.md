@@ -17,10 +17,21 @@ the moon, its eyes flaring green as smoke rolls by) is the first thing on the sc
 - Sound: as loud as the Music slider says, silent when muted, brought to the other films' level (-24 LUFS). The Android app plays it with sound; a
   browser allows none before a tap, and there it is silent. The game's own music waits for its end.
 - Less motion asked of the phone: the still alone, for 1.6 s.
-- A new player's title, king and heroes wait for it (`studioOver()` in `main.ts`).
+- A new player's first talk, king and heroes wait for it (`studioOver()` in `main.ts`).
 - The tools do not get it, unless the address has `?studio`.
 - Offline: both files are in the loading card's list (`LOADING_ART` in `build.mjs`), so the worker keeps them with the shell.
 
 ## Checks
 `npm test -- studio`, and `node tools/studio-screen/check.mjs` (after `npm run web`): the three phones, a tap, Escape, a film that will not come, less
 motion, a player with a save. Not seen yet on a real phone.
+
+## No title card (NO-BEGIN)
+The owner: "lets get rid of the 'begin' screen. it feels unnecessary". The card with the game's name and a Begin button (`titleBeat.ts`, FIRST-HOUR-2) is
+gone. A new game goes from the studio's film straight to the king's talk in the hall, by way of the loading card if the pictures are not in yet; the
+game's name is on that card, and at the lost battle's end. A save that is there but has no king yet goes to the intro film.
+- Begin was also the tap that started the game's sound. Now, where the phone let the studio's film sound without a tap (the Android app), the game's
+  sound starts as the film ends (`soundAllowed`). In a browser the talk is silent until the first tap, as browsers insist.
+- **Release it with BEGIN-CRASH** (`docs/notes/begin-crash.md`): a phone that dies in the talk would now do so each time the game is opened, with nothing to
+  tap first. That work skips the talk after such a death.
+- The tools for the lost battle go on without the card. Older one-off tools that wait for `#titleBeat` (first-hour-2, first-hour-4, intro-shadow,
+  fix-ui, fix-first-hour, film-wire-2, new-player, fix-speed, fix-sound, art-wire-7) were not changed and stop there.

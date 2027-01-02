@@ -4,7 +4,7 @@
 // said so plainly, with what to do instead; a title card before the king pick.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { ARMIES } from '../src/sim/armies';
 import { armyTarget } from '../src/sim/armyChallenge';
 import { newMeta, useStones, type Meta } from '../src/sim/meta';
@@ -18,7 +18,6 @@ import { GROWN } from '../src/sim/firstWin';
 import { campWarning, overmatchAdvice, partyLevel } from '../src/campAdviceRules';
 import { ownedOfClass, roleAndClass, weakClassName } from '../src/classWordsRules';
 import { ARMY_MATCH, classOf } from '../src/sim/armyWeakness';
-import { TITLE_BEAT } from '../src/titleBeat';
 import { armyRun, summon, summonCost, SUMMON_BASE, SUMMON_STEP } from '../src/sim/run';
 import { EASY_STEP, easyHires, freshHire } from '../src/sim/firstHires';
 import { mixSeed, Rng } from '../src/sim/rng';
@@ -109,17 +108,15 @@ describe('FIRST-HOUR-2: the coach card and the words on screen', () => {
     assert.doesNotMatch(readFileSync('src/sim/comeback.ts', 'utf8'), /on the cart/);
   });
 
-  it('a title card comes before the king pick on a new save', () => {
-    assert.equal(TITLE_BEAT.title, 'Legends of the Last Keep');
-    assert.ok(TITLE_BEAT.line.length > 40 && TITLE_BEAT.line.length <= 180);
+  it('no title card on a new save: the studio\'s film, then the first talk or the intro, then the king pick', () => {
     const main = readFileSync('src/main.ts', 'utf8');
-    // (FILM-WIRE-2: the intro film, when it is in, plays between the title card's Begin and the king pick, and nothing else does)
-// (FIX-SPEED 2: a new player's film plays in the title's own step, while the pictures come; a save with no king has both here)
-    assert.match(main, /fontsIn\.then\(studioOver\)\.then\(\(\) => titleBeat\(\)\)\.then\(film\)/);
+    // (NO-BEGIN: the owner had the title card and its Begin taken out)
+    assert.doesNotMatch(main, /titleBeat/);
+    assert.ok(!existsSync('src/titleBeat.ts'));
+    assert.match(main, /fontsIn\.then\(studioOver\)\.then\(film\)/);
     assert.match(main, /const film = async \(\)[^\n]*\n\s*begun\(\);\n\s*if \(!intro && !fallFirst\) return;\n(?:[^\n]*\n){3}\s*if \(fallFirst\) await this\.fallEve\(\);\n\s*else await playStory\(intro\);/);
-    assert.match(main, /if \(!shown\) await titleBeat\(\);\n\s*const film = [^\n]*introFilm\(this\.meta\)[^\n]*\n\s*if \(!film\) return;\n\s*markFilm\(this\.meta, film\.name\);\n\s*saveMeta\(this\.meta\);\n\s*if \(!shown\) await playStory\(film\);/);
+    assert.match(main, /private async opening\([^\n]*\n\s*const film = [^\n]*introFilm\(this\.meta\)[^\n]*\n\s*if \(!film\) return;\n\s*markFilm\(this\.meta, film\.name\);\n\s*saveMeta\(this\.meta\);\n\s*if \(!shown\) await playStory\(film\);/);
     assert.match(main, /if \(!fell\) await this\.opening\(titled\);\n\s*const picked = pickKing\(this\.meta\);/);
-    assert.match(readFileSync('src/titleBeat.ts', 'utf8'), /ornateMenu\(\{ id: 'titleBeat'/);
   });
 });
 

@@ -25,7 +25,6 @@ for (const way of ways.length ? ways : ['guided', 'still', 'lone', 'deaf', 'wild
   page.on('console', (m) => m.type() === 'error' && !/ReadPixels|Service Worker|404/.test(m.text()) && errors.push(m.text().slice(0, 200)));
   const open = async () => {
     await page.goto(`http://localhost:${port}/?fall=1`, { timeout: 240000 });
-    await page.locator('#titleBeat button').last().click({ timeout: 240000 });
     for (;;) {
       if (await page.evaluate(() => !!document.querySelector('.fallRoot'))) break;
       // (the talk in the hall: skipped with its button)

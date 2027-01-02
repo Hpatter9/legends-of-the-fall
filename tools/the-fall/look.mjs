@@ -11,7 +11,6 @@ const page = await ctx.newPage();
 page.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
 page.on('console', (m) => m.type() === 'error' && console.log('error', m.text().slice(0, 300)));
 await page.goto(`http://localhost:${server.address().port}/?fall=1`, { timeout: 240000 });
-await page.locator('#titleBeat button').last().click({ timeout: 240000 });
 while (!(await page.evaluate(() => !!document.querySelector('.fallRoot')))) {
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^Skip/.test(b.textContent ?? '') && !b.classList.contains('fallSkip'))?.click());
   await page.waitForTimeout(300);

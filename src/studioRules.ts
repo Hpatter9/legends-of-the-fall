@@ -8,7 +8,7 @@ export const STUDIO_MOST_MS = 6500;
 export const STUDIO_START_MS = 1800;
 /** How long the still is up where there is no film (less motion asked for, or the film would not come). */
 export const STUDIO_STILL_MS = 1600;
-/** The fade off it, on to what is there by then: the loading card, or the title. */
+/** The fade off it, on to what is there by then: the loading card, the talk or the camp. */
 export const STUDIO_FADE_MS = 450;
 
 /** What a start of the page knows. */
@@ -51,5 +51,7 @@ declare global {
   interface Window {
     /** The studio's film on the screen now: settles as it begins to leave. */
     __studioOver?: Promise<void>;
+    /** The film sounded without a tap: this page may make sound by itself (the Android app; not a browser). */
+    __studioHeard?: boolean;
   }
 }

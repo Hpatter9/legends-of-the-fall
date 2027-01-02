@@ -33,7 +33,7 @@ test('nothing the page asks for gets past it while it is held', () => {
 
 test('it is held from before the first tap to the player\'s own board, and through the intro film', () => {
   const m = src('src/main.ts');
-  assert.ok(m.indexOf("if (fallFirst) steadyMusic(true, 'fall')") < m.indexOf('titleBeat()).then(film)'));
+  assert.ok(m.indexOf("if (fallFirst) steadyMusic(true, 'fall')") < m.indexOf('fontsIn.then(studioOver).then(film)'));
   const end = m.slice(m.indexOf('private async endFall('), m.indexOf('private fallAgain('));
   assert.ok(end.indexOf('this.newBattle();') < end.indexOf("steadyMusic(false, 'fall')"));
   assert.ok(m.slice(m.indexOf('private fallAgain(')).includes("steadyMusic(true, 'fall')"));

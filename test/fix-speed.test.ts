@@ -31,20 +31,19 @@ test('the start does not wait on cutouts or strips a fight has not asked for', (
   assert.match(read('src/render/fx.ts'), /lazyStrips\(magic,/);
 });
 
-test('a player with no save reads the title while the pictures load', () => {
+test('a player with no save goes on from the studio\'s film while the pictures load', () => {
   const main = read('src/main.ts');
-  assert.match(main, /const title = fresh \? fontsIn\.then\(\(\) => titleBeat\(\)\)/);
+  assert.match(main, /const first = fresh \? fontsIn\.then\(studioOver\)\.then\(film\)/);
   // (the film first, then the fight's pictures: at Begin whatever the film does, or after eight seconds)
   assert.match(main, /Promise\.race\(\[warmIntro\(\), begin, new Promise\(\(ok\) => setTimeout\(ok, 8000\)\)\]\)/);
   assert.match(main, /const art = filmIn\.then\(\(\) => Promise\.all\(\[loadRuler\([^\n]*, loadBoardArt\(\), loadFx\(\)\]\)\);/);
-  assert.match(main, /await Promise\.all\(\[art, fontsIn\]\);\n\s*if \(title\) await title;/);
+  assert.match(main, /await Promise\.all\(\[art, fontsIn\]\);\n\s*if \(first\) await first;/);
   // (and on a fast line their work is done before the film starts, never on top of its first moments)
   assert.match(main, /await Promise\.race\(\[art, new Promise\(\(ok\) => setTimeout\(ok, wait\)\)\]\);\n\s*if \(fallFirst\) await this\.fallEve\(\);\n\s*else await playStory\(intro\);/);
   assert.equal(filmWait(1_850_000, 1500), FILM_WAITS.slow, 'a 20 Mbps line, shared with the icons: the film does not wait for the pictures to come');
   assert.equal(filmWait(1_850_000, 150), FILM_WAITS.fast, 'a fast line: it waits for the work on them');
   assert.equal(filmWait(1_850_000, 3), FILM_WAITS.fast, 'from the phone itself, offline');
   assert.equal(filmWait(0, 0), FILM_WAITS.fast, 'nothing known: as it always did');
-  assert.match(main, /if \(!shown\) await titleBeat\(\);/);
 });
 
 test('a picture landing draws its map once a frame, not once a picture', () => {

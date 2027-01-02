@@ -40,5 +40,7 @@ test('the last build: its script is before the code, and its film and still are 
   const still = /loading\/studio-[0-9a-f]{8}\.webp/.exec(page)?.[0];
   assert.ok(film && still);
   assert.ok(page.indexOf(film) < page.indexOf('src="game.js"'));
+  const script = page.split('<script>').find((s) => s.includes(film))!.split('</script>')[0];
+  assert.ok(script.length < 8000, `the script in the page is ${script.length} letters: it has brought the game's own code with it`);
   for (const f of [film, still]) assert.equal(sw.split(f).length - 1, 2, `${f}: the whole list and the shell`);
 });

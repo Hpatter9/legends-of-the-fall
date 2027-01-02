@@ -107,4 +107,4 @@ export const FILM_NAMES: readonly string[] = CHAINS.flatMap((c) => FILM_PARTS.ma
 /** NO-PLAY-MARK (the owner: "each video has a fraction of a second clip of a grey screen with a black play button"): Android's web view draws a picture of its
  *  own, a play mark on grey, on any video with no `poster`, until its first frame. Every video the game makes is given this clear one, so what shows is what
  *  is behind it. */
-export const CLEAR_POSTER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+export { CLEAR_POSTER } from './clearPoster';

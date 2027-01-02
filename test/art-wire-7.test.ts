@@ -32,7 +32,7 @@ test('the three gate buildings wear their own paintings, served by URL with the 
 
 // (THE DARK CHAPEL, the owner's pick: the first heroes are lit on the chapel's own wall now, docs/notes/dark-chapel.md)
 test('the opening backdrop stands behind the first screens, the pixel gate gone', () => {
-  for (const f of ['src/titleBeat.ts', 'src/kingPick.ts']) assert.match(readFileSync(f, 'utf8'), /art\/first-hour\/opening-backdrop\.webp/, f);
+  for (const f of ['src/storyFilm.ts', 'src/kingPick.ts']) assert.match(readFileSync(f, 'utf8'), /art\/first-hour\/opening-backdrop\.webp/, f);
   assert.ok(!existsSync('src/art/release/starter-backdrop.webp'));
   // (RAVENS 2b: the summoning's dais went with the summoner's chamber; a hero who answers arrives at the overlook)
   assert.ok(!existsSync('src/art/first-hour/summon-dais.webp'));

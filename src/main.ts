@@ -5,7 +5,6 @@ import './render/pixiMend';
 import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
-import { titleBeat } from './titleBeat';
 import { studioOver } from './studioRules';
 import { featureOpen, shutFeatures } from './featureGate';
 import { holdForGate, sanctumFirst, sanctumStones } from './sim/firstSummon';
@@ -285,7 +284,7 @@ import { deployBox, deployClear, deployFit, deployView, type Top } from './rende
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, hushMoment, listenForTaps, play, playAll, playEvents, setScene, setup, startFight, steadyMusic } from './render/sound';
+import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, hushMoment, listenForTaps, play, playAll, playEvents, setScene, setup, soundAllowed, startFight, steadyMusic } from './render/sound';
 import { endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW, winH, winW } from './viewport';
@@ -614,18 +613,18 @@ class Game {
     // (the fonts first, so the first damage number is not drawn in a fallback face; a slow load gives up after a moment)
     const fonts = Promise.all(['900 16px "Cinzel Decorative"', '700 16px "Alegreya Sans"', '16px "Press Start 2P"'].map((f) => document.fonts.load(f))).catch(() => {});
     const fontsIn = Promise.race([fonts, new Promise((ok) => setTimeout(ok, 2500))]);
-    // (FIX-SPEED, docs/notes/fix-speed.md: a player with no save at all reads the title while the game's pictures are still on their way,
-    //  not after them: a first visit fetches some 130 MB before a fight can be drawn, and the title needs none of it. Begin tapped early
-    //  shows the loading card until they are in. A test page with a seed has no title)
+    // (FIX-SPEED, docs/notes/fix-speed.md: a player with no save at all goes on to the opening while the game's pictures are still on their way,
+    //  not after them: a first visit fetches some 130 MB before a fight can be drawn, and the opening needs none of it: the loading card is
+    //  up until they are in. A test page with a seed has no opening)
     let fresh = false;
     try {
       fresh = localStorage.getItem('legends.meta') === null && !new URLSearchParams(toolsOn() ? location.search : '').get('seed');
     } catch {
-      /* storage that cannot be read: the title waits its turn */
+      /* storage that cannot be read: the opening waits its turn */
     }
-    // (INTRO-SHADOW: the intro is fetched while the title is read, so it is in by Begin on all but the slowest connection)
+    // (INTRO-SHADOW: the intro is fetched at once, while the studio's film plays)
     // (FIX-SPEED 2: and first: on a new player's line the film comes before the fight's pictures, which it needs none of, and they come
-    //  while it plays; together, a player who had read the title waited ten seconds more on a 20 Mbps line. They start once the film is in
+    //  while it plays; together, a player waited ten seconds more on a 20 Mbps line. They start once the film is in
     //  or cannot be had, at Begin whatever the film does, or after eight seconds)
     let begun: () => void = () => undefined;
     const begin = new Promise<void>((ok) => (begun = ok));
@@ -650,9 +649,10 @@ class Game {
       if (fallFirst) await this.fallEve();
       else await playStory(intro);
     };
-    const title = fresh ? fontsIn.then(studioOver).then(() => titleBeat()).then(film) : null;
+    // (NO-BEGIN, the owner: "lets get rid of the 'begin' screen": no title card: the studio's film, then the talk in the hall)
+    const first = fresh ? fontsIn.then(studioOver).then(film) : null;
     await Promise.all([art, fontsIn]);
-    if (title) await title;
+    if (first) await first;
     this.world.sortableChildren = true;
     this.boardView.keep.push(this.fx.dimLayer, this.fx.root, this.weather.lights, this.kingField.root);
     // (FIXES-4: the effects lay their tile marks on the tiles' own ground, under the fighters)
@@ -720,12 +720,11 @@ class Game {
     steadyMusic(falls, 'fall');
     if (falls) {
       // (INTRO-AFTER: the intro film is not here but at its end, `endFall`)
-      if (!title) await titleBeat();
       saveMeta(this.meta);
       this.wearFall(true);
       // (FALL-EVE: the talk in the hall before it: a new player has just had it, as the page loaded; none for one who closed the game in a later wave)
-      if (!title && fallWave(this.fall!.kept) === 1) await this.fallEve();
-    } else firstSession = await this.choose(seed, !!title);
+      if (!first && fallWave(this.fall!.kept) === 1) await this.fallEve();
+    } else firstSession = await this.choose(seed, !!first);
     // (KEEP-EVE: a new save arrives at its own keep: the talk, then the camp, where its first run waits. The tools' new saves go straight to the board as before)
     const arrives = firstSession && (!toolsOn() || query.has('fall'));
     if (arrives) await this.keepEve();
@@ -1310,11 +1309,8 @@ class Game {
     });
   }
 
-  /** The game's name, a line of its story, and the intro film: before a new save's first choice, once. `shown`: the page had them as it loaded. */
+  /** The intro film, before a new save's first choice, once. `shown`: the page had it as it loaded. */
   private async opening(shown: boolean): Promise<void> {
-    // (FIRST-HOUR-2: the game's name and a line of its story come first)
-    // (a save that is there but has no king yet has them here; a new player has just had both, as the page loaded)
-    if (!shown) await titleBeat();
     const film = storyFilmsOn(false) ? introFilm(this.meta) : undefined;
     if (!film) return;
     markFilm(this.meta, film.name);
@@ -1332,8 +1328,7 @@ class Game {
         chooseKing(this.meta, 'iron_stag');
         setSetting('ruler', 'iron_stag');
       } else {
-        // (FIRST-HOUR-2: the game's name and a line of its story come first)
-        // (a save that is there but has no king yet has them here; a new player has just had both, above)
+        // (a save that is there but has no king yet has the intro here; a new player has just had it, above)
         if (!fell) await this.opening(titled);
         const picked = pickKing(this.meta);
         fell?.();
@@ -7813,7 +7808,11 @@ setup();
 // (STUDIO-SCREEN: the game's own sound waits for the studio's film, whose sound is its own)
 if (window.__studioOver) {
   holdSound(true);
-  void studioOver().then(() => holdSound(false));
+  void studioOver().then(() => {
+    // (NO-BEGIN: where the film was let sound without a tap, as in the app, the game's own sound starts without one too)
+    if (window.__studioHeard) soundAllowed();
+    holdSound(false);
+  });
 }
 // (REPORT: the faults the page meets are kept from its start, for Settings' "Report a problem": `report.ts`)
 watchFaults();

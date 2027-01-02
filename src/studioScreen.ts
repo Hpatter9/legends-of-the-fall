@@ -3,6 +3,7 @@
 // Its still is up at once and the film takes its place when it is in. A tap anywhere, Back or Escape ends it; so does its end, or a film that will not
 // come or start. Sound: the Android app plays it with sound; a browser allows none before a tap, and there it plays silent.
 
+import { CLEAR_POSTER } from './clearPoster';
 import { STUDIO_FADE_MS, STUDIO_MOST_MS, STUDIO_START_MS, STUDIO_STILL_MS, studioLevel, studioShows } from './studioRules';
 
 declare const __STUDIO_FILM__: string;
@@ -66,6 +67,7 @@ function show(): void {
   wait(STUDIO_START_MS);
 
   const film = (video = document.createElement('video'));
+  film.poster = CLEAR_POSTER;
   film.playsInline = true;
   film.setAttribute('playsinline', '');
   film.disablePictureInPicture = true;
@@ -80,6 +82,7 @@ function show(): void {
   // (hidden until its first picture: Android draws a play button of its own on a video that has none yet)
   film.addEventListener('playing', () => {
     host.classList.add('stOn');
+    window.__studioHeard = !film.muted;
     wait(STUDIO_MOST_MS);
   }, { once: true });
   film.addEventListener('ended', finish);

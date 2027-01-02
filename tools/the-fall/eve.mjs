@@ -16,7 +16,6 @@ await Promise.all((sizes.length ? sizes : ['393x852', '360x780', '412x915']).map
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !/ReadPixels|Service Worker|404/.test(m.text()) && errors.push(m.text().slice(0, 200)));
   await page.goto(`http://localhost:${port}/?fall=1`);
-  await page.locator('#titleBeat button').last().click({ timeout: 90000 });
   const t0 = Date.now();
   const said = [];
   for (let last = ''; Date.now() - t0 < 240e3; ) {
